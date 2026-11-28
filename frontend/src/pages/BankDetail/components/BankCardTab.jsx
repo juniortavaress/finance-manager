@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { creditCardsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
+import { IconCard, IconSearch } from '../../../components/icons';
+import EmptyState from '../../../components/EmptyState';
 import Skeleton from '../../../components/Skeleton';
 import Select from '../../../components/Select';
 import FilterBar from './FilterBar';
@@ -39,6 +41,9 @@ export default function BankCardTab({ cardId, invoice, currency, categories, ref
     ...categories.map((c) => ({ value: c.id, label: c.name })),
   ];
 
+  const empty = !loading && items.length === 0;
+  const filtering = !!(search.trim() || categoryFilter || planFilter);
+
   return (
     <>
       <FilterBar
@@ -52,14 +57,17 @@ export default function BankCardTab({ cardId, invoice, currency, categories, ref
       </FilterBar>
 
       <div className="card">
-        {loading && !data ? (
+        {empty ? (
+          <div className="empty-card">
+            <EmptyState icon={filtering ? IconSearch : IconCard} title="Nenhuma compra encontrada" />
+          </div>
+        ) : loading && !data ? (
           <Skeleton width={260} height={16} style={{ marginBottom: 8 }} />
         ) : (
           <h3>
             {items.length} compras na fatura · <span style={{ color: 'var(--brick)' }}>{fmt(total, currency)}</span>
           </h3>
         )}
-        {!loading && items.length === 0 && <div className="empty-state">Nenhuma compra encontrada.</div>}
         {items.map((tx) => (
           <TransactionRow key={tx.id} transaction={tx} currency={currency} onEdit={() => onEdit(tx)} />
         ))}

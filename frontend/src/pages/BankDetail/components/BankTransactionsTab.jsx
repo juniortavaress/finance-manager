@@ -3,6 +3,8 @@ import { transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
 import FilterBar from './FilterBar';
+import { IconSearch, IconSwap } from '../../../components/icons';
+import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Skeleton from '../../../components/Skeleton';
 import Select from '../../../components/Select';
@@ -69,7 +71,7 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
 
   // Agendadas do mes vem a parte: aparecem apagadas no topo e ficam fora dos
   // totais e do saldo, que contam so' o que ja foi confirmado.
-  const { data: scheduledData } = useFetch(
+  const { data: scheduledData, loading: scheduledLoading } = useFetch(
     (signal) =>
       transactionsApi.list(
         {
@@ -106,6 +108,10 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
     ...categories.map((c) => ({ value: c.id, label: c.name })),
   ];
 
+  // So' depois das duas buscas, para o vazio nao piscar enquanto carregam.
+  const empty = !loading && !scheduledLoading && data?.total === 0 && scheduled.length === 0;
+  const filtering = !!(debouncedSearch || categoryFilter || typeFilter);
+
   return (
     <>
       <FilterBar
@@ -119,7 +125,11 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
       </FilterBar>
 
       <div className="card">
-        {loading && accumulated.length === 0 ? (
+        {empty ? (
+          <div className="empty-card">
+            <EmptyState icon={filtering ? IconSearch : IconSwap} title="Nenhuma transação encontrada" />
+          </div>
+        ) : loading && accumulated.length === 0 ? (
           <Skeleton width={260} height={16} style={{ marginBottom: 8 }} />
         ) : (
           <h3>
@@ -132,9 +142,6 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
               </span>
             )}
           </h3>
-        )}
-        {!loading && rows.length === 0 && scheduled.length === 0 && (
-          <div className="empty-state">Nenhuma transação encontrada.</div>
         )}
         {scheduled.map((tx) => (
           <TransactionRow key={tx.id} transaction={tx} currency={account.currency} faded onEdit={() => onEdit(tx)} />
