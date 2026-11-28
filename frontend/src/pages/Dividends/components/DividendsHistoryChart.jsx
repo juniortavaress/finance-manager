@@ -8,10 +8,13 @@ const CHAR_WIDTH = 6.4; // largura de um caractere do rotulo (fonte monoespacada
 const MIN_WIDTH = 100;
 const BAR_AREA = 210;
 
-// Valor completo em cima da barra (sem o simbolo da moeda, que esta na dica ao
-// passar o mouse); respeita o modo "ocultar valores".
-function barLabel(value) {
-  return valuesHidden() ? '••••' : fmtCompact(value);
+// Rotulo em cima da barra, sem o simbolo da moeda (que esta na dica ao passar o
+// mouse). No anual sempre com centavos; no mensal, so' abaixo de 100.
+// Respeita o modo "ocultar valores".
+function barLabel({ key, total }) {
+  if (valuesHidden()) return '••••';
+  const yearly = key.length === 4;
+  return yearly || total < 100 ? fmtCompact(total) : Math.round(total).toLocaleString('pt-BR');
 }
 
 /**
@@ -22,7 +25,8 @@ function barLabel(value) {
 export default function DividendsHistoryChart({ periods, currency, onBarClick }) {
   const max = Math.max(...periods.map((p) => p.total), 1);
   // A coluna alarga conforme o maior rotulo, para valores vizinhos nao se tocarem.
-  const column = Math.max(COL_WIDTH, Math.ceil(barLabel(max).length * CHAR_WIDTH) + 12);
+  const longest = Math.max(...periods.map((p) => barLabel(p).length));
+  const column = Math.max(COL_WIDTH, Math.ceil(longest * CHAR_WIDTH) + 12);
   const width = Math.max(periods.length * column, MIN_WIDTH);
 
   return (
@@ -40,7 +44,7 @@ export default function DividendsHistoryChart({ periods, currency, onBarClick })
               onBarClick(p.key);
             }}
           >
-            <span className="dv-bar-total num">{barLabel(p.total)}</span>
+            <span className="dv-bar-total num">{barLabel(p)}</span>
             {p.parts.map((part, index) => (
               <span
                 key={part.id}
