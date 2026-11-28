@@ -1,17 +1,17 @@
-import { fmt } from '../../../utils/format';
+import { fmt, fmtCompact } from '../../../utils/format';
 import { valuesHidden } from '../../../utils/privacy';
 import { blurAfterPointer } from '../utils/dividends';
 import ChartScrollContainer from '../../../components/charts/ChartScrollContainer';
 
 const COL_WIDTH = 50;
+const CHAR_WIDTH = 6.4; // largura de um caractere do rotulo (fonte monoespacada)
 const MIN_WIDTH = 100;
 const BAR_AREA = 210;
 
-// Rotulo curto em cima da barra; respeita o modo "ocultar valores".
+// Valor completo em cima da barra (sem o simbolo da moeda, que esta na dica ao
+// passar o mouse); respeita o modo "ocultar valores".
 function barLabel(value) {
-  if (valuesHidden()) return '••••';
-  if (value >= 1000) return `${(value / 1000).toFixed(2).replace('.', ',')} mil`;
-  return String(Math.round(value));
+  return valuesHidden() ? '••••' : fmtCompact(value);
 }
 
 /**
@@ -21,7 +21,9 @@ function barLabel(value) {
  */
 export default function DividendsHistoryChart({ periods, currency, onBarClick }) {
   const max = Math.max(...periods.map((p) => p.total), 1);
-  const width = Math.max(periods.length * COL_WIDTH, MIN_WIDTH);
+  // A coluna alarga conforme o maior rotulo, para valores vizinhos nao se tocarem.
+  const column = Math.max(COL_WIDTH, Math.ceil(barLabel(max).length * CHAR_WIDTH) + 12);
+  const width = Math.max(periods.length * column, MIN_WIDTH);
 
   return (
     <ChartScrollContainer width={width} height={272}>
