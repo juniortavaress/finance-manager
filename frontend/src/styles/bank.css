@@ -202,12 +202,46 @@
 .tx-row-clickable {
   cursor: pointer;
 }
-/* lancamento agendado: ainda nao entrou no saldo */
-.tx-row-faded {
-  opacity: 0.5;
+/* ainda nao entrou no saldo: so' um pouco mais claro, sem perder a leitura */
+.tx-row-faded .tx-icon,
+.tx-row-faded .tx-desc,
+.tx-row-faded .tx-val {
+  opacity: 0.75;
 }
-.tx-row-faded:hover {
-  opacity: 0.8;
+.tx-row-faded.tx-row-clickable:hover .tx-desc {
+  opacity: 1;
+}
+.tx-pay {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.tx-pay svg {
+  width: 13px;
+  height: 13px;
+}
+.tx-pay:hover,
+.tx-pay:focus-visible {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.tx-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brick-soft);
+  color: var(--brick);
+  font-size: 10.5px;
+  font-weight: 600;
 }
 .tx-row-clickable:hover .tx-desc {
   color: var(--teal);

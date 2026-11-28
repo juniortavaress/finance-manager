@@ -1,8 +1,8 @@
-import { IconPencil } from '../../../components/icons';
+import { IconCheck, IconPencil } from '../../../components/icons';
 import { fmt, fmtDateShort } from '../../../utils/format';
 
 // Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique).
-export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, onEdit }) {
+export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, onEdit, onPay }) {
   const isIncome = transaction.type === 'income';
   const isTransfer = transaction.is_transfer;
   const category = transaction.category;
@@ -18,6 +18,21 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
           <div className="tx-desc-line">
             <div className="tx-desc">{transaction.description}</div>
             {onEdit && <IconPencil className="tx-edit-icon" />}
+            {onPay && (
+              <button
+                type="button"
+                className="tx-pay"
+                title="Marcar como pago"
+                aria-label={`Marcar ${transaction.description} como pago`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPay();
+                }}
+              >
+                <IconCheck />
+              </button>
+            )}
+            {transaction.overdue && <span className="tx-badge">atrasado</span>}
           </div>
           <div className="tx-meta">
             {detail || category?.name} · {fmtDateShort(transaction.date)}

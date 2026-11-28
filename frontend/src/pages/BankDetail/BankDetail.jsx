@@ -239,6 +239,7 @@ export default function BankDetail() {
           isCurrentMonth={month === localIsoDate().slice(0, 7)}
           refreshKey={refreshKey}
           onEdit={setEditingTx}
+          onPaid={refreshAll}
         />
       )}
       {tab === 'cartao' && (

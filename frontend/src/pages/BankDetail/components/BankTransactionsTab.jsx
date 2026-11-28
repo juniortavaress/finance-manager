@@ -10,6 +10,8 @@ import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Skeleton from '../../../components/Skeleton';
 import Select from '../../../components/Select';
+import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
+import { useToast } from '../../../context/ToastContext';
 import TransactionRow from './TransactionRow';
 
 const PAGE_SIZE = 30;
@@ -28,7 +30,9 @@ function monthRange(ym) {
   return { from: `${ym}-01`, to: `${ym}-${String(last).padStart(2, '0')}` };
 }
 
-export default function BankTransactionsTab({ account, categories, month, isCurrentMonth, refreshKey, onEdit }) {
+export default function BankTransactionsTab({ account, categories, month, isCurrentMonth, refreshKey, onEdit, onPaid }) {
+  const { showSuccess } = useToast();
+  const [paying, setPaying] = useState(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -130,6 +134,13 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
   const empty = !loading && !scheduledLoading && !recurringLoading && data?.total === 0 && pending.length === 0;
   const filtering = !!(debouncedSearch || categoryFilter || typeFilter);
 
+  async function markPaid() {
+    await recurringApi.markPaid(paying.recurringId);
+    showSuccess('Marcado como pago — transação criada.');
+    setPaying(null);
+    onPaid();
+  }
+
   return (
     <>
       <FilterBar
@@ -162,9 +173,11 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
             key={tx.id}
             transaction={tx}
             currency={account.currency}
-            faded
+            // O atrasado pede acao, entao fica em destaque.
+            faded={!tx.overdue}
             // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
             onEdit={tx.note ? undefined : () => onEdit(tx)}
+            onPay={tx.payable ? () => setPaying(tx) : undefined}
           />
         ))}
         {rows.map(({ tx, balanceAfter }) => (
@@ -183,6 +196,18 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
           onClick={() => setPage((p) => p + 1)}
         />
       </div>
+
+      <ConfirmDeleteModal
+        open={!!paying}
+        onClose={() => setPaying(null)}
+        onConfirm={markPaid}
+        title="Marcar como pago"
+        message={`Uma transação de ${paying ? fmt(paying.amount, account.currency) : ''} (${paying?.description || ''}) será criada nesta conta com a data de hoje.`}
+        confirmLabel="Marcar como pago"
+        confirmingLabel="Confirmando..."
+        confirmVariant="primary"
+        errorFallback="Não foi possível marcar como pago."
+      />
     </>
   );
 }

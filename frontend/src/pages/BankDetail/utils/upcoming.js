@@ -40,9 +40,12 @@ function automaticDates(recurring, month, today) {
 }
 
 // Lancamento manual (mensal): o vencimento em aberto, mesmo atrasado, e os dos
-// meses seguintes.
-function manualDates(recurring, month) {
+// meses seguintes. Um atrasado de meses anteriores tambem aparece no mes atual,
+// para nao ficar escondido sem poder ser pago.
+function manualDates(recurring, month, today) {
   const due = recurring.current_due_date;
+  const currentMonth = today.slice(0, 7);
+  if (due && !recurring.paid_at && due.slice(0, 7) < currentMonth && month === currentMonth) return [due];
   if (!due || month < due.slice(0, 7)) return [];
   if (month === due.slice(0, 7)) return recurring.paid_at ? [] : [due];
   const [year, monthNumber] = month.split('-').map(Number);
@@ -54,7 +57,7 @@ export function upcomingOccurrences(recurrings, { accountId, month, today }) {
   return recurrings
     .filter((r) => r.active && r.account_id === accountId && r.payment_method !== 'credit')
     .flatMap((r) => {
-      const dates = r.auto_debit ? automaticDates(r, month, today) : manualDates(r, month);
+      const dates = r.auto_debit ? automaticDates(r, month, today) : manualDates(r, month, today);
       return dates.map((date) => ({
         id: `previsto-${r.id}-${date}`,
         description: r.description,
@@ -63,7 +66,12 @@ export function upcomingOccurrences(recurrings, { accountId, month, today }) {
         date,
         category: r.category,
         category_id: r.category_id,
-        note: date < today ? 'recorrente atrasado' : 'recorrente previsto',
+        note: 'recorrente',
+        recurringId: r.id,
+        // So' o vencimento em aberto de um manual pode ser marcado como pago
+        // (mesma regra da tela de Recorrentes).
+        payable: !r.auto_debit && !r.paid_at && date === r.current_due_date,
+        overdue: !r.auto_debit && date <= today,
       }));
     });
 }
