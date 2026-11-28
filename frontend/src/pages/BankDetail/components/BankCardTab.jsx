@@ -24,15 +24,18 @@ export default function BankCardTab({ cardId, invoice, currency, categories, ref
     [cardId, invoice?.id, refreshKey]
   );
 
-  // A fatura vem inteira, entao busca e filtros sao aplicados aqui mesmo.
+  // A fatura vem inteira (e sem ordem definida), entao busca, filtros e a
+  // ordenacao do mais recente para o mais antigo sao aplicados aqui mesmo.
   const items = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return (data?.invoice?.transactions || []).filter(
-      (t) =>
-        (!term || t.description.toLowerCase().includes(term) || t.category?.name.toLowerCase().includes(term)) &&
-        (!categoryFilter || t.category_id === categoryFilter) &&
-        (!planFilter || (planFilter === 'installment') === !!t.installment_plan_id)
-    );
+    return (data?.invoice?.transactions || [])
+      .filter(
+        (t) =>
+          (!term || t.description.toLowerCase().includes(term) || t.category?.name.toLowerCase().includes(term)) &&
+          (!categoryFilter || t.category_id === categoryFilter) &&
+          (!planFilter || (planFilter === 'installment') === !!t.installment_plan_id)
+      )
+      .sort((a, b) => b.date.localeCompare(a.date));
   }, [data, search, categoryFilter, planFilter]);
   const total = items.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : -t.amount), 0);
 
