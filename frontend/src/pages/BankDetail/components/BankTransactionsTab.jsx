@@ -2,12 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
-import { IconSearch, IconChevronDown } from '../../../components/icons';
+import FilterBar from './FilterBar';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Skeleton from '../../../components/Skeleton';
+import Select from '../../../components/Select';
 import TransactionRow from './TransactionRow';
 
 const PAGE_SIZE = 30;
+const TYPE_OPTIONS = [
+  { value: '', label: 'Receitas e despesas' },
+  { value: 'income', label: 'Só receitas' },
+  { value: 'expense', label: 'Só despesas' },
+];
 
 function signedAmount(tx) {
   return tx.type === 'income' ? tx.amount : -tx.amount;
@@ -24,7 +30,6 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
   const [categoryFilter, setCategoryFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const { from: dateFrom, to: dateTo } = monthRange(month);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [accumulated, setAccumulated] = useState([]);
 
@@ -62,6 +67,28 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
     setAccumulated((prev) => (page === 1 ? data.transactions : [...prev, ...data.transactions]));
   }, [data, page]);
 
+  // Agendadas do mes vem a parte: aparecem apagadas no topo e ficam fora dos
+  // totais e do saldo, que contam so' o que ja foi confirmado.
+  const { data: scheduledData } = useFetch(
+    (signal) =>
+      transactionsApi.list(
+        {
+          account_id: account.id,
+          status: 'scheduled',
+          search: debouncedSearch || undefined,
+          category_id: categoryFilter || undefined,
+          type: typeFilter || undefined,
+          date_from: dateFrom || undefined,
+          date_to: dateTo || undefined,
+          page_size: 200,
+        },
+        signal
+      ),
+    [account.id, debouncedSearch, categoryFilter, typeFilter, dateFrom, dateTo, refreshKey]
+  );
+  // O filtro por conta evita mostrar as do banco anterior enquanto o novo carrega.
+  const scheduled = (scheduledData?.transactions || []).filter((t) => t.account_id === account.id);
+
   // O saldo corrido so e conhecido a partir de hoje; meses passados nao tem como calcular.
   const hasFilters = !!(debouncedSearch || categoryFilter || typeFilter || !isCurrentMonth);
 
@@ -74,46 +101,22 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
     });
   }, [accumulated, account.balance, hasFilters]);
 
+  const categoryOptions = [
+    { value: '', label: 'Todas as categorias' },
+    ...categories.map((c) => ({ value: c.id, label: c.name })),
+  ];
+
   return (
     <>
-      <div className="card bank-filters">
-        <div className="filter-bar">
-          <div className="filter-search">
-            <IconSearch />
-            <input
-              type="text"
-              placeholder="Buscar por descrição..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <button type="button" className="filter-toggle" onClick={() => setFiltersOpen((v) => !v)}>
-            Filtros
-            <IconChevronDown style={{ width: 12, height: 12, transform: filtersOpen ? 'rotate(180deg)' : 'none' }} />
-          </button>
-        </div>
-        {filtersOpen && (
-          <div className="filter-bar" style={{ paddingTop: 0 }}>
-            <div className="filter-select">
-              <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-                <option value="">Todas as categorias</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="filter-select">
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                <option value="">Receitas e despesas</option>
-                <option value="income">Só receitas</option>
-                <option value="expense">Só despesas</option>
-              </select>
-            </div>
-          </div>
-        )}
-      </div>
+      <FilterBar
+        search={search}
+        onSearch={setSearch}
+        placeholder="Buscar por descrição..."
+        active={!!(categoryFilter || typeFilter)}
+      >
+        <Select compact label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+        <Select compact label="Tipo" value={typeFilter} onChange={setTypeFilter} options={TYPE_OPTIONS} />
+      </FilterBar>
 
       <div className="card">
         {loading && accumulated.length === 0 ? (
@@ -123,9 +126,19 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
             {data?.total || 0} transações ·{' '}
             <span style={{ color: 'var(--teal)' }}>entradas {fmt(data?.sum_income || 0, account.currency)}</span> ·{' '}
             <span style={{ color: 'var(--brick)' }}>saídas {fmt(data?.sum_expense || 0, account.currency)}</span>
+            {scheduled.length > 0 && (
+              <span>
+                {scheduled.length} {scheduled.length > 1 ? 'agendadas' : 'agendada'}
+              </span>
+            )}
           </h3>
         )}
-        {!loading && rows.length === 0 && <div className="empty-state">Nenhuma transação encontrada.</div>}
+        {!loading && rows.length === 0 && scheduled.length === 0 && (
+          <div className="empty-state">Nenhuma transação encontrada.</div>
+        )}
+        {scheduled.map((tx) => (
+          <TransactionRow key={tx.id} transaction={tx} currency={account.currency} faded onEdit={() => onEdit(tx)} />
+        ))}
         {rows.map(({ tx, balanceAfter }) => (
           <TransactionRow
             key={tx.id}

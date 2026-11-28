@@ -1,24 +1,26 @@
 import { IconPencil } from '../../../components/icons';
 import { fmt, fmtDateShort } from '../../../utils/format';
 
-export default function TransactionRow({ transaction, currency, balanceAfter, onEdit }) {
+// Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique).
+export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, onEdit }) {
   const isIncome = transaction.type === 'income';
   const isTransfer = transaction.is_transfer;
   const category = transaction.category;
+  const classes = ['tx-row', onEdit && 'tx-row-clickable', faded && 'tx-row-faded'].filter(Boolean).join(' ');
 
   return (
-    <div className="tx-row tx-row-clickable" onClick={onEdit}>
+    <div className={classes} onClick={onEdit}>
       <div className="tx-left">
         <div className="tx-icon" style={{ background: !isTransfer && isIncome ? 'var(--teal-soft)' : 'var(--bg)' }}>
-          {isTransfer ? '🔁' : transaction.group_icon || category?.icon || '📁'}
+          {icon || (isTransfer ? '🔁' : transaction.group_icon || category?.icon || '📁')}
         </div>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="tx-desc-line">
             <div className="tx-desc">{transaction.description}</div>
-            <IconPencil className="tx-edit-icon" />
+            {onEdit && <IconPencil className="tx-edit-icon" />}
           </div>
           <div className="tx-meta">
-            {category?.name} · {fmtDateShort(transaction.date)}
+            {detail || category?.name} · {fmtDateShort(transaction.date)}
             {transaction.status === 'scheduled' ? ' · agendada' : ''}
           </div>
         </div>

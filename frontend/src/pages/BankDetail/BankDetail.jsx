@@ -66,7 +66,7 @@ export default function BankDetail() {
     { cacheKey: 'bank.invoices' }
   );
   const invoices = invoiceData?.invoices || [];
-  const { data: assetsData, loading: assetsLoading, reload: reloadAssets } = useFetch(
+  const { data: assetsData, reload: reloadAssets } = useFetch(
     (signal) => investmentsApi.listAssets(false, signal),
     [],
     { cacheKey: 'accounts.assets' }
@@ -246,11 +246,12 @@ export default function BankDetail() {
           cardId={cardId}
           invoice={invoice}
           currency={creditCard.currency}
+          categories={categories}
           refreshKey={refreshKey}
           onEdit={setEditingTx}
         />
       )}
-      {tab === 'inv' && <BankInvestmentsTab account={investment} assets={bankAssets} loading={assetsLoading} />}
+      {tab === 'inv' && <BankInvestmentsTab account={investment} refreshKey={refreshKey} onEdit={setEditingTx} />}
 
       <TransactionModal
         open={!!editingTx}

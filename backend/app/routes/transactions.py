@@ -84,6 +84,14 @@ def _parse_filters():
         filters.append(Transaction.is_invoice_payment.is_(is_invoice_payment.lower() == "true"))
     if is_transfer is not None:
         filters.append(Transaction.is_transfer.is_(is_transfer.lower() == "true"))
+    # Tipo de movimentacao de uma conta de investimento. Compras e vendas tambem
+    # sao is_transfer, por isso o vinculo (par, operacao ou provento) e' que define.
+    movement = request.args.get("movement")
+    if movement == "transfer":
+        filters.append(Transaction.transfer_pair_id.isnot(None))
+    elif movement in ("trade", "dividend"):
+        model = AssetTransaction if movement == "trade" else Dividend
+        filters.append(Transaction.id.in_(db.select(model.transaction_id).where(model.transaction_id.isnot(None))))
     return filters
 
 

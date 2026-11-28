@@ -2,40 +2,54 @@ import { useMemo, useState } from 'react';
 import { creditCardsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
-import { IconSearch } from '../../../components/icons';
 import Skeleton from '../../../components/Skeleton';
+import Select from '../../../components/Select';
+import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 
-export default function BankCardTab({ cardId, invoice, currency, refreshKey, onEdit }) {
+const PLAN_OPTIONS = [
+  { value: '', label: 'À vista e parceladas' },
+  { value: 'single', label: 'Só à vista' },
+  { value: 'installment', label: 'Só parceladas' },
+];
+
+export default function BankCardTab({ cardId, invoice, currency, categories, refreshKey, onEdit }) {
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [planFilter, setPlanFilter] = useState('');
   const { data, loading } = useFetch(
     (signal) => (invoice ? creditCardsApi.invoice(cardId, invoice.id, signal) : Promise.resolve(null)),
     [cardId, invoice?.id, refreshKey]
   );
 
+  // A fatura vem inteira, entao busca e filtros sao aplicados aqui mesmo.
   const items = useMemo(() => {
     const term = search.trim().toLowerCase();
     return (data?.invoice?.transactions || []).filter(
-      (t) => !term || t.description.toLowerCase().includes(term) || t.category?.name.toLowerCase().includes(term)
+      (t) =>
+        (!term || t.description.toLowerCase().includes(term) || t.category?.name.toLowerCase().includes(term)) &&
+        (!categoryFilter || t.category_id === categoryFilter) &&
+        (!planFilter || (planFilter === 'installment') === !!t.installment_plan_id)
     );
-  }, [data, search]);
+  }, [data, search, categoryFilter, planFilter]);
   const total = items.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : -t.amount), 0);
+
+  const categoryOptions = [
+    { value: '', label: 'Todas as categorias' },
+    ...categories.map((c) => ({ value: c.id, label: c.name })),
+  ];
 
   return (
     <>
-      <div className="card bank-filters">
-        <div className="filter-bar">
-          <div className="filter-search">
-            <IconSearch />
-            <input
-              type="text"
-              placeholder="Buscar por descrição..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
+      <FilterBar
+        search={search}
+        onSearch={setSearch}
+        placeholder="Buscar por descrição..."
+        active={!!(categoryFilter || planFilter)}
+      >
+        <Select compact label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+        <Select compact label="Parcelamento" value={planFilter} onChange={setPlanFilter} options={PLAN_OPTIONS} />
+      </FilterBar>
 
       <div className="card">
         {loading && !data ? (
