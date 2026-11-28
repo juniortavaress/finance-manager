@@ -377,6 +377,26 @@ def _last_zeroed_date(txs):
     return last_zeroed_date
 
 
+def _rebought_date(txs):
+    """Data da recompra que abriu o ciclo atual: a primeira compra depois da
+    ultima vez em que a posicao zerou. None se nunca zerou e voltou (zerar e
+    recomprar no mesmo dia nao conta como interrupcao)."""
+    quantity = Decimal("0")
+    zeroed_on = None
+    rebought_on = None
+    for tx in txs:
+        if tx.type == "buy":
+            if zeroed_on is not None and tx.date > zeroed_on:
+                rebought_on = tx.date
+            zeroed_on = None
+            quantity += tx.quantity
+        else:
+            quantity -= tx.quantity
+            if quantity <= 0:
+                zeroed_on = tx.date
+    return rebought_on
+
+
 def _lot_rate_pct(asset: Asset, tx):
     """Taxa contratada de um lote (compra) especifico: usa a taxa gravada na
     propria transacao (cada compra trava a taxa de mercado do dia) e cai para
@@ -549,9 +569,12 @@ def _asset_position(
     if _is_value_based(asset) and any(tx.type == "sell" for tx in asset.asset_transactions):
         realized_profit = sum(item["net_profit"] for item in _fixed_income_realized(asset).values())
 
+    rebought_on = _rebought_date(txs)
+
     return {
         "quantity": float(quantity),
         "avg_unit_price": float(avg_price),
+        "rebought_on": rebought_on.isoformat() if rebought_on else None,
         "invested_amount": float(cost_basis.quantize(Decimal("0.01"))),
         "current_amount": float(current_value) if current_value is not None else None,
         "dividends_total": float(dividends_total),

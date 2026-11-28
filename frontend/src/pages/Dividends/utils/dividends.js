@@ -146,10 +146,14 @@ function paymentsPerYear(asset, assetId, schedules) {
  * ano. O valor recebido (`value`) e' sempre o real.
  *
  * Provento extraordinario entra no valor, mas nao no yield: nao se repete.
+ *
+ * Quem zerou a posicao e recomprou conta a partir da recompra: o que foi pago
+ * antes nao entra no yield nem para dizer se ja ha um ano de pagamentos.
  */
 export function payersByAsset(dividends, positionByAssetId, { history, schedules, windowStart }) {
-  // Recebimento que vale para o yield: so' os regulares.
-  const countsForYield = (d) => d.kind !== 'extraordinario';
+  // Recebimento que vale para o yield: regular e do ciclo atual da posicao.
+  const countsForYield = (d) =>
+    d.kind !== 'extraordinario' && d.date >= (positionByAssetId.get(d.asset_id)?.rebought_on || '');
 
   const map = new Map();
   dividends.forEach((d) => {
