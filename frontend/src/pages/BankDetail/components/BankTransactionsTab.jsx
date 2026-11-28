@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { transactionsApi } from '../../../api/resources';
+import { recurringApi, transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
+import { localIsoDate } from '../../../utils/date';
+import { upcomingOccurrences } from '../utils/upcoming';
 import FilterBar from './FilterBar';
 import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
@@ -91,6 +93,22 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
   // O filtro por conta evita mostrar as do banco anterior enquanto o novo carrega.
   const scheduled = (scheduledData?.transactions || []).filter((t) => t.account_id === account.id);
 
+  // Recorrentes que ainda vao vencer no mes: nao existem como lancamento, entao
+  // entram junto das agendadas, tambem fora dos totais e do saldo.
+  const { data: recurringData, loading: recurringLoading } = useFetch(() => recurringApi.list(), [refreshKey]);
+  const term = debouncedSearch.trim().toLowerCase();
+  const upcoming = upcomingOccurrences(recurringData?.recurring_transactions || [], {
+    accountId: account.id,
+    month,
+    today: localIsoDate(),
+  }).filter(
+    (t) =>
+      (!term || t.description.toLowerCase().includes(term)) &&
+      (!categoryFilter || t.category_id === categoryFilter) &&
+      (!typeFilter || t.type === typeFilter)
+  );
+  const pending = [...scheduled, ...upcoming].sort((a, b) => b.date.localeCompare(a.date));
+
   // O saldo corrido so e conhecido a partir de hoje; meses passados nao tem como calcular.
   const hasFilters = !!(debouncedSearch || categoryFilter || typeFilter || !isCurrentMonth);
 
@@ -108,8 +126,8 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
     ...categories.map((c) => ({ value: c.id, label: c.name })),
   ];
 
-  // So' depois das duas buscas, para o vazio nao piscar enquanto carregam.
-  const empty = !loading && !scheduledLoading && data?.total === 0 && scheduled.length === 0;
+  // So' depois de todas as buscas, para o vazio nao piscar enquanto carregam.
+  const empty = !loading && !scheduledLoading && !recurringLoading && data?.total === 0 && pending.length === 0;
   const filtering = !!(debouncedSearch || categoryFilter || typeFilter);
 
   return (
@@ -136,15 +154,18 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
             {data?.total || 0} transações ·{' '}
             <span style={{ color: 'var(--teal)' }}>entradas {fmt(data?.sum_income || 0, account.currency)}</span> ·{' '}
             <span style={{ color: 'var(--brick)' }}>saídas {fmt(data?.sum_expense || 0, account.currency)}</span>
-            {scheduled.length > 0 && (
-              <span>
-                {scheduled.length} {scheduled.length > 1 ? 'agendadas' : 'agendada'}
-              </span>
-            )}
+            {pending.length > 0 && <span>{pending.length} a vencer</span>}
           </h3>
         )}
-        {scheduled.map((tx) => (
-          <TransactionRow key={tx.id} transaction={tx} currency={account.currency} faded onEdit={() => onEdit(tx)} />
+        {pending.map((tx) => (
+          <TransactionRow
+            key={tx.id}
+            transaction={tx}
+            currency={account.currency}
+            faded
+            // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
+            onEdit={tx.note ? undefined : () => onEdit(tx)}
+          />
         ))}
         {rows.map(({ tx, balanceAfter }) => (
           <TransactionRow

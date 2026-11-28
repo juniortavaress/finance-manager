@@ -22,6 +22,7 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
           <div className="tx-meta">
             {detail || category?.name} · {fmtDateShort(transaction.date)}
             {transaction.status === 'scheduled' ? ' · agendada' : ''}
+            {transaction.note ? ` · ${transaction.note}` : ''}
           </div>
         </div>
       </div>
