@@ -37,7 +37,7 @@ function InfoTip({ children }) {
  * Ranking dos ativos que mais pagaram nos ultimos 12 meses, por valor recebido
  * ou por yield sobre o preco medio pago.
  */
-export default function TopPayersCard({ payers, currency, loading, yieldLoading, bankOf }) {
+export default function TopPayersCard({ payers, currency, loading, bankOf }) {
   const [metric, setMetric] = useState('value');
   const byYield = metric === 'yield';
 
@@ -48,10 +48,7 @@ export default function TopPayersCard({ payers, currency, loading, yieldLoading,
 
   const codes = payers.map((p) => assetLabel(p.asset));
   const isRepeated = (label) => codes.indexOf(label) !== codes.lastIndexOf(label);
-  const yieldText = (p) => {
-    if (p.yieldOnCost !== null) return formatPercent(p.yieldOnCost);
-    return yieldLoading ? '…' : '—';
-  };
+  const yieldText = (p) => (p.yieldOnCost !== null ? formatPercent(p.yieldOnCost) : '—');
 
   return (
     <section className="card dv-card dv-column">

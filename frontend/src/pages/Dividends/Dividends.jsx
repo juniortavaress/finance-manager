@@ -225,7 +225,11 @@ export default function Dividends() {
     () => new Map((summaryData?.assets || []).map((a) => [a.id, a.position])),
     [summaryData]
   );
-  const payers = payersByAsset(recent, positionByAssetId, { history: allDividends, schedules, windowStart });
+  // O ranking mostra so' o que ainda esta na carteira. Se o resumo falhar, nao
+  // ha como saber a posicao e todos aparecem.
+  const payers = payersByAsset(recent, positionByAssetId, { history: allDividends, schedules, windowStart }).filter(
+    (p) => !summaryData || positionByAssetId.get(p.assetId)?.quantity > 0
+  );
 
   function reload() {
     reloadAssets();
@@ -350,8 +354,7 @@ export default function Dividends() {
         <TopPayersCard
           payers={payers}
           currency={currency}
-          loading={loadingDividends}
-          yieldLoading={summaryLoading}
+          loading={loadingDividends || summaryLoading}
           bankOf={bankOf}
         />
       </div>
