@@ -11,7 +11,7 @@ import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';
 import { KIND_LABELS, assetLabel } from '../utils/dividends';
 
-const KINDS = ['dividendo', 'rendimento', 'jcp', 'bonificacao', 'outro'];
+const KINDS = ['dividendo', 'rendimento', 'jcp', 'bonificacao', 'extraordinario', 'outro'];
 
 /**
  * Dividendo avulso: um único recebimento, sem gerar uma recorrência

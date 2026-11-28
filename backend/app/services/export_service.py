@@ -71,6 +71,7 @@ DIVIDEND_KINDS = {
     "jcp": "Juros sobre capital próprio",
     "cupom": "Cupom",
     "bonificacao": "Bonificação",
+    "extraordinario": "Extraordinário",
     "outro": "Outro",
 }
 SPLIT_MODES = {"equal": "Igual", "value": "Por valor", "percentage": "Por porcentagem"}

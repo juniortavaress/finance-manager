@@ -6,6 +6,7 @@ export const KIND_LABELS = {
   jcp: 'JCP',
   cupom: 'Cupom',
   bonificacao: 'Bonificação',
+  extraordinario: 'Extraordinário',
   outro: 'Outro',
 };
 
@@ -143,8 +144,13 @@ function paymentsPerYear(asset, assetId, schedules) {
  * Quem ainda nao tem um ano de pagamentos (primeiro recebimento depois do
  * inicio da janela) tem o ano projetado: media por mes pago x pagamentos por
  * ano. O valor recebido (`value`) e' sempre o real.
+ *
+ * Provento extraordinario entra no valor, mas nao no yield: nao se repete.
  */
 export function payersByAsset(dividends, positionByAssetId, { history, schedules, windowStart }) {
+  // Recebimento que vale para o yield: so' os regulares.
+  const countsForYield = (d) => d.kind !== 'extraordinario';
+
   const map = new Map();
   dividends.forEach((d) => {
     let entry = map.get(d.asset_id);
@@ -153,14 +159,16 @@ export function payersByAsset(dividends, positionByAssetId, { history, schedules
       map.set(d.asset_id, entry);
     }
     entry.value += displayValue(d);
-    if (d.quantity_snapshot > 0) {
+    if (countsForYield(d) && d.quantity_snapshot > 0) {
       entry.perShare += d.amount / d.quantity_snapshot;
       entry.paidMonths.add(d.date.slice(0, 7));
     }
   });
 
   const startMonth = windowStart.slice(0, 7);
-  const withFullYear = new Set(history.filter((d) => d.date.slice(0, 7) <= startMonth).map((d) => d.asset_id));
+  const withFullYear = new Set(
+    history.filter((d) => countsForYield(d) && d.date.slice(0, 7) <= startMonth).map((d) => d.asset_id)
+  );
 
   return [...map.values()].map(({ paidMonths, perShare, ...entry }) => {
     const position = positionByAssetId.get(entry.assetId);

@@ -61,6 +61,8 @@ export default function TopPayersCard({ payers, currency, loading, bankOf }) {
             Yield sobre o preço médio pago.
             <br />
             Com menos de 1 ano, o yield é projetado.
+            <br />
+            Extraordinários não entram no yield.
           </InfoTip>
         </div>
         <div className="dv-toggle" role="group" aria-label="Ordenar pagadores por">

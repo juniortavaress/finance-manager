@@ -11,7 +11,12 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Asset, Bank, Category, Dividend, DividendSchedule, InvestmentAccount, Transaction
-from app.models.investment import DIVIDEND_CALC_MODES, DIVIDEND_FREQUENCIES, DIVIDEND_KINDS
+from app.models.investment import (
+    DIVIDEND_CALC_MODES,
+    DIVIDEND_FREQUENCIES,
+    DIVIDEND_KINDS,
+    DIVIDEND_RECEIPT_KINDS,
+)
 from app.services.finance_service import add_months, recalc_account_balance, safe_day
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 from app.routes.investments import (
@@ -587,7 +592,7 @@ def create_dividend():
         raise ApiError("Ativo não encontrado", 404)
 
     kind = data.get("kind") or "dividendo"
-    if kind not in DIVIDEND_KINDS:
+    if kind not in DIVIDEND_RECEIPT_KINDS:
         raise ApiError("Tipo de provento inválido", 400)
 
     amount = data.get("amount")
@@ -666,7 +671,7 @@ def update_dividend(dividend_id):
         if tx:
             tx.date = dividend.date
     if "kind" in data:
-        if data["kind"] not in DIVIDEND_KINDS:
+        if data["kind"] not in DIVIDEND_RECEIPT_KINDS:
             raise ApiError("Tipo de provento inválido", 400)
         dividend.kind = data["kind"]
 

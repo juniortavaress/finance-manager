@@ -67,6 +67,7 @@ export default function DividendScheduleModal({ open, onClose, onSaved, schedule
   const numericPerShare = maskToNumber(amountPerShare);
   const numericFixed = maskToNumber(fixedAmount);
   const value = isPerShare ? numericPerShare : numericFixed;
+  // "extraordinario" nunca entra aqui: o que e' recorrente se repete.
   const kinds = KINDS.includes(kind) ? KINDS : [...KINDS, kind];
 
   let estimate = null;

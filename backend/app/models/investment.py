@@ -7,6 +7,9 @@ ASSET_TYPES = ("renda_fixa", "acoes", "fii", "fundos", "etf", "cripto", "outro")
 FIXED_INCOME_TYPES = ("pos_fixado", "pre_fixado", "ipca")
 ASSET_TRANSACTION_TYPES = ("buy", "sell")
 DIVIDEND_KINDS = ("dividendo", "rendimento", "jcp", "cupom", "bonificacao", "outro")
+# Um recebimento tambem pode ser extraordinario (nao se repete: fica fora do
+# yield e nao existe como recorrente).
+DIVIDEND_RECEIPT_KINDS = DIVIDEND_KINDS + ("extraordinario",)
 DIVIDEND_CALC_MODES = ("per_share", "fixed")
 DIVIDEND_FREQUENCIES = ("monthly", "quarterly", "semiannual", "yearly")
 
@@ -129,7 +132,9 @@ class Dividend(BaseModel):
     asset_id = db.Column(UUID(as_uuid=True), db.ForeignKey("assets.id"), nullable=False, index=True)
     schedule_id = db.Column(UUID(as_uuid=True), db.ForeignKey("dividend_schedules.id"), nullable=True, index=True)
     transaction_id = db.Column(UUID(as_uuid=True), db.ForeignKey("transactions.id"), nullable=True, index=True)
-    kind = db.Column(db.Enum(*DIVIDEND_KINDS, name="dividend_kind_history"), nullable=False, default="dividendo")
+    kind = db.Column(
+        db.Enum(*DIVIDEND_RECEIPT_KINDS, name="dividend_kind_history"), nullable=False, default="dividendo"
+    )
     date = db.Column(db.Date, nullable=False, index=True)
     quantity_snapshot = db.Column(db.Numeric(18, 8), nullable=True)
     amount = db.Column(db.Numeric(14, 2), nullable=False)
