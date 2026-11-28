@@ -6,7 +6,8 @@ import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/cur
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ModalShell from '../../../components/modals/ModalShell';
 import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
-import { AssetSearch, Select } from './Dropdowns';
+import Select from '../../../components/Select';
+import AssetSearch from './AssetSearch';
 import { DividendForm, ValueField } from './FormParts';
 import { useFormError } from '../../../hooks/useFormError';
 import { FREQUENCY_LABELS, KIND_LABELS, assetLabel } from '../utils/dividends';
@@ -166,13 +167,13 @@ export default function DividendScheduleModal({ open, onClose, onSaved, schedule
             options={kinds.map((k) => ({ value: k, label: KIND_LABELS[k] || k }))}
           />
           <Select label="Repete" value={frequency} onChange={setFrequency} options={FREQUENCY_OPTIONS} />
-          <label className="dv-field">
+          <label className="ui-field">
             <span>Dia do pagamento</span>
             <input
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
-              className="dv-control num"
+              className="ui-control num"
               value={dayOfMonth}
               onChange={(e) => setDayOfMonth(e.target.value.replace(/\D/g, '').slice(0, 2))}
             />

@@ -28,14 +28,6 @@ export function DeleteButton({ onClick }) {
   );
 }
 
-export function ChevronDown() {
-  return (
-    <svg {...stroke}>
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
 export function ExpandIcon() {
   return (
     <svg {...stroke} strokeWidth={1.8} width="11" height="11">

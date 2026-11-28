@@ -3,7 +3,7 @@ import { fmt } from '../../../utils/format';
 import { assetLabel, formatPercent } from '../utils/dividends';
 import Skeleton from '../../../components/Skeleton';
 import { IconCoin } from '../../../components/icons';
-import EmptyState from './EmptyState';
+import EmptyState from '../../../components/EmptyState';
 
 function InfoTip({ children }) {
   const [open, setOpen] = useState(false);

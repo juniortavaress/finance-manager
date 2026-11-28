@@ -503,3 +503,58 @@
 .acct-type-card.clickable:hover {
   border-color: var(--teal);
 }
+
+/* estado vazio, centralizado no card */
+/* card inteiro vazio: altura propria para o conteudo ficar no meio */
+.empty-card {
+  height: 340px;
+}
+.empty-block {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 24px;
+  text-align: center;
+}
+.empty-block-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.empty-block-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.empty-block strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.empty-block-action {
+  min-height: 42px;
+  display: flex;
+  align-items: flex-end;
+}
+.empty-block button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.empty-block button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}

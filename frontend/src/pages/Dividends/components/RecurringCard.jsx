@@ -2,7 +2,7 @@ import { fmt, monthLabel } from '../../../utils/format';
 import { FREQUENCY_LABELS, assetLabel, blurAfterPointer } from '../utils/dividends';
 import Skeleton from '../../../components/Skeleton';
 import { IconRepeat } from '../../../components/icons';
-import EmptyState from './EmptyState';
+import EmptyState from '../../../components/EmptyState';
 
 /** Proventos recorrentes em ordem alfabetica, com a data do proximo pagamento. */
 export default function RecurringCard({ schedules, loading, banksById, amountOf, onSelect, onCreate }) {

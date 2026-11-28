@@ -33,16 +33,16 @@ export function DividendForm({ title, subtitle, onClose, onDelete, onSubmit, sub
 /** Campo de valor, com um seletor opcional alinhado ao rotulo. */
 export function ValueField({ label, symbol, value, onChange, toggle, hint }) {
   return (
-    <div className={`dv-field dv-value${toggle ? ' with-toggle' : ''}`}>
+    <div className={`ui-field dv-value${toggle ? ' with-toggle' : ''}`}>
       <div className="dv-value-label">
         <span>{label}</span>
         {toggle}
       </div>
-      <div className="dv-control">
-        <span className="num dv-hint">{symbol}</span>
+      <div className="ui-control">
+        <span className="num ui-hint">{symbol}</span>
         <CurrencyInput className="num" aria-label={label} placeholder="0,00" value={value} onChange={onChange} />
       </div>
-      {hint && <span className="dv-hint">{hint}</span>}
+      {hint && <span className="ui-hint">{hint}</span>}
     </div>
   );
 }

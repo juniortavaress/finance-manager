@@ -43,7 +43,7 @@ function NewDividendMenu({ onSingle, onRecurring }) {
 
   return (
     <div className="dv-new" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      {open && <button type="button" className="dv-backdrop" tabIndex={-1} aria-label="Fechar menu" onClick={() => setOpen(false)} />}
+      {open && <button type="button" className="ui-backdrop" tabIndex={-1} aria-label="Fechar menu" onClick={() => setOpen(false)} />}
       <button type="button" className="period" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         + novo provento
       </button>

@@ -5,7 +5,8 @@ import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/cur
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ModalShell from '../../../components/modals/ModalShell';
 import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
-import { AssetSearch, Select } from './Dropdowns';
+import Select from '../../../components/Select';
+import AssetSearch from './AssetSearch';
 import { DividendForm, ValueField } from './FormParts';
 import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';
@@ -113,16 +114,16 @@ export default function DividendModal({ open, onClose, onSaved, onDeleted, divid
             onChange={setKind}
             options={kinds.map((value) => ({ value, label: KIND_LABELS[value] || value }))}
           />
-          <label className="dv-field">
+          <label className="ui-field">
             <span>Recebido em</span>
-            <input type="date" className="dv-control" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="ui-control" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
 
         <ValueField label="Valor recebido" symbol={currencySymbol(currency)} value={amount} onChange={setAmount} />
 
         {isFromSchedule && (
-          <p className="dv-hint">
+          <p className="ui-hint">
             Este recebimento veio de um provento recorrente. Editar aqui corrige só esta ocorrência.
           </p>
         )}
