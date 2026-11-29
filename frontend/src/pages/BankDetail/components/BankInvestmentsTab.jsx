@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useBanks } from '../../../hooks/resources/useBanks';
 import { useAccounts } from '../../../hooks/resources/useAccounts';
+import { monthRange } from '../../../utils/date';
 import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
@@ -21,29 +23,26 @@ const MOVEMENT_OPTIONS = [
 ];
 
 /**
- * Todas as movimentacoes da conta de investimento: aportes, transferencias,
+ * Movimentacoes do mes na conta de investimento: aportes, transferencias,
  * compras, vendas e proventos. So' aportes e transferencias sao editados por
  * aqui; os demais sao de consulta (mudam nas telas proprias, que mantem a
  * posicao e o historico de proventos coerentes).
  */
-export default function BankInvestmentsTab({ account, refreshKey, onEdit }) {
+export default function BankInvestmentsTab({ account, month, search, onSearch, refreshKey, onEdit }) {
   const { banks } = useBanks();
   const { accounts } = useAccounts();
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search.trim(), 400);
+  // A busca vale para todo o historico, nao so' para o mes selecionado.
+  const searching = !!debouncedSearch;
+  const { from: dateFrom, to: dateTo } = searching ? {} : monthRange(month);
   const [movement, setMovement] = useState('');
   const [page, setPage] = useState(1);
   const [accumulated, setAccumulated] = useState([]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 400);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
     setPage(1);
     setAccumulated([]);
-  }, [account.id, debouncedSearch, movement, refreshKey]);
+  }, [account.id, debouncedSearch, movement, dateFrom, dateTo, refreshKey]);
 
   const { data, loading } = useFetch(
     (signal) =>
@@ -53,12 +52,14 @@ export default function BankInvestmentsTab({ account, refreshKey, onEdit }) {
           status: 'confirmed',
           search: debouncedSearch || undefined,
           movement: movement || undefined,
+          date_from: dateFrom,
+          date_to: dateTo,
           page,
           page_size: PAGE_SIZE,
         },
         signal
       ),
-    [account.id, debouncedSearch, movement, page, refreshKey]
+    [account.id, debouncedSearch, movement, dateFrom, dateTo, page, refreshKey]
   );
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export default function BankInvestmentsTab({ account, refreshKey, onEdit }) {
 
   return (
     <>
-      <FilterBar search={search} onSearch={setSearch} placeholder="Buscar movimentação..." active={!!movement}>
+      <FilterBar search={search} onSearch={onSearch} placeholder="Buscar movimentação..." active={!!movement}>
         <Select compact label="Tipo de movimentação" value={movement} onChange={setMovement} options={MOVEMENT_OPTIONS} />
       </FilterBar>
 
@@ -98,7 +99,7 @@ export default function BankInvestmentsTab({ account, refreshKey, onEdit }) {
             {filtering ? (
               <EmptyState icon={IconSearch} title="Nenhuma movimentação encontrada" />
             ) : (
-              <EmptyState icon={IconSwap} title="Nenhuma movimentação ainda" />
+              <EmptyState icon={IconSwap} title="Nenhuma movimentação neste mês" />
             )}
           </div>
         ) : (
@@ -109,7 +110,13 @@ export default function BankInvestmentsTab({ account, refreshKey, onEdit }) {
               <h3>Movimentações · {data?.total || 0}</h3>
             )}
             {accumulated.map((tx) => (
-              <TransactionRow key={tx.id} transaction={tx} currency={account.currency} {...rowProps(tx)} />
+              <TransactionRow
+                key={tx.id}
+                transaction={tx}
+                currency={account.currency}
+                showYear={searching}
+                {...rowProps(tx)}
+              />
             ))}
             <LoadMoreButton
               shown={accumulated.length}

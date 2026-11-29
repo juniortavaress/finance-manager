@@ -11,3 +11,9 @@ export function toLocalIso(date) {
 export function localIsoDate() {
   return toLocalIso(new Date());
 }
+
+// Primeiro e ultimo dia de um mes 'AAAA-MM'.
+export function monthRange(ym) {
+  const [year, month] = ym.split('-').map(Number);
+  return { from: `${ym}-01`, to: toLocalIso(new Date(year, month, 0)) };
+}

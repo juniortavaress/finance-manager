@@ -3,7 +3,7 @@ import { recurringApi, transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { fmt } from '../../../utils/format';
-import { localIsoDate } from '../../../utils/date';
+import { localIsoDate, monthRange } from '../../../utils/date';
 import { upcomingOccurrences } from '../utils/upcoming';
 import FilterBar from './FilterBar';
 import { IconSearch, IconSwap } from '../../../components/icons';
@@ -24,11 +24,6 @@ const TYPE_OPTIONS = [
 
 function signedAmount(tx) {
   return tx.type === 'income' ? tx.amount : -tx.amount;
-}
-
-function monthRange(ym) {
-  const last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
-  return { from: `${ym}-01`, to: `${ym}-${String(last).padStart(2, '0')}` };
 }
 
 export default function BankTransactionsTab({

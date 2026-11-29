@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi } from '../../api/resources';
 import { useFetch } from '../../hooks/useFetch';
@@ -51,9 +51,10 @@ export default function BankDetail() {
   const requestedTab = searchParams.get('tab');
   const tab = tabs.includes(requestedTab) ? requestedTab : tabs[0];
 
-  const [invoiceIndex, setInvoiceIndex] = useState(null);
-  const [month, setMonth] = useState(() => localIsoDate().slice(0, 7));
-  // A busca fica aqui para o seletor de mes/fatura dar lugar ao aviso de que
+  // Um mes so' para a pagina toda. Sem escolha do usuario, conta e
+  // investimentos abrem no mes atual e o cartao na fatura que pede atencao.
+  const [month, setMonth] = useState(null);
+  // A busca fica aqui para o seletor de mes dar lugar ao aviso de que
   // ela vale para tudo. Trocar de banco ou de aba comeca uma busca vazia.
   const searchScope = `${bankId}:${tab}`;
   const [searchState, setSearchState] = useState({ scope: '', text: '' });
@@ -79,12 +80,11 @@ export default function BankDetail() {
     { cacheKey: 'accounts.assets' }
   );
 
-  useEffect(() => {
-    setInvoiceIndex(null);
-  }, [bankId]);
-
-  const selectedIndex = invoiceIndex ?? initialInvoiceIndex(invoices);
-  const invoice = invoices[selectedIndex] || null;
+  const invoice =
+    (month ? invoices.find((inv) => inv.reference_month.startsWith(month)) : invoices[initialInvoiceIndex(invoices)]) ||
+    null;
+  const currentMonth = localIsoDate().slice(0, 7);
+  const shownMonth = month ?? ((tab === 'cartao' && invoice?.reference_month.slice(0, 7)) || currentMonth);
 
   const bankAssets = useMemo(
     () => (assetsData?.assets || []).filter((a) => a.investment_account_id === investment?.investment_account?.id),
@@ -126,7 +126,8 @@ export default function BankDetail() {
 
   const patrimony = (checking?.balance || 0) + (investment?.balance || 0) + investedTotal;
   const currency = (checking || creditCard || investment).currency;
-  const dueLabel = invoice ? `vence ${fmtDay(invoice.due_date)}` : 'sem faturas';
+  const noInvoiceLabel = invoices.length > 0 ? 'sem fatura neste mês' : 'sem faturas';
+  const dueLabel = invoice ? `vence ${fmtDay(invoice.due_date)}` : noInvoiceLabel;
 
   return (
     <div className="screen active">
@@ -139,6 +140,23 @@ export default function BankDetail() {
               Patrimônio neste banco <b className="num">{fmt(patrimony, currency)}</b>
             </div>
           </div>
+        </div>
+        <div className="period period-nav bank-period">
+          {searching ? (
+            <span>{tab === 'cartao' ? 'Todas as faturas' : 'Todos os meses'}</span>
+          ) : (
+            <>
+              <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(shownMonth, -1))}>
+                ◀
+              </button>
+              <span>
+                {monthLabelFull(Number(shownMonth.slice(5, 7)))} {shownMonth.slice(0, 4)}
+              </span>
+              <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(shownMonth, 1))}>
+                ▶
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -188,47 +206,6 @@ export default function BankDetail() {
             {TAB_LABELS[key]}
           </button>
         ))}
-        {searching && (tab === 'extrato' || tab === 'cartao') && (
-          <div className="bank-tab-extra period-nav period-all">
-            <span>{tab === 'extrato' ? 'Todos os meses' : 'Todas as faturas'}</span>
-          </div>
-        )}
-        {!searching && tab === 'extrato' && (
-          <div className="bank-tab-extra period-nav">
-            <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(month, -1))}>
-              ◀
-            </button>
-            <span>
-              {monthLabelFull(Number(month.slice(5, 7)))} {month.slice(0, 4)}
-            </span>
-            <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(month, 1))}>
-              ▶
-            </button>
-          </div>
-        )}
-        {!searching && tab === 'cartao' && invoices.length > 0 && (
-          <div className="bank-tab-extra period-nav">
-            <button
-              type="button"
-              className="period-nav-btn"
-              disabled={selectedIndex >= invoices.length - 1}
-              onClick={() => setInvoiceIndex(selectedIndex + 1)}
-            >
-              ◀
-            </button>
-            <span>
-              {monthLabelFull(Number(invoice.reference_month.slice(5, 7)))} {invoice.reference_month.slice(0, 4)}
-            </span>
-            <button
-              type="button"
-              className="period-nav-btn"
-              disabled={selectedIndex <= 0}
-              onClick={() => setInvoiceIndex(selectedIndex - 1)}
-            >
-              ▶
-            </button>
-          </div>
-        )}
         {tab === 'inv' && (
           <div className="bank-tab-extra">
             <button type="button" className="bank-tab-action" onClick={() => setTransferOpen(true)}>
@@ -248,8 +225,8 @@ export default function BankDetail() {
         <BankTransactionsTab
           account={checking}
           categories={categories}
-          month={month}
-          isCurrentMonth={month === localIsoDate().slice(0, 7)}
+          month={shownMonth}
+          isCurrentMonth={shownMonth === currentMonth}
           search={search}
           onSearch={setSearch}
           refreshKey={refreshKey}
@@ -270,7 +247,16 @@ export default function BankDetail() {
           onEdit={setEditingTx}
         />
       )}
-      {tab === 'inv' && <BankInvestmentsTab account={investment} refreshKey={refreshKey} onEdit={setEditingTx} />}
+      {tab === 'inv' && (
+        <BankInvestmentsTab
+          account={investment}
+          month={shownMonth}
+          search={search}
+          onSearch={setSearch}
+          refreshKey={refreshKey}
+          onEdit={setEditingTx}
+        />
+      )}
 
       <TransactionModal
         open={!!editingTx}
