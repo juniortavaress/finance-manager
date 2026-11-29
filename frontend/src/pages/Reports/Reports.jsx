@@ -10,7 +10,10 @@ export default function Reports() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Relatórios</h1>
+        <div>
+          <h1>Relatórios</h1>
+          <p className="page-sub">Entenda para onde vai seu dinheiro.</p>
+        </div>
         <div className="period">período: últimos 6 meses</div>
       </div>
       <div className="card">

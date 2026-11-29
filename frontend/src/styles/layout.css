@@ -291,6 +291,11 @@ main {
   font-weight: 600;
   font-size: 28px;
 }
+.page-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
 .topbar .period {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;

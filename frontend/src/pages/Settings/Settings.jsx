@@ -209,7 +209,10 @@ export default function Settings() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Configurações</h1>
+        <div>
+          <h1>Configurações</h1>
+          <p className="page-sub">Deixe o Atmos do seu jeito.</p>
+        </div>
       </div>
 
       <div className="set-layout">

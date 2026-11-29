@@ -96,12 +96,10 @@ export default function Friends() {
   return (
     <div className="screen">
       <div className="topbar">
-        <h1>
-          Amigos{' '}
-          <span style={{ fontSize: 12, color: 'var(--ink-faint)', fontFamily: "'IBM Plex Sans'", fontWeight: 400 }}>
-            — visão geral
-          </span>
-        </h1>
+        <div>
+          <h1>Amigos</h1>
+          <p className="page-sub">Contas em dia, amizade também.</p>
+        </div>
         <div className="period" onClick={() => setScopePickerOpen(true)}>
           + nova despesa dividida
         </div>

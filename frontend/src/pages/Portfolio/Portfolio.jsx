@@ -263,7 +263,10 @@ export default function Portfolio() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Carteira</h1>
+        <div>
+          <h1>Carteira</h1>
+          <p className="page-sub">Seus ativos sempre à vista.</p>
+        </div>
         {hasArchived && (
           <div className="seg" style={{ maxWidth: 280 }}>
             <div className={`seg-opt${!showArchived ? ' active' : ''}`} onClick={() => setShowArchived(false)}>

@@ -52,7 +52,10 @@ export default function Installments() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Parcelas</h1>
+        <div>
+          <h1>Parcelas</h1>
+          <p className="page-sub">Planeje os próximos meses.</p>
+        </div>
         <div
           className="period"
           style={{ background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }}

@@ -258,7 +258,10 @@ export default function Dividends() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Dividendos &amp; Proventos</h1>
+        <div>
+          <h1>Dividendos &amp; Proventos</h1>
+          <p className="page-sub">Sua renda passiva, mês a mês.</p>
+        </div>
         <NewDividendMenu onSingle={() => openDividend(null)} onRecurring={() => openSchedule(null)} />
       </div>
 

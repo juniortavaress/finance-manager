@@ -5,6 +5,7 @@ import { useBanks } from '../../hooks/resources/useBanks';
 import { useAccounts } from '../../hooks/resources/useAccounts';
 import { investmentAccounts as filterInvestment } from '../../utils/accounts';
 import { fmt, fmtDateShort } from '../../utils/format';
+import { onDataChanged } from '../../utils/dataChanged';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../utils/fixedIncome';
 import { IconSearch, IconPencil, IconTrash } from '../../components/icons';
 import AssetTradeFlow from '../../components/AssetTradeFlow';
@@ -155,6 +156,9 @@ export default function AssetTrades() {
     else setSellPage(1);
   }
 
+  // Compras e vendas feitas pelo botao "+" tambem atualizam a lista.
+  useEffect(() => onDataChanged(reload));
+
   function accountFor(assetSnapshot) {
     return investmentAccounts.find((a) => a.investment_account?.id === assetSnapshot.investment_account_id) || null;
   }
@@ -189,7 +193,10 @@ export default function AssetTrades() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Compras e vendas</h1>
+        <div>
+          <h1>Compras e vendas</h1>
+          <p className="page-sub">Histórico das operações com os seus ativos.</p>
+        </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div className="period" onClick={() => setFlowKind('sell')}>
             + nova venda

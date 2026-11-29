@@ -275,12 +275,10 @@ export default function Investments() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>
-          Investimentos{' '}
-          <span style={{ fontSize: 12, color: 'var(--ink-faint)', fontFamily: "'IBM Plex Sans'", fontWeight: 400 }}>
-            — visão geral
-          </span>
-        </h1>
+        <div>
+          <h1>Investimentos</h1>
+          <p className="page-sub">Acompanhe a evolução do seu patrimônio.</p>
+        </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div className="filter-select">
             <select value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>

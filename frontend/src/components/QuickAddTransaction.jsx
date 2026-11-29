@@ -36,13 +36,16 @@ export default function QuickAddTransaction() {
 
   const bankId = pathname.match(/^\/contas\/([^/]+)/)?.[1];
 
-  // Na aba de investimentos de um banco o menu tambem compra e vende. Sem conta
-  // nem cartao, e' a unica aba e abre mesmo sem aparecer na URL.
+  // Nas telas de investimentos o menu tambem compra e vende: as do menu
+  // "Investimentos" e a aba de investimentos de um banco. Sem conta nem cartao,
+  // ela e' a unica aba do banco e abre mesmo sem aparecer na URL.
   const investment = investmentAccounts.find((a) => a.bank_id === bankId);
-  const onInvestments =
+  const onBankInvestments =
     !!investment &&
     (new URLSearchParams(search).get('tab') === 'inv' ||
       ![...checkingAccounts, ...creditCardAccounts].some((a) => a.bank_id === bankId));
+  const onInvestmentPages = pathname.startsWith('/investimentos') || pathname === '/cotacoes';
+  const onInvestments = onBankInvestments || (onInvestmentPages && investmentAccounts.length > 0);
 
   const defaultAccountRef = useMemo(() => {
     if (!bankId) return '';
@@ -53,7 +56,7 @@ export default function QuickAddTransaction() {
     return card ? `credit:${card.id}` : '';
   }, [bankId, search, checkingAccounts, creditCardAccounts]);
 
-  // Atalhos: N abre uma transacao e T uma transferencia; na aba de
+  // Atalhos: N abre uma transacao e T uma transferencia; nas telas de
   // investimentos, C compra e V vende.
   useEffect(() => {
     function handleKeyDown(e) {
@@ -156,7 +159,7 @@ export default function QuickAddTransaction() {
       {onInvestments && (
         <AssetTradeFlow
           kind={tradeKind}
-          initialInvestmentAccountId={investment.investment_account.id}
+          initialInvestmentAccountId={onBankInvestments ? investment.investment_account.id : ''}
           onClose={() => setTradeKind(null)}
           onSaved={notifyDataChanged}
         />

@@ -17,7 +17,10 @@ export default function Quotes() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Cotações</h1>
+        <div>
+          <h1>Cotações</h1>
+          <p className="page-sub">Acompanhe as principais moedas.</p>
+        </div>
         {updatedAt && <div className="period">atualizado {updatedAt}</div>}
       </div>
 

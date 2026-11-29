@@ -42,7 +42,10 @@ export default function Groups() {
   return (
     <div className="screen">
       <div className="topbar">
-        <h1>Grupos</h1>
+        <div>
+          <h1>Grupos</h1>
+          <p className="page-sub">Mais momentos, menos cobranças.</p>
+        </div>
         <div className="period" onClick={openCreate}>
           + novo grupo
         </div>

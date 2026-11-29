@@ -120,7 +120,10 @@ export default function Accounts() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Contas &amp; Bancos</h1>
+        <div>
+          <h1>Contas &amp; Bancos</h1>
+          <p className="page-sub">Seu dinheiro em um só lugar.</p>
+        </div>
         <div className="period" onClick={openNewBank}>
           + novo banco
         </div>

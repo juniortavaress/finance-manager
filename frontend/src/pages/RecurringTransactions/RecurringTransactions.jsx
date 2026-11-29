@@ -144,7 +144,10 @@ export default function RecurringTransactions() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Recorrentes</h1>
+        <div>
+          <h1>Recorrentes</h1>
+          <p className="page-sub">Não perca nenhum vencimento.</p>
+        </div>
         <div
           className="period"
           style={{ background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }}

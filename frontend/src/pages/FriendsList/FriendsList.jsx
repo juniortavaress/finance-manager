@@ -88,7 +88,10 @@ export default function FriendsList() {
   return (
     <div className="screen">
       <div className="topbar">
-        <h1>Amigos</h1>
+        <div>
+          <h1>Amigos</h1>
+          <p className="page-sub">Quem divide a conta com você.</p>
+        </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <div className="period" onClick={() => setAddModalOpen(true)}>
             + adicionar amigo

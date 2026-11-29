@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { dashboardApi } from '../../api/resources';
 import { useFetch } from '../../hooks/useFetch';
+import { useAuth } from '../../context/AuthContext';
 import { useAccounts } from '../../hooks/resources/useAccounts';
 import { useCategories } from '../../hooks/resources/useCategories';
 import {
@@ -28,7 +29,16 @@ function todayPeriod() {
   return { year: now.getFullYear(), month: now.getMonth() + 1 };
 }
 
+// "Bom dia, Ana": o periodo pela hora do aparelho e so' o primeiro nome.
+function greeting(name) {
+  const hour = new Date().getHours();
+  const period = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+  const firstName = name?.trim().split(/\s+/)[0];
+  return firstName ? `${period}, ${firstName}` : period;
+}
+
 export default function Dashboard() {
+  const { user } = useAuth();
   const { accounts } = useAccounts();
   const { categories: allCategories } = useCategories();
   const categoryById = useCallback((id) => allCategories.find((c) => c.id === id), [allCategories]);
@@ -109,7 +119,10 @@ export default function Dashboard() {
   return (
     <div className="screen active">
       <div className="topbar">
-        <h1>Dashboard</h1>
+        <div>
+          <h1>{greeting(user?.name)}</h1>
+          <p className="page-sub">Aqui está o resumo das suas finanças.</p>
+        </div>
         <div className="period period-nav">
           <button type="button" className="period-nav-btn" onClick={() => shiftMonth(-1)}>
             ◀
