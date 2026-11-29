@@ -11,13 +11,14 @@ import {
   investmentAccounts as filterInvestment,
 } from '../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
-import { fmt, monthLabelFull } from '../../utils/format';
+import { fmt } from '../../utils/format';
 import { localIsoDate } from '../../utils/date';
 import { notifyDataChanged, onDataChanged } from '../../utils/dataChanged';
 import BankLogo from '../../components/BankLogo';
 import BankCardTab from './components/BankCardTab';
 import BankInvestmentsTab from './components/BankInvestmentsTab';
 import BankTransactionsTab from './components/BankTransactionsTab';
+import MonthSelector from './components/MonthSelector';
 import PayInvoiceModal from '../../components/modals/PayInvoiceModal';
 import TransactionModal from '../../components/modals/TransactionModal';
 import Skeleton from '../../components/Skeleton';
@@ -142,30 +143,12 @@ export default function BankDetail() {
           </div>
         </div>
         {/* A busca vale para tudo, entao o mes fica apagado enquanto ela dura. */}
-        <div
-          className={`period period-nav bank-period${searching ? ' disabled' : ''}`}
+        <MonthSelector
+          month={shownMonth}
+          onChange={setMonth}
+          disabled={searching}
           title={searching ? 'A busca vale para todo o histórico' : undefined}
-        >
-          <button
-            type="button"
-            className="period-nav-btn"
-            disabled={searching}
-            onClick={() => setMonth(shiftMonth(shownMonth, -1))}
-          >
-            ◀
-          </button>
-          <span>
-            {monthLabelFull(Number(shownMonth.slice(5, 7)))} {shownMonth.slice(0, 4)}
-          </span>
-          <button
-            type="button"
-            className="period-nav-btn"
-            disabled={searching}
-            onClick={() => setMonth(shiftMonth(shownMonth, 1))}
-          >
-            ▶
-          </button>
-        </div>
+        />
       </div>
 
       <div className={`bank-stats n${tabs.length}`}>
@@ -292,11 +275,6 @@ export default function BankDetail() {
       />
     </div>
   );
-}
-
-function shiftMonth(ym, delta) {
-  const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + delta, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function fmtDay(isoDate) {

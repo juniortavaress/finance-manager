@@ -40,7 +40,7 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
         <>
           <button
             type="button"
-            className="bank-filter-backdrop"
+            className="bank-pop-backdrop"
             tabIndex={-1}
             aria-label="Fechar filtros"
             onClick={() => setOpen(false)}
