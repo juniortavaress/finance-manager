@@ -1,8 +1,9 @@
 import { IconCheck, IconPencil } from '../../../components/icons';
-import { fmt, fmtDateShort } from '../../../utils/format';
+import { fmt, fmtDateFull, fmtDateShort } from '../../../utils/format';
 
-// Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique).
-export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, onEdit, onPay }) {
+// Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique). `showYear` e'
+// para listas que misturam anos, como o resultado de uma busca.
+export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, showYear, onEdit, onPay }) {
   const isIncome = transaction.type === 'income';
   const isTransfer = transaction.is_transfer;
   const category = transaction.category;
@@ -35,7 +36,7 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
             {transaction.overdue && <span className="tx-badge">atrasado</span>}
           </div>
           <div className="tx-meta">
-            {detail || category?.name} · {fmtDateShort(transaction.date)}
+            {detail || category?.name} · {(showYear ? fmtDateFull : fmtDateShort)(transaction.date)}
             {transaction.status === 'scheduled' ? ' · agendada' : ''}
             {transaction.note ? ` · ${transaction.note}` : ''}
           </div>

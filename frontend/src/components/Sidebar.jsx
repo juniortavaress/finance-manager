@@ -42,7 +42,6 @@ const NAV_GROUPS = [
     label: 'Dinheiro',
     items: [
       { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true, banks: true },
-      { to: '/transacoes', label: 'Transações', icon: IconSwap },
       { to: '/recorrentes', label: 'Recorrentes', icon: IconRepeat },
       { to: '/parcelas', label: 'Parcelas', icon: IconInstallments },
     ],

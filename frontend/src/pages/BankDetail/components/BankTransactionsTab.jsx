@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { recurringApi, transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { fmt } from '../../../utils/format';
 import { localIsoDate } from '../../../utils/date';
 import { upcomingOccurrences } from '../utils/upcoming';
@@ -30,21 +31,27 @@ function monthRange(ym) {
   return { from: `${ym}-01`, to: `${ym}-${String(last).padStart(2, '0')}` };
 }
 
-export default function BankTransactionsTab({ account, categories, month, isCurrentMonth, refreshKey, onEdit, onPaid }) {
+export default function BankTransactionsTab({
+  account,
+  categories,
+  month,
+  isCurrentMonth,
+  search,
+  onSearch,
+  refreshKey,
+  onEdit,
+  onPaid,
+}) {
   const { showSuccess } = useToast();
   const [paying, setPaying] = useState(null);
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search.trim(), 400);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const { from: dateFrom, to: dateTo } = monthRange(month);
+  // A busca vale para todo o historico, nao so' para o mes selecionado.
+  const searching = !!debouncedSearch;
+  const { from: dateFrom, to: dateTo } = searching ? {} : monthRange(month);
   const [page, setPage] = useState(1);
   const [accumulated, setAccumulated] = useState([]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 400);
-    return () => clearTimeout(timer);
-  }, [search]);
 
   useEffect(() => {
     setPage(1);
@@ -100,11 +107,13 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
   // Recorrentes que ainda vao vencer no mes: nao existem como lancamento, entao
   // entram junto das agendadas, tambem fora dos totais e do saldo.
   const { data: recurringData, loading: recurringLoading } = useFetch(() => recurringApi.list(), [refreshKey]);
-  const term = debouncedSearch.trim().toLowerCase();
+  const term = debouncedSearch.toLowerCase();
+  const today = localIsoDate();
   const upcoming = upcomingOccurrences(recurringData?.recurring_transactions || [], {
     accountId: account.id,
-    month,
-    today: localIsoDate(),
+    // As previsoes sao calculadas por mes; na busca entram as do mes atual.
+    month: searching ? today.slice(0, 7) : month,
+    today,
   }).filter(
     (t) =>
       (!term || t.description.toLowerCase().includes(term)) &&
@@ -114,7 +123,7 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
   const pending = [...scheduled, ...upcoming].sort((a, b) => b.date.localeCompare(a.date));
 
   // O saldo corrido so e conhecido a partir de hoje; meses passados nao tem como calcular.
-  const hasFilters = !!(debouncedSearch || categoryFilter || typeFilter || !isCurrentMonth);
+  const hasFilters = !!(searching || categoryFilter || typeFilter || !isCurrentMonth);
 
   const rows = useMemo(() => {
     let running = account.balance;
@@ -145,7 +154,7 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
     <>
       <FilterBar
         search={search}
-        onSearch={setSearch}
+        onSearch={onSearch}
         placeholder="Buscar por descrição..."
         active={!!(categoryFilter || typeFilter)}
       >
@@ -175,6 +184,7 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
             currency={account.currency}
             // O atrasado pede acao, entao fica em destaque.
             faded={!tx.overdue}
+            showYear={searching}
             // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
             onEdit={tx.note ? undefined : () => onEdit(tx)}
             onPay={tx.payable ? () => setPaying(tx) : undefined}
@@ -186,6 +196,7 @@ export default function BankTransactionsTab({ account, categories, month, isCurr
             transaction={tx}
             currency={account.currency}
             balanceAfter={balanceAfter}
+            showYear={searching}
             onEdit={() => onEdit(tx)}
           />
         ))}

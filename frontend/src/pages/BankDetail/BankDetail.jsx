@@ -53,6 +53,13 @@ export default function BankDetail() {
 
   const [invoiceIndex, setInvoiceIndex] = useState(null);
   const [month, setMonth] = useState(() => localIsoDate().slice(0, 7));
+  // A busca fica aqui para o seletor de mes/fatura dar lugar ao aviso de que
+  // ela vale para tudo. Trocar de banco ou de aba comeca uma busca vazia.
+  const searchScope = `${bankId}:${tab}`;
+  const [searchState, setSearchState] = useState({ scope: '', text: '' });
+  const search = searchState.scope === searchScope ? searchState.text : '';
+  const setSearch = (text) => setSearchState({ scope: searchScope, text });
+  const searching = !!search.trim();
   const [refreshKey, setRefreshKey] = useState(0);
   const [editingTx, setEditingTx] = useState(null);
   const [payingInvoice, setPayingInvoice] = useState(false);
@@ -105,6 +112,7 @@ export default function BankDetail() {
   }
 
   function selectTab(next) {
+    if (next !== tab) setSearchState({ scope: '', text: '' });
     setSearchParams({ tab: next }, { replace: true });
   }
 
@@ -180,7 +188,12 @@ export default function BankDetail() {
             {TAB_LABELS[key]}
           </button>
         ))}
-        {tab === 'extrato' && (
+        {searching && (tab === 'extrato' || tab === 'cartao') && (
+          <div className="bank-tab-extra period-nav period-all">
+            <span>{tab === 'extrato' ? 'Todos os meses' : 'Todas as faturas'}</span>
+          </div>
+        )}
+        {!searching && tab === 'extrato' && (
           <div className="bank-tab-extra period-nav">
             <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(month, -1))}>
               ◀
@@ -193,7 +206,7 @@ export default function BankDetail() {
             </button>
           </div>
         )}
-        {tab === 'cartao' && invoices.length > 0 && (
+        {!searching && tab === 'cartao' && invoices.length > 0 && (
           <div className="bank-tab-extra period-nav">
             <button
               type="button"
@@ -237,6 +250,8 @@ export default function BankDetail() {
           categories={categories}
           month={month}
           isCurrentMonth={month === localIsoDate().slice(0, 7)}
+          search={search}
+          onSearch={setSearch}
           refreshKey={refreshKey}
           onEdit={setEditingTx}
           onPaid={refreshAll}
@@ -245,9 +260,12 @@ export default function BankDetail() {
       {tab === 'cartao' && (
         <BankCardTab
           cardId={cardId}
+          accountId={creditCard.id}
           invoice={invoice}
           currency={creditCard.currency}
           categories={categories}
+          search={search}
+          onSearch={setSearch}
           refreshKey={refreshKey}
           onEdit={setEditingTx}
         />

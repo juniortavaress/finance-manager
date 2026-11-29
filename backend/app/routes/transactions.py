@@ -84,6 +84,10 @@ def _parse_filters():
         filters.append(Transaction.is_invoice_payment.is_(is_invoice_payment.lower() == "true"))
     if is_transfer is not None:
         filters.append(Transaction.is_transfer.is_(is_transfer.lower() == "true"))
+    is_installment = request.args.get("is_installment")
+    if is_installment is not None:
+        plan = Transaction.installment_plan_id
+        filters.append(plan.isnot(None) if is_installment.lower() == "true" else plan.is_(None))
     # Tipo de movimentacao de uma conta de investimento. Compras e vendas tambem
     # sao is_transfer, por isso o vinculo (par, operacao ou provento) e' que define.
     movement = request.args.get("movement")
@@ -105,14 +109,9 @@ def list_transactions():
         selectinload(Transaction.transfer_pair),
     )
 
-    bank_id = request.args.get("bank_id")
     account_type = request.args.get("account_type")
-    if bank_id or account_type:
-        query = query.join(Account, Account.id == Transaction.account_id)
-        if bank_id:
-            query = query.filter(Account.bank_id == bank_id)
-        if account_type:
-            query = query.filter(Account.type == account_type)
+    if account_type:
+        query = query.join(Account, Account.id == Transaction.account_id).filter(Account.type == account_type)
 
     sums_query = query.filter(Transaction.is_transfer.is_(False))
     sum_income = (

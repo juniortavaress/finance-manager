@@ -131,6 +131,11 @@
   min-width: 120px;
   text-align: center;
 }
+/* Sem as setas, a altura vem do proprio texto (mesma do seletor: 26px). */
+.bank-tab-extra.period-all span {
+  padding: 0 14px;
+  line-height: 26px;
+}
 .bank-tab-action {
   border: none;
   border-radius: 20px;

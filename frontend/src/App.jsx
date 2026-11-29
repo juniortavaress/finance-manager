@@ -10,7 +10,6 @@ const Register = lazy(() => import('./pages/Register/Register'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Accounts = lazy(() => import('./pages/Accounts/Accounts'));
 const BankDetail = lazy(() => import('./pages/BankDetail/BankDetail'));
-const Transactions = lazy(() => import('./pages/Transactions/Transactions'));
 const RecurringTransactions = lazy(() => import('./pages/RecurringTransactions/RecurringTransactions'));
 const Installments = lazy(() => import('./pages/Installments/Installments'));
 const Investments = lazy(() => import('./pages/Investments/Investments'));
@@ -46,7 +45,6 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="contas" element={<Accounts />} />
               <Route path="contas/:bankId" element={<BankDetail />} />
-              <Route path="transacoes" element={<Transactions />} />
               <Route path="recorrentes" element={<RecurringTransactions />} />
               <Route path="parcelas" element={<Installments />} />
               <Route path="lembretes" element={<Navigate to="/recorrentes" replace />} />
