@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
@@ -7,12 +7,10 @@ import { useAccounts } from '../../../hooks/resources/useAccounts';
 import { monthRange } from '../../../utils/date';
 import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
-import LoadMoreButton from '../../../components/LoadMoreButton';
 import Select from '../../../components/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 
-const PAGE_SIZE = 15;
 const ACCOUNT_TYPE_LABELS = { checking: 'conta corrente', credit_card: 'cartão' };
 const MOVEMENT_OPTIONS = [
   { value: '', label: 'Todas as movimentações' },
@@ -35,17 +33,11 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
   const searching = !!debouncedSearch;
   const { from: dateFrom, to: dateTo } = searching ? {} : monthRange(month);
   const [movement, setMovement] = useState('');
-  const [page, setPage] = useState(1);
-  const [accumulated, setAccumulated] = useState([]);
 
-  useEffect(() => {
-    setPage(1);
-    setAccumulated([]);
-  }, [account.id, debouncedSearch, movement, dateFrom, dateTo, refreshKey]);
-
+  // O mes (ou o resultado da busca) aparece inteiro, sem "ver mais".
   const { data, loading } = useFetch(
     (signal) =>
-      transactionsApi.list(
+      transactionsApi.listAll(
         {
           account_id: account.id,
           status: 'confirmed',
@@ -53,18 +45,11 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
           movement: movement || undefined,
           date_from: dateFrom,
           date_to: dateTo,
-          page,
-          page_size: PAGE_SIZE,
         },
         signal
       ),
-    [account.id, debouncedSearch, movement, dateFrom, dateTo, page, refreshKey]
+    [account.id, debouncedSearch, movement, dateFrom, dateTo, refreshKey]
   );
-
-  useEffect(() => {
-    if (!data) return;
-    setAccumulated((prev) => (page === 1 ? data.transactions : [...prev, ...data.transactions]));
-  }, [data, page]);
 
   const filtering = !!(debouncedSearch || movement);
   const empty = !loading && data?.total === 0;
@@ -114,10 +99,10 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
             />
           )}
         </div>
-      ) : loading && accumulated.length === 0 ? null : (
+      ) : loading ? null : (
         <div className="card">
           <h3>Movimentações · {data?.total || 0}</h3>
-          {accumulated.map((tx) => (
+          {(data?.transactions || []).map((tx) => (
             <TransactionRow
               key={tx.id}
               transaction={tx}
@@ -126,12 +111,6 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
               {...rowProps(tx)}
             />
           ))}
-          <LoadMoreButton
-            shown={accumulated.length}
-            total={data?.total || 0}
-            loading={loading}
-            onClick={() => setPage((p) => p + 1)}
-          />
         </div>
       )}
     </>

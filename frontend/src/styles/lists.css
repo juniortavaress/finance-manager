@@ -336,6 +336,10 @@
   border: none;
 }
 
+/* o "ver mais" ja traz a propria linha: sem a da ultima linha, ficaria dupla */
+.tx-row:has(+ .load-more-row) {
+  border-bottom: none;
+}
 .load-more-row {
   display: flex;
   justify-content: flex-end;

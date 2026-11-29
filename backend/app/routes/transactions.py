@@ -125,7 +125,9 @@ def list_transactions():
         .scalar()
     ) or 0
 
-    query = query.order_by(Transaction.date.desc(), Transaction.created_at.desc())
+    # O id desempata lancamentos criados juntos (importacoes), senao um mesmo
+    # item pode se repetir ou sumir entre uma pagina e outra.
+    query = query.order_by(Transaction.date.desc(), Transaction.created_at.desc(), Transaction.id.desc())
 
     page = int(request.args.get("page", 1))
     page_size = min(int(request.args.get("page_size", 50)), 200)

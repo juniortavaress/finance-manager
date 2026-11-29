@@ -41,8 +41,18 @@ export const categoriesApi = {
   usage: (id) => api.get(`/categories/${id}/usage`),
 };
 
+const MAX_PAGE_SIZE = 200;
+
 export const transactionsApi = {
   list: (params, signal) => api.get('/transactions/', params, signal),
+  // A lista inteira de um filtro: o servidor entrega no maximo 200 por vez.
+  listAll: async (params, signal) => {
+    const fetchPage = (page) => api.get('/transactions/', { ...params, page, page_size: MAX_PAGE_SIZE }, signal);
+    const first = await fetchPage(1);
+    const extraPages = Math.max(Math.ceil(first.total / MAX_PAGE_SIZE) - 1, 0);
+    const rest = await Promise.all(Array.from({ length: extraPages }, (_, i) => fetchPage(i + 2)));
+    return { ...first, transactions: [first, ...rest].flatMap((page) => page.transactions) };
+  },
   create: (data) => api.post('/transactions/', data),
   update: (id, data) => api.patch(`/transactions/${id}`, data),
   remove: (id) => api.delete(`/transactions/${id}`),
