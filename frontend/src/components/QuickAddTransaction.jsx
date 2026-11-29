@@ -53,18 +53,27 @@ export default function QuickAddTransaction() {
     return card ? `credit:${card.id}` : '';
   }, [bankId, search, checkingAccounts, creditCardAccounts]);
 
+  // Atalhos: N abre uma transacao; T transfere com o menu aberto; na aba de
+  // investimentos, C compra e V vende.
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === 'Escape') setMenuOpen(false);
-      if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (isTypingTarget(document.activeElement) || document.querySelector('.modal-overlay.active')) return;
+      const key = e.key.toLowerCase();
+      let action;
+      if (key === 'n') action = () => setModal('transaction');
+      else if (key === 't' && menuOpen) action = () => setModal('transfer');
+      else if (key === 'c' && onInvestments) action = () => setTradeKind('buy');
+      else if (key === 'v' && onInvestments) action = () => setTradeKind('sell');
+      if (!action) return;
       e.preventDefault();
       setMenuOpen(false);
-      setModal('transaction');
+      action();
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [menuOpen, onInvestments]);
 
   function openModal(kind) {
     setMenuOpen(false);
