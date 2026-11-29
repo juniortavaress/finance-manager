@@ -29,30 +29,31 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
   const { banks } = useBanks();
   const { accounts } = useAccounts();
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
-  // A busca vale para todo o historico, nao so' para o mes selecionado.
-  const searching = !!debouncedSearch;
-  const { from: dateFrom, to: dateTo } = searching ? {} : monthRange(month);
   const [movement, setMovement] = useState('');
 
-  // O mes (ou o resultado da busca) aparece inteiro, sem "ver mais".
-  const { data, loading } = useFetch(
-    (signal) =>
-      transactionsApi.listAll(
+  // O mes (ou o resultado da busca) aparece inteiro, sem "ver mais", e o
+  // resultado anterior fica na tela ate o novo chegar.
+  const { data: view } = useFetch(
+    async (signal) => {
+      // A busca vale para todo o historico, nao so' para o mes selecionado.
+      const searching = !!debouncedSearch;
+      const { from, to } = searching ? {} : monthRange(month);
+      const result = await transactionsApi.listAll(
         {
           account_id: account.id,
           status: 'confirmed',
           search: debouncedSearch || undefined,
           movement: movement || undefined,
-          date_from: dateFrom,
-          date_to: dateTo,
+          date_from: from,
+          date_to: to,
         },
         signal
-      ),
-    [account.id, debouncedSearch, movement, dateFrom, dateTo, refreshKey]
+      );
+      return { ...result, searching, filtering: !!(searching || movement) };
+    },
+    [account.id, month, debouncedSearch, movement, refreshKey],
+    { cacheKey: 'bank.investments' }
   );
-
-  const filtering = !!(debouncedSearch || movement);
-  const empty = !loading && data?.total === 0;
 
   // "De Banco X · conta corrente" numa entrada, "Para ..." numa saida.
   function counterpart(tx) {
@@ -83,9 +84,9 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
         <Select label="Tipo de movimentação" value={movement} onChange={setMovement} options={MOVEMENT_OPTIONS} />
       </FilterBar>
 
-      {empty ? (
+      {!view ? null : view.total === 0 ? (
         <div className="empty-card">
-          {filtering ? (
+          {view.filtering ? (
             <EmptyState
               icon={IconSearch}
               title="Nenhuma movimentação encontrada"
@@ -99,15 +100,15 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
             />
           )}
         </div>
-      ) : loading ? null : (
+      ) : (
         <div className="card">
-          <h3>Movimentações · {data?.total || 0}</h3>
-          {(data?.transactions || []).map((tx) => (
+          <h3>Movimentações · {view.total}</h3>
+          {view.transactions.map((tx) => (
             <TransactionRow
               key={tx.id}
               transaction={tx}
               currency={account.currency}
-              showYear={searching}
+              showYear={view.searching}
               {...rowProps(tx)}
             />
           ))}

@@ -86,6 +86,7 @@ export default function BankDetail() {
     (month ? invoices.find((inv) => inv.reference_month.startsWith(month)) : invoices[initialInvoiceIndex(invoices)]) ||
     null;
   const currentMonth = localIsoDate().slice(0, 7);
+  const accountMonth = month ?? currentMonth;
   const shownMonth = month ?? ((tab === 'cartao' && invoice?.reference_month.slice(0, 7)) || currentMonth);
 
   const bankAssets = useMemo(
@@ -123,6 +124,18 @@ export default function BankDetail() {
     reloadInvoices();
     reloadAssets();
     notifyDataChanged();
+  }
+
+  // So' a aba aberta recebe a busca e ocupa o lugar dela na linha das abas.
+  function tabProps(key) {
+    const active = tab === key;
+    return {
+      toolsSlot: active ? toolsSlot : null,
+      search: active ? search : '',
+      onSearch: setSearch,
+      refreshKey,
+      onEdit: setEditingTx,
+    };
   }
 
   const patrimony = (checking?.balance || 0) + (investment?.balance || 0) + investedTotal;
@@ -200,45 +213,38 @@ export default function BankDetail() {
         <div className="bank-tools" ref={setToolsSlot} />
       </div>
 
-      {tab === 'extrato' && (
-        <BankTransactionsTab
-          account={checking}
-          categories={categories}
-          month={shownMonth}
-          isCurrentMonth={shownMonth === currentMonth}
-          toolsSlot={toolsSlot}
-          search={search}
-          onSearch={setSearch}
-          refreshKey={refreshKey}
-          onEdit={setEditingTx}
-          onPaid={refreshAll}
-        />
+      {/* As abas carregam juntas e ficam montadas: trocar de aba e' imediato. */}
+      {checking && (
+        <div hidden={tab !== 'extrato'}>
+          <BankTransactionsTab
+            key={checking.id}
+            account={checking}
+            categories={categories}
+            month={accountMonth}
+            isCurrentMonth={accountMonth === currentMonth}
+            {...tabProps('extrato')}
+            onPaid={refreshAll}
+          />
+        </div>
       )}
-      {tab === 'cartao' && (
-        <BankCardTab
-          cardId={cardId}
-          accountId={creditCard.id}
-          invoice={invoice}
-          invoicesLoading={invoicesLoading}
-          currency={creditCard.currency}
-          categories={categories}
-          toolsSlot={toolsSlot}
-          search={search}
-          onSearch={setSearch}
-          refreshKey={refreshKey}
-          onEdit={setEditingTx}
-        />
+      {creditCard && (
+        <div hidden={tab !== 'cartao'}>
+          <BankCardTab
+            key={creditCard.id}
+            cardId={cardId}
+            accountId={creditCard.id}
+            invoice={invoice}
+            invoicesPending={invoicesLoading && invoices.length === 0}
+            currency={creditCard.currency}
+            categories={categories}
+            {...tabProps('cartao')}
+          />
+        </div>
       )}
-      {tab === 'inv' && (
-        <BankInvestmentsTab
-          account={investment}
-          month={shownMonth}
-          toolsSlot={toolsSlot}
-          search={search}
-          onSearch={setSearch}
-          refreshKey={refreshKey}
-          onEdit={setEditingTx}
-        />
+      {investment && (
+        <div hidden={tab !== 'inv'}>
+          <BankInvestmentsTab key={investment.id} account={investment} month={accountMonth} {...tabProps('inv')} />
+        </div>
       )}
 
       <TransactionModal
