@@ -311,6 +311,14 @@
 .fat-row:last-child {
   border-bottom: none;
 }
+/* cinco faturas a vista; as demais aparecem rolando */
+.fat-list {
+  --fat-row-height: 58px;
+  max-height: calc(var(--fat-row-height) * 5);
+}
+.fat-list .fat-row {
+  height: var(--fat-row-height);
+}
 .fat-bank {
   font-size: 13px;
   font-weight: 500;

@@ -113,6 +113,9 @@ export default function Dashboard() {
   );
   const catMax = Math.max(1, ...categories.map((c) => c.total), ...categories.map((c) => c.budget_amount || 0));
 
+  // A que vence antes vem primeiro (o servidor so' ordena dentro de cada cartao).
+  const invoices = [...(invData?.invoices || [])].sort((a, b) => a.due_date.localeCompare(b.due_date));
+
   const rdPeriods = rdData?.periods || [];
   const evoPeriods = evoData?.periods || [];
 
@@ -427,25 +430,28 @@ export default function Dashboard() {
                 </div>
               </div>
             ))}
-          {!invLoading && (invData?.invoices || []).length === 0 && (
+          {!invLoading && invoices.length === 0 && (
             <div className="empty-state">Nenhuma fatura em aberto.</div>
           )}
-          {!invLoading &&
-            (invData?.invoices || []).map((inv) => {
-            const isLate = inv.due_date < localIsoDate();
-            return (
-              <div className="fat-row" key={inv.id}>
-                <div>
-                  <div className="fat-bank">{inv.bank_name} · cartão</div>
-                  <div className="fat-due">vence {fmtDateShort(inv.due_date)}</div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div className="fat-val num">{fmt(inv.outstanding_amount)}</div>
-                  <span className={`badge ${isLate ? 'danger' : 'warn'}`}>{isLate ? 'atrasada' : 'aberta'}</span>
-                </div>
-              </div>
-            );
-          })}
+          {!invLoading && invoices.length > 0 && (
+            <div className="fat-list list-scroll-hidden">
+              {invoices.map((inv) => {
+                const isLate = inv.due_date < localIsoDate();
+                return (
+                  <div className="fat-row" key={inv.id}>
+                    <div>
+                      <div className="fat-bank">{inv.bank_name} · cartão</div>
+                      <div className="fat-due">vence {fmtDateShort(inv.due_date)}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="fat-val num">{fmt(inv.outstanding_amount)}</div>
+                      <span className={`badge ${isLate ? 'danger' : 'warn'}`}>{isLate ? 'atrasada' : 'aberta'}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
