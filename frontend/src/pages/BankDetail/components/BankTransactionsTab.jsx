@@ -9,7 +9,6 @@ import FilterBar from './FilterBar';
 import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
-import Skeleton from '../../../components/Skeleton';
 import Select from '../../../components/Select';
 import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
 import { useToast } from '../../../context/ToastContext';
@@ -31,6 +30,7 @@ export default function BankTransactionsTab({
   categories,
   month,
   isCurrentMonth,
+  toolsSlot,
   search,
   onSearch,
   refreshKey,
@@ -137,6 +137,9 @@ export default function BankTransactionsTab({
   // So' depois de todas as buscas, para o vazio nao piscar enquanto carregam.
   const empty = !loading && !scheduledLoading && !recurringLoading && data?.total === 0 && pending.length === 0;
   const filtering = !!(debouncedSearch || categoryFilter || typeFilter);
+  // Sem linhas ainda nao se desenha o card: se o mes estiver vazio, ele
+  // apareceria so' para sumir em seguida.
+  const waiting = accumulated.length === 0 && (loading || scheduledLoading || recurringLoading);
 
   async function markPaid() {
     await recurringApi.markPaid(paying.recurringId);
@@ -148,60 +151,63 @@ export default function BankTransactionsTab({
   return (
     <>
       <FilterBar
+        slot={toolsSlot}
         search={search}
         onSearch={onSearch}
         placeholder="Buscar por descrição..."
         active={!!(categoryFilter || typeFilter)}
       >
-        <Select compact label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
-        <Select compact label="Tipo" value={typeFilter} onChange={setTypeFilter} options={TYPE_OPTIONS} />
+        <Select label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+        <Select label="Tipo" value={typeFilter} onChange={setTypeFilter} options={TYPE_OPTIONS} />
       </FilterBar>
 
-      <div className="card">
-        {empty ? (
-          <div className="empty-card">
-            <EmptyState icon={filtering ? IconSearch : IconSwap} title="Nenhuma transação encontrada" />
-          </div>
-        ) : loading && accumulated.length === 0 ? (
-          <Skeleton width={260} height={16} style={{ marginBottom: 8 }} />
-        ) : (
+      {empty ? (
+        <div className="empty-card">
+          <EmptyState
+            icon={filtering ? IconSearch : IconSwap}
+            title="Nenhuma transação encontrada"
+            subtitle={filtering ? 'Tente outra busca ou ajuste os filtros.' : 'Os lançamentos deste mês aparecem aqui.'}
+          />
+        </div>
+      ) : waiting ? null : (
+        <div className="card">
           <h3>
             {data?.total || 0} transações ·{' '}
             <span style={{ color: 'var(--teal)' }}>entradas {fmt(data?.sum_income || 0, account.currency)}</span> ·{' '}
             <span style={{ color: 'var(--brick)' }}>saídas {fmt(data?.sum_expense || 0, account.currency)}</span>
             {pending.length > 0 && <span>{pending.length} a vencer</span>}
           </h3>
-        )}
-        {pending.map((tx) => (
-          <TransactionRow
-            key={tx.id}
-            transaction={tx}
-            currency={account.currency}
-            // O atrasado pede acao, entao fica em destaque.
-            faded={!tx.overdue}
-            showYear={searching}
-            // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
-            onEdit={tx.note ? undefined : () => onEdit(tx)}
-            onPay={tx.payable ? () => setPaying(tx) : undefined}
+          {pending.map((tx) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              currency={account.currency}
+              // O atrasado pede acao, entao fica em destaque.
+              faded={!tx.overdue}
+              showYear={searching}
+              // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
+              onEdit={tx.note ? undefined : () => onEdit(tx)}
+              onPay={tx.payable ? () => setPaying(tx) : undefined}
+            />
+          ))}
+          {rows.map(({ tx, balanceAfter }) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              currency={account.currency}
+              balanceAfter={balanceAfter}
+              showYear={searching}
+              onEdit={() => onEdit(tx)}
+            />
+          ))}
+          <LoadMoreButton
+            shown={accumulated.length}
+            total={data?.total || 0}
+            loading={loading}
+            onClick={() => setPage((p) => p + 1)}
           />
-        ))}
-        {rows.map(({ tx, balanceAfter }) => (
-          <TransactionRow
-            key={tx.id}
-            transaction={tx}
-            currency={account.currency}
-            balanceAfter={balanceAfter}
-            showYear={searching}
-            onEdit={() => onEdit(tx)}
-          />
-        ))}
-        <LoadMoreButton
-          shown={accumulated.length}
-          total={data?.total || 0}
-          loading={loading}
-          onClick={() => setPage((p) => p + 1)}
-        />
-      </div>
+        </div>
+      )}
 
       <ConfirmDeleteModal
         open={!!paying}

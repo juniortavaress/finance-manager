@@ -111,72 +111,159 @@
   border-color: var(--teal);
   font-weight: 600;
 }
-.bank-tab-extra {
-  margin: 0 0 6px auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-/* Largura fixa para as setas nao andarem ao trocar de mes. A altura vem do
-   texto para nao mudar quando as setas saem (durante a busca). */
+/* largura fixa para as setas nao andarem ao trocar de mes */
 .bank-period span {
   min-width: 120px;
-  line-height: 26px;
   text-align: center;
 }
-.bank-tab-action {
-  border: none;
-  border-radius: 20px;
-  background: var(--teal-soft);
-  color: var(--teal);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 14px;
-  cursor: pointer;
+/* durante a busca: apagado por inteiro, sem somar com o apagado das setas */
+.bank-period.disabled {
+  opacity: 0.45;
 }
-.bank-tab-action:hover {
-  background: var(--teal);
-  color: #fff;
+.bank-period.disabled .period-nav-btn:disabled {
+  opacity: 1;
 }
 
-.bank-filters {
+/* busca (com os filtros dentro), no fim da linha das abas */
+.bank-tools {
+  margin: 0 0 4px auto;
+  display: flex;
+}
+.bank-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 260px;
+  height: 32px;
+  padding: 0 2px 0 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-faint);
+}
+.bank-search label {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: text;
+}
+.bank-search label svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.bank-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.bank-search input::placeholder {
+  color: var(--ink-faint);
+}
+.bank-filter-wrap {
+  position: relative;
+}
+.bank-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+.bank-filter-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
+}
+/* mesmos rotulos dos cards e mesmas pilulas do seletor de mes e da busca */
+.bank-filter-pop .ui-field {
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.bank-filter-pop .ui-control {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+.bank-filter-pop .ui-control:focus,
+.bank-filter-pop .ui-control.open {
+  border-color: var(--line);
+}
+.bank-filter-pop button.ui-control:focus-visible {
+  border-color: var(--teal);
+}
+.bank-filter-pop .ui-options {
   padding: 6px;
-  margin-bottom: 16px;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.bank-filter-pop .ui-option {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
 }
 .filter-toggle {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--ink-faint);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 .filter-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 .filter-toggle:hover {
-  border-color: var(--teal);
+  background: var(--surface);
   color: var(--teal);
 }
 .filter-toggle.open {
   background: var(--teal-soft);
-  border-color: var(--teal);
   color: var(--teal);
 }
 /* bolinha: ha filtro aplicado */
 .filter-toggle.active::after {
   content: '';
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 3px;
+  right: 3px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -271,8 +358,15 @@
   .bank-tabs {
     flex-wrap: wrap;
   }
-  .bank-tab-extra {
-    margin-left: 0;
+  /* no celular a busca desce para uma linha propria, de ponta a ponta */
+  .bank-tools {
+    width: 100%;
+    padding: 6px 0;
+  }
+  .bank-filter-wrap {
+    flex: 1;
+  }
+  .bank-search {
     width: 100%;
   }
 }

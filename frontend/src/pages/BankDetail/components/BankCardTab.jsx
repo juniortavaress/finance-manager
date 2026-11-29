@@ -6,7 +6,6 @@ import { fmt } from '../../../utils/format';
 import { IconCard, IconSearch } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
-import Skeleton from '../../../components/Skeleton';
 import Select from '../../../components/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
@@ -18,7 +17,19 @@ const PLAN_OPTIONS = [
   { value: 'installment', label: 'Só parceladas' },
 ];
 
-export default function BankCardTab({ cardId, accountId, invoice, currency, categories, search, onSearch, refreshKey, onEdit }) {
+export default function BankCardTab({
+  cardId,
+  accountId,
+  invoice,
+  invoicesLoading,
+  currency,
+  categories,
+  toolsSlot,
+  search,
+  onSearch,
+  refreshKey,
+  onEdit,
+}) {
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [planFilter, setPlanFilter] = useState('');
@@ -79,7 +90,8 @@ export default function BankCardTab({ cardId, accountId, invoice, currency, cate
   const total = searching
     ? (searchData?.sum_expense || 0) - (searchData?.sum_income || 0)
     : items.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : -t.amount), 0);
-  const loading = searching ? searchLoading : invoiceLoading;
+  // Sem a lista de faturas ainda nao da' para dizer que esta' vazia.
+  const loading = searching ? searchLoading : invoiceLoading || (invoicesLoading && !invoice);
   const waiting = searching ? accumulated.length === 0 && (loading || !searchData) : loading && !data;
 
   const categoryOptions = [
@@ -94,40 +106,43 @@ export default function BankCardTab({ cardId, accountId, invoice, currency, cate
   return (
     <>
       <FilterBar
+        slot={toolsSlot}
         search={search}
         onSearch={onSearch}
         placeholder="Buscar por descrição..."
         active={!!(categoryFilter || planFilter)}
       >
-        <Select compact label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
-        <Select compact label="Parcelamento" value={planFilter} onChange={setPlanFilter} options={PLAN_OPTIONS} />
+        <Select label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+        <Select label="Parcelamento" value={planFilter} onChange={setPlanFilter} options={PLAN_OPTIONS} />
       </FilterBar>
 
-      <div className="card">
-        {empty ? (
-          <div className="empty-card">
-            <EmptyState icon={filtering ? IconSearch : IconCard} title="Nenhuma compra encontrada" />
-          </div>
-        ) : waiting ? (
-          <Skeleton width={260} height={16} style={{ marginBottom: 8 }} />
-        ) : (
+      {empty ? (
+        <div className="empty-card">
+          <EmptyState
+            icon={filtering ? IconSearch : IconCard}
+            title="Nenhuma compra encontrada"
+            subtitle={filtering ? 'Tente outra busca ou ajuste os filtros.' : 'As compras da fatura deste mês aparecem aqui.'}
+          />
+        </div>
+      ) : waiting ? null : (
+        <div className="card">
           <h3>
             {count} compras {searching ? 'em todas as faturas' : 'na fatura'} ·{' '}
             <span style={{ color: 'var(--brick)' }}>{fmt(total, currency)}</span>
           </h3>
-        )}
-        {items.map((tx) => (
-          <TransactionRow key={tx.id} transaction={tx} currency={currency} showYear={searching} onEdit={() => onEdit(tx)} />
-        ))}
-        {searching && (
-          <LoadMoreButton
-            shown={accumulated.length}
-            total={count}
-            loading={searchLoading}
-            onClick={() => setPage((p) => p + 1)}
-          />
-        )}
-      </div>
+          {items.map((tx) => (
+            <TransactionRow key={tx.id} transaction={tx} currency={currency} showYear={searching} onEdit={() => onEdit(tx)} />
+          ))}
+          {searching && (
+            <LoadMoreButton
+              shown={accumulated.length}
+              total={count}
+              loading={searchLoading}
+              onClick={() => setPage((p) => p + 1)}
+            />
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -507,7 +507,17 @@
 /* estado vazio, centralizado no card */
 /* card inteiro vazio: altura propria para o conteudo ficar no meio */
 .empty-card {
-  height: 340px;
+  height: 220px;
+}
+.empty-card .empty-block {
+  padding-bottom: 0;
+}
+.empty-card .empty-block-action {
+  display: none;
+}
+.empty-block-sub {
+  font-size: 12.5px;
+  color: var(--ink-faint);
 }
 .empty-block {
   height: 100%;

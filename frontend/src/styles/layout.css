@@ -468,13 +468,14 @@ body {
 }
 .quick-add {
   position: fixed;
-  right: 28px;
-  bottom: 26px;
+  /* alinhado a borda direita do conteudo */
+  right: 40px;
+  bottom: 24px;
   z-index: 30;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 12px;
+  gap: 8px;
 }
 .quick-add.hidden {
   display: none;
@@ -482,71 +483,90 @@ body {
 .quick-add-menu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   align-items: flex-end;
+  gap: 8px;
+  /* centraliza os circulos menores sobre o botao */
+  padding-right: 4px;
   pointer-events: none;
 }
 .quick-add-menu button {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  color: var(--ink-soft);
-  box-shadow: 0 6px 18px rgba(28, 43, 41, 0.12);
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
+  visibility: hidden;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
 }
-.quick-add-menu button:hover {
-  border-color: var(--teal);
-  color: var(--teal);
+.quick-add-label,
+.quick-add-dot,
+.quick-add-fab {
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgba(28, 43, 41, 0.08);
 }
-.quick-add-menu kbd {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+.quick-add-label {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.quick-add-dot,
+.quick-add-fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 0 5px;
-  color: var(--ink-faint);
+  border-radius: 50%;
+  color: var(--teal);
+  transition: border-color 0.15s ease;
+}
+.quick-add-dot {
+  width: 32px;
+  height: 32px;
+}
+.quick-add-dot svg {
+  width: 15px;
+  height: 15px;
+}
+.quick-add-menu button:hover .quick-add-dot,
+.quick-add-fab:hover {
+  border-color: var(--teal);
+}
+.quick-add-menu button:hover .quick-add-label {
+  color: var(--teal);
 }
 .quick-add.open .quick-add-menu {
   pointer-events: auto;
 }
 .quick-add.open .quick-add-menu button {
+  visibility: visible;
   opacity: 1;
   transform: none;
 }
-.quick-add.open .quick-add-menu button:nth-child(2) {
-  transition-delay: 0.04s;
+/* o mais perto do botao aparece primeiro */
+.quick-add.open .quick-add-menu button:nth-last-child(2) {
+  transition-delay: 0.03s;
+}
+.quick-add.open .quick-add-menu button:nth-last-child(3) {
+  transition-delay: 0.06s;
+}
+.quick-add.open .quick-add-menu button:nth-last-child(4) {
+  transition-delay: 0.09s;
 }
 .quick-add-fab {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: none;
-  background: var(--gold);
-  color: #241b08;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(192, 145, 47, 0.38);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .quick-add-fab svg {
   width: 18px;
   height: 18px;
   transition: transform 0.25s ease;
-}
-.quick-add-fab:hover {
-  transform: scale(1.06);
-  box-shadow: 0 8px 20px rgba(192, 145, 47, 0.46);
 }
 .quick-add.open .quick-add-fab svg {
   transform: rotate(135deg);

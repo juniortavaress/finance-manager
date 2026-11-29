@@ -1,11 +1,12 @@
-/** Estado vazio de um card: icone, titulo e uma acao opcional, no centro. */
-export default function EmptyState({ icon: Icon, title, actionLabel, onAction }) {
+/** Estado vazio de um card: icone, titulo, subtitulo e acao opcionais, no centro. */
+export default function EmptyState({ icon: Icon, title, subtitle, actionLabel, onAction }) {
   return (
     <div className="empty-block">
       <span className="empty-block-icon">
         <Icon aria-hidden="true" />
       </span>
       <strong>{title}</strong>
+      {subtitle && <p className="empty-block-sub">{subtitle}</p>}
       {/* O espaco da acao existe mesmo sem botao, para cards lado a lado ficarem alinhados. */}
       <div className="empty-block-action">
         {onAction && (

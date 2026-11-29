@@ -9,7 +9,6 @@ import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Select from '../../../components/Select';
-import Skeleton from '../../../components/Skeleton';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 
@@ -28,7 +27,7 @@ const MOVEMENT_OPTIONS = [
  * aqui; os demais sao de consulta (mudam nas telas proprias, que mantem a
  * posicao e o historico de proventos coerentes).
  */
-export default function BankInvestmentsTab({ account, month, search, onSearch, refreshKey, onEdit }) {
+export default function BankInvestmentsTab({ account, month, toolsSlot, search, onSearch, refreshKey, onEdit }) {
   const { banks } = useBanks();
   const { accounts } = useAccounts();
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
@@ -89,44 +88,52 @@ export default function BankInvestmentsTab({ account, month, search, onSearch, r
 
   return (
     <>
-      <FilterBar search={search} onSearch={onSearch} placeholder="Buscar movimentação..." active={!!movement}>
-        <Select compact label="Tipo de movimentação" value={movement} onChange={setMovement} options={MOVEMENT_OPTIONS} />
+      <FilterBar
+        slot={toolsSlot}
+        search={search}
+        onSearch={onSearch}
+        placeholder="Buscar movimentação..."
+        active={!!movement}
+      >
+        <Select label="Tipo de movimentação" value={movement} onChange={setMovement} options={MOVEMENT_OPTIONS} />
       </FilterBar>
 
-      <div className="card">
-        {empty ? (
-          <div className="empty-card">
-            {filtering ? (
-              <EmptyState icon={IconSearch} title="Nenhuma movimentação encontrada" />
-            ) : (
-              <EmptyState icon={IconSwap} title="Nenhuma movimentação neste mês" />
-            )}
-          </div>
-        ) : (
-          <>
-            {loading && accumulated.length === 0 ? (
-              <Skeleton width={260} height={16} style={{ marginBottom: 8 }} />
-            ) : (
-              <h3>Movimentações · {data?.total || 0}</h3>
-            )}
-            {accumulated.map((tx) => (
-              <TransactionRow
-                key={tx.id}
-                transaction={tx}
-                currency={account.currency}
-                showYear={searching}
-                {...rowProps(tx)}
-              />
-            ))}
-            <LoadMoreButton
-              shown={accumulated.length}
-              total={data?.total || 0}
-              loading={loading}
-              onClick={() => setPage((p) => p + 1)}
+      {empty ? (
+        <div className="empty-card">
+          {filtering ? (
+            <EmptyState
+              icon={IconSearch}
+              title="Nenhuma movimentação encontrada"
+              subtitle="Tente outra busca ou ajuste os filtros."
             />
-          </>
-        )}
-      </div>
+          ) : (
+            <EmptyState
+              icon={IconSwap}
+              title="Nenhuma movimentação neste mês"
+              subtitle="Aportes, compras, vendas e proventos aparecem aqui."
+            />
+          )}
+        </div>
+      ) : loading && accumulated.length === 0 ? null : (
+        <div className="card">
+          <h3>Movimentações · {data?.total || 0}</h3>
+          {accumulated.map((tx) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              currency={account.currency}
+              showYear={searching}
+              {...rowProps(tx)}
+            />
+          ))}
+          <LoadMoreButton
+            shown={accumulated.length}
+            total={data?.total || 0}
+            loading={loading}
+            onClick={() => setPage((p) => p + 1)}
+          />
+        </div>
+      )}
     </>
   );
 }

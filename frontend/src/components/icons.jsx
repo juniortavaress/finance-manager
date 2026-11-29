@@ -25,6 +25,18 @@ export const IconSwap = (props) => (
   </svg>
 );
 
+export const IconArrowDown = (props) => (
+  <svg viewBox="0 0 24 24" {...base} {...props}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+);
+
+export const IconArrowUp = (props) => (
+  <svg viewBox="0 0 24 24" {...base} {...props}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+
 export const IconInstallments = (props) => (
   <svg viewBox="0 0 24 24" {...base} {...props}>
     <rect x="3" y="4" width="18" height="4" rx="1" />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { closeOnEscape } from '../utils/dropdown';
 import { IconChevronDown } from './icons';
 
@@ -9,11 +9,24 @@ import { IconChevronDown } from './icons';
  */
 export default function Select({ label, value, options, onChange, compact = false, className = '' }) {
   const [open, setOpen] = useState(false);
+  const fieldRef = useRef(null);
+
+  // So' uma lista aberta por vez: um clique fora deste campo (inclusive em outra
+  // lista, que fica acima do fundo clicavel) fecha a daqui.
+  useEffect(() => {
+    if (!open) return;
+    function closeIfOutside(e) {
+      if (!fieldRef.current?.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('click', closeIfOutside, true);
+    return () => document.removeEventListener('click', closeIfOutside, true);
+  }, [open]);
+
   const selected = options.find((o) => o.value === value);
   const classes = ['ui-field', compact && 'compact', className].filter(Boolean).join(' ');
 
   return (
-    <div className={classes} onKeyDown={closeOnEscape(open, () => setOpen(false))}>
+    <div ref={fieldRef} className={classes} onKeyDown={closeOnEscape(open, () => setOpen(false))}>
       {!compact && <span>{label}</span>}
       {open && (
         <button type="button" className="ui-backdrop" tabIndex={-1} aria-label="Fechar lista" onClick={() => setOpen(false)} />

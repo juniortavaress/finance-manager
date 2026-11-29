@@ -9,7 +9,8 @@ import {
 } from '../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../utils/categories';
 import { notifyDataChanged } from '../utils/dataChanged';
-import { IconPlus } from './icons';
+import { IconArrowDown, IconArrowUp, IconPencil, IconPlus, IconSwap } from './icons';
+import AssetTradeFlow from './AssetTradeFlow';
 import TransactionModal from './modals/TransactionModal';
 import TransferModal from './modals/TransferModal';
 
@@ -20,6 +21,7 @@ function isTypingTarget(element) {
 export default function QuickAddTransaction() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState(null);
+  const [tradeKind, setTradeKind] = useState(null);
   const { pathname, search } = useLocation();
   const { accounts } = useAccounts();
   const { categories } = useCategories();
@@ -32,15 +34,24 @@ export default function QuickAddTransaction() {
   // Dividendos ja tem o proprio botao de adicionar no topo.
   const hideButton = pathname === '/investimentos/dividendos';
 
+  const bankId = pathname.match(/^\/contas\/([^/]+)/)?.[1];
+
+  // Na aba de investimentos de um banco o menu tambem compra e vende. Sem conta
+  // nem cartao, e' a unica aba e abre mesmo sem aparecer na URL.
+  const investment = investmentAccounts.find((a) => a.bank_id === bankId);
+  const onInvestments =
+    !!investment &&
+    (new URLSearchParams(search).get('tab') === 'inv' ||
+      ![...checkingAccounts, ...creditCardAccounts].some((a) => a.bank_id === bankId));
+
   const defaultAccountRef = useMemo(() => {
-    const bankId = pathname.match(/^\/contas\/([^/]+)/)?.[1];
     if (!bankId) return '';
     const checking = checkingAccounts.find((a) => a.bank_id === bankId);
     const card = creditCardAccounts.find((a) => a.bank_id === bankId);
     if (card && new URLSearchParams(search).get('tab') === 'cartao') return `credit:${card.id}`;
     if (checking) return `checking:${checking.id}`;
     return card ? `credit:${card.id}` : '';
-  }, [pathname, search, checkingAccounts, creditCardAccounts]);
+  }, [bankId, search, checkingAccounts, creditCardAccounts]);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -60,6 +71,11 @@ export default function QuickAddTransaction() {
     setModal(kind);
   }
 
+  function openTrade(kind) {
+    setMenuOpen(false);
+    setTradeKind(kind);
+  }
+
   function handleCreated() {
     setModal(null);
     notifyDataChanged();
@@ -70,11 +86,33 @@ export default function QuickAddTransaction() {
       {menuOpen && <div className="quick-add-scrim" onClick={() => setMenuOpen(false)} />}
       <div className={`quick-add${menuOpen ? ' open' : ''}${hideButton ? ' hidden' : ''}`}>
         <div className="quick-add-menu">
-          <button type="button" onClick={() => openModal('transaction')}>
-            Nova transação <kbd>N</kbd>
-          </button>
+          {onInvestments && (
+            <>
+              <button type="button" onClick={() => openTrade('sell')}>
+                <span className="quick-add-label">Vender</span>
+                <span className="quick-add-dot">
+                  <IconArrowUp strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+              <button type="button" onClick={() => openTrade('buy')}>
+                <span className="quick-add-label">Comprar</span>
+                <span className="quick-add-dot">
+                  <IconArrowDown strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+            </>
+          )}
           <button type="button" onClick={() => openModal('transfer')}>
-            Transferir
+            <span className="quick-add-label">Transferir</span>
+            <span className="quick-add-dot">
+              <IconSwap strokeLinecap="round" strokeLinejoin="round" />
+            </span>
+          </button>
+          <button type="button" onClick={() => openModal('transaction')}>
+            <span className="quick-add-label">Nova transação</span>
+            <span className="quick-add-dot">
+              <IconPencil strokeLinecap="round" strokeLinejoin="round" />
+            </span>
           </button>
         </div>
         <button
@@ -84,7 +122,7 @@ export default function QuickAddTransaction() {
           aria-label="Ações rápidas"
           aria-expanded={menuOpen}
         >
-          <IconPlus />
+          <IconPlus strokeWidth="1.8" />
         </button>
       </div>
 
@@ -106,6 +144,14 @@ export default function QuickAddTransaction() {
         onClose={() => setModal(null)}
         onCreated={handleCreated}
       />
+      {onInvestments && (
+        <AssetTradeFlow
+          kind={tradeKind}
+          initialInvestmentAccountId={investment.investment_account.id}
+          onClose={() => setTradeKind(null)}
+          onSaved={notifyDataChanged}
+        />
+      )}
     </>
   );
 }

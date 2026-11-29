@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi } from '../../api/resources';
 import { useFetch } from '../../hooks/useFetch';
@@ -13,15 +13,13 @@ import {
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
 import { fmt, monthLabelFull } from '../../utils/format';
 import { localIsoDate } from '../../utils/date';
-import { notifyDataChanged } from '../../utils/dataChanged';
-import AssetTradeFlow from '../../components/AssetTradeFlow';
+import { notifyDataChanged, onDataChanged } from '../../utils/dataChanged';
 import BankLogo from '../../components/BankLogo';
 import BankCardTab from './components/BankCardTab';
 import BankInvestmentsTab from './components/BankInvestmentsTab';
 import BankTransactionsTab from './components/BankTransactionsTab';
 import PayInvoiceModal from '../../components/modals/PayInvoiceModal';
 import TransactionModal from '../../components/modals/TransactionModal';
-import TransferModal from '../../components/modals/TransferModal';
 import Skeleton from '../../components/Skeleton';
 
 const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };
@@ -61,11 +59,14 @@ export default function BankDetail() {
   const search = searchState.scope === searchScope ? searchState.text : '';
   const setSearch = (text) => setSearchState({ scope: searchScope, text });
   const searching = !!search.trim();
+  // Lugar, na linha das abas, onde a aba aberta coloca a busca e os filtros.
+  const [toolsSlot, setToolsSlot] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [editingTx, setEditingTx] = useState(null);
   const [payingInvoice, setPayingInvoice] = useState(false);
-  const [transferOpen, setTransferOpen] = useState(false);
-  const [tradeKind, setTradeKind] = useState(null);
+
+  // O que e' lancado pelo botao "+" tambem precisa atualizar as listas das abas.
+  useEffect(() => onDataChanged(() => setRefreshKey((k) => k + 1)), []);
 
   const cardId = creditCard?.credit_card?.id;
   const { data: invoiceData, loading: invoicesLoading, reload: reloadInvoices } = useFetch(
@@ -117,7 +118,6 @@ export default function BankDetail() {
   }
 
   function refreshAll() {
-    setRefreshKey((k) => k + 1);
     reloadAccounts();
     reloadInvoices();
     reloadAssets();
@@ -141,22 +141,30 @@ export default function BankDetail() {
             </div>
           </div>
         </div>
-        <div className="period period-nav bank-period">
-          {searching ? (
-            <span>{tab === 'cartao' ? 'Todas as faturas' : 'Todos os meses'}</span>
-          ) : (
-            <>
-              <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(shownMonth, -1))}>
-                ◀
-              </button>
-              <span>
-                {monthLabelFull(Number(shownMonth.slice(5, 7)))} {shownMonth.slice(0, 4)}
-              </span>
-              <button type="button" className="period-nav-btn" onClick={() => setMonth(shiftMonth(shownMonth, 1))}>
-                ▶
-              </button>
-            </>
-          )}
+        {/* A busca vale para tudo, entao o mes fica apagado enquanto ela dura. */}
+        <div
+          className={`period period-nav bank-period${searching ? ' disabled' : ''}`}
+          title={searching ? 'A busca vale para todo o histórico' : undefined}
+        >
+          <button
+            type="button"
+            className="period-nav-btn"
+            disabled={searching}
+            onClick={() => setMonth(shiftMonth(shownMonth, -1))}
+          >
+            ◀
+          </button>
+          <span>
+            {monthLabelFull(Number(shownMonth.slice(5, 7)))} {shownMonth.slice(0, 4)}
+          </span>
+          <button
+            type="button"
+            className="period-nav-btn"
+            disabled={searching}
+            onClick={() => setMonth(shiftMonth(shownMonth, 1))}
+          >
+            ▶
+          </button>
         </div>
       </div>
 
@@ -206,19 +214,7 @@ export default function BankDetail() {
             {TAB_LABELS[key]}
           </button>
         ))}
-        {tab === 'inv' && (
-          <div className="bank-tab-extra">
-            <button type="button" className="bank-tab-action" onClick={() => setTransferOpen(true)}>
-              Transferir
-            </button>
-            <button type="button" className="bank-tab-action" onClick={() => setTradeKind('buy')}>
-              Comprar
-            </button>
-            <button type="button" className="bank-tab-action" onClick={() => setTradeKind('sell')}>
-              Vender
-            </button>
-          </div>
-        )}
+        <div className="bank-tools" ref={setToolsSlot} />
       </div>
 
       {tab === 'extrato' && (
@@ -227,6 +223,7 @@ export default function BankDetail() {
           categories={categories}
           month={shownMonth}
           isCurrentMonth={shownMonth === currentMonth}
+          toolsSlot={toolsSlot}
           search={search}
           onSearch={setSearch}
           refreshKey={refreshKey}
@@ -239,8 +236,10 @@ export default function BankDetail() {
           cardId={cardId}
           accountId={creditCard.id}
           invoice={invoice}
+          invoicesLoading={invoicesLoading}
           currency={creditCard.currency}
           categories={categories}
+          toolsSlot={toolsSlot}
           search={search}
           onSearch={setSearch}
           refreshKey={refreshKey}
@@ -251,6 +250,7 @@ export default function BankDetail() {
         <BankInvestmentsTab
           account={investment}
           month={shownMonth}
+          toolsSlot={toolsSlot}
           search={search}
           onSearch={setSearch}
           refreshKey={refreshKey}
@@ -289,24 +289,6 @@ export default function BankDetail() {
           setPayingInvoice(false);
           refreshAll();
         }}
-      />
-
-      <TransferModal
-        open={transferOpen}
-        checkingAccounts={checkingList}
-        investmentAccounts={investmentList}
-        onClose={() => setTransferOpen(false)}
-        onCreated={() => {
-          setTransferOpen(false);
-          refreshAll();
-        }}
-      />
-
-      <AssetTradeFlow
-        kind={tradeKind}
-        initialInvestmentAccountId={investment?.investment_account?.id || ''}
-        onClose={() => setTradeKind(null)}
-        onSaved={refreshAll}
       />
     </div>
   );
