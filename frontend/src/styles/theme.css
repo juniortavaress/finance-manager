@@ -57,6 +57,11 @@ textarea {
   font-family: inherit;
 }
 
+/* sem contorno de foco para quem usa o mouse, mesmo depois de um atalho */
+html:not(.keyboard-nav) :is(button, a, [role='button'], [tabindex]):focus-visible {
+  outline: none;
+}
+
 .num {
   font-family: 'IBM Plex Mono', monospace;
   font-variant-numeric: tabular-nums;

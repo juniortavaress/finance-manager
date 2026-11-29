@@ -17,8 +17,10 @@ import './styles/dividends.css';
 import App from './App.jsx';
 import { registerPwa } from './pwa';
 import { applyTheme, watchSystemTheme } from './utils/theme';
+import { trackKeyboardNav } from './utils/keyboardNav';
 
 registerPwa();
+trackKeyboardNav();
 applyTheme();
 watchSystemTheme();
 
