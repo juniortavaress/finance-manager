@@ -25,6 +25,7 @@ const MOVEMENT_OPTIONS = [
  * aqui; os demais sao de consulta (mudam nas telas proprias, que mantem a
  * posicao e o historico de proventos coerentes).
  */
+// Sem `account`, lista as movimentacoes de todas as contas de investimento, com o banco de cada uma.
 export default function BankInvestmentsTab({ account, month, toolsSlot, search, onSearch, refreshKey, onEdit }) {
   const { banks } = useBanks();
   const { accounts } = useAccounts();
@@ -40,7 +41,8 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
       const { from, to } = searching ? {} : monthRange(month);
       const result = await transactionsApi.listAll(
         {
-          account_id: account.id,
+          account_id: account?.id,
+          account_type: account ? undefined : 'investment',
           status: 'confirmed',
           search: debouncedSearch || undefined,
           movement: movement || undefined,
@@ -51,9 +53,12 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
       );
       return { ...result, searching, filtering: !!(searching || movement) };
     },
-    [account.id, month, debouncedSearch, movement, refreshKey],
+    [account?.id, month, debouncedSearch, movement, refreshKey],
     { cacheKey: 'bank.investments' }
   );
+
+  const accountById = Object.fromEntries(accounts.map((a) => [a.id, a]));
+  const bankById = Object.fromEntries(banks.map((b) => [b.id, b]));
 
   // "De Banco X · conta corrente" numa entrada, "Para ..." numa saida.
   function counterpart(tx) {
@@ -107,7 +112,8 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
             <TransactionRow
               key={tx.id}
               transaction={tx}
-              currency={account.currency}
+              currency={(account || accountById[tx.account_id])?.currency}
+              bank={account ? undefined : bankById[accountById[tx.account_id]?.bank_id]}
               showYear={view.searching}
               {...rowProps(tx)}
             />

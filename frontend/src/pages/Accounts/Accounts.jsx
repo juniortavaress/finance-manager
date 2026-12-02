@@ -27,7 +27,7 @@ import TransactionModal from '../../components/modals/TransactionModal';
 import Skeleton from '../../components/Skeleton';
 import BankConfigModal from './components/BankConfigModal';
 import BankStrip from './components/BankStrip';
-import { AllCardsTab, AllCheckingTab, AllInvestmentsTab } from './components/AllBanksTabs';
+import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
 
 const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };
 
@@ -223,12 +223,6 @@ export default function Accounts() {
     // O mes escolhido vale para a pagina toda, entao continua ao trocar de banco.
     setSearchState({ scope: '', text: '' });
     setSearchParams(id ? { banco: id, tab: tab || 'extrato' } : { tab: tab || 'extrato' }, { replace: true });
-  }
-
-  function openBank(id, nextTab) {
-    // O mes escolhido vale para a pagina toda, entao continua ao trocar de banco.
-    setSearchState({ scope: '', text: '' });
-    setSearchParams({ banco: id, tab: nextTab }, { replace: true });
   }
 
   function selectTab(next) {
@@ -439,12 +433,19 @@ export default function Accounts() {
               )}
               {tabs.includes('cartao') && (
                 <div hidden={tab !== 'cartao'}>
-                  <AllCardsTab rows={cardRows} onOpenBank={openBank} />
+                  <AllCardsTab
+                    rows={cardRows}
+                    accounts={accounts}
+                    banks={banks}
+                    categories={categories}
+                    invoicesPending={invoicesLoading && !invoicesByCard}
+                    {...tabProps('cartao')}
+                  />
                 </div>
               )}
               {tabs.includes('inv') && (
                 <div hidden={tab !== 'inv'}>
-                  <AllInvestmentsTab rows={investmentRows} onOpenBank={openBank} />
+                  <BankInvestmentsTab account={null} month={accountMonth} {...tabProps('inv')} />
                 </div>
               )}
             </div>

@@ -602,3 +602,19 @@
     position: static;
   }
 }
+
+/* selinho do banco no canto do icone de uma linha, nas listas que misturam bancos */
+.tx-icon {
+  position: relative;
+}
+.bank-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.bank-badge .acct-logo {
+  border-radius: 4px;
+}

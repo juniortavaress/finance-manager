@@ -1,34 +1,40 @@
-import { useMemo } from 'react';
-import { transactionsApi } from '../../../api/resources';
+import { useMemo, useState } from 'react';
+import { creditCardsApi, transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { fmt, monthLabel } from '../../../utils/format';
-import { localIsoDate, monthRange } from '../../../utils/date';
-import BankLogo from '../../../components/BankLogo';
+import { fmt } from '../../../utils/format';
+import { monthRange } from '../../../utils/date';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
-import { IconCard, IconSearch, IconSwap, IconTrendUp } from '../../../components/icons';
+import Select from '../../../components/Select';
+import { IconCard, IconSearch, IconSwap } from '../../../components/icons';
 import FilterBar from '../../BankDetail/components/FilterBar';
 import TransactionRow from '../../BankDetail/components/TransactionRow';
 import { useShowMore } from '../../BankDetail/utils/useShowMore';
 
 const PAGE_SIZE = 30;
+const PLAN_OPTIONS = [
+  { value: '', label: 'À vista e parceladas' },
+  { value: 'single', label: 'Só à vista' },
+  { value: 'installment', label: 'Só parceladas' },
+];
 
-function BankTag({ bank }) {
-  if (!bank) return null;
-  return (
-    <span className="acct-bank-tag">
-      <BankLogo bank={bank} size={16} className="acct-logo" />
-      {bank.name}
-    </span>
-  );
+// Lookup do banco e da moeda de cada lancamento: a lista junta varios bancos.
+function useLookups(accounts, banks) {
+  return useMemo(() => {
+    const accountById = Object.fromEntries(accounts.map((a) => [a.id, a]));
+    const bankById = Object.fromEntries(banks.map((b) => [b.id, b]));
+    return {
+      currencyOf: (tx) => accountById[tx.account_id]?.currency || tx.account?.currency,
+      bankOf: (tx) => bankById[accountById[tx.account_id]?.bank_id],
+    };
+  }, [accounts, banks]);
 }
 
-/** Lancamentos de todas as contas correntes do mes, cada um com o banco de origem. */
+/** Lancamentos de todas as contas correntes do mes; o banco aparece no icone de cada um. */
 export function AllCheckingTab({ accounts, banks, month, toolsSlot, search, onSearch, refreshKey, onEdit }) {
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
-  const accountById = useMemo(() => Object.fromEntries(accounts.map((a) => [a.id, a])), [accounts]);
-  const bankById = useMemo(() => Object.fromEntries(banks.map((b) => [b.id, b])), [banks]);
+  const { currencyOf, bankOf } = useLookups(accounts, banks);
 
   const { data: view } = useFetch(
     async (signal) => {
@@ -68,19 +74,16 @@ export function AllCheckingTab({ accounts, banks, month, toolsSlot, search, onSe
       ) : (
         <div className="card">
           <h3>{view.total} transações</h3>
-          {view.transactions.slice(0, visible).map((tx) => {
-            const account = accountById[tx.account_id];
-            return (
-              <TransactionRow
-                key={tx.id}
-                transaction={tx}
-                currency={account?.currency || tx.account?.currency}
-                bankTag={<BankTag bank={bankById[account?.bank_id]} />}
-                showYear={view.searching}
-                onEdit={() => onEdit(tx)}
-              />
-            );
-          })}
+          {view.transactions.slice(0, visible).map((tx) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              currency={currencyOf(tx)}
+              bank={bankOf(tx)}
+              showYear={view.searching}
+              onEdit={() => onEdit(tx)}
+            />
+          ))}
           <LoadMoreButton shown={Math.min(visible, view.transactions.length)} total={view.transactions.length} onClick={showMore} />
         </div>
       )}
@@ -88,93 +91,114 @@ export function AllCheckingTab({ accounts, banks, month, toolsSlot, search, onSe
   );
 }
 
-function SummaryRow({ bank, icon: Icon, title, meta, value, onClick }) {
-  return (
-    <div className="tx-row tx-row-clickable" role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick()}>
-      <div className="tx-left">
-        <BankLogo bank={bank} size={34} className="acct-logo acct-row-logo" />
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="tx-desc-line">
-            <div className="tx-desc">{bank.name}</div>
-          </div>
-          <div className="tx-meta">
-            <Icon className="acct-row-icon" /> {title} · {meta}
-          </div>
-        </div>
-      </div>
-      <div className="tx-right">
-        <div className="tx-val num">{value}</div>
-      </div>
-    </div>
-  );
-}
+/**
+ * Compras de todos os cartoes: as da fatura do mes de cada um (`rows`, uma por
+ * cartao, ja com a fatura escolhida) ou, na busca, as de todas as faturas.
+ */
+export function AllCardsTab({ rows, accounts, banks, categories, invoicesPending, toolsSlot, search, onSearch, refreshKey, onEdit }) {
+  const debouncedSearch = useDebouncedValue(search.trim(), 400);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [planFilter, setPlanFilter] = useState('');
+  const { currencyOf, bankOf } = useLookups(accounts, banks);
+  const invoiceKey = rows.map((r) => r.invoice?.id || '-').join(',');
 
-/** Uma linha por cartao, com a fatura do mes (ou a que pede atencao). */
-export function AllCardsTab({ rows, onOpenBank }) {
-  const today = localIsoDate();
-  if (rows.length === 0) {
-    return (
-      <div className="empty-card">
-        <EmptyState icon={IconCard} title="Nenhum cartão cadastrado" subtitle="As faturas dos seus cartões aparecem aqui." />
-      </div>
-    );
-  }
-  return (
-    <div className="card">
-      <h3>{rows.length} cartões</h3>
-      {rows.map(({ account, bank, invoice }) => {
-        let meta = 'sem fatura neste mês';
-        if (invoice) {
-          const label = `${monthLabel(Number(invoice.reference_month.slice(5, 7)))} ${invoice.reference_month.slice(0, 4)}`;
-          const state =
-            invoice.status === 'paid'
-              ? 'paga'
-              : invoice.outstanding_amount <= 0
-              ? 'quitada'
-              : invoice.due_date < today
-              ? 'vencida'
-              : `vence ${invoice.due_date.slice(8, 10)}/${invoice.due_date.slice(5, 7)}`;
-          meta = `fatura ${label} · ${state}`;
-        }
-        return (
-          <SummaryRow
-            key={account.id}
-            bank={bank}
-            icon={IconCard}
-            title="Cartão"
-            meta={meta}
-            value={fmt(invoice?.total_amount || 0, account.currency)}
-            onClick={() => onOpenBank(bank.id, 'cartao')}
-          />
+  const { data: view } = useFetch(
+    async (signal) => {
+      const searching = !!debouncedSearch;
+      const base = {
+        key: [invoiceKey, debouncedSearch, categoryFilter, planFilter].join('|'),
+        searching,
+        filtering: !!(searching || categoryFilter || planFilter),
+      };
+
+      let items;
+      if (searching) {
+        const result = await transactionsApi.listAll(
+          {
+            account_type: 'credit_card',
+            search: debouncedSearch,
+            category_id: categoryFilter || undefined,
+            is_installment: planFilter ? planFilter === 'installment' : undefined,
+          },
+          signal
         );
-      })}
-    </div>
-  );
-}
+        items = result.transactions;
+      } else {
+        // Sem a lista de faturas ainda nao da' para dizer que esta' vazia.
+        if (invoicesPending) return null;
+        const details = await Promise.all(
+          rows.filter((r) => r.invoice).map((r) => creditCardsApi.invoice(r.account.credit_card.id, r.invoice.id, signal))
+        );
+        items = details
+          .flatMap((d) => d.invoice.transactions)
+          .filter(
+            (t) =>
+              (!categoryFilter || t.category_id === categoryFilter) &&
+              (!planFilter || (planFilter === 'installment') === !!t.installment_plan_id)
+          )
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
 
-/** Uma linha por conta de investimento, com o total investido e o saldo em caixa. */
-export function AllInvestmentsTab({ rows, onOpenBank }) {
-  if (rows.length === 0) {
-    return (
-      <div className="empty-card">
-        <EmptyState icon={IconTrendUp} title="Nenhum investimento" subtitle="As contas de investimento aparecem aqui." />
-      </div>
-    );
-  }
+      // Total por moeda: sem conversao, cada cartao soma na sua.
+      const totals = new Map();
+      items.forEach((t) => {
+        const currency = currencyOf(t);
+        totals.set(currency, (totals.get(currency) || 0) + (t.type === 'expense' ? t.amount : -t.amount));
+      });
+      return { ...base, items, totals: [...totals] };
+    },
+    [invoiceKey, invoicesPending, debouncedSearch, categoryFilter, planFilter, refreshKey],
+    { cacheKey: 'accounts.all-cards' }
+  );
+
+  const [visible, showMore] = useShowMore(view?.key, PAGE_SIZE);
+  const shown = view?.searching ? view.items.slice(0, visible) : view?.items || [];
+
+  const categoryOptions = [
+    { value: '', label: 'Todas as categorias' },
+    ...categories.map((c) => ({ value: c.id, label: c.name })),
+  ];
+
   return (
-    <div className="card">
-      <h3>{rows.length} contas de investimento</h3>
-      {rows.map(({ account, bank, total }) => (
-        <SummaryRow
-          key={account.id}
-          bank={bank}
-          icon={IconTrendUp}
-          title="Investimentos"
-          meta={`${fmt(account.balance, account.currency)} em caixa para investir`}
-          value={fmt(total, account.currency)}
-          onClick={() => onOpenBank(bank.id, 'inv')}
-        />
-      ))}
-    </div>
+    <>
+      <FilterBar
+        slot={toolsSlot}
+        search={search}
+        onSearch={onSearch}
+        placeholder="Buscar por descrição..."
+        active={!!(categoryFilter || planFilter)}
+      >
+        <Select label="Categoria" value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+        <Select label="Parcelamento" value={planFilter} onChange={setPlanFilter} options={PLAN_OPTIONS} />
+      </FilterBar>
+
+      {!view ? null : view.items.length === 0 ? (
+        <div className="empty-card">
+          <EmptyState
+            icon={view.filtering ? IconSearch : IconCard}
+            title="Nenhuma compra encontrada"
+            subtitle={view.filtering ? 'Tente outra busca ou ajuste os filtros.' : 'As compras das faturas deste mês aparecem aqui.'}
+          />
+        </div>
+      ) : (
+        <div className="card">
+          <h3>
+            {view.items.length} compras {view.searching ? 'em todas as faturas' : 'nas faturas'} ·{' '}
+            <span style={{ color: 'var(--brick)' }}>{view.totals.map(([currency, value]) => fmt(value, currency)).join(' · ')}</span>
+          </h3>
+          {shown.map((tx) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              currency={currencyOf(tx)}
+              bank={bankOf(tx)}
+              showYear={view.searching}
+              onEdit={() => onEdit(tx)}
+            />
+          ))}
+          <LoadMoreButton shown={shown.length} total={view.items.length} onClick={showMore} />
+        </div>
+      )}
+    </>
   );
 }
