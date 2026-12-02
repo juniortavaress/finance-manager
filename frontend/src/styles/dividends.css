@@ -398,7 +398,13 @@
 /* ---------- DIVIDENDOS: modais ---------- */
 .modal-overlay:has(.dv-modal) {
   padding: 20px;
+  /* estes modais continuam rolando pelo fundo, como antes */
+  overflow-y: auto;
   scrollbar-width: none;
+}
+.modal.dv-modal {
+  max-height: none;
+  overflow: hidden;
 }
 .modal-overlay:has(.dv-modal)::-webkit-scrollbar {
   display: none;
