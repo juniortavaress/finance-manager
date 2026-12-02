@@ -595,17 +595,31 @@
   padding-top: 0;
 }
 .rec-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 0;
+  /* o respiro lateral e' do destaque ao passar o mouse; o divisor segue na largura do conteudo */
+  margin: 0 -10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.rec-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
   border-bottom: 1px solid var(--line);
 }
-.rec-group .rec-row:last-child {
-  border-bottom: none;
+.rec-row:hover {
+  background: var(--bg);
 }
-.rec-row {
-  cursor: pointer;
+.rec-row:has(+ .rec-row:hover)::after,
+.rec-row:hover::after {
+  border-bottom-color: transparent;
 }
 .rec-row:hover .parc-desc {
   color: var(--teal);
