@@ -19,7 +19,7 @@ export default function BanksSection() {
   const { banks, reload: reloadBanks } = useBanks();
   const { accounts, reload: reloadAccounts } = useAccounts();
   const [editing, setEditing] = useState(null);
-  const sortedBanks = useMemo(() => sortBanks(banks, accounts), [banks, accounts]);
+  const sortedBanks = useMemo(() => sortBanks(banks), [banks]);
   const accountsOf = (bank) => accounts.filter((a) => a.bank_id === bank.id);
 
   return (

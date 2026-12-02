@@ -92,7 +92,7 @@ export default function Accounts() {
   const { categories } = useCategories();
   const loaded = !banksLoading && !accountsLoading;
 
-  const sortedBanks = useMemo(() => sortBanks(banks, accounts), [banks, accounts]);
+  const sortedBanks = useMemo(() => sortBanks(banks), [banks]);
   // Sem banco na URL (ou com um que nao existe) a pagina mostra todos.
   const bank = banks.find((b) => b.id === searchParams.get('banco')) || null;
 

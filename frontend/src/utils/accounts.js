@@ -1,6 +1,6 @@
-export function sortBanks(banks, accounts) {
-  const typeCount = (bankId) => accounts.filter((a) => a.bank_id === bankId).length;
-  return [...banks].sort((a, b) => typeCount(a.id) - typeCount(b.id) || a.name.localeCompare(b.name, 'pt-BR'));
+// Ordem alfabetica pelo nome do banco.
+export function sortBanks(banks) {
+  return [...banks].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
 
 export function checkingAccounts(accounts) {
