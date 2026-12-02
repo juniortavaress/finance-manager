@@ -3,7 +3,7 @@ import { IconBank, IconPlus } from '../../../components/icons';
 
 /**
  * Faixa de icones de banco acima do seletor de mes: "Todos" e um icone por banco.
- * Clicar filtra a pagina por aquele banco; o "+" abre o cadastro de um novo banco.
+ * Clicar filtra a pagina por aquele banco; o "+" (so' com `onNew`) abre o cadastro de um novo banco.
  */
 export default function BankStrip({ banks, selectedId, onSelect, onNew }) {
   return (
@@ -33,11 +33,13 @@ export default function BankStrip({ banks, selectedId, onSelect, onNew }) {
           <BankLogo bank={bank} size={22} className="acct-logo acct-chip-logo" />
         </button>
       ))}
-      <button type="button" className="acct-chip" aria-label="Novo banco" title="Novo banco" onClick={onNew}>
-        <span className="acct-chip-new">
-          <IconPlus />
-        </span>
-      </button>
+      {onNew && (
+        <button type="button" className="acct-chip" aria-label="Novo banco" title="Novo banco" onClick={onNew}>
+          <span className="acct-chip-new">
+            <IconPlus />
+          </span>
+        </button>
+      )}
     </div>
   );
 }

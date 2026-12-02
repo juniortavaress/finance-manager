@@ -618,3 +618,9 @@
 .bank-badge .acct-logo {
   border-radius: 4px;
 }
+
+/* sem seletor de mes (ex.: Parcelas), a faixa de bancos desce para a base do bloco do titulo */
+.acct-side-end .acct-strip {
+  top: auto;
+  bottom: -6px;
+}

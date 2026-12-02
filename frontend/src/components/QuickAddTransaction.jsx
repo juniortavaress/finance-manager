@@ -9,7 +9,7 @@ import {
 } from '../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../utils/categories';
 import { notifyDataChanged } from '../utils/dataChanged';
-import { IconArrowDown, IconArrowUp, IconPencil, IconPlus, IconSwap } from './icons';
+import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconSwap } from './icons';
 import AssetTradeFlow from './AssetTradeFlow';
 import TransactionModal from './modals/TransactionModal';
 import TransferModal from './modals/TransferModal';
@@ -33,6 +33,9 @@ export default function QuickAddTransaction() {
 
   // Dividendos ja tem o proprio botao de adicionar no topo.
   const hideButton = pathname === '/investimentos/dividendos';
+
+  // Na tela de Parcelas o menu tambem cadastra uma compra parcelada.
+  const onInstallments = pathname === '/parcelas';
 
   const bankId = pathname === '/contas' ? new URLSearchParams(search).get('banco') || undefined : undefined;
 
@@ -67,6 +70,7 @@ export default function QuickAddTransaction() {
       let action;
       if (key === 'n') action = () => setModal('transaction');
       else if (key === 't') action = () => setModal('transfer');
+      else if (key === 'p' && onInstallments) action = () => setModal('installment');
       else if (key === 'c' && onInvestments) action = () => setTradeKind('buy');
       else if (key === 'v' && onInvestments) action = () => setTradeKind('sell');
       if (!action) return;
@@ -76,7 +80,7 @@ export default function QuickAddTransaction() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onInvestments]);
+  }, [onInvestments, onInstallments]);
 
   function openModal(kind) {
     setMenuOpen(false);
@@ -114,6 +118,14 @@ export default function QuickAddTransaction() {
               </button>
             </>
           )}
+          {onInstallments && (
+            <button type="button" onClick={() => openModal('installment')}>
+              <span className="quick-add-label">Nova parcela</span>
+              <span className="quick-add-dot">
+                <IconInstallments strokeLinecap="round" strokeLinejoin="round" />
+              </span>
+            </button>
+          )}
           <button type="button" onClick={() => openModal('transfer')}>
             <span className="quick-add-label">Transferir</span>
             <span className="quick-add-dot">
@@ -141,6 +153,17 @@ export default function QuickAddTransaction() {
       <TransactionModal
         open={modal === 'transaction'}
         defaultAccountRef={defaultAccountRef}
+        checkingAccounts={checkingAccounts}
+        creditCardAccounts={creditCardAccounts}
+        investmentAccounts={investmentAccounts}
+        expenseCategories={expenseCategories}
+        incomeCategories={incomeCategories}
+        onClose={() => setModal(null)}
+        onCreated={handleCreated}
+      />
+      <TransactionModal
+        open={modal === 'installment'}
+        installmentOnly
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
         investmentAccounts={investmentAccounts}

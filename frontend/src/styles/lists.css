@@ -400,3 +400,170 @@
     margin-left: 46px;
   }
 }
+
+/* parcelas: banco na linha de baixo, progresso por parcela, parcelas do parcelamento e proximos meses */
+.parc-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.parc-meta-line > span + span::before {
+  content: '·';
+  margin-right: 6px;
+}
+.parc-segments {
+  display: flex;
+  gap: 3px;
+}
+.parc-segments span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.parc-segments .paid {
+  background: var(--teal);
+}
+.parc-segments .next {
+  background: var(--gold);
+}
+.parc-foot b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.parc-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.parc-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.parc-cell:hover {
+  border-color: var(--teal);
+}
+.parc-cell.paid {
+  background: var(--teal-soft);
+  border-color: var(--teal-soft);
+}
+.parc-cell.next {
+  border-color: var(--gold);
+}
+.parc-cell-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.bank-tab-count {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.parc-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+}
+.parc-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.parc-bar-value {
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.parc-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 120px;
+}
+.parc-bar-fill {
+  display: block;
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: color-mix(in srgb, var(--teal) 28%, var(--surface));
+}
+.parc-bar-label {
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+}
+.parc-bar.active .parc-bar-fill {
+  background: var(--teal);
+}
+.parc-bar.active .parc-bar-value,
+.parc-bar.active .parc-bar-label {
+  color: var(--teal);
+}
+.parc-bar.active .parc-bar-label {
+  border-bottom-color: var(--teal);
+  font-weight: 600;
+}
+.parc-bars-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+.parc-chart {
+  margin-bottom: 16px;
+}
+.parc-month-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0 6px;
+  font-size: 10.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.parc-month-head.active {
+  color: var(--teal);
+}
+.parc-month-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.parc-month-row:hover .parc-desc {
+  color: var(--teal);
+}
+.parc-month-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}

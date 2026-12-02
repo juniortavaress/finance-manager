@@ -13,6 +13,7 @@ import {
   sortBanks,
 } from '../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
+import { splitTotals } from '../../utils/currencyTotals';
 import { fmt } from '../../utils/format';
 import { localIsoDate } from '../../utils/date';
 import { notifyDataChanged, onDataChanged } from '../../utils/dataChanged';
@@ -65,18 +66,6 @@ function totalsText(entries, rates, defaultSub) {
     return { main: fmt(toBrl(entries, rates), 'BRL'), sub: parts.length > 1 ? parts.join(' + ') : defaultSub };
   }
   return { main: parts[0], sub: parts.length > 1 ? `+ ${parts.slice(1).join(' + ')}` : defaultSub };
-}
-
-// Sem conversao: o valor grande e' so' o das contas na moeda principal do
-// usuario e as outras moedas aparecem embaixo, cada uma com o seu total.
-function splitTotals(entries, primary, defaultSub) {
-  const totals = new Map();
-  entries.forEach(({ currency, value }) => totals.set(currency, (totals.get(currency) || 0) + value));
-  const others = [...totals].filter(([currency]) => currency !== primary);
-  return {
-    main: fmt(totals.get(primary) || 0, primary),
-    sub: others.length ? others.map(([currency, value]) => fmt(value, currency)).join(' · ') : defaultSub,
-  };
 }
 
 function fmtDay(isoDate) {
