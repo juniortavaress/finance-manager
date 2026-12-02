@@ -479,51 +479,61 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 10px;
+  /* espaco para a dica da barra mais alta nao cobrir o titulo */
+  padding-top: 40px;
 }
 .parc-bar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  padding: 0;
-  border: none;
-  background: none;
   color: var(--ink-soft);
-  cursor: pointer;
-}
-.parc-bar-value {
-  font-size: 10.5px;
-  color: var(--ink-faint);
-  white-space: nowrap;
 }
 .parc-bar-track {
+  position: relative;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
   width: 100%;
   height: 120px;
 }
 .parc-bar-fill {
   display: block;
   width: 100%;
-  border-radius: 5px 5px 2px 2px;
-  background: color-mix(in srgb, var(--teal) 28%, var(--surface));
+  max-width: 44px;
+  border-radius: 6px 6px 2px 2px;
+  background: color-mix(in srgb, var(--teal) 55%, var(--surface));
+  transition: background 0.12s ease;
 }
-.parc-bar-label {
-  padding-bottom: 3px;
-  border-bottom: 2px solid transparent;
-  font-size: 11px;
+/* mes sem parcela: so' um traco claro no chao */
+.parc-bar.empty .parc-bar-fill {
+  background: var(--line);
 }
-.parc-bar.active .parc-bar-fill {
+.parc-bar:hover .parc-bar-fill {
   background: var(--teal);
 }
-.parc-bar.active .parc-bar-value,
-.parc-bar.active .parc-bar-label {
-  color: var(--teal);
+.parc-bar-label {
+  font-size: 11px;
 }
-.parc-bar.active .parc-bar-label {
-  border-bottom-color: var(--teal);
-  font-weight: 600;
+/* dica com o valor do mes, tambem nos meses sem parcela */
+.parc-bar-tip {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 11.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.parc-bar:hover .parc-bar-tip {
+  opacity: 1;
 }
 .parc-bars-note {
   margin-top: 10px;
@@ -536,14 +546,14 @@
 .parc-month-head {
   display: flex;
   justify-content: space-between;
-  padding: 12px 0 6px;
+  padding: 28px 0 6px;
   font-size: 10.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.parc-month-head.active {
-  color: var(--teal);
+.card > :first-child > .parc-month-head {
+  padding-top: 0;
 }
 .parc-month-row {
   display: flex;
@@ -557,6 +567,9 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+}
+.parc-month-row:last-child {
+  border-bottom: none;
 }
 .parc-month-row:hover .parc-desc {
   color: var(--teal);

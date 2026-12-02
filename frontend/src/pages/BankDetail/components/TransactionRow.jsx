@@ -1,4 +1,3 @@
-import BankBadge from '../../../components/BankBadge';
 import { IconCheck, IconPencil } from '../../../components/icons';
 import { fmt, fmtDateFull, fmtDateShort } from '../../../utils/format';
 
@@ -15,7 +14,6 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
       <div className="tx-left">
         <div className="tx-icon" style={{ background: !isTransfer && isIncome ? 'var(--teal-soft)' : 'var(--bg)' }}>
           {icon || (isTransfer ? '🔁' : transaction.group_icon || category?.icon || '📁')}
-          <BankBadge bank={bank} />
         </div>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="tx-desc-line">
@@ -38,7 +36,7 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
             {transaction.overdue && <span className="tx-badge">atrasado</span>}
           </div>
           <div className="tx-meta">
-            {detail || category?.name} · {(showYear ? fmtDateFull : fmtDateShort)(transaction.date)}
+            {bank ? `${bank.name} · ` : ''}{detail || category?.name} · {(showYear ? fmtDateFull : fmtDateShort)(transaction.date)}
             {transaction.status === 'scheduled' ? ' · agendada' : ''}
             {transaction.note ? ` · ${transaction.note}` : ''}
           </div>

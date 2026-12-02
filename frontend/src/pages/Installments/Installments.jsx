@@ -70,7 +70,6 @@ export default function Installments() {
   const [search, setSearch] = useState('');
   const [toolsSlot, setToolsSlot] = useState(null);
   const currentMonth = localIsoDate().slice(0, 7);
-  const [highlightedMonth, setHighlightedMonth] = useState(currentMonth);
 
   // Cada parcelamento com o banco e a moeda do cartao em que foi feito.
   const allPlans = useMemo(() => {
@@ -177,7 +176,10 @@ export default function Installments() {
       });
     });
     const max = Math.max(...Object.values(totals), 1);
-    return months.map((ym) => ({ ym, total: totals[ym], height: totals[ym] ? Math.max((totals[ym] / max) * 100, 4) : 1.5 }));
+    // Sem valor nenhum nao ha grafico; com valor, sao sempre os doze meses, os vazios com a barra no chao.
+    return Object.values(totals).some((v) => v > 0)
+      ? months.map((ym) => ({ ym, total: totals[ym], height: totals[ym] ? Math.max((totals[ym] / max) * 100, 4) : 1.5 }))
+      : [];
   }, [visiblePlans, currentMonth, primaryCurrency]);
   const hasForeign = visiblePlans.some((x) => x.currency !== primaryCurrency);
 
@@ -364,30 +366,41 @@ export default function Installments() {
         </div>
       ) : tab === 'compras' ? (
         <div className="card">{visiblePlans.map(renderPlan)}</div>
+      ) : monthGroups.length === 0 ? (
+        <div className="empty-card">
+          <EmptyState
+            icon={term ? IconSearch : IconInstallments}
+            title={term ? 'Nenhuma parcela encontrada' : 'Nenhuma parcela pela frente'}
+            subtitle={term ? 'Tente outra busca.' : 'As parcelas que faltam pagar aparecem aqui, mês a mês.'}
+          />
+        </div>
       ) : (
         <>
-          <div className="card parc-chart">
-            <h3>Comprometido por mês</h3>
-            <div className="parc-bars">
-              {bars.map((b) => (
-                <button
-                  type="button"
-                  key={b.ym}
-                  className={`parc-bar${b.ym === highlightedMonth ? ' active' : ''}`}
-                  aria-pressed={b.ym === highlightedMonth}
-                  aria-label={`${monthName(b.ym)}: ${fmt(b.total, primaryCurrency)}`}
-                  onClick={() => setHighlightedMonth(b.ym)}
-                >
-                  <span className="parc-bar-value num">{b.total ? Math.round(b.total).toLocaleString('pt-BR') : '—'}</span>
-                  <span className="parc-bar-track">
-                    <span className="parc-bar-fill" style={{ height: `${b.height}%` }} />
-                  </span>
-                  <span className="parc-bar-label">{monthLabel(Number(b.ym.slice(5, 7)))}</span>
-                </button>
-              ))}
+          {bars.length > 0 && (
+            <div className="card parc-chart">
+              <h3>Comprometido por mês</h3>
+              <div className="parc-bars">
+                {bars.map((b) => (
+                  <div
+                    key={b.ym}
+                    className={`parc-bar${b.total ? '' : ' empty'}`}
+                    role="img"
+                    aria-label={`${monthName(b.ym)}: ${fmt(b.total, primaryCurrency)}`}
+                  >
+                    <span className="parc-bar-track">
+                      <span className="parc-bar-fill" style={{ height: `${b.height}%` }} />
+                      {/* A dica fica logo acima da barra do proprio mes. */}
+                      <span className="parc-bar-tip" aria-hidden="true" style={{ bottom: `calc(${b.height}% + 8px)` }}>
+                        {monthName(b.ym)}: {fmt(b.total, primaryCurrency)}
+                      </span>
+                    </span>
+                    <span className="parc-bar-label">{monthLabel(Number(b.ym.slice(5, 7)))}</span>
+                  </div>
+                ))}
+              </div>
+              {hasForeign && <p className="parc-bars-note">Barras na moeda principal; parcelas em outras moedas aparecem só na lista.</p>}
             </div>
-            {hasForeign && <p className="parc-bars-note">Barras na moeda principal; parcelas em outras moedas aparecem só na lista.</p>}
-          </div>
+          )}
 
           <div className="card">
             {monthGroups.map(({ ym, items }) => {
@@ -397,7 +410,7 @@ export default function Installments() {
               );
               return (
                 <div key={ym}>
-                  <div className={`parc-month-head${ym === highlightedMonth ? ' active' : ''}`}>
+                  <div className="parc-month-head">
                     <span>{monthName(ym)}</span>
                     <span className="num">{[totals.main, totals.sub].filter(Boolean).join(' + ')}</span>
                   </div>
