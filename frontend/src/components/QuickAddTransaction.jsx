@@ -9,10 +9,11 @@ import {
 } from '../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../utils/categories';
 import { notifyDataChanged } from '../utils/dataChanged';
-import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconSwap } from './icons';
+import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap } from './icons';
 import AssetTradeFlow from './AssetTradeFlow';
 import TransactionModal from './modals/TransactionModal';
 import TransferModal from './modals/TransferModal';
+import RecurringModal from '../pages/RecurringTransactions/components/RecurringModal';
 
 function isTypingTarget(element) {
   return element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName));
@@ -36,6 +37,9 @@ export default function QuickAddTransaction() {
 
   // Na tela de Parcelas o menu tambem cadastra uma compra parcelada.
   const onInstallments = pathname === '/parcelas';
+
+  // Na de Recorrentes, cadastra uma recorrente.
+  const onRecurring = pathname === '/recorrentes';
 
   const bankId = pathname === '/contas' ? new URLSearchParams(search).get('banco') || undefined : undefined;
 
@@ -71,6 +75,7 @@ export default function QuickAddTransaction() {
       if (key === 'n') action = () => setModal('transaction');
       else if (key === 't') action = () => setModal('transfer');
       else if (key === 'p' && onInstallments) action = () => setModal('installment');
+      else if (key === 'r' && onRecurring) action = () => setModal('recurring');
       else if (key === 'c' && onInvestments) action = () => setTradeKind('buy');
       else if (key === 'v' && onInvestments) action = () => setTradeKind('sell');
       if (!action) return;
@@ -80,7 +85,7 @@ export default function QuickAddTransaction() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onInvestments, onInstallments]);
+  }, [onInvestments, onInstallments, onRecurring]);
 
   function openModal(kind) {
     setMenuOpen(false);
@@ -123,6 +128,14 @@ export default function QuickAddTransaction() {
               <span className="quick-add-label">Nova parcela</span>
               <span className="quick-add-dot">
                 <IconInstallments strokeLinecap="round" strokeLinejoin="round" />
+              </span>
+            </button>
+          )}
+          {onRecurring && (
+            <button type="button" onClick={() => openModal('recurring')}>
+              <span className="quick-add-label">Nova recorrente</span>
+              <span className="quick-add-dot">
+                <IconRepeat strokeLinecap="round" strokeLinejoin="round" />
               </span>
             </button>
           )}
@@ -172,6 +185,17 @@ export default function QuickAddTransaction() {
         onClose={() => setModal(null)}
         onCreated={handleCreated}
       />
+      {onRecurring && (
+        <RecurringModal
+          open={modal === 'recurring'}
+          checkingAccounts={checkingAccounts}
+          creditCardAccounts={creditCardAccounts}
+          expenseCategories={expenseCategories}
+          incomeCategories={incomeCategories}
+          onClose={() => setModal(null)}
+          onCreated={handleCreated}
+        />
+      )}
       <TransferModal
         open={modal === 'transfer'}
         checkingAccounts={checkingAccounts}
