@@ -1,12 +1,7 @@
-import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { useBanks } from '../hooks/resources/useBanks';
-import { useAccounts } from '../hooks/resources/useAccounts';
-import { checkingAccounts, sortBanks } from '../utils/accounts';
-import { fmt } from '../utils/format';
-import BankLogo from './BankLogo';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../utils/privacy';
 import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../pwa';
 import {
@@ -41,7 +36,7 @@ const NAV_GROUPS = [
   {
     label: 'Dinheiro',
     items: [
-      { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true, banks: true },
+      { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true },
       { to: '/recorrentes', label: 'Recorrentes', icon: IconRepeat },
       { to: '/parcelas', label: 'Parcelas', icon: IconInstallments },
     ],
@@ -88,12 +83,7 @@ export default function Sidebar({ onClose }) {
   const hidden = useSyncExternalStore(subscribePrivacy, valuesHidden);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { showInfo } = useToast();
-  const { banks } = useBanks();
-  const { accounts } = useAccounts();
-  const showBanks = pathname.startsWith('/contas');
-  const sortedBanks = useMemo(() => sortBanks(banks, accounts), [banks, accounts]);
   const [installable, setInstallable] = useState(canInstall());
   useEffect(() => onInstallAvailabilityChange(setInstallable), []);
 
@@ -136,7 +126,7 @@ export default function Sidebar({ onClose }) {
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             <div className="navgroup-label">{group.label}</div>
-            {group.items.map(({ to, label, icon: Icon, end, disabled, banks: hasBanks, install }) =>
+            {group.items.map(({ to, label, icon: Icon, end, disabled, install }) =>
               install ? (
                 !isStandalone() && (
                   <button key="install" type="button" className="navitem navitem-button" onClick={handleInstall}>
@@ -191,22 +181,6 @@ export default function Sidebar({ onClose }) {
                       </>
                     )}
                   </NavLink>
-                  {hasBanks &&
-                    showBanks &&
-                    sortedBanks.map((bank) => {
-                      const checking = checkingAccounts(accounts).find((a) => a.bank_id === bank.id);
-                      return (
-                        <NavLink
-                          key={bank.id}
-                          to={`/contas/${bank.id}`}
-                          className={({ isActive }) => `navitem navitem-sub${isActive ? ' active' : ''}`}
-                        >
-                          <BankLogo bank={bank} size={18} className="navitem-logo" />
-                          {bank.name}
-                          {checking && <span className="navitem-balance num">{fmt(checking.balance, checking.currency)}</span>}
-                        </NavLink>
-                      );
-                    })}
                 </Fragment>
               )
             )}

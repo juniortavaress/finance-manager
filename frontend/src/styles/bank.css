@@ -435,3 +435,162 @@
     width: 100%;
   }
 }
+
+/* Contas & Bancos: topo com o banco (ou "Todos") e, a direita, a faixa de bancos sobre o seletor de mes */
+.acct-topbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  margin-bottom: 28px;
+}
+.acct-topbar h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 28px;
+}
+.acct-all-logo {
+  background: var(--dark);
+}
+.acct-all-logo svg {
+  width: 28px;
+  height: 28px;
+}
+/* a faixa fica no topo do bloco e o seletor na base dele */
+.acct-side {
+  position: relative;
+  width: 260px;
+  flex-shrink: 0;
+}
+.acct-strip {
+  position: absolute;
+  /* a folga deixa o anel e a subida do hover aparecerem sem o corte da rolagem; a margem negativa mantem os icones no lugar */
+  top: -6px;
+  right: -6px;
+  max-width: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.acct-strip::-webkit-scrollbar {
+  display: none;
+}
+.acct-side .bank-period {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 16px;
+  font-size: 12.5px;
+}
+.acct-side .period-nav-btn {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+.acct-side .bank-period-label {
+  min-width: 110px;
+}
+.acct-chip {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.acct-chip > * {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  transition: transform 0.12s ease;
+}
+.acct-chip:hover > * {
+  transform: translateY(-1px);
+}
+.acct-chip.active > * {
+  box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--teal);
+}
+.acct-strip.has-selection .acct-chip:not(.active) {
+  opacity: 0.55;
+}
+.acct-strip.has-selection .acct-chip:not(.active):hover {
+  opacity: 1;
+}
+.acct-chip:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.acct-chip-all,
+.acct-chip-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.acct-chip-all {
+  background: var(--dark);
+  color: #fff;
+}
+.acct-chip-all svg {
+  width: 14px;
+  height: 14px;
+}
+.acct-chip-new {
+  border: 1.5px dashed var(--ink-faint);
+  color: var(--ink-soft);
+}
+.acct-chip-new svg {
+  width: 12px;
+  height: 12px;
+}
+.acct-chip-logo {
+  font-size: 11px;
+}
+/* etiqueta do banco nas linhas da visao "Todos" */
+.acct-bank-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.acct-row-logo {
+  border-radius: 8px;
+  font-size: 15px;
+}
+.acct-row-icon {
+  width: 11px;
+  height: 11px;
+  vertical-align: -1px;
+}
+
+@media (max-width: 720px) {
+  .acct-topbar {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .acct-side {
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .acct-strip,
+  .acct-side .bank-period {
+    position: static;
+  }
+}

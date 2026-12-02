@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useFetch } from '../../hooks/useFetch';
 import { useToast } from '../../context/ToastContext';
 import { marketDataApi } from '../../api/resources';
-import { IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../components/icons';
+import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../components/icons';
+import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
 import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
@@ -186,6 +187,7 @@ export default function Settings() {
 
   const sections = [
     { key: 'perfil', label: 'Perfil', icon: IconUser },
+    { key: 'bancos', label: 'Bancos', icon: IconBank },
     { key: 'categorias', label: 'Categorias', icon: IconGrid },
     { key: 'preferencias', label: 'Preferências', icon: IconSliders },
     { key: 'dados', label: 'Meus dados', icon: IconDownload },
@@ -232,6 +234,7 @@ export default function Settings() {
 
         <div className="set-content">
           {active === 'perfil' && <ProfileSection user={user} />}
+          {active === 'bancos' && <BanksSection />}
           {active === 'categorias' && <CategoriesSection />}
           {active === 'preferencias' && <PreferencesSection />}
           {active === 'dados' && <DataSection />}

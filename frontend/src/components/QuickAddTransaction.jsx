@@ -34,7 +34,7 @@ export default function QuickAddTransaction() {
   // Dividendos ja tem o proprio botao de adicionar no topo.
   const hideButton = pathname === '/investimentos/dividendos';
 
-  const bankId = pathname.match(/^\/contas\/([^/]+)/)?.[1];
+  const bankId = pathname === '/contas' ? new URLSearchParams(search).get('banco') || undefined : undefined;
 
   // Nas telas de investimentos o menu tambem compra e vende: as do menu
   // "Investimentos" e a aba de investimentos de um banco. Sem conta nem cartao,

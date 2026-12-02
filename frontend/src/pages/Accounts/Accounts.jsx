@@ -1,362 +1,488 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { creditCardsApi, investmentsApi } from '../../api/resources';
+import { useSearchParams } from 'react-router-dom';
+import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';
 import { useFetch } from '../../hooks/useFetch';
 import { useBanks } from '../../hooks/resources/useBanks';
 import { useAccounts } from '../../hooks/resources/useAccounts';
-import { checkingAccounts as filterChecking, sortBanks } from '../../utils/accounts';
-import { fmt, monthLabel } from '../../utils/format';
-import BankLogo from '../../components/BankLogo';
-import BankConfigModal from './components/BankConfigModal';
-import PayInvoiceModal from '../../components/modals/PayInvoiceModal';
-import Skeleton from '../../components/Skeleton';
-import { IconPencil } from '../../components/icons';
+import { useCategories } from '../../hooks/resources/useCategories';
+import {
+  checkingAccounts as filterChecking,
+  creditCardAccounts as filterCreditCard,
+  investmentAccounts as filterInvestment,
+  sortBanks,
+} from '../../utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
+import { fmt } from '../../utils/format';
 import { localIsoDate } from '../../utils/date';
+import { notifyDataChanged, onDataChanged } from '../../utils/dataChanged';
+import BankLogo from '../../components/BankLogo';
+import { IconBank } from '../../components/icons';
+import BankCardTab from '../BankDetail/components/BankCardTab';
+import BankInvestmentsTab from '../BankDetail/components/BankInvestmentsTab';
+import BankTransactionsTab from '../BankDetail/components/BankTransactionsTab';
+import MonthSelector from '../BankDetail/components/MonthSelector';
+import PayInvoiceModal from '../../components/modals/PayInvoiceModal';
+import TransactionModal from '../../components/modals/TransactionModal';
+import Skeleton from '../../components/Skeleton';
+import BankConfigModal from './components/BankConfigModal';
+import BankStrip from './components/BankStrip';
+import { AllCardsTab, AllCheckingTab, AllInvestmentsTab } from './components/AllBanksTabs';
 
-function todayIso() {
-  return localIsoDate();
+const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };
+
+function initialInvoiceIndex(invoices) {
+  const today = localIsoDate();
+  const closed = invoices.findIndex((inv) => inv.outstanding_amount > 0 && inv.closing_date < today);
+  if (closed >= 0) return closed;
+  const current = invoices.findIndex((inv) => inv.reference_month.slice(0, 7) === today.slice(0, 7));
+  return current >= 0 ? current : 0;
+}
+
+// Sem mes escolhido, a fatura que pede atencao; com mes, a daquele mes.
+function pickInvoice(invoices, month) {
+  if (month) return invoices.find((inv) => inv.reference_month.startsWith(month)) || null;
+  return invoices[initialInvoiceIndex(invoices)] || null;
+}
+
+// Total de valores em moedas diferentes. Com cotacao para todas as moedas
+// estrangeiras, tudo vira real (PTAX do dia); sem ela, o total fica na primeira
+// moeda e as outras aparecem a parte, em vez de somadas como se fossem iguais.
+function convertible(entries, rates) {
+  return entries.every((e) => e.currency === 'BRL' || rates?.[e.currency]);
+}
+
+function toBrl(entries, rates) {
+  return entries.reduce((sum, e) => sum + (e.currency === 'BRL' ? e.value : e.value * rates[e.currency]), 0);
+}
+
+function totalsText(entries, rates, defaultSub) {
+  const totals = new Map();
+  entries.forEach(({ currency, value }) => totals.set(currency, (totals.get(currency) || 0) + value));
+  const parts = [...totals].sort(([a], [b]) => (b === 'BRL') - (a === 'BRL')).map(([currency, value]) => fmt(value, currency));
+  if (convertible(entries, rates)) {
+    // Os valores de cada moeda ficam embaixo do total em real.
+    return { main: fmt(toBrl(entries, rates), 'BRL'), sub: parts.length > 1 ? parts.join(' + ') : defaultSub };
+  }
+  return { main: parts[0], sub: parts.length > 1 ? `+ ${parts.slice(1).join(' + ')}` : defaultSub };
+}
+
+function fmtDay(isoDate) {
+  return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}`;
 }
 
 export default function Accounts() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { banks, initialLoading: banksLoading, reload: reloadBanks } = useBanks();
   const { accounts, initialLoading: accountsLoading, reload: reloadAccounts } = useAccounts();
+  const { categories } = useCategories();
   const loaded = !banksLoading && !accountsLoading;
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingBank, setEditingBank] = useState(null);
-  const [payingCard, setPayingCard] = useState(null);
-  const navigate = useNavigate();
 
-  const creditCardAccounts = useMemo(() => accounts.filter((a) => a.type === 'credit_card' && a.credit_card), [accounts]);
-  const investmentAccounts = useMemo(() => accounts.filter((a) => !!a.investment_account), [accounts]);
-  const checkingAccountsList = useMemo(() => filterChecking(accounts), [accounts]);
-  const { data: assetsData, loading: assetsLoading } = useFetch(
+  const sortedBanks = useMemo(() => sortBanks(banks, accounts), [banks, accounts]);
+  // Sem banco na URL (ou com um que nao existe) a pagina mostra todos.
+  const bank = banks.find((b) => b.id === searchParams.get('banco')) || null;
+
+  const checkingList = useMemo(() => filterChecking(accounts), [accounts]);
+  const creditCardList = useMemo(() => filterCreditCard(accounts), [accounts]);
+  const investmentList = useMemo(() => filterInvestment(accounts), [accounts]);
+  const expenseCategories = useMemo(() => filterExpense(categories), [categories]);
+  const incomeCategories = useMemo(() => filterIncome(categories), [categories]);
+
+  const bankAccounts = useMemo(() => (bank ? accounts.filter((a) => a.bank_id === bank.id) : accounts), [accounts, bank]);
+  const checking = bank ? bankAccounts.find((a) => a.type === 'checking') : null;
+  const creditCard = bank ? bankAccounts.find((a) => a.type === 'credit_card') : null;
+  const investment = bank ? bankAccounts.find((a) => !!a.investment_account) : null;
+
+  const tabs = bank
+    ? [checking && 'extrato', creditCard && 'cartao', investment && 'inv'].filter(Boolean)
+    : [checkingList.length > 0 && 'extrato', creditCardList.length > 0 && 'cartao', investmentList.length > 0 && 'inv'].filter(Boolean);
+  const requestedTab = searchParams.get('tab');
+  const tab = tabs.includes(requestedTab) ? requestedTab : tabs[0];
+
+  // Um mes so' para a pagina toda. Sem escolha do usuario, conta e
+  // investimentos abrem no mes atual e o cartao na fatura que pede atencao.
+  const [month, setMonth] = useState(null);
+  // A busca fica aqui para o seletor de mes dar lugar ao aviso de que
+  // ela vale para tudo. Trocar de banco ou de aba comeca uma busca vazia.
+  const searchScope = `${bank?.id || 'todos'}:${tab}`;
+  const [searchState, setSearchState] = useState({ scope: '', text: '' });
+  const search = searchState.scope === searchScope ? searchState.text : '';
+  const setSearch = (text) => setSearchState({ scope: searchScope, text });
+  const searching = !!search.trim();
+  // Lugar, na linha das abas, onde a aba aberta coloca a busca e os filtros.
+  const [toolsSlot, setToolsSlot] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [editingTx, setEditingTx] = useState(null);
+  const [payingInvoice, setPayingInvoice] = useState(false);
+  const [newBankOpen, setNewBankOpen] = useState(false);
+
+  // O que e' lancado pelo botao "+" tambem precisa atualizar as listas das abas.
+  useEffect(() => onDataChanged(() => setRefreshKey((k) => k + 1)), []);
+
+  // Faturas de todos os cartoes: a pagina de um banco usa a do seu cartao e a
+  // de "Todos" usa todas.
+  const cardAccounts = useMemo(() => accounts.filter((a) => a.type === 'credit_card' && a.credit_card), [accounts]);
+  const cardKey = cardAccounts.map((a) => a.credit_card.id).join(',');
+  const { data: invoicesByCard, loading: invoicesLoading, reload: reloadInvoices } = useFetch(
+    async () => {
+      const results = await Promise.all(cardAccounts.map((a) => creditCardsApi.invoices(a.credit_card.id)));
+      const map = {};
+      cardAccounts.forEach((a, i) => {
+        map[a.credit_card.id] = results[i]?.invoices || [];
+      });
+      return map;
+    },
+    [cardKey],
+    { cacheKey: 'accounts.invoices' }
+  );
+  const { data: quotesData } = useFetch(() => quotesApi.list(), [], { cacheKey: 'accounts.quotes' });
+  const rates = useMemo(
+    () => Object.fromEntries((quotesData?.quotes || []).map((q) => [q.currency, q.brl_rate])),
+    [quotesData]
+  );
+  const { data: assetsData, reload: reloadAssets } = useFetch(
     (signal) => investmentsApi.listAssets(false, signal),
     [],
     { cacheKey: 'accounts.assets' }
   );
-  const investedByAccountId = useMemo(() => {
+
+  const cardId = creditCard?.credit_card?.id;
+  const invoices = (cardId && invoicesByCard?.[cardId]) || [];
+  const invoice = bank ? pickInvoice(invoices, month) : null;
+  const currentMonth = localIsoDate().slice(0, 7);
+  const accountMonth = month ?? currentMonth;
+  const shownMonth = month ?? ((bank && tab === 'cartao' && invoice?.reference_month.slice(0, 7)) || currentMonth);
+
+  // Total aplicado por conta de investimento.
+  const investedByAccount = useMemo(() => {
     const map = {};
-    (assetsData?.assets || []).forEach((asset) => {
-      const account = investmentAccounts.find((a) => a.investment_account?.id === asset.investment_account_id);
-      if (!account) return;
-      const value = asset.position.current_amount != null ? asset.position.current_amount : asset.position.invested_amount;
-      map[account.id] = (map[account.id] || 0) + value;
+    (assetsData?.assets || []).forEach((a) => {
+      const value = a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount;
+      map[a.investment_account_id] = (map[a.investment_account_id] || 0) + value;
     });
     return map;
-  }, [assetsData, investmentAccounts]);
+  }, [assetsData]);
+  const investedOf = (account) => (account ? investedByAccount[account.investment_account.id] || 0 : 0);
 
-  const sortedBanks = useMemo(() => sortBanks(banks, accounts), [banks, accounts]);
+  const bankById = useMemo(() => Object.fromEntries(banks.map((b) => [b.id, b])), [banks]);
+  const bankOrder = useMemo(() => Object.fromEntries(sortedBanks.map((b, i) => [b.id, i])), [sortedBanks]);
+  const byBankOrder = (a, b) => bankOrder[a.bank.id] - bankOrder[b.bank.id];
 
-  function openNewBank() {
-    setEditingBank(null);
-    setModalOpen(true);
+  // Linhas e totais da visao "Todos".
+  const cardRows = useMemo(
+    () =>
+      cardAccounts
+        .map((account) => ({
+          account,
+          bank: bankById[account.bank_id],
+          invoice: pickInvoice(invoicesByCard?.[account.credit_card.id] || [], month),
+        }))
+        .filter((r) => r.bank)
+        .sort(byBankOrder),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cardAccounts, bankById, invoicesByCard, month, bankOrder]
+  );
+  const investmentRows = useMemo(
+    () =>
+      investmentList
+        .map((account) => ({
+          account,
+          bank: bankById[account.bank_id],
+          total: account.balance + (investedByAccount[account.investment_account.id] || 0),
+        }))
+        .filter((r) => r.bank)
+        .sort(byBankOrder),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [investmentList, bankById, investedByAccount, bankOrder]
+  );
+
+  if (!loaded) {
+    return (
+      <div className="screen active">
+        <Skeleton width={220} height={32} style={{ marginBottom: 24 }} />
+        <Skeleton width="100%" height={92} radius={10} />
+      </div>
+    );
   }
 
-  function openEditBank(bank) {
-    setEditingBank(bank);
-    setModalOpen(true);
+  function selectBank(id) {
+    setMonth(null);
+    setSearchState({ scope: '', text: '' });
+    setSearchParams(id ? { banco: id, tab: tab || 'extrato' } : { tab: tab || 'extrato' }, { replace: true });
   }
 
-  const [invoicesByCard, setInvoicesByCard] = useState({});
-  const [invoicesLoading, setInvoicesLoading] = useState(true);
-  const [invoiceIndexByCard, setInvoiceIndexByCard] = useState({});
-  useEffect(() => {
-    if (creditCardAccounts.length === 0) {
-      setInvoicesByCard({});
-      setInvoicesLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setInvoicesLoading(true);
-    Promise.all(creditCardAccounts.map((a) => creditCardsApi.invoices(a.credit_card.id))).then((results) => {
-      if (cancelled) return;
-      const map = {};
-      creditCardAccounts.forEach((a, idx) => {
-        map[a.credit_card.id] = results[idx]?.invoices || [];
-      });
-      setInvoicesByCard(map);
-      setInvoicesLoading(false);
-      setInvoiceIndexByCard((prev) => {
-        const next = { ...prev };
-        const currentMonthPrefix = todayIso().slice(0, 7);
-        creditCardAccounts.forEach((a) => {
-          const cardId = a.credit_card.id;
-          if (next[cardId] === undefined) {
-            // invoices vem ordenado do mais recente pro mais antigo.
-            // Prioridade: mes atual do calendario; senao a mais recente com saldo; senao a mais recente disponivel.
-            const invoices = map[cardId] || [];
-            const currentMonthIdx = invoices.findIndex((inv) => inv.reference_month.slice(0, 7) === currentMonthPrefix);
-            if (currentMonthIdx >= 0) {
-              next[cardId] = currentMonthIdx;
-            } else {
-              const outstandingIdx = invoices.findIndex((inv) => inv.outstanding_amount > 0);
-              next[cardId] = outstandingIdx >= 0 ? outstandingIdx : 0;
-            }
-          }
-        });
-        return next;
-      });
-    });
-    return () => {
-      cancelled = true;
+  function openBank(id, nextTab) {
+    setMonth(null);
+    setSearchState({ scope: '', text: '' });
+    setSearchParams({ banco: id, tab: nextTab }, { replace: true });
+  }
+
+  function selectTab(next) {
+    if (next !== tab) setSearchState({ scope: '', text: '' });
+    setSearchParams(bank ? { banco: bank.id, tab: next } : { tab: next }, { replace: true });
+  }
+
+  function refreshAll() {
+    reloadAccounts();
+    reloadInvoices();
+    reloadAssets();
+    notifyDataChanged();
+  }
+
+  // So' a aba aberta recebe a busca e ocupa o lugar dela na linha das abas.
+  function tabProps(key) {
+    const active = tab === key;
+    return {
+      toolsSlot: active ? toolsSlot : null,
+      search: active ? search : '',
+      onSearch: setSearch,
+      refreshKey,
+      onEdit: setEditingTx,
     };
-  }, [creditCardAccounts]);
-
-  function shiftInvoice(cardId, delta) {
-    setInvoiceIndexByCard((prev) => {
-      const invoices = invoicesByCard[cardId] || [];
-      const current = prev[cardId] ?? 0;
-      const next = Math.min(Math.max(current + delta, 0), Math.max(invoices.length - 1, 0));
-      return { ...prev, [cardId]: next };
-    });
   }
 
-  function selectedInvoice(cardId) {
-    const invoices = invoicesByCard[cardId] || [];
-    const idx = invoiceIndexByCard[cardId] ?? 0;
-    return invoices[idx] || null;
+  const stats = [];
+  let patrimonyText = '';
+  if (bank) {
+    const currency = (checking || creditCard || investment).currency;
+    const patrimony = (checking?.balance || 0) + (investment?.balance || 0) + investedOf(investment);
+    const noInvoiceLabel = invoices.length > 0 ? 'sem fatura neste mês' : 'sem faturas';
+    const dueLabel = invoice ? `vence ${fmtDay(invoice.due_date)}` : noInvoiceLabel;
+    if (checking) {
+      stats.push({ key: 'extrato', label: 'Conta corrente', value: fmt(checking.balance, checking.currency), sub: 'disponível' });
+    }
+    if (creditCard) {
+      stats.push({
+        key: 'cartao',
+        label: 'Cartão de crédito',
+        value: invoicesLoading && !invoice ? '—' : fmt(invoice?.total_amount || 0, creditCard.currency),
+        sub: dueLabel,
+        payable: !!invoice && invoice.outstanding_amount > 0 && invoice.closing_date < localIsoDate(),
+      });
+    }
+    if (investment) {
+      stats.push({
+        key: 'inv',
+        label: 'Investido',
+        value: fmt(investment.balance + investedOf(investment), investment.currency),
+        sub: `${fmt(investment.balance, investment.currency)} em caixa para investir`,
+      });
+    }
+    patrimonyText = fmt(patrimony, currency);
+  } else {
+    // Sem nenhum valor, a soma e' zero em real.
+    const sumOf = (entries, sub) => (entries.length ? totalsText(entries, rates, sub) : { main: fmt(0, 'BRL'), sub });
+    const checkingTotals = sumOf(
+      checkingList.map((a) => ({ currency: a.currency, value: a.balance })),
+      'disponível'
+    );
+    const cardTotals = sumOf(
+      cardRows.filter((r) => r.invoice).map((r) => ({ currency: r.account.currency, value: r.invoice.total_amount })),
+      'faturas do mês'
+    );
+    const investmentEntries = investmentRows.map((r) => ({ currency: r.account.currency, value: r.total }));
+    const cashEntries = investmentRows.map((r) => ({ currency: r.account.currency, value: r.account.balance }));
+    const investmentTotals = sumOf(investmentEntries, '');
+    // Mesmo texto do banco individual, com o caixa de todos os bancos somado.
+    const cash = convertible(cashEntries, rates) ? fmt(toBrl(cashEntries, rates), 'BRL') : totalsText(cashEntries, rates, '').main;
+    investmentTotals.sub = `${cash} em caixa para investir`;
+    if (tabs.includes('extrato')) stats.push({ key: 'extrato', label: 'Conta corrente', value: checkingTotals.main, sub: checkingTotals.sub });
+    if (tabs.includes('cartao')) stats.push({ key: 'cartao', label: 'Cartão de crédito', value: cardTotals.main, sub: cardTotals.sub });
+    if (tabs.includes('inv')) stats.push({ key: 'inv', label: 'Investido', value: investmentTotals.main, sub: investmentTotals.sub });
   }
+  const statClass = { extrato: '', cartao: ' card-stat', inv: ' inv-stat' };
 
   return (
     <div className="screen active">
-      <div className="topbar">
-        <div>
-          <h1>Contas &amp; Bancos</h1>
-          <p className="page-sub">Seu dinheiro em um só lugar.</p>
+      <div className="acct-topbar">
+        <div className="bank-title">
+          {bank ? (
+            <BankLogo bank={bank} size={56} />
+          ) : (
+            <div className="bank-logo acct-all-logo" style={{ width: 56, height: 56 }}>
+              <IconBank />
+            </div>
+          )}
+          <div>
+            <h1>{bank ? bank.name : 'Contas & Bancos'}</h1>
+            {bank ? (
+              <div className="bank-sub">
+                Patrimônio neste banco <b className="num">{patrimonyText}</b>
+              </div>
+            ) : (
+              <p className="page-sub">Seu dinheiro em um só lugar.</p>
+            )}
+          </div>
         </div>
-        <div className="period" onClick={openNewBank}>
-          + novo banco
+        <div className="acct-side">
+          <BankStrip banks={sortedBanks} selectedId={bank?.id} onSelect={selectBank} onNew={() => setNewBankOpen(true)} />
+          {/* A busca vale para tudo, entao o mes fica apagado enquanto ela dura. */}
+          <MonthSelector
+            month={shownMonth}
+            onChange={setMonth}
+            disabled={searching}
+            title={searching ? 'A busca vale para todo o histórico' : undefined}
+          />
         </div>
       </div>
 
-      {!loaded &&
-        [0, 1].map((i) => (
-          <div className="acct-block" key={i}>
-            <div className="acct-bank-head">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Skeleton width={16} height={16} radius={4} />
-                <Skeleton width={120} height={14} />
-              </div>
-            </div>
-            <div className="acct-types">
-              {[0, 1, 2].map((j) => (
-                <div className="acct-type-card" key={j}>
-                  <Skeleton width={90} height={11} style={{ marginBottom: 8 }} />
-                  <Skeleton width={110} height={18} style={{ marginBottom: 6 }} />
-                  <Skeleton width={70} height={11} />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+      {banks.length === 0 && <div className="empty-state">Nenhum banco cadastrado ainda.</div>}
 
-      {loaded && banks.length === 0 && <div className="empty-state">Nenhum banco cadastrado ainda.</div>}
-
-      {loaded && sortedBanks.map((bank) => {
-        const bankAccounts = accounts.filter((a) => a.bank_id === bank.id);
-        const checking = bankAccounts.find((a) => a.type === 'checking');
-        const creditCard = bankAccounts.find((a) => a.type === 'credit_card');
-        const investment = bankAccounts.find((a) => !!a.investment_account);
-        const cardInvoices = creditCard?.credit_card ? invoicesByCard[creditCard.credit_card.id] || [] : [];
-        const cardInvoiceIdx = creditCard?.credit_card ? invoiceIndexByCard[creditCard.credit_card.id] ?? 0 : 0;
-        const viewedInvoice = creditCard?.credit_card ? selectedInvoice(creditCard.credit_card.id) : null;
-        const typeCount = [checking, creditCard, investment].filter(Boolean).length;
-
-        return (
-          <div className="acct-block" key={bank.id}>
-            <div className="acct-bank-head" style={{ justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <BankLogo bank={bank} size={24} className="acct-logo" />
-                <span className="name acct-bank-link" onClick={() => navigate(`/contas/${bank.id}`)}>
-                  {bank.name}
-                </span>
-                {creditCard?.credit_card && cardInvoices.length > 0 && (
-                  <div className="period" style={{ padding: '3px 8px', fontSize: 11.5 }}>
-                    <button
-                      onClick={() => shiftInvoice(creditCard.credit_card.id, 1)}
-                      disabled={cardInvoiceIdx >= cardInvoices.length - 1}
-                      style={{
-                        border: 'none',
-                        background: 'none',
-                        cursor: cardInvoiceIdx >= cardInvoices.length - 1 ? 'default' : 'pointer',
-                        color: 'inherit',
-                        fontFamily: 'inherit',
-                        opacity: cardInvoiceIdx >= cardInvoices.length - 1 ? 0.35 : 1,
-                        padding: 0,
-                      }}
-                    >
-                      ◀
-                    </button>{' '}
-                    {monthLabel(Number(viewedInvoice.reference_month.slice(5, 7)))} {viewedInvoice.reference_month.slice(0, 4)}{' '}
-                    <button
-                      onClick={() => shiftInvoice(creditCard.credit_card.id, -1)}
-                      disabled={cardInvoiceIdx <= 0}
-                      style={{
-                        border: 'none',
-                        background: 'none',
-                        cursor: cardInvoiceIdx <= 0 ? 'default' : 'pointer',
-                        color: 'inherit',
-                        fontFamily: 'inherit',
-                        opacity: cardInvoiceIdx <= 0 ? 0.35 : 1,
-                        padding: 0,
-                      }}
-                    >
-                      ▶
-                    </button>
+      {tab && (
+        <>
+          <div className={`bank-stats n${tabs.length}`}>
+            {stats.map((s) =>
+              s.key === 'cartao' ? (
+                <div
+                  key={s.key}
+                  className={`bank-stat${statClass[s.key]}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => selectTab(s.key)}
+                  onKeyDown={(e) => e.key === 'Enter' && selectTab(s.key)}
+                >
+                  <div className="bank-stat-label">
+                    {s.label}
+                    {s.payable && (
+                      <span
+                        className="bank-stat-action"
+                        role="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPayingInvoice(true);
+                        }}
+                      >
+                        Pagar fatura
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-              <button
-                title="Editar banco"
-                onClick={() => openEditBank(bank)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 30,
-                  height: 30,
-                  borderRadius: 8,
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'var(--ink-faint)',
-                  cursor: 'pointer',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--bg)';
-                  e.currentTarget.style.color = 'var(--teal)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--ink-faint)';
-                }}
-              >
-                <IconPencil style={{ width: 15, height: 15 }} />
-              </button>
-            </div>
-            <div className={`acct-types n${typeCount}`}>
-              {checking && (
-              <div className="acct-type-card clickable" onClick={() => navigate(`/contas/${bank.id}?tab=extrato`)}>
-                <div className="t-label">Conta corrente</div>
-                <div className="t-val num">{fmt(checking.balance, checking.currency)}</div>
-                <div className="t-sub">disponível</div>
-              </div>
-              )}
-              {creditCard?.credit_card && (
-              <div className="acct-type-card clickable" onClick={() => navigate(`/contas/${bank.id}?tab=cartao`)}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div className="t-label">Cartão de crédito</div>
-                  {viewedInvoice && viewedInvoice.outstanding_amount > 0 && (
-                    <button
-                      type="button"
-                      style={{
-                        border: 'none',
-                        borderRadius: 6,
-                        background: 'var(--teal-soft)',
-                        color: 'var(--teal)',
-                        fontWeight: 700,
-                        fontSize: 11.5,
-                        padding: '4px 9px',
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPayingCard({ card: creditCard.credit_card, invoice: viewedInvoice, bankName: bank.name, bankId: bank.id });
-                      }}
-                    >
-                      Pagar fatura
-                    </button>
-                  )}
+                  <div className="bank-stat-value num">{s.value}</div>
+                  <div className="bank-stat-sub">{s.sub}</div>
                 </div>
-                {creditCard?.credit_card && invoicesLoading ? (
-                  <>
-                    <Skeleton width={90} height={17} style={{ marginBottom: 5 }} />
-                    <Skeleton width={110} height={11} />
-                  </>
-                ) : creditCard?.credit_card && cardInvoices.length > 0 ? (
-                  <>
-                    <div className="t-val num">{fmt(viewedInvoice?.total_amount || 0, creditCard.currency)}</div>
-                    <div className="t-sub">
-                      {viewedInvoice.status === 'paid'
-                        ? 'paga'
-                        : viewedInvoice.outstanding_amount > 0
-                        ? `${fmt(viewedInvoice.outstanding_amount, creditCard.currency)} em aberto`
-                        : 'quitada'}{' '}
-                      ·{' '}
-                      {viewedInvoice.outstanding_amount > 0 && viewedInvoice.due_date < todayIso() ? (
-                        <span style={{ color: 'var(--brick)', fontWeight: 600 }}>vencida</span>
-                      ) : (
-                        <>
-                          fecha dia {Number(viewedInvoice.closing_date.slice(8, 10))} · vence dia{' '}
-                          {Number(viewedInvoice.due_date.slice(8, 10))}
-                        </>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="t-val num">—</div>
-                    <div className="t-sub">sem faturas</div>
-                  </>
-                )}
-              </div>
+              ) : (
+                <button key={s.key} type="button" className={`bank-stat${statClass[s.key]}`} onClick={() => selectTab(s.key)}>
+                  <div className="bank-stat-label">{s.label}</div>
+                  <div className="bank-stat-value num">{s.value}</div>
+                  <div className="bank-stat-sub">{s.sub}</div>
+                </button>
+              )
+            )}
+          </div>
+
+          <div className="bank-tabs">
+            {tabs.map((key) => (
+              <button key={key} type="button" className={`bank-tab${tab === key ? ' active' : ''}`} onClick={() => selectTab(key)}>
+                {TAB_LABELS[key]}
+              </button>
+            ))}
+            <div className="bank-tools" ref={setToolsSlot} />
+          </div>
+
+          {/* As abas carregam juntas e ficam montadas: trocar de aba e' imediato. */}
+          {bank ? (
+            <div key={bank.id}>
+              {checking && (
+                <div hidden={tab !== 'extrato'}>
+                  <BankTransactionsTab
+                    key={checking.id}
+                    account={checking}
+                    categories={categories}
+                    month={accountMonth}
+                    isCurrentMonth={accountMonth === currentMonth}
+                    {...tabProps('extrato')}
+                    onPaid={refreshAll}
+                  />
+                </div>
+              )}
+              {creditCard && (
+                <div hidden={tab !== 'cartao'}>
+                  <BankCardTab
+                    key={creditCard.id}
+                    cardId={cardId}
+                    accountId={creditCard.id}
+                    invoice={invoice}
+                    invoicesPending={invoicesLoading && invoices.length === 0}
+                    currency={creditCard.currency}
+                    categories={categories}
+                    {...tabProps('cartao')}
+                  />
+                </div>
               )}
               {investment && (
-              <div className="acct-type-card clickable" onClick={() => navigate(`/contas/${bank.id}?tab=inv`)}>
-                <div className="t-label">Investimento</div>
-                {assetsLoading ? (
-                  <>
-                    <Skeleton width={90} height={17} style={{ marginBottom: 5 }} />
-                    <Skeleton width={110} height={11} />
-                  </>
-                ) : (
-                  <>
-                    <div className="t-val num">
-                      {fmt(investment.balance + (investedByAccountId[investment.id] || 0), investment.currency)}
-                    </div>
-                    <div className="t-sub">
-                      {investment.balance > 0
-                        ? `${fmt(investment.balance, investment.currency)} não alocado`
-                        : 'saldo aplicado'}
-                    </div>
-                  </>
-                )}
-              </div>
+                <div hidden={tab !== 'inv'}>
+                  <BankInvestmentsTab key={investment.id} account={investment} month={accountMonth} {...tabProps('inv')} />
+                </div>
               )}
             </div>
-          </div>
-        );
-      })}
+          ) : (
+            <div key="todos">
+              {tabs.includes('extrato') && (
+                <div hidden={tab !== 'extrato'}>
+                  <AllCheckingTab accounts={checkingList} banks={banks} month={accountMonth} {...tabProps('extrato')} />
+                </div>
+              )}
+              {tabs.includes('cartao') && (
+                <div hidden={tab !== 'cartao'}>
+                  <AllCardsTab rows={cardRows} onOpenBank={openBank} />
+                </div>
+              )}
+              {tabs.includes('inv') && (
+                <div hidden={tab !== 'inv'}>
+                  <AllInvestmentsTab rows={investmentRows} onOpenBank={openBank} />
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
 
       <BankConfigModal
-        open={modalOpen}
-        bank={editingBank}
-        creditCardAccount={editingBank ? accounts.find((a) => a.bank_id === editingBank.id && a.type === 'credit_card') : null}
-        checkingAccount={editingBank ? accounts.find((a) => a.bank_id === editingBank.id && a.type === 'checking') : null}
-        investmentAccount={editingBank ? accounts.find((a) => a.bank_id === editingBank.id && !!a.investment_account) : null}
-        onClose={() => setModalOpen(false)}
+        open={newBankOpen}
+        bank={null}
+        creditCardAccount={null}
+        checkingAccount={null}
+        investmentAccount={null}
+        onClose={() => setNewBankOpen(false)}
         onSaved={() => {
-          setModalOpen(false);
+          setNewBankOpen(false);
           reloadBanks();
           reloadAccounts();
         }}
       />
 
-      <PayInvoiceModal
-        open={!!payingCard}
-        card={payingCard?.card}
-        invoice={payingCard?.invoice}
-        bankName={payingCard?.bankName}
-        bankId={payingCard?.bankId}
-        checkingAccounts={checkingAccountsList}
-        onClose={() => setPayingCard(null)}
-        onPaid={() => {
-          setPayingCard(null);
-          reloadBanks();
-          reloadAccounts();
+      <TransactionModal
+        open={!!editingTx}
+        transaction={editingTx}
+        checkingAccounts={checkingList}
+        creditCardAccounts={creditCardList}
+        investmentAccounts={investmentList}
+        expenseCategories={expenseCategories}
+        incomeCategories={incomeCategories}
+        onClose={() => setEditingTx(null)}
+        onCreated={() => {
+          setEditingTx(null);
+          refreshAll();
+        }}
+        onDeleted={() => {
+          setEditingTx(null);
+          refreshAll();
         }}
       />
 
+      {bank && (
+        <PayInvoiceModal
+          open={payingInvoice}
+          card={creditCard?.credit_card}
+          invoice={invoice}
+          bankName={bank.name}
+          bankId={bank.id}
+          checkingAccounts={checkingList}
+          onClose={() => setPayingInvoice(false)}
+          onPaid={() => {
+            setPayingInvoice(false);
+            refreshAll();
+          }}
+        />
+      )}
     </div>
   );
 }

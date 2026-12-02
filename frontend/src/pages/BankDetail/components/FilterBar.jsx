@@ -25,6 +25,7 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
             onChange={(e) => onSearch(e.target.value)}
           />
         </label>
+        {children && (
         <button
           type="button"
           className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}`}
@@ -35,8 +36,9 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
         >
           <IconSliders />
         </button>
+        )}
       </div>
-      {open && (
+      {open && children && (
         <>
           <button
             type="button"
