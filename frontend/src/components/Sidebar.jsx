@@ -34,7 +34,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'Dinheiro',
+    label: 'Dia a dia',
     items: [
       { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true },
       { to: '/recorrentes', label: 'Recorrentes', icon: IconRepeat },
