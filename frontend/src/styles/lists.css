@@ -604,6 +604,12 @@
 .rec-group .rec-row:last-child {
   border-bottom: none;
 }
+.rec-row {
+  cursor: pointer;
+}
+.rec-row:hover .parc-desc {
+  color: var(--teal);
+}
 .rec-row.paused {
   opacity: 0.5;
 }
@@ -620,31 +626,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.rec-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.rec-act {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink-faint);
-  cursor: pointer;
-}
-.rec-act svg {
-  width: 14px;
-  height: 14px;
-}
-.rec-act:hover:not(:disabled) {
-  background: var(--bg);
-  color: var(--teal);
 }
 .rec-val {
   min-width: 104px;

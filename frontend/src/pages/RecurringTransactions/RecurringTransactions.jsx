@@ -14,7 +14,7 @@ import {
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
 import { splitTotals } from '../../utils/currencyTotals';
 import { fmt, fmtDateShort } from '../../utils/format';
-import { IconPencil, IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
+import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
 import RecurringModal from './components/RecurringModal';
 import ConfirmDeleteModal from '../../components/modals/ConfirmDeleteModal';
 import EmptyState from '../../components/EmptyState';
@@ -262,12 +262,7 @@ export default function RecurringTransactions() {
 
   const groups = GROUPS[tab]
     .map(([key, label]) => {
-      const items = visible.filter((x) => x.group === key);
-      const totals = splitTotals(
-        items.map((x) => ({ currency: x.currency, value: x.r.amount })),
-        primaryCurrency
-      );
-      return { key, label, items, total: items.length ? [totals.main, totals.sub].filter(Boolean).join(' + ') : '' };
+      return { key, label, items: visible.filter((x) => x.group === key) };
     })
     .filter((g) => g.items.length > 0);
 
@@ -301,35 +296,33 @@ export default function RecurringTransactions() {
       whenText(r, next),
     ];
     return (
-      <div className={`rec-row${r.active ? '' : ' paused'}`} key={r.id}>
+      <div className={`rec-row${r.active ? '' : ' paused'}`} key={r.id} onClick={() => setEditingRecurring(r)} title="Editar recorrente">
         <span className="parc-icon" style={{ background: isOverdue ? 'var(--brick-soft)' : `${category?.color_hex || '#8B9A97'}22` }}>
           {isOverdue ? <IconBell style={{ width: 16, height: 16, color: 'var(--brick)' }} /> : category?.icon || '📁'}
         </span>
         <div className="rec-info">
           <div className="rec-title">
             <span className="parc-desc">{r.description}</span>
+            {isManual && !isPaid && r.active && (
+              <button
+                type="button"
+                className="tx-pay"
+                title={r.type === 'income' ? 'Marcar como recebido' : 'Marcar como pago'}
+                aria-label={`Marcar ${r.description} como ${r.type === 'income' ? 'recebido' : 'pago'}`}
+                disabled={payingId === r.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPayingRecurring(r);
+                }}
+              >
+                <IconCheck />
+              </button>
+            )}
             {isOverdue && <span className="badge warn">atrasado</span>}
             {isPaid && <span className="badge ok">{r.type === 'income' ? 'recebido' : 'pago'}</span>}
           </div>
           <RowMeta parts={metaParts} />
         </div>
-        <span className="rec-actions">
-          {isManual && !isPaid && r.active && (
-            <button
-              type="button"
-              className="rec-act"
-              title={r.type === 'income' ? 'Marcar como recebido' : 'Marcar como pago'}
-              aria-label={`Marcar ${r.description} como ${r.type === 'income' ? 'recebido' : 'pago'}`}
-              disabled={payingId === r.id}
-              onClick={() => setPayingRecurring(r)}
-            >
-              <IconCheck />
-            </button>
-          )}
-          <button type="button" className="rec-act" title="Editar recorrente" aria-label={`Editar ${r.description}`} onClick={() => setEditingRecurring(r)}>
-            <IconPencil />
-          </button>
-        </span>
         <span className="parc-total num rec-val" style={{ color: r.type === 'income' ? 'var(--teal)' : undefined }}>
           {r.type === 'income' ? '+ ' : ''}
           {fmt(r.amount, currency)}
@@ -340,7 +333,10 @@ export default function RecurringTransactions() {
           role="switch"
           aria-checked={r.active}
           aria-label={r.active ? 'Pausar recorrente' : 'Ativar recorrente'}
-          onClick={() => toggleRecurring(r)}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleRecurring(r);
+          }}
         />
       </div>
     );
@@ -421,11 +417,10 @@ export default function RecurringTransactions() {
         </div>
       ) : (
         <div className="card">
-          {groups.map(({ key, label, items, total }) => (
+          {groups.map(({ key, label, items }) => (
             <div className="rec-group" key={key}>
               <div className="rec-group-head">
                 <span>{label}</span>
-                <span className="num">{total}</span>
               </div>
               {items.map(renderRow)}
             </div>
