@@ -485,9 +485,17 @@
   bottom: 0;
   box-sizing: border-box;
   height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   padding: 0 6px;
+  border: 1px solid var(--line);
   border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 12.5px;
+  cursor: default;
 }
 .acct-side .period-nav-btn {
   width: 22px;
