@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';
 import { useFetch } from '../../hooks/useFetch';
+import { useAuth } from '../../context/AuthContext';
 import { useBanks } from '../../hooks/resources/useBanks';
 import { useAccounts } from '../../hooks/resources/useAccounts';
 import { useCategories } from '../../hooks/resources/useCategories';
@@ -66,12 +67,26 @@ function totalsText(entries, rates, defaultSub) {
   return { main: parts[0], sub: parts.length > 1 ? `+ ${parts.slice(1).join(' + ')}` : defaultSub };
 }
 
+// Sem conversao: o valor grande e' so' o das contas na moeda principal do
+// usuario e as outras moedas aparecem embaixo, cada uma com o seu total.
+function splitTotals(entries, primary, defaultSub) {
+  const totals = new Map();
+  entries.forEach(({ currency, value }) => totals.set(currency, (totals.get(currency) || 0) + value));
+  const others = [...totals].filter(([currency]) => currency !== primary);
+  return {
+    main: fmt(totals.get(primary) || 0, primary),
+    sub: others.length ? others.map(([currency, value]) => fmt(value, currency)).join(' · ') : defaultSub,
+  };
+}
+
 function fmtDay(isoDate) {
   return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}`;
 }
 
 export default function Accounts() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
+  const primaryCurrency = user?.currency_default || 'BRL';
   const { banks, initialLoading: banksLoading, reload: reloadBanks } = useBanks();
   const { accounts, initialLoading: accountsLoading, reload: reloadAccounts } = useAccounts();
   const { categories } = useCategories();
@@ -205,13 +220,13 @@ export default function Accounts() {
   }
 
   function selectBank(id) {
-    setMonth(null);
+    // O mes escolhido vale para a pagina toda, entao continua ao trocar de banco.
     setSearchState({ scope: '', text: '' });
     setSearchParams(id ? { banco: id, tab: tab || 'extrato' } : { tab: tab || 'extrato' }, { replace: true });
   }
 
   function openBank(id, nextTab) {
-    setMonth(null);
+    // O mes escolhido vale para a pagina toda, entao continua ao trocar de banco.
     setSearchState({ scope: '', text: '' });
     setSearchParams({ banco: id, tab: nextTab }, { replace: true });
   }
@@ -271,12 +286,14 @@ export default function Accounts() {
   } else {
     // Sem nenhum valor, a soma e' zero em real.
     const sumOf = (entries, sub) => (entries.length ? totalsText(entries, rates, sub) : { main: fmt(0, 'BRL'), sub });
-    const checkingTotals = sumOf(
+    const checkingTotals = splitTotals(
       checkingList.map((a) => ({ currency: a.currency, value: a.balance })),
+      primaryCurrency,
       'disponível'
     );
-    const cardTotals = sumOf(
+    const cardTotals = splitTotals(
       cardRows.filter((r) => r.invoice).map((r) => ({ currency: r.account.currency, value: r.invoice.total_amount })),
+      primaryCurrency,
       'faturas do mês'
     );
     const investmentEntries = investmentRows.map((r) => ({ currency: r.account.currency, value: r.total }));
