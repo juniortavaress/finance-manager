@@ -22,6 +22,8 @@ import PendingPaymentCard from './components/PendingPaymentCard';
 import PersonRow from './components/PersonRow';
 import ActivityTab from './components/ActivityTab';
 import { GroupCard, GroupRow } from './components/GroupCards';
+import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
+import { personState } from '../friendsUi';
 
 const TABS = ['visao', 'pessoas', 'grupos', 'atividade'];
 const PEOPLE_FILTERS = [
@@ -31,16 +33,13 @@ const PEOPLE_FILTERS = [
   ['quite', 'Quites'],
 ];
 
-function stateOf(balance) {
-  return balance > 0 ? 'recebe' : balance < 0 ? 'deve' : 'quite';
-}
-
 export default function FriendsOverview() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = TABS.includes(params.get('aba')) ? params.get('aba') : 'visao';
   const [peopleFilter, setPeopleFilter] = useState('todos');
+  const [groupFilter, setGroupFilter] = useState('ativos');
 
   const { friends, reload: reloadFriends } = useFriends();
   const { accounts, reload: reloadAccounts } = useAccounts();
@@ -58,7 +57,9 @@ export default function FriendsOverview() {
   const [pendingPayments, setPendingPayments] = useState([]);
   const [pendingReceipts, setPendingReceipts] = useState([]);
   const [requests, setRequests] = useState({ sent: [], received: [] });
-  const [groups, setGroups] = useState([]);
+  const [allGroups, setAllGroups] = useState([]);
+  const [charges, setCharges] = useState({ received: [], reminders: [] });
+  const [chargeTarget, setChargeTarget] = useState(null);
   const [pendingOpen, setPendingOpen] = useState(false);
   const [addFriendOpen, setAddFriendOpen] = useState(false);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
@@ -68,18 +69,20 @@ export default function FriendsOverview() {
   const [receiptTarget, setReceiptTarget] = useState(null);
 
   const load = useCallback(async () => {
-    const [actRes, payRes, recRes, groupsRes, reqRes] = await Promise.all([
+    const [actRes, payRes, recRes, groupsRes, reqRes, chargesRes] = await Promise.all([
       friendsApi.activity(500),
       sharedExpensesApi.pendingPayments(),
       settlementsApi.pendingReceipts(),
       groupsApi.list(),
       friendsApi.requests(),
+      friendsApi.charges(),
     ]);
     setActivity(actRes.activity);
     setPendingPayments(payRes.shared_expenses);
     setPendingReceipts(recRes.settlements);
-    setGroups(groupsRes.groups);
+    setAllGroups(groupsRes.groups);
     setRequests(reqRes);
+    setCharges(chargesRes);
   }, []);
 
   useEffect(() => {
@@ -145,6 +148,26 @@ export default function FriendsOverview() {
     }
   }
 
+  // Quem so tem saldo em outra moeda nao tem o que quitar em reais aqui: abre o detalhe.
+  function payFriend(f) {
+    if ((f.balance || 0) === 0) return openFriend(f);
+    setSettleTarget({ ...f, balance_breakdown: (f.balance_breakdown || []).filter((b) => (b.currency || 'BRL') === 'BRL') });
+  }
+
+  function receiveFriend(f) {
+    if ((f.balance || 0) === 0) return openFriend(f);
+    setReceiptTarget({ ...f, balance_breakdown: (f.balance_breakdown || []).filter((b) => (b.currency || 'BRL') === 'BRL') });
+  }
+
+  async function dismissCharge(id) {
+    try {
+      await friendsApi.dismissCharge(id);
+      await load();
+    } catch (err) {
+      showError(err.message || 'Não foi possível dispensar.');
+    }
+  }
+
   function openFriend(f) {
     navigate(`/amigos/${f.id}`);
   }
@@ -180,12 +203,15 @@ export default function FriendsOverview() {
     },
   ];
 
-  const pendingCount = requests.received.length + pendingPayments.length + pendingReceipts.length;
+  const groups = useMemo(() => allGroups.filter((g) => !g.archived), [allGroups]);
+  const archivedGroups = useMemo(() => allGroups.filter((g) => g.archived), [allGroups]);
+  const pendingCount =
+    requests.received.length + pendingPayments.length + pendingReceipts.length + charges.received.length + charges.reminders.length;
   const toSettle = friends
-    .filter((f) => f.balance !== 0)
+    .filter((f) => personState(f) !== 'quite')
     .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
-  const people = friends.filter((f) => peopleFilter === 'todos' || stateOf(f.balance) === peopleFilter);
-  const countOf = (k) => friends.filter((f) => k === 'todos' || stateOf(f.balance) === k).length;
+  const people = friends.filter((f) => peopleFilter === 'todos' || personState(f) === peopleFilter);
+  const countOf = (k) => friends.filter((f) => k === 'todos' || personState(f) === k).length;
   const tabLabels = [
     ['visao', 'Visão geral', 0],
     ['pessoas', 'Pessoas', friends.length],
@@ -193,14 +219,16 @@ export default function FriendsOverview() {
     ['atividade', 'Atividade', 0],
   ];
 
-  const personRow = (f, size) => (
+  const personRow = (f, size, full = false) => (
     <PersonRow
       key={f.id}
       friend={f}
       size={size}
+      full={full}
       onOpen={openFriend}
-      onPay={setSettleTarget}
-      onReceive={setReceiptTarget}
+      onPay={payFriend}
+      onReceive={receiveFriend}
+      onCharge={setChargeTarget}
     />
   );
 
@@ -241,6 +269,19 @@ export default function FriendsOverview() {
             {n > 0 && <span className="am-cnt">{n}</span>}
           </button>
         ))}
+        {tab === 'grupos' && (
+          <div className="am-fl">
+            {[
+              ['ativos', 'Ativos', groups.length],
+              ['arquivados', 'Arquivados', archivedGroups.length],
+            ].map(([k, label, n]) => (
+              <button type="button" key={k} className={`am-chip${groupFilter === k ? ' on' : ''}`} onClick={() => setGroupFilter(k)}>
+                {label}
+                <i>{n}</i>
+              </button>
+            ))}
+          </div>
+        )}
         {tab === 'pessoas' && (
           <div className="am-fl">
             {PEOPLE_FILTERS.map(([k, label]) => (
@@ -275,16 +316,16 @@ export default function FriendsOverview() {
       {tab === 'pessoas' && (
         <div className="am-card">
           {people.length === 0 && <div className="am-empty">Nenhuma pessoa por aqui.</div>}
-          {people.map((f) => personRow(f, 'l'))}
+          {people.map((f) => personRow(f, 'l', true))}
         </div>
       )}
 
       {tab === 'grupos' &&
-        (groups.length === 0 ? (
-          <div className="am-card"><div className="am-empty">Nenhum grupo ainda.</div></div>
+        ((groupFilter === 'ativos' ? groups : archivedGroups).length === 0 ? (
+          <div className="am-card"><div className="am-empty">{groupFilter === 'ativos' ? 'Nenhum grupo ainda.' : 'Nenhum grupo arquivado.'}</div></div>
         ) : (
           <div className="am-gcards">
-            {groups.map((g) => (
+            {(groupFilter === 'ativos' ? groups : archivedGroups).map((g) => (
               <GroupCard key={g.id} group={g} onOpen={openGroup} />
             ))}
           </div>
@@ -298,6 +339,15 @@ export default function FriendsOverview() {
         requests={requests.received}
         onAccept={handleAccept}
         onReject={handleReject}
+        charges={charges}
+        onDismissCharge={dismissCharge}
+        onChargeAgain={(c) => {
+          const f = friends.find((fr) => fr.id === c.debtor_id);
+          if (f) {
+            setPendingOpen(false);
+            setChargeTarget(f);
+          }
+        }}
         empty={pendingCount === 0}
       >
         {pendingPayments.map((e) => (
@@ -327,6 +377,16 @@ export default function FriendsOverview() {
           />
         ))}
       </PendingModal>
+
+      <ChargeModal
+        open={!!chargeTarget}
+        onClose={() => setChargeTarget(null)}
+        friend={chargeTarget}
+        onDone={() => {
+          setChargeTarget(null);
+          load();
+        }}
+      />
 
       <AddFriendModal
         open={addFriendOpen}

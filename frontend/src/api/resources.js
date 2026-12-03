@@ -151,6 +151,9 @@ export const friendsApi = {
   balance: (friendUserId) => api.get(`/friends/${friendUserId}/balance`),
   accounts: (friendUserId) => api.get(`/friends/${friendUserId}/accounts`),
   activity: (limit) => api.get('/friends/activity', { limit }),
+  charges: () => api.get('/friends/charges'),
+  createCharge: (friendUserId, data) => api.post(`/friends/${friendUserId}/charges`, data),
+  dismissCharge: (id) => api.post(`/friends/charges/${id}/dismiss`),
 };
 
 export const groupsApi = {

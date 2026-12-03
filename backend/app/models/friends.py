@@ -43,6 +43,11 @@ class Group(BaseModel):
     simplify_debts = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
     icon = db.Column(db.Text, nullable=False, default="\U0001F465", server_default="\U0001F465")
     color_hex = db.Column(db.Text, nullable=False, default="#0F5C5C", server_default="#0F5C5C")
+    # Moeda do grupo: todas as despesas e acertos dele sao nela (cada grupo tem saldo isolado).
+    currency = db.Column(db.Text, nullable=False, default="BRL", server_default="BRL")
+    kind = db.Column(db.Text, nullable=True)  # viagem | casa | casal | evento | outro
+    period_start = db.Column(db.Date, nullable=True)
+    period_end = db.Column(db.Date, nullable=True)
 
     members = db.relationship("GroupMember", backref="group", cascade="all, delete-orphan")
 
@@ -55,6 +60,10 @@ class Group(BaseModel):
             "simplify_debts": self.simplify_debts,
             "icon": self.icon,
             "color_hex": self.color_hex,
+            "currency": self.currency,
+            "kind": self.kind,
+            "period_start": self.period_start.isoformat() if self.period_start else None,
+            "period_end": self.period_end.isoformat() if self.period_end else None,
         }
 
 
@@ -230,4 +239,39 @@ class Settlement(BaseModel):
             "receiver_transaction_id": str(self.receiver_transaction_id) if self.receiver_transaction_id else None,
             "payer_side_status": self.payer_side_status,
             "receiver_side_status": self.receiver_side_status,
+        }
+
+
+class Charge(BaseModel):
+    """Cobranca enviada a um amigo ("Cobrar"). Guarda o texto, o canal e, se
+    pedido, a data do lembrete. Pelo canal `notification` o devedor ve a
+    cobranca nas pendencias de Amigos; nos demais (WhatsApp, e-mail, copiar) o
+    registro serve so' para o lembrete de quem cobrou."""
+
+    __tablename__ = "charges"
+
+    creditor_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
+    debtor_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
+    amount = db.Column(db.Numeric(14, 2), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    channel = db.Column(db.Text, nullable=False)  # whatsapp | email | notification | copy
+    remind_at = db.Column(db.Date, nullable=True)
+    debtor_dismissed = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    creditor_dismissed = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+
+    creditor = db.relationship("User", foreign_keys=[creditor_id])
+    debtor = db.relationship("User", foreign_keys=[debtor_id])
+
+    def to_dict(self):
+        return {
+            "id": str(self.id),
+            "creditor_id": str(self.creditor_id),
+            "creditor": self.creditor.to_dict() if self.creditor else None,
+            "debtor_id": str(self.debtor_id),
+            "debtor": self.debtor.to_dict() if self.debtor else None,
+            "amount": float(self.amount),
+            "message": self.message,
+            "channel": self.channel,
+            "remind_at": self.remind_at.isoformat() if self.remind_at else None,
+            "created_at": self.created_at.isoformat(),
         }

@@ -6,7 +6,9 @@ from sqlalchemy import or_
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Friendship, SharedExpense, Settlement, User
+from decimal import Decimal, InvalidOperation
+
+from app.models import Charge, Friendship, Group, SharedExpense, Settlement, User
 from app.validation import like_pattern
 from app.services.split_service import compute_friend_total_balance
 
@@ -74,6 +76,13 @@ def list_friends():
         balance_info = compute_friend_total_balance(g.current_user.id, friend.id)
         data["balance"] = balance_info["total"]
         data["balance_breakdown"] = balance_info["breakdown"]
+        data["balances"] = balance_info["balances"]
+        shared = _shared_group_ids(g.current_user.id, friend.id)
+        data["shared_groups"] = (
+            [grp.name for grp in Group.query.filter(Group.id.in_(shared), Group.archived.is_(False)).order_by(Group.name)]
+            if shared
+            else []
+        )
         data["friendship_id"] = str(f.id)
         result.append(data)
     return {"friends": result}
@@ -284,3 +293,98 @@ def activity_feed():
     items.sort(key=lambda x: x["created_at"], reverse=True)
     limit = int(request.args.get("limit", 20))
     return {"activity": items[:limit]}
+
+
+CHARGE_CHANNELS = {"whatsapp", "email", "notification", "copy"}
+
+
+@friends_bp.post("/<uuid:friend_user_id>/charges")
+@login_required
+def create_charge(friend_user_id):
+    """Registra uma cobranca ao amigo. O texto ja vem montado do app; aqui so'
+    guardamos (para o lembrete e, no canal `notification`, para o amigo ver)."""
+    if not are_friends(g.current_user.id, friend_user_id):
+        raise ApiError("Vocês não são amigos", 404)
+
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = Decimal(str(data.get("amount")))
+    except (InvalidOperation, TypeError):
+        raise ApiError("Informe o valor da cobrança", 400)
+    if amount <= 0:
+        raise ApiError("O valor da cobrança deve ser maior que zero", 400)
+
+    message = (data.get("message") or "").strip()
+    if not message:
+        raise ApiError("Escreva a mensagem da cobrança", 400)
+    if len(message) > 2000:
+        raise ApiError("Mensagem muito longa", 400)
+
+    channel = data.get("channel")
+    if channel not in CHARGE_CHANNELS:
+        raise ApiError("Canal inválido", 400)
+
+    remind_in_days = data.get("remind_in_days")
+    remind_at = None
+    if remind_in_days:
+        try:
+            days = int(remind_in_days)
+        except (TypeError, ValueError):
+            raise ApiError("Prazo do lembrete inválido", 400)
+        if not 1 <= days <= 90:
+            raise ApiError("Prazo do lembrete inválido", 400)
+        remind_at = dt.date.today() + dt.timedelta(days=days)
+
+    charge = Charge(
+        creditor_id=g.current_user.id,
+        debtor_id=friend_user_id,
+        amount=amount,
+        message=message,
+        channel=channel,
+        remind_at=remind_at,
+    )
+    db.session.add(charge)
+    db.session.commit()
+    return {"charge": charge.to_dict()}, 201
+
+
+@friends_bp.get("/charges")
+@login_required
+def list_charges():
+    """`received`: cobrancas enviadas a mim pelo app e ainda nao dispensadas.
+    `reminders`: cobrancas minhas cujo lembrete venceu e o amigo ainda me deve."""
+    me = g.current_user.id
+    received = (
+        Charge.query.filter_by(debtor_id=me, channel="notification", debtor_dismissed=False)
+        .order_by(Charge.created_at.desc())
+        .all()
+    )
+
+    due = Charge.query.filter(
+        Charge.creditor_id == me,
+        Charge.creditor_dismissed.is_(False),
+        Charge.remind_at.isnot(None),
+        Charge.remind_at <= dt.date.today(),
+    ).order_by(Charge.remind_at).all()
+    reminders = []
+    for charge in due:
+        total = compute_friend_total_balance(me, charge.debtor_id)["total"]
+        if total > 0:
+            reminders.append({**charge.to_dict(), "current_balance": total})
+
+    return {"received": [c.to_dict() for c in received], "reminders": reminders}
+
+
+@friends_bp.post("/charges/<uuid:charge_id>/dismiss")
+@login_required
+def dismiss_charge(charge_id):
+    charge = db.session.get(Charge, charge_id)
+    me = g.current_user.id
+    if charge is None or me not in (charge.creditor_id, charge.debtor_id):
+        raise ApiError("Cobrança não encontrada", 404)
+    if charge.debtor_id == me:
+        charge.debtor_dismissed = True
+    else:
+        charge.creditor_dismissed = True
+    db.session.commit()
+    return {"ok": True}

@@ -1,3 +1,5 @@
+import datetime as dt
+
 from flask import Blueprint, g, request
 
 from app.auth_decorator import login_required
@@ -25,19 +27,54 @@ def _require_membership(group_id):
     return membership
 
 
+GROUP_KINDS = {"viagem", "casa", "casal", "evento", "outro"}
+GROUP_CURRENCIES = {"BRL", "USD", "EUR", "GBP", "ARS", "CLP", "UYU", "PYG", "CAD", "AUD", "JPY", "CHF"}
+
+
+def _parse_group_settings(data):
+    """Moeda, tipo e periodo do grupo; so' devolve as chaves que vieram no corpo."""
+    out = {}
+    if "currency" in data:
+        currency = (data["currency"] or "BRL").strip().upper()
+        if currency not in GROUP_CURRENCIES:
+            raise ApiError("Moeda não suportada", 400)
+        out["currency"] = currency
+    if "kind" in data:
+        kind = (data["kind"] or "").strip().lower() or None
+        if kind is not None and kind not in GROUP_KINDS:
+            raise ApiError("Tipo de grupo inválido", 400)
+        out["kind"] = kind
+    for key in ("period_start", "period_end"):
+        if key in data:
+            raw = data[key]
+            try:
+                out[key] = dt.date.fromisoformat(raw) if raw else None
+            except (TypeError, ValueError):
+                raise ApiError("Data do período inválida", 400)
+    start, end = out.get("period_start"), out.get("period_end")
+    if start and end and end < start:
+        raise ApiError("O fim do período não pode ser antes do início", 400)
+    return out
+
+
 @groups_bp.get("/")
 @login_required
 def list_groups():
+    """Grupos do usuario, ativos e arquivados (a tela filtra pela flag `archived`)."""
     memberships = GroupMember.query.filter_by(user_id=g.current_user.id).all()
     result = []
     for m in memberships:
         group = m.group
-        if group.archived:
-            continue
         net = compute_group_net_balances(group.id)
+        expenses = SharedExpense.query.filter_by(group_id=group.id).all()
         data = group.to_dict()
         data["member_count"] = len(group.members)
+        data["members"] = [
+            {"user_id": str(gm.user_id), "name": gm.user.name if gm.user else ""} for gm in group.members
+        ]
         data["my_balance"] = float(net.get(g.current_user.id, 0))
+        data["total_spent"] = float(sum((e.total_amount for e in expenses), 0))
+        data["expense_count"] = len(expenses)
         result.append(data)
     return {"groups": result}
 
@@ -50,6 +87,7 @@ def create_group():
     member_ids = data.get("member_ids") or []
     icon = data.get("icon") or "\U0001F465"
     color_hex = data.get("color_hex") or "#0F5C5C"
+    settings = _parse_group_settings(data)
 
     if not name:
         raise ApiError("Nome do grupo é obrigatório", 400)
@@ -58,7 +96,7 @@ def create_group():
         if not are_friends(g.current_user.id, member_id):
             raise ApiError("Só é possível adicionar amigos aceitos ao grupo", 400)
 
-    group = Group(name=name, created_by=g.current_user.id, icon=icon, color_hex=color_hex)
+    group = Group(name=name, created_by=g.current_user.id, icon=icon, color_hex=color_hex, **settings)
     db.session.add(group)
     db.session.flush()
 
@@ -120,6 +158,10 @@ def update_group(group_id):
         group.icon = data["icon"] or "\U0001F465"
     if "color_hex" in data:
         group.color_hex = data["color_hex"] or "#0F5C5C"
+    for key, value in _parse_group_settings(data).items():
+        setattr(group, key, value)
+    if "archived" in data:
+        group.archived = bool(data["archived"])
 
     db.session.commit()
     return {"group": group.to_dict()}

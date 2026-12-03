@@ -16,6 +16,9 @@ class User(BaseModel):
     # Tokens emitidos antes deste instante deixam de valer (sair de todos os dispositivos).
     tokens_valid_after = db.Column(db.DateTime(timezone=True), nullable=True)
     is_admin = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    # Chave Pix de quem recebe: vai na mensagem de cobranca. So' o proprio usuario a ve em /auth.
+    pix_key_type = db.Column(db.Text, nullable=True)
+    pix_key = db.Column(db.Text, nullable=True)
 
     def to_dict(self):
         return {
@@ -26,6 +29,9 @@ class User(BaseModel):
             "currency_default": self.currency_default,
             "is_admin": self.is_admin,
         }
+
+    def private_dict(self):
+        return {**self.to_dict(), "pix_key_type": self.pix_key_type, "pix_key": self.pix_key}
 
 
 class AuthSession(BaseModel):

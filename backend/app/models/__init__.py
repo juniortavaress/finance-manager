@@ -7,7 +7,7 @@ from app.models.installment import InstallmentPlan
 from app.models.investment import Asset, AssetTransaction, DividendSchedule, Dividend
 from app.models.market_corporate_event import MarketCorporateEvent
 from app.models.budget import Budget
-from app.models.friends import Friendship, Group, GroupMember, SharedExpense, ExpenseParticipant, Settlement
+from app.models.friends import Friendship, Group, GroupMember, SharedExpense, ExpenseParticipant, Settlement, Charge
 from app.models.crypto_price import CryptoPrice
 from app.models.stock_price import StockPrice
 from app.models.stock_price_monthly import StockPriceMonthly
@@ -40,6 +40,7 @@ __all__ = [
     "SharedExpense",
     "ExpenseParticipant",
     "Settlement",
+    "Charge",
     "CryptoPrice",
     "StockPrice",
     "StockPriceMonthly",

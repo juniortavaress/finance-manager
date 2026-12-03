@@ -172,10 +172,12 @@ def compute_friend_total_balance(user_a_id, user_b_id) -> dict:
     Retorna o total e o detalhamento por origem, para a UI poder mostrar 'R$50 no
     total, sendo R$30 avulso e R$20 no grupo Viagem'."""
     breakdown = []
+    by_currency = defaultdict(lambda: Decimal("0"))
 
     standalone = compute_friend_pair_balance(user_a_id, user_b_id)
     if standalone != 0:
-        breakdown.append({"group_id": None, "group_name": None, "amount": float(standalone)})
+        breakdown.append({"group_id": None, "group_name": None, "amount": float(standalone), "currency": "BRL"})
+        by_currency["BRL"] += standalone
 
     shared_group_ids = (
         db.session.query(GroupMember.group_id)
@@ -185,16 +187,24 @@ def compute_friend_total_balance(user_a_id, user_b_id) -> dict:
     )
     shared_group_ids = [row[0] for row in shared_group_ids]
 
-    total = standalone
     if shared_group_ids:
         groups = Group.query.filter(Group.id.in_(shared_group_ids)).all()
         for group in groups:
             amount = compute_group_pair_balance(group.id, user_a_id, user_b_id)
             if amount != 0:
-                breakdown.append({"group_id": str(group.id), "group_name": group.name, "amount": float(amount)})
-            total += amount
+                breakdown.append(
+                    {"group_id": str(group.id), "group_name": group.name, "amount": float(amount), "currency": group.currency}
+                )
+            by_currency[group.currency] += amount
 
-    return {"total": float(total), "breakdown": breakdown}
+    # `total` e' sempre em reais: grupos em outra moeda nao se somam a ele e
+    # aparecem em `balances` (um saldo por moeda).
+    total = by_currency.get("BRL", Decimal("0"))
+    return {
+        "total": float(total),
+        "breakdown": breakdown,
+        "balances": {c: float(v) for c, v in by_currency.items() if v != 0},
+    }
 
 
 def simplify_group_debts(group_id) -> list:

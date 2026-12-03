@@ -87,3 +87,25 @@
   .am-grid { grid-template-columns: 1fr; }
   .am-row .acts { min-width: 0; }
 }
+
+/* Modal Cobrar */
+.am-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.am-chips .am-chip { padding: 7px 13px; font-size: 12.5px; }
+.am-msg { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13.5px; line-height: 1.5; white-space: pre-line; min-height: 130px; }
+.am-tgl { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.am-tgl .t { font-size: 13.5px; }
+.am-tgl small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-soft); }
+.am-whois { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.am-whois .nm { font-weight: 600; }
+.am-whois .mut { font-size: 12px; color: var(--ink-soft); }
+
+/* Grupos: cards e etiquetas */
+.am-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--ink-soft); font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+.am-tag.v { background: var(--teal-soft); color: var(--teal); }
+.am-tag.o { background: var(--gold-soft); color: #7a5a12; }
+.am-stack { display: flex; }
+.am-stack .am-av { width: 26px; height: 26px; font-size: 10px; border: 2px solid var(--surface); margin-left: -7px; }
+.am-stack .am-av:first-child { margin-left: 0; }
+.am-btn.g { color: var(--teal); min-width: 76px; }
+.am-btn.g:hover { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+.am-row .vl .v1 + .v1 { margin-top: 2px; }

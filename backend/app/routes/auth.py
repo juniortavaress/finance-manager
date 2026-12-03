@@ -46,7 +46,7 @@ def register():
     db.session.commit()
 
     token = start_session(user, request)
-    return {"token": token, "user": user.to_dict()}, 201
+    return {"token": token, "user": user.private_dict()}, 201
 
 
 @auth_bp.post("/login")
@@ -67,13 +67,13 @@ def login():
 
     reset(rate_key)
     token = start_session(user, request)
-    return {"token": token, "user": user.to_dict()}
+    return {"token": token, "user": user.private_dict()}
 
 
 @auth_bp.get("/me")
 @login_required
 def me():
-    data = {"user": g.current_user.to_dict()}
+    data = {"user": g.current_user.private_dict()}
     if g.current_session_id is None:
         # Login feito antes da lista de dispositivos existir: registra este
         # aparelho agora e entrega um token ligado a ele.
@@ -98,8 +98,15 @@ def update_me():
         currency = (data["currency_default"] or "").strip() or "BRL"
         user.currency_default = currency
 
+    if "pix_key" in data:
+        key = (data["pix_key"] or "").strip()
+        if len(key) > 120:
+            raise ApiError("Chave Pix muito longa", 400)
+        user.pix_key = key or None
+        user.pix_key_type = (data.get("pix_key_type") or "").strip() or None if key else None
+
     db.session.commit()
-    return {"user": user.to_dict()}
+    return {"user": user.private_dict()}
 
 
 @auth_bp.patch("/password")
