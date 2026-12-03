@@ -11,7 +11,7 @@ import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Select from '../../../components/Select';
-import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import { useToast } from '../../../context/ToastContext';
 import TransactionRow from './TransactionRow';
 

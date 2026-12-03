@@ -19,11 +19,11 @@ const Dividends = lazy(() => import('./pages/Dividends/Dividends'));
 const Reports = lazy(() => import('./pages/Reports/Reports'));
 const Quotes = lazy(() => import('./pages/Quotes/Quotes'));
 const Settings = lazy(() => import('./pages/Settings/Settings'));
-const Friends = lazy(() => import('./pages/Friends/Friends'));
-const FriendsList = lazy(() => import('./pages/FriendsList/FriendsList'));
-const FriendDetail = lazy(() => import('./pages/FriendDetail/FriendDetail'));
-const Groups = lazy(() => import('./pages/Groups/Groups'));
-const GroupDetail = lazy(() => import('./pages/GroupDetail/GroupDetail'));
+const FriendsOverview = lazy(() => import('./pages/friends/overview/FriendsOverview'));
+const FriendsList = lazy(() => import('./pages/friends/friends-list/FriendsList'));
+const FriendDetail = lazy(() => import('./pages/friends/friend-detail/FriendDetail'));
+const Groups = lazy(() => import('./pages/friends/groups/Groups'));
+const GroupDetail = lazy(() => import('./pages/friends/group-detail/GroupDetail'));
 
 export default function App() {
   return (
@@ -49,7 +49,7 @@ export default function App() {
               <Route path="parcelas" element={<Installments />} />
               <Route path="lembretes" element={<Navigate to="/recorrentes" replace />} />
               <Route path="categorias" element={<Navigate to="/configuracoes?secao=categorias" replace />} />
-              <Route path="amigos" element={<Friends />} />
+              <Route path="amigos" element={<FriendsOverview />} />
               <Route path="amigos/lista" element={<FriendsList />} />
               <Route path="amigos/grupos" element={<Groups />} />
               <Route path="amigos/grupos/:groupId" element={<GroupDetail />} />

@@ -10,7 +10,7 @@ import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../utils/fixed
 import { IconSearch, IconPencil, IconTrash } from '../../components/icons';
 import AssetTradeFlow from '../../components/AssetTradeFlow';
 import TradeAssetModal from '../../components/modals/TradeAssetModal';
-import ConfirmDeleteModal from '../../components/modals/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import LoadMoreButton from '../../components/LoadMoreButton';
 import Skeleton from '../../components/Skeleton';
 

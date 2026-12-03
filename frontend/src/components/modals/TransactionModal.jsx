@@ -5,7 +5,7 @@ import { fmt } from '../../utils/format';
 import { maskToNumber, numberToMasked } from '../../utils/currency';
 import { IconTrash } from '../icons';
 import ModalShell from './ModalShell';
-import ConfirmDeleteModal from './ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import CurrencyInput from '../CurrencyInput';
 import { localIsoDate } from '../../utils/date';
 import { useFormError } from '../../hooks/useFormError';

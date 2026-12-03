@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
-import { friendsApi } from '../../api/resources';
-import { useFriends } from '../../hooks/resources/useFriends';
-import { useAccounts } from '../../hooks/resources/useAccounts';
-import { useCategories } from '../../hooks/resources/useCategories';
-import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
-import { fmt, fmtDateShort } from '../../utils/format';
-import SharedExpenseModal from '../../components/modals/SharedExpenseModal';
-import SettleUpModal from '../../components/modals/SettleUpModal';
-import RegisterReceiptModal from '../../components/modals/RegisterReceiptModal';
+import { useAuth } from '../../../context/AuthContext';
+import { useToast } from '../../../context/ToastContext';
+import { friendsApi } from '../../../api/resources';
+import { useFriends } from '../../../hooks/resources/useFriends';
+import { useAccounts } from '../../../hooks/resources/useAccounts';
+import { useCategories } from '../../../hooks/resources/useCategories';
+import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
+import { fmt, fmtDateShort } from '../../../utils/format';
+import SharedExpenseModal from '../../../global/modals/shared/SharedExpenseModal';
+import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
 
 function myShareInExpense(expense, userId) {
   const myPart = expense.participants.find((p) => String(p.user_id) === String(userId));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fmt } from '../../../utils/format';
+import { fmt } from '../../../../utils/format';
 
 /**
  * Card de pendencia reusado para dois casos: "vincular pagamento que eu fiz"

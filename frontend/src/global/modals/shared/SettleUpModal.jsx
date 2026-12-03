@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { settlementsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { maskToNumber, numberToMasked } from '../../utils/currency';
-import ModalShell from './ModalShell';
-import CurrencyInput from '../CurrencyInput';
-import { planAllocations, totalOfOrigins } from '../../utils/settlement';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import { settlementsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import ModalBase from '../base/ModalBase';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { planAllocations, totalOfOrigins } from '../../../utils/settlement';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();
@@ -109,70 +109,62 @@ export default function SettleUpModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{counterpartyName ? `Marquei como pago para ${counterpartyName}` : 'Marquei como pago'}</h2>
-          <span className="modal-close" onClick={onClose}>
-            ✕
-          </span>
+    <ModalBase open={open} onClose={onClose} title={counterpartyName ? `Marquei como pago para ${counterpartyName}` : 'Marquei como pago'} onSubmit={handleSubmit}
+      footer={
+        <>
+          <div className="btn btn-ghost" onClick={onClose}>
+            Cancelar
+          </div>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>
+            {submitting ? 'Confirmando...' : 'Confirmar acerto'}
+          </button>
+        </>
+      }
+    >
+
+      <div className="field-row">
+        <div className="field">
+          <label>Valor</label>
+          <CurrencyInput value={amount} onChange={setAmount} />
         </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
-          <div className="field-row">
-            <div className="field">
-              <label>Valor</label>
-              <CurrencyInput value={amount} onChange={setAmount} />
-            </div>
-            <div className="field">
-              <label>Data</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="field-row">
-            <div className="field">
-              <label>Sua conta de saída</label>
-              <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-                <optgroup label="Contas correntes">
-                  {(checkingAccounts || []).map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Cartões de crédito">
-                  {(creditCardAccounts || []).map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-            </div>
-            <div className="field">
-              <label>Categoria</label>
-              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">Selecione...</option>
-                {(expenseCategories || []).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.icon} {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="modal-actions" style={{ marginTop: 16 }}>
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Confirmando...' : 'Confirmar acerto'}
-            </button>
-          </div>
-        </form>
+        <div className="field">
+          <label>Data</label>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </div>
       </div>
-    </ModalShell>
+
+      <div className="field-row">
+        <div className="field">
+          <label>Sua conta de saída</label>
+          <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            <optgroup label="Contas correntes">
+              {(checkingAccounts || []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Cartões de crédito">
+              {(creditCardAccounts || []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </div>
+        <div className="field">
+          <label>Categoria</label>
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <option value="">Selecione...</option>
+            {(expenseCategories || []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.icon} {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </ModalBase>
   );
 }

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { friendsApi, sharedExpensesApi, settlementsApi, groupsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { useFriends } from '../../hooks/resources/useFriends';
-import { useAccounts } from '../../hooks/resources/useAccounts';
-import { useCategories } from '../../hooks/resources/useCategories';
-import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
-import { fmt, fmtDateShort } from '../../utils/format';
-import SharedExpenseModal from '../../components/modals/SharedExpenseModal';
-import SettleUpModal from '../../components/modals/SettleUpModal';
-import RegisterReceiptModal from '../../components/modals/RegisterReceiptModal';
-import ExpenseScopePickerModal from './components/ExpenseScopePickerModal';
+import { friendsApi, sharedExpensesApi, settlementsApi, groupsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { useFriends } from '../../../hooks/resources/useFriends';
+import { useAccounts } from '../../../hooks/resources/useAccounts';
+import { useCategories } from '../../../hooks/resources/useCategories';
+import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
+import { fmt, fmtDateShort } from '../../../utils/format';
+import SharedExpenseModal from '../../../global/modals/shared/SharedExpenseModal';
+import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
+import ExpenseScopePickerModal from '../../../global/modals/friends-overview/ExpenseScopePickerModal';
 import PendingPaymentCard from './components/PendingPaymentCard';
 
 function initials(name) {
@@ -30,7 +30,7 @@ function saldoLabel(v) {
   return { cls: 'zero', texto: 'R$ 0,00', sub: 'quites' };
 }
 
-export default function Friends() {
+export default function FriendsOverview() {
   const { friends, reload: reloadFriends } = useFriends();
   const { accounts, reload: reloadAccounts } = useAccounts();
   const { categories, reload: reloadCategories } = useCategories();

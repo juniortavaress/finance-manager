@@ -4,7 +4,7 @@ import { useToast } from '../../../context/ToastContext';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
 import AssetSearch from './AssetSearch';
 import { DividendForm, ValueField } from './FormParts';

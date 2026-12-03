@@ -5,7 +5,7 @@ import { maskToNumber, numberToMasked } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
 import CurrencyInput from '../../../components/CurrencyInput';
 import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import { useFormError } from '../../../hooks/useFormError';
 
 const ICON_OPTIONS = [

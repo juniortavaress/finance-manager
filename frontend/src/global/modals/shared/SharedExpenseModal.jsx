@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { sharedExpensesApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { fmt } from '../../utils/format';
-import { maskToNumber, numberToMasked } from '../../utils/currency';
-import { splitEqualPreview } from '../../utils/split';
-import { IconTrash } from '../icons';
-import ModalShell from './ModalShell';
+import { useAuth } from '../../../context/AuthContext';
+import { sharedExpensesApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { fmt } from '../../../utils/format';
+import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import { splitEqualPreview } from '../../../utils/split';
+import { IconTrash } from '../../../components/icons';
+import ModalBase from '../base/ModalBase';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
-import CurrencyInput from '../CurrencyInput';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();
@@ -237,188 +237,183 @@ export default function SharedExpenseModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{isEditing ? 'Editar despesa' : 'Nova despesa dividida'}</h2>
-          <div className="modal-head-actions">
-            {isEditing && (
-              <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteModalOpen(true)}>
-                <IconTrash />
-              </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Editar despesa' : 'Nova despesa dividida'}
+      scroll
+      onSubmit={handleSubmit}
+      headActions={
+        isEditing && (
+          <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteModalOpen(true)}>
+            <IconTrash />
+          </button>
+        )
+      }
+      footer={
+        <>
+          <div className="btn btn-ghost" onClick={onClose}>
+            Cancelar
+          </div>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>
+            {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar despesa'}
+          </button>
+        </>
+      }
+      outside={
+        isEditing && (
+          <ConfirmDeleteModal
+            open={deleteModalOpen}
+            onClose={() => setDeleteModalOpen(false)}
+            onConfirm={handleDelete}
+            title="Excluir despesa"
+            message="Tem certeza que deseja excluir esta despesa? Se houver transação vinculada, ela também será removida. Esta ação não pode ser desfeita."
+          />
+        )
+      }
+    >
+      <div className="field">
+        <label>Descrição</label>
+        <input
+          type="text"
+          placeholder="Ex.: Jantar, Airbnb, Uber..."
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+
+      <div className="field-row">
+        <div className="field">
+          <label>Valor total</label>
+          <CurrencyInput value={amount} onChange={setAmount} />
+        </div>
+        <div className="field">
+          <label>Data</label>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </div>
+      </div>
+
+      {showGroupSelector && (
+        <div className="field">
+          <label>Grupo (opcional)</label>
+          <select value={selectedGroupId} onChange={(e) => setSelectedGroupId(e.target.value)}>
+            <option value="">Nenhum — despesa avulsa</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div className="field">
+        <label>Pago por</label>
+        <select value={paidById} onChange={(e) => setPaidById(e.target.value)}>
+          {payerCandidates.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="field">
+        <div className="seg seg-3">
+          <div className={`seg-opt${splitMode === 'equal' ? ' active' : ''}`} onClick={() => setSplitMode('equal')}>
+            Igualmente
+          </div>
+          <div className={`seg-opt${splitMode === 'value' ? ' active' : ''}`} onClick={() => setSplitMode('value')}>
+            Por valores
+          </div>
+          <div className={`seg-opt${splitMode === 'percentage' ? ' active' : ''}`} onClick={() => setSplitMode('percentage')}>
+            Por %
           </div>
         </div>
-        <form onSubmit={handleSubmit}>
-          <div className="modal-body modal-body-scroll">
+      </div>
 
+      <div className="field">
+        <label>Envolvidos</label>
+        <div className="split-preview-box">
+          {candidates.map((c) => {
+            const checked = participantIds.some((id) => String(id) === String(c.id));
+            return (
+              <div className="split-row" key={c.id}>
+                <div className="split-left">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleParticipant(c.id)}
+                  />
+                  <span className="split-name">{c.name}</span>
+                </div>
+                {checked && splitMode === 'equal' && (
+                  <span className="split-val num">{fmt(equalPreview[c.id] || 0)}</span>
+                )}
+                {checked && splitMode === 'value' && (
+                  <span className="split-val">
+                    <CurrencyInput
+                      value={customValues[c.id] || ''}
+                      onChange={(v) => setCustomValues((prev) => ({ ...prev, [c.id]: v }))}
+                    />
+                  </span>
+                )}
+                {checked && splitMode === 'percentage' && (
+                  <span className="split-val">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0%"
+                      value={customValues[c.id] || ''}
+                      onChange={(e) =>
+                        setCustomValues((prev) => ({ ...prev, [c.id]: e.target.value.replace(/[^\d,.]/g, '') }))
+                      }
+                    />
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {isPaidByMe && (
+        <div className="field-row">
           <div className="field">
-            <label>Descrição</label>
-            <input
-              type="text"
-              placeholder="Ex.: Jantar, Airbnb, Uber..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
+            <label>Conta de saída (opcional)</label>
+            <select value={payerAccountId} onChange={(e) => setPayerAccountId(e.target.value)}>
+              <option value="">Não vincular a uma conta agora</option>
+              <optgroup label="Contas correntes">
+                {(checkingAccounts || []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Cartões de crédito">
+                {(creditCardAccounts || []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
           </div>
-
-          <div className="field-row">
+          {payerAccountId && (
             <div className="field">
-              <label>Valor total</label>
-              <CurrencyInput value={amount} onChange={setAmount} />
-            </div>
-            <div className="field">
-              <label>Data</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-          </div>
-
-          {showGroupSelector && (
-            <div className="field">
-              <label>Grupo (opcional)</label>
-              <select value={selectedGroupId} onChange={(e) => setSelectedGroupId(e.target.value)}>
-                <option value="">Nenhum — despesa avulsa</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
+              <label>Categoria</label>
+              <select value={payerCategoryId} onChange={(e) => setPayerCategoryId(e.target.value)}>
+                <option value="">Selecione...</option>
+                {(expenseCategories || []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.icon} {c.name}
                   </option>
                 ))}
               </select>
             </div>
           )}
-
-          <div className="field">
-            <label>Pago por</label>
-            <select value={paidById} onChange={(e) => setPaidById(e.target.value)}>
-              {payerCandidates.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <div className="seg seg-3">
-              <div className={`seg-opt${splitMode === 'equal' ? ' active' : ''}`} onClick={() => setSplitMode('equal')}>
-                Igualmente
-              </div>
-              <div className={`seg-opt${splitMode === 'value' ? ' active' : ''}`} onClick={() => setSplitMode('value')}>
-                Por valores
-              </div>
-              <div className={`seg-opt${splitMode === 'percentage' ? ' active' : ''}`} onClick={() => setSplitMode('percentage')}>
-                Por %
-              </div>
-            </div>
-          </div>
-
-          <div className="field">
-            <label>Envolvidos</label>
-            <div className="split-preview-box">
-              {candidates.map((c) => {
-                const checked = participantIds.some((id) => String(id) === String(c.id));
-                return (
-                  <div className="split-row" key={c.id}>
-                    <div className="split-left">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleParticipant(c.id)}
-                      />
-                      <span className="split-name">{c.name}</span>
-                    </div>
-                    {checked && splitMode === 'equal' && (
-                      <span className="split-val num">{fmt(equalPreview[c.id] || 0)}</span>
-                    )}
-                    {checked && splitMode === 'value' && (
-                      <span className="split-val">
-                        <CurrencyInput
-                          value={customValues[c.id] || ''}
-                          onChange={(v) => setCustomValues((prev) => ({ ...prev, [c.id]: v }))}
-                        />
-                      </span>
-                    )}
-                    {checked && splitMode === 'percentage' && (
-                      <span className="split-val">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          placeholder="0%"
-                          value={customValues[c.id] || ''}
-                          onChange={(e) =>
-                            setCustomValues((prev) => ({ ...prev, [c.id]: e.target.value.replace(/[^\d,.]/g, '') }))
-                          }
-                        />
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {isPaidByMe && (
-            <div className="field-row">
-              <div className="field">
-                <label>Conta de saída (opcional)</label>
-                <select value={payerAccountId} onChange={(e) => setPayerAccountId(e.target.value)}>
-                  <option value="">Não vincular a uma conta agora</option>
-                  <optgroup label="Contas correntes">
-                    {(checkingAccounts || []).map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Cartões de crédito">
-                    {(creditCardAccounts || []).map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </div>
-              {payerAccountId && (
-                <div className="field">
-                  <label>Categoria</label>
-                  <select value={payerCategoryId} onChange={(e) => setPayerCategoryId(e.target.value)}>
-                    <option value="">Selecione...</option>
-                    {(expenseCategories || []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.icon} {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
-          )}
-
-          </div>
-          <div className="modal-actions modal-actions-footer">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar despesa'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir despesa"
-          message="Tem certeza que deseja excluir esta despesa? Se houver transação vinculada, ela também será removida. Esta ação não pode ser desfeita."
-        />
+        </div>
       )}
-    </ModalShell>
+    </ModalBase>
   );
 }

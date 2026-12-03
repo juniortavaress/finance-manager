@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { friendsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { useFriends } from '../../hooks/resources/useFriends';
-import { useAccounts } from '../../hooks/resources/useAccounts';
-import { useCategories } from '../../hooks/resources/useCategories';
-import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
-import { IconSearch, IconBell } from '../../components/icons';
-import { fmt } from '../../utils/format';
-import AddFriendModal from './components/AddFriendModal';
-import SettleUpModal from '../../components/modals/SettleUpModal';
-import RegisterReceiptModal from '../../components/modals/RegisterReceiptModal';
-import FriendRequestsModal from './components/FriendRequestsModal';
+import { friendsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { useFriends } from '../../../hooks/resources/useFriends';
+import { useAccounts } from '../../../hooks/resources/useAccounts';
+import { useCategories } from '../../../hooks/resources/useCategories';
+import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
+import { IconSearch, IconBell } from '../../../components/icons';
+import { fmt } from '../../../utils/format';
+import AddFriendModal from '../../../global/modals/friends-list/AddFriendModal';
+import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
+import FriendRequestsModal from '../../../global/modals/friends-list/FriendRequestsModal';
 
 function initials(name) {
   if (!name) return '?';

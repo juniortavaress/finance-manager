@@ -290,11 +290,6 @@ a.friend-row:hover {
   color: #fff;
 }
 
-.modal-actions-footer {
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-  margin: 0;
-}
 .expense-total {
   font-size: 13.5px;
   font-weight: 600;

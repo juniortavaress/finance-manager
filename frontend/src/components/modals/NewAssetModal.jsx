@@ -4,7 +4,7 @@ import { useFetch } from '../../hooks/useFetch';
 import { useToast } from '../../context/ToastContext';
 import { IconTrash } from '../icons';
 import ModalShell from './ModalShell';
-import ConfirmDeleteModal from './ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import { useFormError } from '../../hooks/useFormError';
 
 const TYPE_OPTIONS = [

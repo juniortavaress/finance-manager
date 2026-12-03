@@ -16,7 +16,7 @@ import { splitTotals } from '../../utils/currencyTotals';
 import { fmt, fmtDateShort } from '../../utils/format';
 import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
 import RecurringModal from './components/RecurringModal';
-import ConfirmDeleteModal from '../../components/modals/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import EmptyState from '../../components/EmptyState';
 import Skeleton from '../../components/Skeleton';
 import BankStrip from '../Accounts/components/BankStrip';
