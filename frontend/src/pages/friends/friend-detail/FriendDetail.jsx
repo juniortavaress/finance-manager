@@ -282,7 +282,7 @@ export default function FriendDetail() {
         <div className="am-gcards">
           {standalone !== 0 || standaloneCount > 0 ? (
             <div className="am-g" style={{ cursor: 'default' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                 <span className="am-g-ic" style={{ background: 'var(--bg)', color: 'var(--ink-soft)' }}>👤</span>
                 <span className="am-tag">sem grupo</span>
               </div>
