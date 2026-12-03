@@ -6,7 +6,7 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Category, ExpenseParticipant, Group, GroupMember, SharedExpense
+from app.models import Account, Category, ExpenseParticipant, ExpensePayer, Group, GroupMember, SharedExpense
 from app.models.friends import SHARED_EXPENSE_CATEGORIES
 from app.routes.friends import are_friends
 from app.services.finance_service import (
@@ -103,6 +103,41 @@ def _resolve_shares(total_amount, split_mode, participants):
     return shares
 
 
+def _resolve_payers(total_amount, raw, allowed_ids):
+    """Valida a lista `payers` ([{user_id, amount}]). Devolve (paid_by_id, linhas):
+    `linhas` fica vazia quando so uma pessoa pagou (o saldo usa paid_by_id e o total);
+    com varios pagadores, paid_by_id e' quem adiantou mais."""
+    if len(raw) < 2:
+        return (raw[0]["user_id"] if raw else None), []
+    allowed = {str(x) for x in allowed_ids}
+    payers = {}
+    for item in raw:
+        user_id = str(item.get("user_id"))
+        if user_id not in allowed:
+            raise ApiError("Quem pagou precisa fazer parte do grupo ou da amizade", 400)
+        if user_id in payers:
+            raise ApiError("Pagador duplicado na lista", 400)
+        try:
+            amount = Decimal(str(item.get("amount"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        except Exception:
+            raise ApiError("Valor de pagador inválido", 400)
+        if amount <= 0:
+            raise ApiError("Cada pagador precisa ter pago mais que zero", 400)
+        payers[user_id] = amount
+    if sum(payers.values()) != total_amount:
+        raise ApiError("A soma do que cada um pagou precisa bater com o total da despesa", 400)
+    main = max(payers.items(), key=lambda kv: kv[1])[0]
+    return main, list(payers.items())
+
+
+def _store_payers(expense, rows):
+    ExpensePayer.query.filter_by(shared_expense_id=expense.id).delete()
+    db.session.flush()
+    expense.payers = []
+    for user_id, amount in rows:
+        db.session.add(ExpensePayer(shared_expense_id=expense.id, user_id=user_id, amount=amount))
+
+
 def _parse_category(raw):
     category = (raw or "Outros").strip()
     if category not in SHARED_EXPENSE_CATEGORIES:
@@ -143,6 +178,11 @@ def create_shared_expense():
 
     group_id, friend_low, friend_high, allowed_member_ids = _resolve_scope(data)
 
+    payer_rows = []
+    if data.get("payers"):
+        main_payer, payer_rows = _resolve_payers(total_amount, data["payers"], allowed_member_ids)
+        paid_by_id = main_payer or paid_by_id
+
     if str(paid_by_id) not in {str(x) for x in allowed_member_ids}:
         raise ApiError("Quem pagou precisa fazer parte do grupo ou da amizade", 400)
 
@@ -170,6 +210,8 @@ def create_shared_expense():
 
     for user_id, share_amount in shares.items():
         db.session.add(ExpenseParticipant(shared_expense_id=expense.id, user_id=user_id, share_amount=share_amount))
+    if payer_rows:
+        _store_payers(expense, payer_rows)
 
     if str(paid_by_id) == str(g.current_user.id) and payer_account_id:
         _link_payment(expense, payer_account_id, payer_category_id)
@@ -184,6 +226,8 @@ def _link_payment(expense, account_id, category_id):
         raise ApiError("Conta não encontrada", 404)
 
     category = _resolve_category(category_id)
+    # Com varios pagadores, o lancamento e' so' o que EU adiantei.
+    my_paid = next((a for uid, a in expense.payer_amounts() if str(uid) == str(g.current_user.id)), expense.total_amount)
     is_credit = account.type == "credit_card"
     if is_credit and not account.credit_card:
         raise ApiError("Conta selecionada não é um cartão de crédito", 400)
@@ -193,7 +237,7 @@ def _link_payment(expense, account_id, category_id):
         account_id=account.id,
         category_id=category.id,
         description=expense.description,
-        amount=expense.total_amount,
+        amount=my_paid,
         type="expense",
         date=expense.date,
         payment_method="credit" if is_credit else "debit",
@@ -235,6 +279,12 @@ def link_payment(expense_id):
     return {"shared_expense": expense.to_dict()}
 
 
+def _scope_member_ids(expense):
+    if expense.group_id:
+        return {m.user_id for m in GroupMember.query.filter_by(group_id=expense.group_id).all()}
+    return {expense.friend_user_low_id, expense.friend_user_high_id}
+
+
 def _require_scope_membership(expense):
     if expense.group_id:
         membership = GroupMember.query.filter_by(group_id=expense.group_id, user_id=g.current_user.id).first()
@@ -269,6 +319,14 @@ def update_shared_expense(expense_id):
         )
         split_mode = data.get("split_mode", expense.split_mode)
         participants = data.get("participants")
+        if data.get("payers"):
+            allowed = _scope_member_ids(expense)
+            main_payer, payer_rows = _resolve_payers(total_amount, data["payers"], allowed)
+            if main_payer:
+                expense.paid_by_id = main_payer
+            _store_payers(expense, payer_rows)
+        elif expense.payers and total_amount != expense.total_amount:
+            raise ApiError("Informe de novo quanto cada pagador adiantou", 400)
         if participants is None:
             participants = [{"user_id": p.user_id, "value": p.share_amount} for p in expense.participants]
 
@@ -309,6 +367,7 @@ def delete_shared_expense(expense_id):
     account = tx.account if tx else None
 
     ExpenseParticipant.query.filter_by(shared_expense_id=expense.id).delete()
+    ExpensePayer.query.filter_by(shared_expense_id=expense.id).delete()
     db.session.delete(expense)
     if tx:
         db.session.delete(tx)

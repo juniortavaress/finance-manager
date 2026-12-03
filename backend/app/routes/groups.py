@@ -303,11 +303,12 @@ def delete_group(group_id):
 
     expense_ids = [e.id for e in SharedExpense.query.filter_by(group_id=group_id).all()]
     if expense_ids:
-        from app.models import ExpenseParticipant
+        from app.models import ExpenseParticipant, ExpensePayer
 
         ExpenseParticipant.query.filter(ExpenseParticipant.shared_expense_id.in_(expense_ids)).delete(
             synchronize_session=False
         )
+        ExpensePayer.query.filter(ExpensePayer.shared_expense_id.in_(expense_ids)).delete(synchronize_session=False)
         SharedExpense.query.filter(SharedExpense.id.in_(expense_ids)).delete(synchronize_session=False)
 
     Settlement.query.filter_by(group_id=group_id).delete(synchronize_session=False)

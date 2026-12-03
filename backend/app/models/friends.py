@@ -131,6 +131,9 @@ class SharedExpense(BaseModel):
     participants = db.relationship(
         "ExpenseParticipant", backref="shared_expense", cascade="all, delete-orphan", lazy="selectin"
     )
+    payers = db.relationship(
+        "ExpensePayer", backref="shared_expense", cascade="all, delete-orphan", lazy="selectin"
+    )
     paid_by = db.relationship("User", foreign_keys=[paid_by_id])
     group = db.relationship("Group")
 
@@ -142,6 +145,13 @@ class SharedExpense(BaseModel):
         ),
         db.CheckConstraint("total_amount > 0", name="ck_shared_expense_amount_positive"),
     )
+
+    def payer_amounts(self):
+        """[(user_id, valor)] de quem pagou. Despesa antiga ou com um so pagador
+        nao tem linhas em `payers`: quem pagou (`paid_by_id`) pagou tudo."""
+        if self.payers:
+            return [(p.user_id, p.amount) for p in self.payers]
+        return [(self.paid_by_id, self.total_amount)]
 
     @property
     def payer_link_status(self):
@@ -170,7 +180,27 @@ class SharedExpense(BaseModel):
             "notes": self.notes,
             "category": self.category,
             "participants": [p.to_dict() for p in self.participants],
+            "payers": [
+                {"user_id": str(uid), "amount": float(amount)} for uid, amount in self.payer_amounts()
+            ],
         }
+
+
+class ExpensePayer(BaseModel):
+    """Quem adiantou quanto, quando mais de uma pessoa pagou a mesma despesa."""
+
+    __tablename__ = "expense_payers"
+
+    shared_expense_id = db.Column(
+        UUID(as_uuid=True), db.ForeignKey("shared_expenses.id"), nullable=False, index=True
+    )
+    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
+    amount = db.Column(db.Numeric(14, 2), nullable=False)
+
+    __table_args__ = (
+        db.UniqueConstraint("shared_expense_id", "user_id", name="uq_expense_payer"),
+        db.CheckConstraint("amount > 0", name="ck_expense_payer_positive"),
+    )
 
 
 class ExpenseParticipant(BaseModel):

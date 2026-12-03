@@ -221,7 +221,7 @@ def friend_history(friend_user_id):
     group_expenses = [
         e
         for e in group_expenses_all
-        if str(e.paid_by_id) == str(friend_user_id)
+        if any(str(uid) == str(friend_user_id) for uid, _ in e.payer_amounts())
         or any(str(p.user_id) == str(friend_user_id) for p in e.participants)
     ]
 

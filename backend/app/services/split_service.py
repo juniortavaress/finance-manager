@@ -64,7 +64,8 @@ def compute_group_net_balances(group_id) -> dict:
     net = defaultdict(lambda: Decimal("0"))
     expenses = SharedExpense.query.filter_by(group_id=group_id).all()
     for exp in expenses:
-        net[exp.paid_by_id] += exp.total_amount
+        for payer_id, paid in exp.payer_amounts():
+            net[payer_id] += paid
         for p in exp.participants:
             net[p.user_id] -= p.share_amount
 
@@ -88,10 +89,27 @@ def compute_group_original_debts(group_id) -> list:
 
     expenses = SharedExpense.query.filter_by(group_id=group_id).all()
     for exp in expenses:
+        payers = exp.payer_amounts()
+        if len(payers) == 1:
+            for p in exp.participants:
+                if p.user_id == payers[0][0]:
+                    continue
+                pair_amounts[(p.user_id, payers[0][0])] += p.share_amount
+            continue
+        # Varios pagadores: quem ficou no negativo (consumiu mais do que pagou)
+        # deve aos que ficaram no positivo, na proporcao do que cada um adiantou a mais.
+        expense_net = defaultdict(lambda: Decimal("0"))
+        for payer_id, paid in payers:
+            expense_net[payer_id] += paid
         for p in exp.participants:
-            if p.user_id == exp.paid_by_id:
+            expense_net[p.user_id] -= p.share_amount
+        creditors = {u: v for u, v in expense_net.items() if v > 0}
+        credit_total = sum(creditors.values())
+        for debtor, v in expense_net.items():
+            if v >= 0 or not credit_total:
                 continue
-            pair_amounts[(p.user_id, exp.paid_by_id)] += p.share_amount
+            for creditor, c in creditors.items():
+                pair_amounts[(debtor, creditor)] += (-v * c / credit_total).quantize(CENT, rounding=ROUND_HALF_UP)
 
     settlements = Settlement.query.filter_by(group_id=group_id, status="confirmed").all()
     for s in settlements:
@@ -126,7 +144,8 @@ def compute_friend_pair_balance(user_a_id, user_b_id) -> Decimal:
         group_id=None, friend_user_low_id=low, friend_user_high_id=high
     ).all()
     for exp in expenses:
-        net[exp.paid_by_id] += exp.total_amount
+        for payer_id, paid in exp.payer_amounts():
+            net[payer_id] += paid
         for p in exp.participants:
             net[p.user_id] -= p.share_amount
 
