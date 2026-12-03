@@ -32,7 +32,7 @@ export default function GroupStatsTab({ expenses, members, myId, money, nameOf, 
 
   return (
     <>
-      <div className="am-two" style={{ gridTemplateColumns: '1fr 1fr' }}>
+      <div className="am-two" style={{ gridTemplateColumns: '1fr 1fr', alignItems: 'stretch' }}>
         <div className="am-card">
           <div className="am-card-h">
             <h3>Resumo do grupo</h3>
