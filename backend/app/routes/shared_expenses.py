@@ -18,6 +18,7 @@ from app.services.finance_service import (
     recalc_invoice_total,
 )
 from app.services.split_service import (
+    get_or_create_shared_expense_category,
     split_by_percentage,
     split_equal,
     validate_value_split,
@@ -33,7 +34,8 @@ def _friend_pair(user_a_id, user_b_id):
 
 def _resolve_category(category_id):
     if not category_id:
-        raise ApiError("Selecione a categoria", 400)
+        # Sem categoria escolhida, vai para a categoria de sistema das despesas divididas.
+        return get_or_create_shared_expense_category(g.current_user.id)
     category = Category.query.filter_by(id=category_id, user_id=g.current_user.id, archived=False).first()
     if category is None or category.kind not in ("expense", "both"):
         raise ApiError("Categoria inválida", 400)

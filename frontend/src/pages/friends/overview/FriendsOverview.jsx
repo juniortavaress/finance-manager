@@ -14,7 +14,6 @@ import { IconBell, IconUsers } from '../../../components/icons';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../global/modals/friends/shared/SettleModal';
 import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
-import ExpenseScopePickerModal from '../../../global/modals/friends/overview/ExpenseScopePickerModal';
 import PendingModal from '../../../global/modals/friends/overview/PendingModal';
 import AddFriendModal from '../../../global/modals/friends/friends-list/AddFriendModal';
 import PendingPaymentCard from './components/PendingPaymentCard';
@@ -63,7 +62,6 @@ export default function FriendsOverview() {
   const [pendingOpen, setPendingOpen] = useState(false);
   const [addFriendOpen, setAddFriendOpen] = useState(false);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
-  const [scopePickerOpen, setScopePickerOpen] = useState(false);
   const [expenseScope, setExpenseScope] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
   const [settlePickerOpen, setSettlePickerOpen] = useState(false);
@@ -96,7 +94,7 @@ export default function FriendsOverview() {
   useEffect(
     () =>
       onFriendsAction((action) => {
-        if (action === 'expense') setScopePickerOpen(true);
+        if (action === 'expense') setExpenseScope({});
         else if (action === 'friend') setAddFriendOpen(true);
         else if (action === 'group') setGroupModalOpen(true);
         else if (action === 'settle') setSettlePickerOpen(true);
@@ -436,27 +434,6 @@ export default function FriendsOverview() {
         onSaved={() => {
           setGroupModalOpen(false);
           load();
-        }}
-      />
-
-      <ExpenseScopePickerModal
-        open={scopePickerOpen}
-        onClose={() => setScopePickerOpen(false)}
-        groups={groups}
-        friends={friends}
-        onPickFriend={(friendId) => {
-          const f = friends.find((fr) => fr.id === friendId);
-          setExpenseScope({ friendUserId: friendId, friendName: f?.name || '' });
-          setScopePickerOpen(false);
-        }}
-        onPickGroup={async (groupId) => {
-          try {
-            const res = await groupsApi.get(groupId);
-            setExpenseScope({ groupId, groupMembers: res.group.members });
-            setScopePickerOpen(false);
-          } catch (err) {
-            showError(err.message || 'Não foi possível carregar o grupo.');
-          }
         }}
       />
 
