@@ -1,5 +1,5 @@
-import { IconCheck, IconPencil } from '../../../components/icons';
-import ModalBase from '../base/ModalBase';
+import { IconCheck, IconPencil } from '../../../../components/icons';
+import ModalBase from '../../base/ModalBase';
 
 export default function GroupConfigModal({
   open,

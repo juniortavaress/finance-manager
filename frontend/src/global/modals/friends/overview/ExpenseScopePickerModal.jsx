@@ -1,4 +1,4 @@
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../../base/ModalBase';
 
 function initials(name) {
   if (!name) return '?';

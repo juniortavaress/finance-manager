@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { groupsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
-import ModalBase from '../base/ModalBase';
-import ParticipantPicker from '../../../components/ParticipantPicker';
-import { useFormError } from '../../../hooks/useFormError';
+import { groupsApi } from '../../../../api/resources';
+import { useToast } from '../../../../context/ToastContext';
+import ModalBase from '../../base/ModalBase';
+import ParticipantPicker from '../../../../components/ParticipantPicker';
+import { useFormError } from '../../../../hooks/useFormError';
 
 const ICON_OPTIONS = [
   '👥', '🎉', '🏖️', '🛍️', '🏕️', '💍', '🛒', '🏠', '🚗', '💻', '🍽️', '➕', '🎬', '💰', '💼', '✨', '📁',

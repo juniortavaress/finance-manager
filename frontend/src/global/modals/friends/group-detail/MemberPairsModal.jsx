@@ -1,6 +1,6 @@
-import { useAuth } from '../../../context/AuthContext';
-import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import { useAuth } from '../../../../context/AuthContext';
+import { fmt } from '../../../../utils/format';
+import ModalBase from '../../base/ModalBase';
 
 /**
  * Resumo dos pares (quem deve pra quem) de um membro especifico dentro do

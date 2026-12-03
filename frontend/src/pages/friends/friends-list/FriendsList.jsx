@@ -9,10 +9,10 @@ import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditC
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
 import { IconSearch, IconBell } from '../../../components/icons';
 import { fmt } from '../../../utils/format';
-import AddFriendModal from '../../../global/modals/friends-list/AddFriendModal';
-import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
-import FriendRequestsModal from '../../../global/modals/friends-list/FriendRequestsModal';
+import AddFriendModal from '../../../global/modals/friends/friends-list/AddFriendModal';
+import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import FriendRequestsModal from '../../../global/modals/friends/friends-list/FriendRequestsModal';
 
 function initials(name) {
   if (!name) return '?';

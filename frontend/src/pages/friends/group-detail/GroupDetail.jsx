@@ -10,14 +10,14 @@ import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditC
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
 import { fmt, fmtDateShort } from '../../../utils/format';
 import { IconGear } from '../../../components/icons';
-import SharedExpenseModal from '../../../global/modals/shared/SharedExpenseModal';
-import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
-import MemberPairsModal from '../../../global/modals/group-detail/MemberPairsModal';
+import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
+import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import MemberPairsModal from '../../../global/modals/friends/group-detail/MemberPairsModal';
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
-import AddGroupMemberModal from '../../../global/modals/group-detail/AddGroupMemberModal';
-import GroupConfigModal from '../../../global/modals/group-detail/GroupConfigModal';
-import NewGroupModal from '../../../global/modals/shared/NewGroupModal';
+import AddGroupMemberModal from '../../../global/modals/friends/group-detail/AddGroupMemberModal';
+import GroupConfigModal from '../../../global/modals/friends/group-detail/GroupConfigModal';
+import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 
 function initials(name) {
   if (!name) return '?';

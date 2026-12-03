@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { friendsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
-import { IconSearch } from '../../../components/icons';
-import ModalBase from '../base/ModalBase';
+import { friendsApi } from '../../../../api/resources';
+import { useToast } from '../../../../context/ToastContext';
+import { IconSearch } from '../../../../components/icons';
+import ModalBase from '../../base/ModalBase';
 
 function initials(name) {
   if (!name) return '?';

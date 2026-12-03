@@ -9,9 +9,9 @@ import { useCategories } from '../../../hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
 import { fmt, fmtDateShort } from '../../../utils/format';
-import SharedExpenseModal from '../../../global/modals/shared/SharedExpenseModal';
-import SettleUpModal from '../../../global/modals/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/shared/RegisterReceiptModal';
+import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
+import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
+import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
 
 function myShareInExpense(expense, userId) {
   const myPart = expense.participants.find((p) => String(p.user_id) === String(userId));

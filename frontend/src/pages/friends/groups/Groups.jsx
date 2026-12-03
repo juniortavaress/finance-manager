@@ -5,7 +5,7 @@ import { useToast } from '../../../context/ToastContext';
 import { useFriends } from '../../../hooks/resources/useFriends';
 import { fmt } from '../../../utils/format';
 import { IconPencil } from '../../../components/icons';
-import NewGroupModal from '../../../global/modals/shared/NewGroupModal';
+import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 
 export default function Groups() {
   const { friends } = useFriends();
