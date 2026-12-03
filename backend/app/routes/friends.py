@@ -1,4 +1,6 @@
 import datetime as dt
+import secrets
+import uuid
 
 from flask import Blueprint, g, request
 from sqlalchemy import or_
@@ -8,9 +10,11 @@ from app.errors import ApiError
 from app.extensions import db
 from decimal import Decimal, InvalidOperation
 
+from app.models.user import PLACEHOLDER_DOMAIN
+from app.services.auth_service import hash_password
 from app.models import Charge, Friendship, Group, SharedExpense, Settlement, User
 from app.validation import like_pattern
-from app.services.split_service import compute_friend_total_balance
+from app.services.split_service import compute_friend_pair_balance, compute_friend_total_balance
 
 friends_bp = Blueprint("friends", __name__)
 
@@ -52,13 +56,26 @@ def search_users():
     users = (
         User.query.filter(
             User.deleted_at.is_(None),
+            User.is_placeholder.is_(False),
             User.id.notin_(excluded_ids),
             or_(User.name.ilike(like_pattern(q), escape="\\"), User.email.ilike(like_pattern(q), escape="\\")),
         )
         .limit(20)
         .all()
     )
-    return {"users": [u.to_dict() for u in users]}
+    my_friend_ids = {
+        (f.addressee_id if f.requester_id == g.current_user.id else f.requester_id)
+        for f in existing
+        if f.status == "accepted"
+    }
+    result = []
+    for u in users:
+        their = Friendship.query.filter(
+            Friendship.status == "accepted", or_(Friendship.requester_id == u.id, Friendship.addressee_id == u.id)
+        ).all()
+        their_ids = {(f.addressee_id if f.requester_id == u.id else f.requester_id) for f in their}
+        result.append({**u.to_dict(), "mutual_friends": len(my_friend_ids & their_ids)})
+    return {"users": result}
 
 
 @friends_bp.get("/")
@@ -84,6 +101,11 @@ def list_friends():
             else []
         )
         data["friendship_id"] = str(f.id)
+        # Perfil: a chave Pix e' compartilhada so' com amigos aceitos.
+        data["pix_key_type"] = friend.pix_key_type
+        data["pix_key"] = friend.pix_key
+        data["friends_since"] = (f.responded_at or f.created_at).isoformat()
+        data["auto_remind"] = f.remind_requester if f.requester_id == g.current_user.id else f.remind_addressee
         result.append(data)
     return {"friends": result}
 
@@ -360,19 +382,100 @@ def list_charges():
         .all()
     )
 
+    reminders = []
+    # Lembrete automatico: amigos com a opcao ligada que continuam devendo e nao
+    # foram cobrados (nem dispensados) nos ultimos 7 dias.
+    recent_cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+    auto_friendships = Friendship.query.filter(
+        Friendship.status == "accepted",
+        or_(
+            db.and_(Friendship.requester_id == me, Friendship.remind_requester.is_(True)),
+            db.and_(Friendship.addressee_id == me, Friendship.remind_addressee.is_(True)),
+        ),
+    ).all()
+    for f in auto_friendships:
+        other = f.addressee if f.requester_id == me else f.requester
+        total = compute_friend_total_balance(me, other.id)["total"]
+        if total <= 0:
+            continue
+        recent = Charge.query.filter(
+            Charge.creditor_id == me, Charge.debtor_id == other.id, Charge.created_at >= recent_cutoff
+        ).first()
+        if recent is None:
+            reminders.append(
+                {
+                    "id": f"auto-{other.id}",
+                    "auto": True,
+                    "debtor_id": str(other.id),
+                    "debtor": other.to_dict(),
+                    "current_balance": total,
+                }
+            )
+
     due = Charge.query.filter(
         Charge.creditor_id == me,
         Charge.creditor_dismissed.is_(False),
         Charge.remind_at.isnot(None),
         Charge.remind_at <= dt.date.today(),
     ).order_by(Charge.remind_at).all()
-    reminders = []
     for charge in due:
         total = compute_friend_total_balance(me, charge.debtor_id)["total"]
         if total > 0:
             reminders.append({**charge.to_dict(), "current_balance": total})
 
     return {"received": [c.to_dict() for c in received], "reminders": reminders}
+
+
+@friends_bp.post("/<uuid:friend_user_id>/snooze-reminder")
+@login_required
+def snooze_auto_reminder(friend_user_id):
+    """Dispensa o lembrete automatico por mais 7 dias (guarda um registro que o adia)."""
+    if not are_friends(g.current_user.id, friend_user_id):
+        raise ApiError("Vocês não são amigos", 404)
+    db.session.add(
+        Charge(
+            creditor_id=g.current_user.id,
+            debtor_id=friend_user_id,
+            amount=Decimal("0.01"),
+            message="(lembrete dispensado)",
+            channel="snooze",
+            creditor_dismissed=True,
+        )
+    )
+    db.session.commit()
+    return {"ok": True}
+
+
+@friends_bp.patch("/<uuid:friend_user_id>/prefs")
+@login_required
+def update_friend_prefs(friend_user_id):
+    friendship = find_friendship_between(g.current_user.id, friend_user_id)
+    if friendship is None or friendship.status != "accepted":
+        raise ApiError("Vocês não são amigos", 404)
+    data = request.get_json(silent=True) or {}
+    if "auto_remind" in data:
+        value = bool(data["auto_remind"])
+        if friendship.requester_id == g.current_user.id:
+            friendship.remind_requester = value
+        else:
+            friendship.remind_addressee = value
+    db.session.commit()
+    return {"ok": True}
+
+
+@friends_bp.delete("/<uuid:friend_user_id>")
+@login_required
+def remove_friend(friend_user_id):
+    """Remove a amizade. O historico dos grupos em comum permanece; so' as
+    despesas avulsas ficam sem par, entao exigimos que estejam quitadas."""
+    friendship = find_friendship_between(g.current_user.id, friend_user_id)
+    if friendship is None or friendship.status != "accepted":
+        raise ApiError("Vocês não são amigos", 404)
+    if compute_friend_pair_balance(g.current_user.id, friend_user_id) != 0:
+        raise ApiError("Acerte as despesas avulsas antes de remover este amigo", 400)
+    db.session.delete(friendship)
+    db.session.commit()
+    return {"ok": True}
 
 
 @friends_bp.post("/charges/<uuid:charge_id>/dismiss")
@@ -388,3 +491,122 @@ def dismiss_charge(charge_id):
         charge.creditor_dismissed = True
     db.session.commit()
     return {"ok": True}
+
+
+@friends_bp.delete("/requests/<uuid:request_id>")
+@login_required
+def cancel_request(request_id):
+    """Quem enviou o pedido pode cancelá-lo enquanto estiver pendente."""
+    friendship = Friendship.query.filter_by(id=request_id, requester_id=g.current_user.id, status="pending").first()
+    if friendship is None:
+        raise ApiError("Solicitação não encontrada", 404)
+    db.session.delete(friendship)
+    db.session.commit()
+    return {"ok": True}
+
+
+@friends_bp.post("/placeholder")
+@login_required
+def create_placeholder():
+    """Adiciona alguem que ainda nao tem conta. Vira amigo na hora (entra em
+    despesas e grupos); se informar o e-mail, o cadastro futuro com ele se vincula."""
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    phone = (data.get("phone") or "").strip()
+    if not name:
+        raise ApiError("Informe o nome", 400)
+    if len(name) > 120 or len(phone) > 40:
+        raise ApiError("Dados muito longos", 400)
+    if email:
+        if "@" not in email or len(email) > 200:
+            raise ApiError("Informe um e-mail válido", 400)
+        taken = User.query.filter_by(email=email).first()
+        if taken is not None:
+            raise ApiError(
+                "Já existe alguém com este e-mail. Busque pelo nome ou e-mail para enviar o pedido.", 409
+            )
+    else:
+        email = f"{uuid.uuid4().hex}{PLACEHOLDER_DOMAIN}"
+
+    person = User(
+        name=name,
+        email=email,
+        phone=phone or None,
+        is_placeholder=True,
+        password_hash=hash_password(secrets.token_urlsafe(32)),
+    )
+    db.session.add(person)
+    db.session.flush()
+    db.session.add(
+        Friendship(
+            requester_id=g.current_user.id,
+            addressee_id=person.id,
+            status="accepted",
+            responded_at=dt.datetime.now(dt.timezone.utc),
+        )
+    )
+    db.session.commit()
+    return {"user": person.to_dict()}, 201
+
+
+LINK_DAYS = 30
+
+
+def _ensure_friend_link(user, force=False):
+    now = dt.datetime.now(dt.timezone.utc)
+    if force or not user.friend_link_token or not user.friend_link_expires_at or user.friend_link_expires_at <= now:
+        user.friend_link_token = secrets.token_urlsafe(9)
+        user.friend_link_expires_at = now + dt.timedelta(days=LINK_DAYS)
+        db.session.commit()
+    return {"token": user.friend_link_token, "expires_at": user.friend_link_expires_at.isoformat()}
+
+
+@friends_bp.get("/link")
+@login_required
+def get_friend_link():
+    return _ensure_friend_link(g.current_user)
+
+
+@friends_bp.post("/link/regenerate")
+@login_required
+def regenerate_friend_link():
+    return _ensure_friend_link(g.current_user, force=True)
+
+
+def _owner_of_link(token):
+    owner = User.query.filter_by(friend_link_token=token).first()
+    now = dt.datetime.now(dt.timezone.utc)
+    if owner is None or owner.deleted_at is not None or not owner.friend_link_expires_at or owner.friend_link_expires_at <= now:
+        raise ApiError("Este link não é mais válido", 404)
+    return owner
+
+
+@friends_bp.get("/link/<token>")
+def preview_friend_link(token):
+    """Publico: mostra de quem e' o convite antes de a pessoa entrar ou criar conta."""
+    owner = _owner_of_link(token)
+    return {"inviter": {"name": owner.name}}
+
+
+@friends_bp.post("/link/<token>/accept")
+@login_required
+def accept_friend_link(token):
+    owner = _owner_of_link(token)
+    if owner.id == g.current_user.id:
+        raise ApiError("Este é o seu próprio link", 400)
+    existing = find_friendship_between(owner.id, g.current_user.id)
+    if existing is None:
+        db.session.add(
+            Friendship(
+                requester_id=owner.id,
+                addressee_id=g.current_user.id,
+                status="accepted",
+                responded_at=dt.datetime.now(dt.timezone.utc),
+            )
+        )
+    elif existing.status != "accepted":
+        existing.status = "accepted"
+        existing.responded_at = dt.datetime.now(dt.timezone.utc)
+    db.session.commit()
+    return {"friend": owner.to_dict()}

@@ -38,11 +38,20 @@ def register():
     if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
         raise ApiError("A senha é muito longa", 400)
 
-    if User.query.filter_by(email=email).first() is not None:
+    existing = User.query.filter_by(email=email).first()
+    if existing is not None and not existing.is_placeholder:
         raise ApiError("Já existe uma conta com este email", 409)
 
-    user = User(name=name, email=email, password_hash=hash_password(password))
-    db.session.add(user)
+    if existing is not None:
+        # Alguem ja tinha adicionado esta pessoa sem conta: o cadastro assume o
+        # mesmo registro, entao amizades, grupos e saldos ja ficam vinculados.
+        user = existing
+        user.name = name
+        user.password_hash = hash_password(password)
+        user.is_placeholder = False
+    else:
+        user = User(name=name, email=email, password_hash=hash_password(password))
+        db.session.add(user)
     db.session.commit()
 
     token = start_session(user, request)
@@ -62,7 +71,7 @@ def login():
     hit(rate_key, LOGIN_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
 
     user = User.query.filter_by(email=email).first()
-    if user is None or user.deleted_at is not None or not verify_password(password, user.password_hash):
+    if user is None or user.deleted_at is not None or user.is_placeholder or not verify_password(password, user.password_hash):
         raise ApiError("Email ou senha inválidos", 401)
 
     reset(rate_key)

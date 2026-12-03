@@ -8,32 +8,26 @@ import { useAccounts } from '../../../hooks/resources/useAccounts';
 import { useCategories } from '../../../hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
-import { fmt, fmtDateShort } from '../../../utils/format';
-import { IconGear } from '../../../components/icons';
+import { onFriendsAction } from '../../../utils/friendsActions';
+import { fmt } from '../../../utils/format';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
 import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
 import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
-import MemberPairsModal from '../../../global/modals/friends/group-detail/MemberPairsModal';
+import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
+import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import AddGroupMemberModal from '../../../global/modals/friends/group-detail/AddGroupMemberModal';
-import GroupConfigModal from '../../../global/modals/friends/group-detail/GroupConfigModal';
-import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
+import { periodLabel } from '../friendsUi';
+import GroupExpensesTab from './components/GroupExpensesTab';
+import GroupBalancesTab from './components/GroupBalancesTab';
+import GroupStatsTab from './components/GroupStatsTab';
+import GroupSettingsTab from './components/GroupSettingsTab';
 
-function initials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
-
-function saldoLabel(v) {
-  if (v > 0) return { cls: 'pos', texto: fmt(v) };
-  if (v < 0) return { cls: 'neg', texto: fmt(Math.abs(v)) };
-  return { cls: 'zero', texto: 'R$ 0,00' };
-}
+const ArrowBack = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+);
 
 export default function GroupDetail() {
   const { groupId } = useParams();
@@ -53,29 +47,21 @@ export default function GroupDetail() {
   const { showSuccess, showError } = useToast();
 
   const [group, setGroup] = useState(null);
-  const [expenseModalOpen, setExpenseModalOpen] = useState(false);
+  const [tab, setTab] = useState('despesas');
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
   const [receiptTarget, setReceiptTarget] = useState(null);
-  const [pairsModalMember, setPairsModalMember] = useState(null);
+  const [chargeTarget, setChargeTarget] = useState(null);
   const [addMemberOpen, setAddMemberOpen] = useState(false);
-  const [deleteGroupOpen, setDeleteGroupOpen] = useState(false);
-  const [configOpen, setConfigOpen] = useState(false);
-  const [editGroupOpen, setEditGroupOpen] = useState(false);
-
-  async function toggleSimplified() {
-    try {
-      await groupsApi.update(groupId, { simplify_debts: !group.simplify_debts });
-      load();
-    } catch (err) {
-      showError(err.message || 'Não foi possível alterar a preferência do grupo.');
-    }
-  }
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const groupRes = await groupsApi.get(groupId);
-      setGroup(groupRes.group);
+      const res = await groupsApi.get(groupId);
+      setGroup(res.group);
     } catch (err) {
       showError(err.message || 'Não foi possível carregar o grupo.');
     }
@@ -85,21 +71,68 @@ export default function GroupDetail() {
     load();
   }, [load]);
 
-  if (!group) {
-    return (
-      <div className="screen">
-      </div>
-    );
-  }
+  const myId = user?.id;
+  const cur = group?.currency || 'BRL';
+  const money = useCallback((v) => fmt(v, cur), [cur]);
+  const members = useMemo(() => group?.members || [], [group]);
+  const userOf = useCallback((id) => members.find((m) => m.user_id === id)?.user, [members]);
+  const nameOf = useCallback((id) => (id === myId ? 'Você' : userOf(id)?.name?.split(' ')[0] || ''), [myId, userOf]);
 
-  function openNewExpense() {
-    setEditingExpense(null);
-    setExpenseModalOpen(true);
-  }
+  const expenses = useMemo(
+    () =>
+      (group?.shared_expenses || [])
+        .slice()
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.created_at < b.created_at ? 1 : -1)),
+    [group]
+  );
+  const myBalance = members.find((m) => m.user_id === myId)?.balance || 0;
+  const transfers = useMemo(() => (group?.original_debts || []).slice().sort((a, b) => b.amount - a.amount), [group]);
+  const myTransfers = useMemo(
+    () => transfers.filter((t) => t.from_user_id === myId || t.to_user_id === myId),
+    [transfers, myId]
+  );
 
-  function openEditExpense(expense) {
-    setEditingExpense(expense);
-    setExpenseModalOpen(true);
+  const openExpense = useCallback((e) => {
+    setEditingExpense(e || null);
+    setExpenseOpen(true);
+  }, []);
+
+  const startSettle = useCallback(() => {
+    const t = myTransfers.find((x) => x.from_user_id === myId) || myTransfers[0];
+    if (!t) return showError('Não há nada para acertar neste grupo.');
+    if (t.from_user_id === myId) {
+      setSettleTarget({ toUserId: t.to_user_id, amount: t.amount, name: userOf(t.to_user_id)?.name });
+    } else {
+      setReceiptTarget({ fromUserId: t.from_user_id, amount: t.amount, name: userOf(t.from_user_id)?.name });
+    }
+  }, [myTransfers, myId, userOf, showError]);
+
+  useEffect(
+    () =>
+      onFriendsAction((action) => {
+        if (action === 'expense') openExpense(null);
+        else if (action === 'settle') startSettle();
+      }),
+    [openExpense, startSettle]
+  );
+
+  if (!group) return <div className="screen" />;
+
+  const balanceColor = myBalance > 0 ? 'var(--teal)' : myBalance < 0 ? 'var(--brick)' : 'var(--ink-faint)';
+  const balanceLabel = myBalance > 0 ? 'você tem a receber' : myBalance < 0 ? 'você deve' : 'tudo acertado';
+  const isAdmin = group.created_by === myId;
+  const owes = myBalance < 0;
+  const quite = members.every((m) => Math.abs(m.balance) < 0.005);
+  const candidates = friends.filter((f) => !members.some((m) => m.user_id === f.id));
+
+  async function patch(data, okMsg) {
+    try {
+      await groupsApi.update(groupId, data);
+      if (okMsg) showSuccess(okMsg);
+      await load();
+    } catch (err) {
+      showError(err.message || 'Não foi possível salvar.');
+    }
   }
 
   async function handleRemoveMember(memberUserId) {
@@ -112,205 +145,147 @@ export default function GroupDetail() {
     }
   }
 
-  async function handleDeleteGroup() {
+  async function handleLeave() {
+    await groupsApi.leave(groupId);
+    showSuccess('Você saiu do grupo.');
+    navigate('/amigos?aba=grupos');
+  }
+
+  async function handleDelete() {
     await groupsApi.remove(groupId);
     showSuccess('Grupo excluído.');
     navigate('/amigos?aba=grupos');
   }
 
-  function settleWithMember(memberUserId, amount, name) {
-    setSettleTarget({ toUserId: memberUserId, amount: Math.abs(amount), name });
+  async function handleArchive() {
+    const archiving = !group.archived;
+    await patch({ archived: archiving }, archiving ? 'Grupo arquivado.' : 'Grupo reativado.');
+    if (archiving) navigate('/amigos?aba=grupos');
   }
 
-  function receiveFromMember(memberUserId, amount, name) {
-    setReceiptTarget({ fromUserId: memberUserId, amount: Math.abs(amount), name });
+  function chargeMember(t) {
+    const u = userOf(t.from_user_id);
+    setChargeTarget({
+      id: t.from_user_id,
+      name: u?.name || '',
+      email: u?.email,
+      balance: t.amount,
+      balance_breakdown: [{ group_id: groupId, group_name: group.name, amount: t.amount, currency: cur }],
+    });
   }
 
-  // Pares (quem deve pra quem) ja resolvidos pelo backend conforme a preferencia
-  // salva no grupo: simplificados (menor numero de transferencias) ou originais
-  // (uma linha por par devedor/credor, direto das despesas) -- controlado pelo
-  // toggle "Simplificar dividas" no config do grupo, persistido no servidor para
-  // que a tela de Amigos calcule o saldo por pessoa da mesma forma.
-  const activePairs = group.original_debts || [];
+  const done = () => {
+    load();
+    reloadAll();
+  };
 
-  function pairsForMember(memberUserId) {
-    return activePairs.filter((t) => t.from_user_id === memberUserId || t.to_user_id === memberUserId);
-  }
-
-  const memberCandidates = friends.filter((f) => !group.members.some((m) => m.user_id === f.id));
+  const tabs = [
+    ['despesas', 'Despesas', expenses.length],
+    ['saldos', 'Saldos', 0],
+    ['stats', 'Estatísticas', 0],
+    ['config', 'Configurações', 0],
+  ];
 
   return (
     <div className="screen">
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-        <button
-          type="button"
-          className="group-config-trigger"
-          onClick={() => setConfigOpen(true)}
-          aria-label="Configurações do grupo"
-        >
-          <IconGear />
-        </button>
-      </div>
+      <button type="button" className="am-back" onClick={() => navigate('/amigos?aba=grupos')}>
+        <ArrowBack /> Grupos
+      </button>
 
-      <div className="topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            className="group-icon"
-            style={{ width: 44, height: 44, fontSize: 20, background: `${group.color_hex}22`, color: group.color_hex }}
-          >
+      <div className="am-hero">
+        <div className="am-hero-l">
+          <span className="am-g-ic" style={{ width: 56, height: 56, borderRadius: 12, background: group.color_hex, fontSize: 26 }}>
             {group.icon}
-          </div>
-          <div>
-            <h1 style={{ fontSize: 22 }}>{group.name}</h1>
-            <div style={{ fontSize: 12.5, color: 'var(--ink-faint)', marginTop: 2 }}>
-              {group.members.length} pessoas
-            </div>
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <div className="period" onClick={() => setAddMemberOpen(true)}>
-            + adicionar membro
-          </div>
-          <div
-            className="period"
-            style={{ background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }}
-            onClick={openNewExpense}
-          >
-            + nova despesa no grupo
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-2" style={{ marginBottom: 20 }}>
-        <div className="card">
-          <h3>Saldo dos membros</h3>
-
-          {group.members.map((m) => {
-            const s = saldoLabel(m.balance);
-            const isMe = m.user_id === user?.id;
-            const memberPairs = pairsForMember(m.user_id);
-            const hasPairs = memberPairs.length > 0;
-            const toReceive = memberPairs
-              .filter((t) => t.to_user_id === m.user_id)
-              .reduce((sum, t) => sum + t.amount, 0);
-            const toPay = memberPairs
-              .filter((t) => t.from_user_id === m.user_id)
-              .reduce((sum, t) => sum + t.amount, 0);
-            return (
-              <div
-                className="friend-row"
-                key={m.id}
-                style={{ cursor: hasPairs ? 'pointer' : 'default' }}
-                onClick={() => hasPairs && setPairsModalMember(m)}
-              >
-                <div className="friend-left">
-                  <div className="friend-avatar">{initials(m.user?.name)}</div>
-                  <div className="friend-name">
-                    {m.user?.name}
-                    {isMe && ' (você)'}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {s.cls === 'zero' && hasPairs ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      {toReceive > 0 && <div className="balance-pill pos num">+{fmt(toReceive)}</div>}
-                      {toPay > 0 && <div className="balance-pill neg num">-{fmt(toPay)}</div>}
-                    </div>
-                  ) : (
-                    <div className={`balance-pill ${s.cls} num`}>{s.texto}</div>
-                  )}
-                  {!isMe && hasPairs && (
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      style={{ padding: '6px 10px', fontSize: 12, flex: 'none' }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPairsModalMember(m);
-                      }}
-                    >
-                      Quitar
-                    </button>
-                  )}
-                  {!isMe && !hasPairs && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ padding: '4px 8px', fontSize: 11, flex: 'none' }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemoveMember(m.user_id);
-                      }}
-                    >
-                      remover
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, height: '100%' }}>
-          <div className="card stat-card" style={{ '--stripe': '#0F5C5C', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div className="label">Total gasto no grupo</div>
-            <div className="value num">{fmt(group.shared_expenses.reduce((s, e) => s + e.total_amount, 0))}</div>
-            <div className="delta">{group.shared_expenses.length} despesa(s) registrada(s)</div>
-          </div>
-          <div className="card stat-card" style={{ '--stripe': '#C0912F', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div className="label">Sua fatia no grupo</div>
-            <div className="value num">
-              {fmt(
-                group.shared_expenses.reduce((s, e) => {
-                  const mine = e.participants.find((p) => p.user_id === user?.id);
-                  return s + (mine ? mine.share_amount : 0);
-                }, 0)
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h1>{group.name}</h1>
+            <p>
+              {periodLabel(group.period_start, group.period_end)} · {cur} · {expenses.length}{' '}
+              {expenses.length === 1 ? 'despesa' : 'despesas'}
+              {group.archived && (
+                <span className="am-tag" style={{ marginLeft: 8 }}>
+                  arquivado
+                </span>
               )}
-            </div>
+            </p>
+          </div>
+        </div>
+        <div className="am-hero-r">
+          <div className="am-lbl">Seu saldo</div>
+          <div className="big" style={{ color: balanceColor }}>
+            {myBalance === 0 ? 'Quite' : money(Math.abs(myBalance))}
+          </div>
+          <div className="am-mini" style={{ marginTop: 2 }}>
+            {balanceLabel}
           </div>
         </div>
       </div>
 
-      <div className="card">
-        <h3>Despesas do grupo</h3>
-        {group.shared_expenses.length === 0 && <div className="empty-hint">Nenhuma despesa nesse grupo ainda.</div>}
-        {group.shared_expenses.map((e) => (
-          <div className="expense-row" key={e.id} onClick={() => openEditExpense(e)} style={{ cursor: 'pointer' }}>
-            <div className="expense-top">
-              <div className="expense-left">
-                <div className="expense-icon">🧾</div>
-                <div>
-                  <div className="expense-desc">{e.description}</div>
-                  <div className="expense-meta">
-                    pago por {e.paid_by.name} · {fmtDateShort(e.date)}
-                  </div>
-                </div>
-              </div>
-              <div className="expense-right">
-                <div className="expense-total num">{fmt(e.total_amount)}</div>
-              </div>
-            </div>
-          </div>
+      <div className="am-tabs">
+        {tabs.map(([k, label, n]) => (
+          <button type="button" key={k} className={`am-tab${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
+            {label}
+            {n > 0 && <span className="am-cnt">{n}</span>}
+          </button>
         ))}
       </div>
 
+      {tab === 'despesas' && (
+        <GroupExpensesTab expenses={expenses} myId={myId} money={money} nameOf={nameOf} onOpen={openExpense} />
+      )}
+      {tab === 'saldos' && (
+        <GroupBalancesTab
+          transfers={transfers}
+          myTransfers={myTransfers}
+          members={members}
+          expenses={expenses}
+          myId={myId}
+          money={money}
+          nameOf={nameOf}
+          userOf={userOf}
+          onPay={(t) => setSettleTarget({ toUserId: t.to_user_id, amount: t.amount, name: userOf(t.to_user_id)?.name })}
+          onCharge={chargeMember}
+        />
+      )}
+      {tab === 'stats' && (
+        <GroupStatsTab expenses={expenses} members={members} myId={myId} money={money} nameOf={nameOf} onOpen={openExpense} />
+      )}
+      {tab === 'config' && (
+        <GroupSettingsTab
+          group={group}
+          members={members}
+          myId={myId}
+          isAdmin={isAdmin}
+          owes={owes}
+          quite={quite}
+          owedText={money(Math.abs(myBalance))}
+          onPatch={patch}
+          onAddMember={() => setAddMemberOpen(true)}
+          onRemoveMember={handleRemoveMember}
+          onEdit={() => setEditOpen(true)}
+          onLeave={() => setLeaveOpen(true)}
+          onArchive={handleArchive}
+          onDelete={() => setDeleteOpen(true)}
+        />
+      )}
+
       <SharedExpenseModal
-        open={expenseModalOpen}
-        onClose={() => setExpenseModalOpen(false)}
+        open={expenseOpen}
+        onClose={() => setExpenseOpen(false)}
         expense={editingExpense}
         groupId={groupId}
-        groupMembers={group.members}
+        groupMembers={members}
+        currency={cur}
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
         expenseCategories={expenseCategories}
         onSaved={() => {
-          setExpenseModalOpen(false);
-          load();
-          reloadAll();
+          setExpenseOpen(false);
+          done();
         }}
         onDeleted={() => {
-          setExpenseModalOpen(false);
-          load();
-          reloadAll();
+          setExpenseOpen(false);
+          done();
         }}
       />
 
@@ -326,8 +301,7 @@ export default function GroupDetail() {
         expenseCategories={expenseCategories}
         onSaved={() => {
           setSettleTarget(null);
-          load();
-          reloadAll();
+          done();
         }}
       />
 
@@ -342,32 +316,23 @@ export default function GroupDetail() {
         incomeCategories={incomeCategories}
         onSaved={() => {
           setReceiptTarget(null);
-          load();
-          reloadAll();
+          done();
         }}
       />
 
-      <MemberPairsModal
-        open={!!pairsModalMember}
-        onClose={() => setPairsModalMember(null)}
-        memberName={pairsModalMember?.user?.name}
-        pairs={pairsModalMember ? pairsForMember(pairsModalMember.user_id) : []}
-        members={group.members}
-        onSettle={(toUserId, amount, name) => {
-          setPairsModalMember(null);
-          settleWithMember(toUserId, amount, name);
-        }}
-        onReceive={(fromUserId, amount, name) => {
-          setPairsModalMember(null);
-          receiveFromMember(fromUserId, amount, name);
-        }}
+      <ChargeModal
+        open={!!chargeTarget}
+        onClose={() => setChargeTarget(null)}
+        friend={chargeTarget}
+        currency={cur}
+        onDone={() => setChargeTarget(null)}
       />
 
       <AddGroupMemberModal
         open={addMemberOpen}
         onClose={() => setAddMemberOpen(false)}
         groupId={groupId}
-        candidates={memberCandidates}
+        candidates={candidates}
         onAdded={() => {
           setAddMemberOpen(false);
           load();
@@ -375,35 +340,30 @@ export default function GroupDetail() {
       />
 
       <ConfirmDeleteModal
-        open={deleteGroupOpen}
-        onClose={() => setDeleteGroupOpen(false)}
-        onConfirm={handleDeleteGroup}
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDelete}
         title="Excluir grupo"
-        message="Tem certeza que deseja excluir este grupo? Esta ação não pode ser desfeita."
+        message="Tem certeza que deseja excluir este grupo? Apaga tudo para todos e não pode ser desfeito."
       />
 
-      <GroupConfigModal
-        open={configOpen}
-        onClose={() => setConfigOpen(false)}
-        simplified={group.simplify_debts}
-        onToggleSimplified={toggleSimplified}
-        deleteDisabled={group.members.some((m) => m.balance !== 0)}
-        onEditGroup={() => {
-          setConfigOpen(false);
-          setEditGroupOpen(true);
-        }}
-        onDeleteGroup={() => {
-          setConfigOpen(false);
-          setDeleteGroupOpen(true);
-        }}
+      <ConfirmDeleteModal
+        open={leaveOpen}
+        onClose={() => setLeaveOpen(false)}
+        onConfirm={handleLeave}
+        title="Sair do grupo"
+        message="Você sai do grupo e ele continua para os outros membros."
+        confirmLabel="Sair"
+        confirmingLabel="Saindo..."
       />
 
       <NewGroupModal
-        open={editGroupOpen}
-        onClose={() => setEditGroupOpen(false)}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
         group={group}
+        friends={friends}
         onSaved={() => {
-          setEditGroupOpen(false);
+          setEditOpen(false);
           load();
         }}
       />

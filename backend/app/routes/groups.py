@@ -1,4 +1,5 @@
 import datetime as dt
+import secrets
 
 from flask import Blueprint, g, request
 
@@ -97,6 +98,11 @@ def create_group():
             raise ApiError("Só é possível adicionar amigos aceitos ao grupo", 400)
 
     group = Group(name=name, created_by=g.current_user.id, icon=icon, color_hex=color_hex, **settings)
+    if data.get("invite_enabled"):
+        group.invite_enabled = True
+        group.invite_token = secrets.token_urlsafe(9)
+    if "simplify_debts" in data:
+        group.simplify_debts = bool(data["simplify_debts"])
     db.session.add(group)
     db.session.flush()
 
@@ -162,6 +168,10 @@ def update_group(group_id):
         setattr(group, key, value)
     if "archived" in data:
         group.archived = bool(data["archived"])
+    if "invite_enabled" in data:
+        group.invite_enabled = bool(data["invite_enabled"])
+    if (group.invite_enabled and not group.invite_token) or data.get("regenerate_invite"):
+        group.invite_token = secrets.token_urlsafe(9)
 
     db.session.commit()
     return {"group": group.to_dict()}
@@ -201,13 +211,82 @@ def remove_member(group_id, user_id):
         raise ApiError("Membro não encontrado", 404)
 
     net = compute_group_net_balances(group_id)
+    # So' quem deve algo fica preso ao grupo: quem tem a receber ou esta quite pode sair.
     balance = net.get(user_id, 0)
-    if balance != 0:
-        raise ApiError("Quite o saldo do grupo antes de sair ou remover esse membro", 400)
+    if balance < 0:
+        raise ApiError("Quem ainda deve no grupo precisa acertar antes de sair", 400)
 
     db.session.delete(member)
     db.session.commit()
     return {"ok": True}
+
+
+@groups_bp.post("/<uuid:group_id>/leave")
+@login_required
+def leave_group(group_id):
+    """Sair do grupo sem exclui-lo: so' bloqueia quem ainda deve."""
+    return _leave(group_id)
+
+
+def _leave(group_id):
+    _require_membership(group_id)
+    member = _get_member(group_id, g.current_user.id)
+    net = compute_group_net_balances(group_id)
+    if net.get(g.current_user.id, 0) < 0:
+        raise ApiError("Você ainda deve neste grupo. Acerte antes de sair.", 400)
+    db.session.delete(member)
+    db.session.commit()
+    return {"ok": True}
+
+
+def _invite_group(token):
+    group = Group.query.filter_by(invite_token=token, invite_enabled=True).first()
+    if group is None or group.archived:
+        raise ApiError("Este convite não é mais válido", 404)
+    return group
+
+
+@groups_bp.get("/invite/<token>")
+def preview_invite(token):
+    """Publico: quem recebe o link ve o grupo antes de entrar ou criar conta."""
+    group = _invite_group(token)
+    creator = db.session.get(User, group.created_by)
+    return {
+        "group": {
+            "name": group.name,
+            "icon": group.icon,
+            "color_hex": group.color_hex,
+            "member_count": len(group.members),
+            "currency": group.currency,
+        },
+        "inviter": {"name": creator.name if creator else ""},
+    }
+
+
+@groups_bp.post("/invite/<token>/join")
+@login_required
+def join_by_invite(token):
+    group = _invite_group(token)
+    if _get_member(group.id, g.current_user.id) is None:
+        db.session.add(GroupMember(group_id=group.id, user_id=g.current_user.id))
+        if not are_friends(g.current_user.id, group.created_by):
+            from app.routes.friends import find_friendship_between
+            from app.models import Friendship
+
+            existing = find_friendship_between(g.current_user.id, group.created_by)
+            if existing is None:
+                db.session.add(
+                    Friendship(
+                        requester_id=group.created_by,
+                        addressee_id=g.current_user.id,
+                        status="accepted",
+                        responded_at=dt.datetime.now(dt.timezone.utc),
+                    )
+                )
+            elif existing.status != "accepted":
+                existing.status = "accepted"
+        db.session.commit()
+    return {"group": group.to_dict()}
 
 
 @groups_bp.delete("/<uuid:group_id>")

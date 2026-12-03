@@ -7,6 +7,7 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Category, ExpenseParticipant, Group, GroupMember, SharedExpense
+from app.models.friends import SHARED_EXPENSE_CATEGORIES
 from app.routes.friends import are_friends
 from app.services.finance_service import (
     apply_transaction_side_effects,
@@ -102,6 +103,19 @@ def _resolve_shares(total_amount, split_mode, participants):
     return shares
 
 
+def _parse_category(raw):
+    category = (raw or "Outros").strip()
+    if category not in SHARED_EXPENSE_CATEGORIES:
+        raise ApiError("Categoria inválida", 400)
+    return category
+
+
+@shared_expenses_bp.get("/categories")
+@login_required
+def list_categories():
+    return {"categories": SHARED_EXPENSE_CATEGORIES}
+
+
 @shared_expenses_bp.post("/")
 @login_required
 def create_shared_expense():
@@ -149,6 +163,7 @@ def create_shared_expense():
         split_mode=split_mode,
         created_by=g.current_user.id,
         notes=data.get("notes"),
+        category=_parse_category(data.get("category")),
     )
     db.session.add(expense)
     db.session.flush()
@@ -243,6 +258,8 @@ def update_shared_expense(expense_id):
     for field in ("description", "notes"):
         if field in data:
             setattr(expense, field, data[field])
+    if "category" in data:
+        expense.category = _parse_category(data["category"])
     if "date" in data:
         expense.date = dt.date.fromisoformat(data["date"])
 

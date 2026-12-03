@@ -154,6 +154,15 @@ export const friendsApi = {
   charges: () => api.get('/friends/charges'),
   createCharge: (friendUserId, data) => api.post(`/friends/${friendUserId}/charges`, data),
   dismissCharge: (id) => api.post(`/friends/charges/${id}/dismiss`),
+  snoozeReminder: (friendUserId) => api.post(`/friends/${friendUserId}/snooze-reminder`),
+  setPrefs: (friendUserId, data) => api.patch(`/friends/${friendUserId}/prefs`, data),
+  removeFriend: (friendUserId) => api.delete(`/friends/${friendUserId}`),
+  cancelRequest: (id) => api.delete(`/friends/requests/${id}`),
+  createPlaceholder: (data) => api.post('/friends/placeholder', data),
+  link: () => api.get('/friends/link'),
+  regenerateLink: () => api.post('/friends/link/regenerate'),
+  previewLink: (token) => api.get(`/friends/link/${token}`),
+  acceptLink: (token) => api.post(`/friends/link/${token}/accept`),
 };
 
 export const groupsApi = {
@@ -165,6 +174,9 @@ export const groupsApi = {
   removeMember: (id, userId) => api.delete(`/groups/${id}/members/${userId}`),
   remove: (id) => api.delete(`/groups/${id}`),
   simplify: (id) => api.get(`/groups/${id}/simplify`),
+  leave: (id) => api.post(`/groups/${id}/leave`),
+  previewInvite: (token) => api.get(`/groups/invite/${token}`),
+  joinByInvite: (token) => api.post(`/groups/invite/${token}/join`),
 };
 
 export const sharedExpensesApi = {

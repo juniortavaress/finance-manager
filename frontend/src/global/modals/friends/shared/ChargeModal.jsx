@@ -24,7 +24,7 @@ function firstName(name) {
  * escolhido. O registro vai ao servidor (para o lembrete em 7 dias e, na
  * notificacao, para o amigo ver nas pendencias dele).
  */
-export default function ChargeModal({ open, onClose, friend, onDone }) {
+export default function ChargeModal({ open, onClose, friend, onDone, currency = 'BRL' }) {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
   const [channel, setChannel] = useState('whatsapp');
@@ -44,22 +44,22 @@ export default function ChargeModal({ open, onClose, friend, onDone }) {
   const amount = Math.max(friend?.balance || 0, 0);
   const hasPix = !!user?.pix_key;
   const breakdown = useMemo(
-    () => (friend?.balance_breakdown || []).filter((b) => b.amount > 0 && (b.currency || 'BRL') === 'BRL'),
-    [friend]
+    () => (friend?.balance_breakdown || []).filter((b) => b.amount > 0 && (b.currency || 'BRL') === currency),
+    [friend, currency]
   );
 
   const message = useMemo(() => {
     if (!friend) return '';
-    let msg = `Oi, ${firstName(friend.name)}! Passando pra acertar nossas contas: ficou ${fmt(amount)} pra você.`;
+    let msg = `Oi, ${firstName(friend.name)}! Passando pra acertar nossas contas: ficou ${fmt(amount, currency)} pra você.`;
     if (detailed && breakdown.length) {
-      msg += '\n\n' + breakdown.map((b) => `- ${b.group_name || 'Avulsas'}: ${fmt(b.amount)}`).join('\n');
+      msg += '\n\n' + breakdown.map((b) => `- ${b.group_name || 'Avulsas'}: ${fmt(b.amount, currency)}`).join('\n');
       msg += '\n(já descontado o que você pagou)';
     }
     if (withPix && hasPix) {
       msg += `\n\nPix (${PIX_TYPES[user.pix_key_type] || 'chave'}): ${user.pix_key} (${firstName(user.name)})`;
     }
     return msg + '\n\nEnviado pelo Atmos';
-  }, [friend, amount, detailed, breakdown, withPix, hasPix, user]);
+  }, [friend, amount, currency, detailed, breakdown, withPix, hasPix, user]);
 
   if (!open || !friend) return null;
   const [bg, fg] = avatarColors(friend.id);
@@ -114,7 +114,7 @@ export default function ChargeModal({ open, onClose, friend, onDone }) {
         </span>
         <div style={{ flex: 1 }}>
           <div className="nm">{friend.name}</div>
-          <div className="mut">te deve {fmt(amount)}</div>
+          <div className="mut">te deve {fmt(amount, currency)}</div>
         </div>
       </div>
 

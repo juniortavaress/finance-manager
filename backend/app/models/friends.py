@@ -7,6 +7,20 @@ FRIENDSHIP_STATUSES = ("pending", "accepted", "rejected")
 SPLIT_MODES = ("equal", "value", "percentage")
 
 
+# Categorias fixas das despesas divididas (independentes das categorias de cada usuario).
+SHARED_EXPENSE_CATEGORIES = [
+    "Moradia",
+    "Contas",
+    "Mercado",
+    "Restaurantes e bares",
+    "Transporte",
+    "Hospedagem",
+    "Lazer e passeios",
+    "Compras",
+    "Outros",
+]
+
+
 class Friendship(BaseModel):
     __tablename__ = "friendships"
 
@@ -14,6 +28,9 @@ class Friendship(BaseModel):
     addressee_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
     status = db.Column(db.Enum(*FRIENDSHIP_STATUSES, name="friendship_status"), nullable=False, default="pending")
     responded_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    # Lembrete automatico de cobranca, uma preferencia de cada lado da amizade.
+    remind_requester = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    remind_addressee = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
 
     requester = db.relationship("User", foreign_keys=[requester_id])
     addressee = db.relationship("User", foreign_keys=[addressee_id])
@@ -48,6 +65,9 @@ class Group(BaseModel):
     kind = db.Column(db.Text, nullable=True)  # viagem | casa | casal | evento | outro
     period_start = db.Column(db.Date, nullable=True)
     period_end = db.Column(db.Date, nullable=True)
+    # Entrada por link (WhatsApp/copiar): so' funciona com invite_enabled ligado.
+    invite_token = db.Column(db.Text, nullable=True, unique=True)
+    invite_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
 
     members = db.relationship("GroupMember", backref="group", cascade="all, delete-orphan")
 
@@ -64,6 +84,8 @@ class Group(BaseModel):
             "kind": self.kind,
             "period_start": self.period_start.isoformat() if self.period_start else None,
             "period_end": self.period_end.isoformat() if self.period_end else None,
+            "invite_enabled": self.invite_enabled,
+            "invite_token": self.invite_token if self.invite_enabled else None,
         }
 
 
@@ -104,6 +126,7 @@ class SharedExpense(BaseModel):
         UUID(as_uuid=True), db.ForeignKey("transactions.id", ondelete="SET NULL"), nullable=True, index=True
     )
     notes = db.Column(db.Text, nullable=True)
+    category = db.Column(db.Text, nullable=False, default="Outros", server_default="Outros")
 
     participants = db.relationship(
         "ExpenseParticipant", backref="shared_expense", cascade="all, delete-orphan", lazy="selectin"
@@ -145,6 +168,7 @@ class SharedExpense(BaseModel):
             "transaction_id": str(self.transaction_id) if self.transaction_id else None,
             "payer_link_status": self.payer_link_status,
             "notes": self.notes,
+            "category": self.category,
             "participants": [p.to_dict() for p in self.participants],
         }
 

@@ -40,7 +40,9 @@ export default function QuickAddTransaction() {
   const onInstallments = pathname === '/parcelas';
 
   // Na visao geral de Amigos o menu so tem as acoes da area (a pagina abre os modais).
-  const onFriends = pathname === '/amigos';
+  // /amigos = visao geral; /amigos/grupos/:id = grupo; /amigos/:id = amigo.
+  const friendsMode = pathname === '/amigos' ? 'overview' : /^\/amigos\/grupos\/[^/]+$/.test(pathname) ? 'group' : /^\/amigos\/[^/]+$/.test(pathname) ? 'friend' : null;
+  const onFriends = friendsMode !== null;
 
   // Na de Recorrentes, cadastra uma recorrente.
   const onRecurring = pathname === '/recorrentes';
@@ -78,8 +80,10 @@ export default function QuickAddTransaction() {
       let action;
       if (onFriends) {
         if (key === 'n') action = () => emitFriendsAction('expense');
-        else if (key === 'f') action = () => emitFriendsAction('friend');
-        else if (key === 'g') action = () => emitFriendsAction('group');
+        else if (key === 'f' && friendsMode === 'overview') action = () => emitFriendsAction('friend');
+        else if (key === 'g' && friendsMode === 'overview') action = () => emitFriendsAction('group');
+        else if (key === 'a' && friendsMode !== 'overview') action = () => emitFriendsAction('settle');
+        else if (key === 'c' && friendsMode === 'friend') action = () => emitFriendsAction('charge');
       } else if (key === 'n') action = () => setModal('transaction');
       else if (key === 't' && !onFriends) action = () => setModal('transfer');
       else if (key === 'p' && onInstallments) action = () => setModal('installment');
@@ -93,7 +97,7 @@ export default function QuickAddTransaction() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onInvestments, onInstallments, onRecurring, onFriends]);
+  }, [onInvestments, onInstallments, onRecurring, onFriends, friendsMode]);
 
   function openModal(kind) {
     setMenuOpen(false);
@@ -122,18 +126,38 @@ export default function QuickAddTransaction() {
         <div className="quick-add-menu">
           {onFriends && (
             <>
-              <button type="button" onClick={() => friendsAction('group')}>
-                <span className="quick-add-label">Novo grupo</span>
-                <span className="quick-add-dot">
-                  <IconUsers strokeLinecap="round" strokeLinejoin="round" />
-                </span>
-              </button>
-              <button type="button" onClick={() => friendsAction('friend')}>
-                <span className="quick-add-label">Adicionar amigo</span>
-                <span className="quick-add-dot">
-                  <IconUser strokeLinecap="round" strokeLinejoin="round" />
-                </span>
-              </button>
+              {friendsMode === 'friend' && (
+                <button type="button" onClick={() => friendsAction('charge')}>
+                  <span className="quick-add-label">Cobrar</span>
+                  <span className="quick-add-dot">
+                    <IconUser strokeLinecap="round" strokeLinejoin="round" />
+                  </span>
+                </button>
+              )}
+              {friendsMode !== 'overview' && (
+                <button type="button" onClick={() => friendsAction('settle')}>
+                  <span className="quick-add-label">Acertar</span>
+                  <span className="quick-add-dot">
+                    <IconSwap strokeLinecap="round" strokeLinejoin="round" />
+                  </span>
+                </button>
+              )}
+              {friendsMode === 'overview' && (
+                <>
+                  <button type="button" onClick={() => friendsAction('group')}>
+                    <span className="quick-add-label">Novo grupo</span>
+                    <span className="quick-add-dot">
+                      <IconUsers strokeLinecap="round" strokeLinejoin="round" />
+                    </span>
+                  </button>
+                  <button type="button" onClick={() => friendsAction('friend')}>
+                    <span className="quick-add-label">Adicionar amigo</span>
+                    <span className="quick-add-dot">
+                      <IconUser strokeLinecap="round" strokeLinejoin="round" />
+                    </span>
+                  </button>
+                </>
+              )}
               <button type="button" onClick={() => friendsAction('expense')}>
                 <span className="quick-add-label">Nova despesa</span>
                 <span className="quick-add-dot">
