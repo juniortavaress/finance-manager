@@ -35,7 +35,7 @@ export default function Login() {
       } else {
         localStorage.removeItem(REMEMBERED_EMAIL_KEY);
       }
-      navigate('/', { replace: true });
+      navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
       const message = err.message || 'Nao foi possivel entrar';
       setError(message);
@@ -112,7 +112,7 @@ export default function Login() {
         </form>
 
         <div className="login-hint">
-          Não tem conta? <Link to="/register">Criar conta</Link>
+          Não tem conta? <Link to="/register" state={location.state}>Criar conta</Link>
         </div>
       </div>
     </div>

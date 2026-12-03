@@ -139,6 +139,15 @@ export default function FriendsOverview() {
     }
   }
 
+  async function handleCancelRequest(id) {
+    try {
+      await friendsApi.cancelRequest(id);
+      await load();
+    } catch (err) {
+      showError(err.message || 'Não foi possível cancelar.');
+    }
+  }
+
   async function handleReject(id) {
     try {
       await friendsApi.rejectRequest(id);
@@ -391,6 +400,10 @@ export default function FriendsOverview() {
       <AddFriendModal
         open={addFriendOpen}
         onClose={() => setAddFriendOpen(false)}
+        requests={requests}
+        onAccept={handleAccept}
+        onReject={handleReject}
+        onCancel={handleCancelRequest}
         onSent={() => {
           reloadAll();
           load();
@@ -401,6 +414,7 @@ export default function FriendsOverview() {
         open={groupModalOpen}
         onClose={() => setGroupModalOpen(false)}
         friends={friends}
+        onFriendsChange={reloadFriends}
         onSaved={() => {
           setGroupModalOpen(false);
           load();

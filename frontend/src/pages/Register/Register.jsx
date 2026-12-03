@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Navigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useFormError } from '../../hooks/useFormError';
@@ -8,6 +8,8 @@ export default function Register() {
   const { register, isAuthenticated, loading } = useAuth();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +18,7 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={from} replace />;
   }
 
   async function handleSubmit(e) {
@@ -32,7 +34,7 @@ export default function Register() {
     try {
       await register({ name: name.trim(), email: email.trim(), password });
       showSuccess('Conta criada com sucesso!');
-      navigate('/', { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       const message = err.message || 'Nao foi possivel criar a conta';
       setError(message);
@@ -117,7 +119,7 @@ export default function Register() {
         </form>
 
         <div className="login-hint">
-          Já tem uma conta? <Link to="/login">Entrar</Link>
+          Já tem uma conta? <Link to="/login" state={location.state}>Entrar</Link>
         </div>
       </div>
     </div>

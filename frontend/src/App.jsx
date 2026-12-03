@@ -19,6 +19,7 @@ const Dividends = lazy(() => import('./pages/Dividends/Dividends'));
 const Reports = lazy(() => import('./pages/Reports/Reports'));
 const Quotes = lazy(() => import('./pages/Quotes/Quotes'));
 const Settings = lazy(() => import('./pages/Settings/Settings'));
+const Invite = lazy(() => import('./pages/invite/Invite'));
 const FriendsOverview = lazy(() => import('./pages/friends/overview/FriendsOverview'));
 const FriendDetail = lazy(() => import('./pages/friends/friend-detail/FriendDetail'));
 const GroupDetail = lazy(() => import('./pages/friends/group-detail/GroupDetail'));
@@ -32,6 +33,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/convite/:kind/:token" element={<Invite />} />
             <Route
               path="/"
               element={

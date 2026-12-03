@@ -139,3 +139,26 @@
 .am-link { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--ink-soft); }
 .am-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 @media (max-width: 900px) { .am-two { grid-template-columns: 1fr !important; } .am-hero { flex-direction: column; align-items: flex-start; } .am-hero-r { text-align: left; } }
+
+/* Modais de Amigos: formulario do grupo e adicionar amigo */
+.am-grid2 { display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
+.am-grid2.even { grid-template-columns: 1fr 1fr; }
+.am-swatches { display: flex; gap: 8px; align-items: center; height: 40px; }
+.am-swatches i { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--surface); }
+.am-swatches i.on { border-color: var(--ink); }
+.am-sec { margin: 16px 0 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); }
+.am-plist { border: 1px solid var(--line); border-radius: 10px; padding: 2px 14px; margin-bottom: 8px; }
+.am-prow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.am-prow:first-child { border-top: 0; }
+.am-prow .nm { flex: 1; min-width: 0; font-size: 13.5px; }
+.am-prow .nm small { display: block; font-size: 11.5px; color: var(--ink-soft); }
+.am-ck { width: 18px; height: 18px; flex-shrink: 0; border: 1.5px solid var(--line); border-radius: 5px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: #fff; }
+.am-ck.on { background: var(--teal); border-color: var(--teal); }
+.am-ck svg { width: 12px; height: 12px; }
+.am-seg2 { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: var(--bg); margin-bottom: 16px; }
+.am-seg2 button { flex: 1; padding: 8px; border: 0; border-radius: 7px; background: transparent; font-family: inherit; font-size: 13px; color: var(--ink-soft); cursor: pointer; }
+.am-seg2 button.on { background: var(--surface); color: var(--teal); font-weight: 600; box-shadow: 0 1px 3px rgba(28, 43, 41, 0.1); }
+.am-inline-add { display: flex; gap: 8px; margin-bottom: 16px; }
+.am-inline-add input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); font-family: inherit; font-size: 13px; color: var(--ink); }
+.am-hint { margin-top: 10px; font-size: 11.5px; color: var(--ink-soft); }
+.am-ptext { margin-bottom: 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { sharedExpensesApi } from '../../../../api/resources';
 import { useToast } from '../../../../context/ToastContext';
+import { SHARED_CATEGORIES } from '../../../../utils/sharedCategories';
 import { fmt } from '../../../../utils/format';
 import { maskToNumber, numberToMasked } from '../../../../utils/currency';
 import { splitEqualPreview } from '../../../../utils/split';
@@ -38,6 +39,7 @@ export default function SharedExpenseModal({
   checkingAccounts,
   creditCardAccounts,
   expenseCategories,
+  currency = 'BRL',
 }) {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
@@ -53,6 +55,7 @@ export default function SharedExpenseModal({
   const [customValues, setCustomValues] = useState({});
   const [payerAccountId, setPayerAccountId] = useState('');
   const [payerCategoryId, setPayerCategoryId] = useState('');
+  const [category, setCategory] = useState('Outros');
   const [, setError] = useFormError();
   const [submitting, setSubmitting] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -98,6 +101,7 @@ export default function SharedExpenseModal({
       setDescription(expense.description);
       setAmount(numberToMasked(expense.total_amount));
       setDate(expense.date);
+      setCategory(expense.category || 'Outros');
       setPaidById(expense.paid_by_id);
       setSelectedGroupId(expense.group_id || '');
       setSplitMode(expense.split_mode);
@@ -113,6 +117,7 @@ export default function SharedExpenseModal({
       setDescription('');
       setAmount('');
       setDate(todayIso());
+      setCategory('Outros');
       setPaidById(user?.id);
       setSelectedGroupId(groupId || '');
       setSplitMode('equal');
@@ -198,6 +203,7 @@ export default function SharedExpenseModal({
       description: description.trim(),
       total_amount: numericAmount,
       date,
+      category,
       paid_by_id: paidById,
       split_mode: splitMode,
       participants: participantsPayload,
@@ -218,6 +224,7 @@ export default function SharedExpenseModal({
           description: payload.description,
           total_amount: payload.total_amount,
           date: payload.date,
+          category: payload.category,
           split_mode: payload.split_mode,
           participants: payload.participants,
         });
@@ -293,6 +300,17 @@ export default function SharedExpenseModal({
         </div>
       </div>
 
+      <div className="field">
+        <label>Categoria</label>
+        <div className="am-chips">
+          {SHARED_CATEGORIES.map((c) => (
+            <button type="button" key={c} className={`am-chip${category === c ? ' on' : ''}`} onClick={() => setCategory(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {showGroupSelector && (
         <div className="field">
           <label>Grupo (opcional)</label>
@@ -348,7 +366,7 @@ export default function SharedExpenseModal({
                   <span className="split-name">{c.name}</span>
                 </div>
                 {checked && splitMode === 'equal' && (
-                  <span className="split-val num">{fmt(equalPreview[c.id] || 0)}</span>
+                  <span className="split-val num">{fmt(equalPreview[c.id] || 0, currency)}</span>
                 )}
                 {checked && splitMode === 'value' && (
                   <span className="split-val">
