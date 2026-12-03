@@ -15,7 +15,6 @@ import {
   IconCoin,
   IconChart,
   IconGear,
-  IconUser,
   IconUsers,
   IconLogout,
   IconChevronDown,
@@ -39,6 +38,7 @@ const NAV_GROUPS = [
       { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true },
       { to: '/recorrentes', label: 'Recorrentes', icon: IconRepeat },
       { to: '/parcelas', label: 'Parcelas', icon: IconInstallments },
+      { to: '/amigos', label: 'Amigos', icon: IconUsers },
     ],
   },
   {
@@ -49,14 +49,6 @@ const NAV_GROUPS = [
       { to: '/investimentos/compras-vendas', label: 'Compras e vendas', icon: IconSwap, disabled: false },
       { to: '/investimentos/dividendos', label: 'Dividendos', icon: IconCoin, disabled: false },
       { to: '/cotacoes', label: 'Cotações', icon: IconChart },
-    ],
-  },
-  {
-    label: 'Amigos',
-    items: [
-      { to: '/amigos', label: 'Visão geral', icon: IconDashboard, end: true },
-      { to: '/amigos/lista', label: 'Amigos', icon: IconUser },
-      { to: '/amigos/grupos', label: 'Grupos', icon: IconUsers },
     ],
   },
   {

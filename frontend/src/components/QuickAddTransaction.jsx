@@ -9,7 +9,8 @@ import {
 } from '../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../utils/categories';
 import { notifyDataChanged } from '../utils/dataChanged';
-import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap } from './icons';
+import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from './icons';
+import { emitFriendsAction } from '../utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
 import TransactionModal from './modals/TransactionModal';
 import TransferModal from './modals/TransferModal';
@@ -37,6 +38,9 @@ export default function QuickAddTransaction() {
 
   // Na tela de Parcelas o menu tambem cadastra uma compra parcelada.
   const onInstallments = pathname === '/parcelas';
+
+  // Na visao geral de Amigos o menu so tem as acoes da area (a pagina abre os modais).
+  const onFriends = pathname === '/amigos';
 
   // Na de Recorrentes, cadastra uma recorrente.
   const onRecurring = pathname === '/recorrentes';
@@ -72,8 +76,12 @@ export default function QuickAddTransaction() {
       if (isTypingTarget(document.activeElement) || document.querySelector('.modal-overlay.active')) return;
       const key = e.key.toLowerCase();
       let action;
-      if (key === 'n') action = () => setModal('transaction');
-      else if (key === 't') action = () => setModal('transfer');
+      if (onFriends) {
+        if (key === 'n') action = () => emitFriendsAction('expense');
+        else if (key === 'f') action = () => emitFriendsAction('friend');
+        else if (key === 'g') action = () => emitFriendsAction('group');
+      } else if (key === 'n') action = () => setModal('transaction');
+      else if (key === 't' && !onFriends) action = () => setModal('transfer');
       else if (key === 'p' && onInstallments) action = () => setModal('installment');
       else if (key === 'r' && onRecurring) action = () => setModal('recurring');
       else if (key === 'c' && onInvestments) action = () => setTradeKind('buy');
@@ -85,7 +93,7 @@ export default function QuickAddTransaction() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onInvestments, onInstallments, onRecurring]);
+  }, [onInvestments, onInstallments, onRecurring, onFriends]);
 
   function openModal(kind) {
     setMenuOpen(false);
@@ -95,6 +103,11 @@ export default function QuickAddTransaction() {
   function openTrade(kind) {
     setMenuOpen(false);
     setTradeKind(kind);
+  }
+
+  function friendsAction(action) {
+    setMenuOpen(false);
+    emitFriendsAction(action);
   }
 
   function handleCreated() {
@@ -107,6 +120,28 @@ export default function QuickAddTransaction() {
       {menuOpen && <div className="quick-add-scrim" onClick={() => setMenuOpen(false)} />}
       <div className={`quick-add${menuOpen ? ' open' : ''}${hideButton ? ' hidden' : ''}`}>
         <div className="quick-add-menu">
+          {onFriends && (
+            <>
+              <button type="button" onClick={() => friendsAction('group')}>
+                <span className="quick-add-label">Novo grupo</span>
+                <span className="quick-add-dot">
+                  <IconUsers strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+              <button type="button" onClick={() => friendsAction('friend')}>
+                <span className="quick-add-label">Adicionar amigo</span>
+                <span className="quick-add-dot">
+                  <IconUser strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+              <button type="button" onClick={() => friendsAction('expense')}>
+                <span className="quick-add-label">Nova despesa</span>
+                <span className="quick-add-dot">
+                  <IconPencil strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+            </>
+          )}
           {onInvestments && (
             <>
               <button type="button" onClick={() => openTrade('sell')}>
@@ -139,18 +174,22 @@ export default function QuickAddTransaction() {
               </span>
             </button>
           )}
-          <button type="button" onClick={() => openModal('transfer')}>
-            <span className="quick-add-label">Transferir</span>
-            <span className="quick-add-dot">
-              <IconSwap strokeLinecap="round" strokeLinejoin="round" />
-            </span>
-          </button>
-          <button type="button" onClick={() => openModal('transaction')}>
-            <span className="quick-add-label">Nova transação</span>
-            <span className="quick-add-dot">
-              <IconPencil strokeLinecap="round" strokeLinejoin="round" />
-            </span>
-          </button>
+          {!onFriends && (
+            <>
+              <button type="button" onClick={() => openModal('transfer')}>
+                <span className="quick-add-label">Transferir</span>
+                <span className="quick-add-dot">
+                  <IconSwap strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+              <button type="button" onClick={() => openModal('transaction')}>
+                <span className="quick-add-label">Nova transação</span>
+                <span className="quick-add-dot">
+                  <IconPencil strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+              </button>
+            </>
+          )}
         </div>
         <button
           type="button"

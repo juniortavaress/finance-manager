@@ -10,6 +10,7 @@ import './styles/login.css';
 import './styles/loading.css';
 import './styles/toast.css';
 import './styles/friends.css';
+import './styles/amigos.css';
 import './styles/investments.css';
 import './styles/settings.css';
 import './styles/select.css';

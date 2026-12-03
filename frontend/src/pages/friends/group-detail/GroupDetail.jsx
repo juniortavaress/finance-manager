@@ -115,7 +115,7 @@ export default function GroupDetail() {
   async function handleDeleteGroup() {
     await groupsApi.remove(groupId);
     showSuccess('Grupo excluído.');
-    navigate('/amigos/grupos');
+    navigate('/amigos?aba=grupos');
   }
 
   function settleWithMember(memberUserId, amount, name) {

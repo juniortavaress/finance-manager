@@ -1,36 +1,47 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { friendsApi, sharedExpensesApi, settlementsApi, groupsApi } from '../../../api/resources';
+import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useFriends } from '../../../hooks/resources/useFriends';
 import { useAccounts } from '../../../hooks/resources/useAccounts';
 import { useCategories } from '../../../hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
-import { fmt, fmtDateShort } from '../../../utils/format';
+import { onFriendsAction } from '../../../utils/friendsActions';
+import { fmt } from '../../../utils/format';
+import { IconBell, IconUsers } from '../../../components/icons';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
 import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
 import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 import ExpenseScopePickerModal from '../../../global/modals/friends/overview/ExpenseScopePickerModal';
+import PendingModal from '../../../global/modals/friends/overview/PendingModal';
+import AddFriendModal from '../../../global/modals/friends/friends-list/AddFriendModal';
 import PendingPaymentCard from './components/PendingPaymentCard';
+import PersonRow from './components/PersonRow';
+import ActivityTab from './components/ActivityTab';
+import { GroupCard, GroupRow } from './components/GroupCards';
 
-function initials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
+const TABS = ['visao', 'pessoas', 'grupos', 'atividade'];
+const PEOPLE_FILTERS = [
+  ['todos', 'Todos'],
+  ['recebe', 'Te devem'],
+  ['deve', 'Você deve'],
+  ['quite', 'Quites'],
+];
 
-function saldoLabel(v) {
-  if (v > 0) return { cls: 'pos', texto: fmt(v), sub: 'te deve' };
-  if (v < 0) return { cls: 'neg', texto: fmt(Math.abs(v)), sub: 'você deve' };
-  return { cls: 'zero', texto: 'R$ 0,00', sub: 'quites' };
+function stateOf(balance) {
+  return balance > 0 ? 'recebe' : balance < 0 ? 'deve' : 'quite';
 }
 
 export default function FriendsOverview() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.includes(params.get('aba')) ? params.get('aba') : 'visao';
+  const [peopleFilter, setPeopleFilter] = useState('todos');
+
   const { friends, reload: reloadFriends } = useFriends();
   const { accounts, reload: reloadAccounts } = useAccounts();
   const { categories, reload: reloadCategories } = useCategories();
@@ -46,28 +57,54 @@ export default function FriendsOverview() {
   const [activity, setActivity] = useState([]);
   const [pendingPayments, setPendingPayments] = useState([]);
   const [pendingReceipts, setPendingReceipts] = useState([]);
+  const [requests, setRequests] = useState({ sent: [], received: [] });
   const [groups, setGroups] = useState([]);
+  const [pendingOpen, setPendingOpen] = useState(false);
+  const [addFriendOpen, setAddFriendOpen] = useState(false);
+  const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [scopePickerOpen, setScopePickerOpen] = useState(false);
   const [expenseScope, setExpenseScope] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
   const [receiptTarget, setReceiptTarget] = useState(null);
 
   const load = useCallback(async () => {
-    const [actRes, payRes, recRes, groupsRes] = await Promise.all([
-      friendsApi.activity(10),
+    const [actRes, payRes, recRes, groupsRes, reqRes] = await Promise.all([
+      friendsApi.activity(500),
       sharedExpensesApi.pendingPayments(),
       settlementsApi.pendingReceipts(),
       groupsApi.list(),
+      friendsApi.requests(),
     ]);
     setActivity(actRes.activity);
     setPendingPayments(payRes.shared_expenses);
     setPendingReceipts(recRes.settlements);
     setGroups(groupsRes.groups);
+    setRequests(reqRes);
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load().catch((err) => showError(err.message || 'Não foi possível carregar Amigos.'));
+  }, [load, showError]);
+
+  // Acoes do botao "+" global (ver QuickAddTransaction).
+  useEffect(
+    () =>
+      onFriendsAction((action) => {
+        if (action === 'expense') setScopePickerOpen(true);
+        else if (action === 'friend') setAddFriendOpen(true);
+        else if (action === 'group') setGroupModalOpen(true);
+      }),
+    []
+  );
+
+  function goTab(next) {
+    setParams(next === 'visao' ? {} : { aba: next }, { replace: true });
+  }
+
+  function openPeople(filter) {
+    setPeopleFilter(filter);
+    goTab('pessoas');
+  }
 
   async function handleLinkPayment(expenseId, accountId, categoryId) {
     try {
@@ -89,141 +126,226 @@ export default function FriendsOverview() {
     }
   }
 
+  async function handleAccept(id) {
+    try {
+      await friendsApi.acceptRequest(id);
+      showSuccess('Solicitação aceita.');
+      await Promise.all([load(), reloadAll()]);
+    } catch (err) {
+      showError(err.message || 'Não foi possível aceitar.');
+    }
+  }
+
+  async function handleReject(id) {
+    try {
+      await friendsApi.rejectRequest(id);
+      await load();
+    } catch (err) {
+      showError(err.message || 'Não foi possível recusar.');
+    }
+  }
+
+  function openFriend(f) {
+    navigate(`/amigos/${f.id}`);
+  }
+
+  function openGroup(g) {
+    navigate(`/amigos/grupos/${g.id}`);
+  }
+
+  function openActivityItem(item) {
+    const d = item.data;
+    if (d.group_id) return navigate(`/amigos/grupos/${d.group_id}`);
+    const other = d.friend_user_low_id === user?.id ? d.friend_user_high_id : d.friend_user_low_id;
+    if (other) navigate(`/amigos/${other}`);
+  }
+
   const totalReceber = friends.filter((f) => f.balance > 0).reduce((s, f) => s + f.balance, 0);
   const totalDeve = friends.filter((f) => f.balance < 0).reduce((s, f) => s + Math.abs(f.balance), 0);
   const saldoLiquido = totalReceber - totalDeve;
+  const devoA = friends.filter((f) => f.balance < 0).length;
+  const recebeDe = friends.filter((f) => f.balance > 0).length;
+
+  const stats = [
+    { label: 'A receber', color: 'var(--teal)', value: fmt(totalReceber), sub: `de ${recebeDe} ${recebeDe === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('recebe'), on: tab === 'pessoas' && peopleFilter === 'recebe' },
+    { label: 'A pagar', color: 'var(--brick)', value: fmt(totalDeve), sub: `para ${devoA} ${devoA === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('deve'), on: tab === 'pessoas' && peopleFilter === 'deve' },
+    {
+      label: 'Saldo líquido',
+      color: saldoLiquido >= 0 ? 'var(--teal)' : 'var(--brick)',
+      value: (saldoLiquido < 0 ? '− ' : '') + fmt(Math.abs(saldoLiquido)),
+      valueColor: saldoLiquido < 0 ? 'var(--brick)' : undefined,
+      sub: 'tudo somado',
+      open: () => goTab('visao'),
+      on: false,
+    },
+  ];
+
+  const pendingCount = requests.received.length + pendingPayments.length + pendingReceipts.length;
+  const toSettle = friends
+    .filter((f) => f.balance !== 0)
+    .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
+  const people = friends.filter((f) => peopleFilter === 'todos' || stateOf(f.balance) === peopleFilter);
+  const countOf = (k) => friends.filter((f) => k === 'todos' || stateOf(f.balance) === k).length;
+  const tabLabels = [
+    ['visao', 'Visão geral', 0],
+    ['pessoas', 'Pessoas', friends.length],
+    ['grupos', 'Grupos', groups.length],
+    ['atividade', 'Atividade', 0],
+  ];
+
+  const personRow = (f, size) => (
+    <PersonRow
+      key={f.id}
+      friend={f}
+      size={size}
+      onOpen={openFriend}
+      onPay={setSettleTarget}
+      onReceive={setReceiptTarget}
+    />
+  );
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <div>
-          <h1>Amigos</h1>
-          <p className="page-sub">Contas em dia, amizade também.</p>
+      <div className="am-top">
+        <div className="am-ttl">
+          <span className="am-ico">
+            <IconUsers />
+          </span>
+          <div>
+            <h1>Amigos</h1>
+            <p>Contas em dia, amizade também.</p>
+          </div>
         </div>
-        <div className="period" onClick={() => setScopePickerOpen(true)}>
-          + nova despesa dividida
-        </div>
+        {pendingCount > 0 && (
+          <button type="button" className="am-bell" onClick={() => setPendingOpen(true)} aria-label="Pendências" title="Pendências">
+            <IconBell />
+            <b>{pendingCount}</b>
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-3" style={{ marginBottom: 20 }}>
-        <div className="card stat-card" style={{ '--stripe': '#0F5C5C' }}>
-          <div className="label">Você vai receber</div>
-          <div className="value num" style={{ color: 'var(--teal)' }}>
-            {fmt(totalReceber)}
-          </div>
-        </div>
-        <div className="card stat-card" style={{ '--stripe': '#A6432C' }}>
-          <div className="label">Você deve</div>
-          <div className="value num" style={{ color: 'var(--brick)' }}>
-            {fmt(totalDeve)}
-          </div>
-        </div>
-        <div className="card stat-card" style={{ '--stripe': '#C0912F' }}>
-          <div className="label">Saldo líquido</div>
-          <div className="value num" style={{ color: saldoLiquido >= 0 ? 'var(--teal)' : 'var(--brick)' }}>
-            {fmt(saldoLiquido)}
-          </div>
-        </div>
+      <div className="am-stats">
+        {stats.map((s) => (
+          <button type="button" key={s.label} className={`am-stat${s.on ? ' on' : ''}`} style={{ '--c': s.color }} onClick={s.open}>
+            <div className="am-lbl">{s.label}</div>
+            <div className="am-big" style={{ color: s.valueColor }}>{s.value}</div>
+            <div className="am-sub">{s.sub}</div>
+          </button>
+        ))}
       </div>
 
-      {(pendingPayments.length > 0 || pendingReceipts.length > 0) && (
-        <div className="card" style={{ marginBottom: 20 }}>
-          <h3>Pendências</h3>
-          {pendingPayments.map((e) => (
-            <PendingPaymentCard
-              key={e.id}
-              label={`Você pagou "${e.description}" — em qual conta saiu?`}
-              amount={e.total_amount}
-              kind="expense"
-              checkingAccounts={checkingAccounts}
-              creditCardAccounts={creditCardAccounts}
-              expenseCategories={expenseCategories}
-              incomeCategories={incomeCategories}
-              onConfirm={(accountId, categoryId) => handleLinkPayment(e.id, accountId, categoryId)}
-            />
-          ))}
-          {pendingReceipts.map((s) => (
-            <PendingPaymentCard
-              key={s.id}
-              label={`${s.payer.name} te pagou — em qual conta caiu?`}
-              amount={s.amount}
-              kind="income"
-              checkingAccounts={checkingAccounts}
-              creditCardAccounts={creditCardAccounts}
-              expenseCategories={expenseCategories}
-              incomeCategories={incomeCategories}
-              onConfirm={(accountId, categoryId) => handleRecordReceipt(s.id, accountId, categoryId)}
-            />
-          ))}
+      <div className="am-tabs">
+        {tabLabels.map(([k, label, n]) => (
+          <button type="button" key={k} className={`am-tab${tab === k ? ' on' : ''}`} onClick={() => goTab(k)}>
+            {label}
+            {n > 0 && <span className="am-cnt">{n}</span>}
+          </button>
+        ))}
+        {tab === 'pessoas' && (
+          <div className="am-fl">
+            {PEOPLE_FILTERS.map(([k, label]) => (
+              <button type="button" key={k} className={`am-chip${peopleFilter === k ? ' on' : ''}`} onClick={() => setPeopleFilter(k)}>
+                {label}
+                <i>{countOf(k)}</i>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {tab === 'visao' && (
+        <div className="am-grid">
+          <div className="am-card">
+            <div className="am-card-h"><h3>Para zerar tudo</h3></div>
+            <div className="am-scroll">
+              {toSettle.length === 0 && <div className="am-empty">Ninguém deve nada a ninguém.</div>}
+              {toSettle.map((f) => personRow(f, 'm'))}
+            </div>
+          </div>
+          <div className="am-card">
+            <div className="am-card-h"><h3>Seus grupos</h3></div>
+            {groups.length === 0 && <div className="am-empty">Nenhum grupo ainda.</div>}
+            {groups.map((g) => (
+              <GroupRow key={g.id} group={g} onOpen={openGroup} />
+            ))}
+          </div>
         </div>
       )}
 
-      <div className="grid grid-2">
-        <div className="card">
-          <h3>
-            Saldo por amigo <Link to="/amigos/lista" className="action">ver todos →</Link>
-          </h3>
-          {friends.length === 0 && <div className="empty-hint">Nenhum amigo ainda.</div>}
-          {friends.slice(0, 4).map((f) => {
-            const s = saldoLabel(f.balance);
-            return (
-              <div className="friend-row" key={f.id}>
-                <Link to={`/amigos/${f.id}`} className="friend-left" style={{ textDecoration: 'none', color: 'inherit', flex: 1, minWidth: 0 }}>
-                  <div className="friend-avatar">{initials(f.name)}</div>
-                  <div>
-                    <div className="friend-name">{f.name}</div>
-                    <div className="friend-sub">{s.sub}</div>
-                  </div>
-                </Link>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div className={`balance-pill ${s.cls} num`}>{s.texto}</div>
-                  {f.balance < 0 && (
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      style={{ padding: '6px 10px', fontSize: 12, flex: 'none' }}
-                      onClick={() => setSettleTarget(f)}
-                    >
-                      Acertar
-                    </button>
-                  )}
-                  {f.balance > 0 && (
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      style={{ padding: '6px 10px', fontSize: 12, flex: 'none' }}
-                      onClick={() => setReceiptTarget(f)}
-                    >
-                      Quitar
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+      {tab === 'pessoas' && (
+        <div className="am-card">
+          {people.length === 0 && <div className="am-empty">Nenhuma pessoa por aqui.</div>}
+          {people.map((f) => personRow(f, 'l'))}
         </div>
-        <div className="card">
-          <h3>Atividade recente</h3>
-          {activity.length === 0 && <div className="empty-hint">Nenhuma atividade ainda.</div>}
-          {activity.map((item, idx) => (
-            <div className="tx-row" key={idx}>
-              <div className="tx-left">
-                <div className="tx-icon" style={{ background: 'var(--bg)' }}>
-                  {item.type === 'expense' ? '🧾' : '💬'}
-                </div>
-                <div>
-                  <div className="tx-desc" style={{ fontWeight: 500 }}>
-                    {item.type === 'expense'
-                      ? `${item.data.description} — ${fmt(item.data.total_amount)}`
-                      : `Acerto de ${fmt(item.data.amount)}`}
-                  </div>
-                  <div className="tx-meta">{fmtDateShort(item.data.date)}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
+
+      {tab === 'grupos' &&
+        (groups.length === 0 ? (
+          <div className="am-card"><div className="am-empty">Nenhum grupo ainda.</div></div>
+        ) : (
+          <div className="am-gcards">
+            {groups.map((g) => (
+              <GroupCard key={g.id} group={g} onOpen={openGroup} />
+            ))}
+          </div>
+        ))}
+
+      {tab === 'atividade' && <ActivityTab activity={activity} onOpenItem={openActivityItem} />}
+
+      <PendingModal
+        open={pendingOpen}
+        onClose={() => setPendingOpen(false)}
+        requests={requests.received}
+        onAccept={handleAccept}
+        onReject={handleReject}
+        empty={pendingCount === 0}
+      >
+        {pendingPayments.map((e) => (
+          <PendingPaymentCard
+            key={e.id}
+            label={`Você pagou "${e.description}" — em qual conta saiu?`}
+            amount={e.total_amount}
+            kind="expense"
+            checkingAccounts={checkingAccounts}
+            creditCardAccounts={creditCardAccounts}
+            expenseCategories={expenseCategories}
+            incomeCategories={incomeCategories}
+            onConfirm={(accountId, categoryId) => handleLinkPayment(e.id, accountId, categoryId)}
+          />
+        ))}
+        {pendingReceipts.map((s) => (
+          <PendingPaymentCard
+            key={s.id}
+            label={`${s.payer.name} te pagou — em qual conta caiu?`}
+            amount={s.amount}
+            kind="income"
+            checkingAccounts={checkingAccounts}
+            creditCardAccounts={creditCardAccounts}
+            expenseCategories={expenseCategories}
+            incomeCategories={incomeCategories}
+            onConfirm={(accountId, categoryId) => handleRecordReceipt(s.id, accountId, categoryId)}
+          />
+        ))}
+      </PendingModal>
+
+      <AddFriendModal
+        open={addFriendOpen}
+        onClose={() => setAddFriendOpen(false)}
+        onSent={() => {
+          reloadAll();
+          load();
+        }}
+      />
+
+      <NewGroupModal
+        open={groupModalOpen}
+        onClose={() => setGroupModalOpen(false)}
+        friends={friends}
+        onSaved={() => {
+          setGroupModalOpen(false);
+          load();
+        }}
+      />
 
       <ExpenseScopePickerModal
         open={scopePickerOpen}
