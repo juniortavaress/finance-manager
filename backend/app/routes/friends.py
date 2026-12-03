@@ -226,10 +226,10 @@ def friend_history(friend_user_id):
     ]
 
     standalone_settlements = Settlement.query.filter_by(
-        group_id=None, friend_user_low_id=low, friend_user_high_id=high
+        group_id=None, friend_user_low_id=low, friend_user_high_id=high, status="confirmed"
     ).all()
     group_settlements_all = (
-        Settlement.query.filter(Settlement.group_id.in_(shared_group_ids)).all() if shared_group_ids else []
+        Settlement.query.filter(Settlement.group_id.in_(shared_group_ids), Settlement.status == "confirmed").all() if shared_group_ids else []
     )
     group_settlements = [
         s
@@ -296,9 +296,10 @@ def activity_feed():
     ).all()
 
     group_settlements = (
-        Settlement.query.filter(Settlement.group_id.in_(my_group_ids)).all() if my_group_ids else []
+        Settlement.query.filter(Settlement.group_id.in_(my_group_ids), Settlement.status == "confirmed").all() if my_group_ids else []
     )
     pair_settlements = Settlement.query.filter(
+        Settlement.status == "confirmed",
         Settlement.group_id.is_(None),
         or_(
             Settlement.friend_user_low_id == g.current_user.id,

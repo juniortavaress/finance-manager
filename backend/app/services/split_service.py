@@ -68,7 +68,7 @@ def compute_group_net_balances(group_id) -> dict:
         for p in exp.participants:
             net[p.user_id] -= p.share_amount
 
-    settlements = Settlement.query.filter_by(group_id=group_id).all()
+    settlements = Settlement.query.filter_by(group_id=group_id, status="confirmed").all()
     for s in settlements:
         net[s.payer_id] += s.amount
         net[s.receiver_id] -= s.amount
@@ -93,7 +93,7 @@ def compute_group_original_debts(group_id) -> list:
                 continue
             pair_amounts[(p.user_id, exp.paid_by_id)] += p.share_amount
 
-    settlements = Settlement.query.filter_by(group_id=group_id).all()
+    settlements = Settlement.query.filter_by(group_id=group_id, status="confirmed").all()
     for s in settlements:
         pair_amounts[(s.payer_id, s.receiver_id)] -= s.amount
 
@@ -131,7 +131,7 @@ def compute_friend_pair_balance(user_a_id, user_b_id) -> Decimal:
             net[p.user_id] -= p.share_amount
 
     settlements = Settlement.query.filter_by(
-        group_id=None, friend_user_low_id=low, friend_user_high_id=high
+        group_id=None, friend_user_low_id=low, friend_user_high_id=high, status="confirmed"
     ).all()
     for s in settlements:
         net[s.payer_id] += s.amount

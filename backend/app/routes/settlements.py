@@ -6,7 +6,7 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Category, GroupMember, Settlement
+from app.models import Account, Category, GroupMember, Settlement, User
 from app.models.transaction import Transaction
 from app.routes.friends import are_friends
 from app.services.finance_service import (
@@ -60,6 +60,29 @@ def _resolve_scope(data):
     raise ApiError("Informe o grupo ou o amigo desse acerto", 400)
 
 
+METHODS = {"pix", "dinheiro", "transferencia", "outro"}
+
+
+def _parse_method(data):
+    method = data.get("method")
+    if not method:
+        return None
+    if method not in METHODS:
+        raise ApiError("Forma de pagamento inválida", 400)
+    return method
+
+
+def _initial_status(data, other_user_id):
+    """Pede confirmacao da outra pessoa so' se ela tem conta; quem foi
+    cadastrado sem conta nao tem como confirmar, entao vale direto."""
+    if not data.get("require_confirmation"):
+        return "confirmed"
+    other = User.query.get(other_user_id)
+    if other is None or other.is_placeholder:
+        return "confirmed"
+    return "pending"
+
+
 @settlements_bp.post("/")
 @login_required
 def create_settlement():
@@ -97,6 +120,9 @@ def create_settlement():
         receiver_id=receiver_id,
         amount=amount,
         date=dt.date.fromisoformat(date_raw),
+        method=_parse_method(data),
+        status=_initial_status(data, receiver_id),
+        created_by_id=g.current_user.id,
     )
     db.session.add(settlement)
     db.session.flush()
@@ -165,10 +191,7 @@ def register_receipt_directly():
         raise ApiError("Valor deve ser maior que zero", 400)
     if not date_raw:
         raise ApiError("Data é obrigatória", 400)
-    if not receiver_account_id:
-        raise ApiError("Informe a conta de entrada", 400)
-
-    category = _resolve_category(category_id, "income")
+    category = _resolve_category(category_id, "income") if receiver_account_id else None
 
     amount = Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     group_id, friend_low, friend_high, allowed_ids = _resolve_scope(data)
@@ -176,9 +199,11 @@ def register_receipt_directly():
     if str(payer_id) not in allowed_ids:
         raise ApiError("Quem pagou precisa fazer parte do grupo ou da amizade", 400)
 
-    account = Account.query.filter_by(id=receiver_account_id, user_id=g.current_user.id, archived=False).first()
-    if account is None:
-        raise ApiError("Conta não encontrada", 404)
+    account = None
+    if receiver_account_id:
+        account = Account.query.filter_by(id=receiver_account_id, user_id=g.current_user.id, archived=False).first()
+        if account is None:
+            raise ApiError("Conta não encontrada", 404)
 
     settlement = Settlement(
         group_id=group_id,
@@ -188,9 +213,16 @@ def register_receipt_directly():
         receiver_id=g.current_user.id,
         amount=amount,
         date=dt.date.fromisoformat(date_raw),
+        method=_parse_method(data),
+        status=_initial_status(data, payer_id),
+        created_by_id=g.current_user.id,
     )
     db.session.add(settlement)
     db.session.flush()
+
+    if account is None:
+        db.session.commit()
+        return {"settlement": settlement.to_dict()}, 201
 
     tx = Transaction(
         user_id=g.current_user.id,
@@ -283,6 +315,50 @@ def pending_receipts():
     return {"settlements": [s.to_dict() for s in settlements]}
 
 
+@settlements_bp.get("/pending-confirmations")
+@login_required
+def pending_confirmations():
+    """Acertos que a outra pessoa registrou e esperam a minha confirmacao
+    (received) e os que eu registrei e esperam a dela (sent)."""
+    me = g.current_user.id
+    rows = Settlement.query.filter(
+        Settlement.status == "pending",
+        db.or_(Settlement.payer_id == me, Settlement.receiver_id == me),
+    ).order_by(Settlement.created_at.desc()).all()
+    received = [s for s in rows if str(s.created_by_id) != str(me)]
+    sent = [s for s in rows if str(s.created_by_id) == str(me)]
+    return {"received": [s.to_dict() for s in received], "sent": [s.to_dict() for s in sent]}
+
+
+def _my_pending_to_answer(settlement_id):
+    settlement = Settlement.query.get(settlement_id)
+    me = str(g.current_user.id)
+    if settlement is None or me not in (str(settlement.payer_id), str(settlement.receiver_id)):
+        raise ApiError("Acerto não encontrado", 404)
+    if settlement.status != "pending" or str(settlement.created_by_id) == me:
+        raise ApiError("Esse acerto não está esperando a sua confirmação", 400)
+    return settlement
+
+
+@settlements_bp.post("/<uuid:settlement_id>/confirm")
+@login_required
+def confirm_settlement(settlement_id):
+    settlement = _my_pending_to_answer(settlement_id)
+    settlement.status = "confirmed"
+    db.session.commit()
+    return {"settlement": settlement.to_dict()}
+
+
+@settlements_bp.post("/<uuid:settlement_id>/contest")
+@login_required
+def contest_settlement(settlement_id):
+    """Recusar: o acerto some e as transacoes que quem registrou criou saem junto."""
+    settlement = _my_pending_to_answer(settlement_id)
+    _remove_settlement(settlement)
+    db.session.commit()
+    return {"ok": True}
+
+
 @settlements_bp.delete("/<uuid:settlement_id>")
 @login_required
 def delete_settlement(settlement_id):
@@ -293,7 +369,12 @@ def delete_settlement(settlement_id):
     me = str(g.current_user.id)
     if me not in (str(settlement.payer_id), str(settlement.receiver_id)):
         raise ApiError("Acerto não encontrado", 404)
+    _remove_settlement(settlement)
+    db.session.commit()
+    return {"ok": True}
 
+
+def _remove_settlement(settlement):
     payer_tx = Transaction.query.get(settlement.payer_transaction_id) if settlement.payer_transaction_id else None
     receiver_tx = (
         Transaction.query.get(settlement.receiver_transaction_id) if settlement.receiver_transaction_id else None
@@ -312,6 +393,3 @@ def delete_settlement(settlement_id):
         recalc_account_balance(payer_account)
     if receiver_account:
         recalc_account_balance(receiver_account)
-
-    db.session.commit()
-    return {"ok": True}

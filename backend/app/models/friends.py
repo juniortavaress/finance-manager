@@ -219,6 +219,11 @@ class Settlement(BaseModel):
         UUID(as_uuid=True), db.ForeignKey("transactions.id", ondelete="SET NULL"), nullable=True
     )
 
+    method = db.Column(db.Text, nullable=True)  # pix | dinheiro | transferencia | outro
+    # confirmed conta no saldo; pending espera a outra pessoa confirmar
+    status = db.Column(db.Text, nullable=False, default="confirmed", server_default="confirmed")
+    created_by_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=True)
+
     payer = db.relationship("User", foreign_keys=[payer_id])
     receiver = db.relationship("User", foreign_keys=[receiver_id])
     group = db.relationship("Group")
@@ -261,6 +266,9 @@ class Settlement(BaseModel):
             "payer_transaction_id": str(self.payer_transaction_id) if self.payer_transaction_id else None,
             "receiver_account_id": str(self.receiver_account_id) if self.receiver_account_id else None,
             "receiver_transaction_id": str(self.receiver_transaction_id) if self.receiver_transaction_id else None,
+            "method": self.method,
+            "status": self.status,
+            "created_by_id": str(self.created_by_id) if self.created_by_id else None,
             "payer_side_status": self.payer_side_status,
             "receiver_side_status": self.receiver_side_status,
         }
