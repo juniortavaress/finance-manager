@@ -12,8 +12,7 @@ import { onFriendsAction } from '../../../utils/friendsActions';
 import { fmt } from '../../../utils/format';
 import { IconBell, IconUsers } from '../../../components/icons';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
-import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import SettleModal from '../../../global/modals/friends/shared/SettleModal';
 import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 import ExpenseScopePickerModal from '../../../global/modals/friends/overview/ExpenseScopePickerModal';
 import PendingModal from '../../../global/modals/friends/overview/PendingModal';
@@ -23,7 +22,8 @@ import PersonRow from './components/PersonRow';
 import ActivityTab from './components/ActivityTab';
 import { GroupCard, GroupRow } from './components/GroupCards';
 import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
-import { personState } from '../friendsUi';
+import ModalBase from '../../../global/modals/base/ModalBase';
+import { avatarColors, initials, personState } from '../friendsUi';
 
 const TABS = ['visao', 'pessoas', 'grupos', 'atividade'];
 const PEOPLE_FILTERS = [
@@ -66,16 +66,18 @@ export default function FriendsOverview() {
   const [scopePickerOpen, setScopePickerOpen] = useState(false);
   const [expenseScope, setExpenseScope] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
-  const [receiptTarget, setReceiptTarget] = useState(null);
+  const [settlePickerOpen, setSettlePickerOpen] = useState(false);
+  const [confirmations, setConfirmations] = useState({ received: [], sent: [] });
 
   const load = useCallback(async () => {
-    const [actRes, payRes, recRes, groupsRes, reqRes, chargesRes] = await Promise.all([
+    const [actRes, payRes, recRes, groupsRes, reqRes, chargesRes, confRes] = await Promise.all([
       friendsApi.activity(500),
       sharedExpensesApi.pendingPayments(),
       settlementsApi.pendingReceipts(),
       groupsApi.list(),
       friendsApi.requests(),
       friendsApi.charges(),
+      settlementsApi.pendingConfirmations(),
     ]);
     setActivity(actRes.activity);
     setPendingPayments(payRes.shared_expenses);
@@ -83,6 +85,7 @@ export default function FriendsOverview() {
     setAllGroups(groupsRes.groups);
     setRequests(reqRes);
     setCharges(chargesRes);
+    setConfirmations(confRes);
   }, []);
 
   useEffect(() => {
@@ -96,6 +99,7 @@ export default function FriendsOverview() {
         if (action === 'expense') setScopePickerOpen(true);
         else if (action === 'friend') setAddFriendOpen(true);
         else if (action === 'group') setGroupModalOpen(true);
+        else if (action === 'settle') setSettlePickerOpen(true);
       }),
     []
   );
@@ -126,6 +130,17 @@ export default function FriendsOverview() {
       await Promise.all([load(), reloadAll()]);
     } catch (err) {
       showError(err.message || 'Não foi possível registrar o recebimento.');
+    }
+  }
+
+  async function answerSettlement(id, accept) {
+    try {
+      if (accept) await settlementsApi.confirm(id);
+      else await settlementsApi.contest(id);
+      showSuccess(accept ? 'Acerto confirmado.' : 'Acerto recusado.');
+      await Promise.all([load(), reloadAll()]);
+    } catch (err) {
+      showError(err.message || 'Não foi possível responder ao acerto.');
     }
   }
 
@@ -160,12 +175,12 @@ export default function FriendsOverview() {
   // Quem so tem saldo em outra moeda nao tem o que quitar em reais aqui: abre o detalhe.
   function payFriend(f) {
     if ((f.balance || 0) === 0) return openFriend(f);
-    setSettleTarget({ ...f, balance_breakdown: (f.balance_breakdown || []).filter((b) => (b.currency || 'BRL') === 'BRL') });
+    setSettleTarget({ friend: f, direction: 'pago' });
   }
 
   function receiveFriend(f) {
     if ((f.balance || 0) === 0) return openFriend(f);
-    setReceiptTarget({ ...f, balance_breakdown: (f.balance_breakdown || []).filter((b) => (b.currency || 'BRL') === 'BRL') });
+    setSettleTarget({ friend: f, direction: 'recebi' });
   }
 
   async function dismissCharge(id) {
@@ -215,7 +230,7 @@ export default function FriendsOverview() {
   const groups = useMemo(() => allGroups.filter((g) => !g.archived), [allGroups]);
   const archivedGroups = useMemo(() => allGroups.filter((g) => g.archived), [allGroups]);
   const pendingCount =
-    requests.received.length + pendingPayments.length + pendingReceipts.length + charges.received.length + charges.reminders.length;
+    requests.received.length + confirmations.received.length + pendingPayments.length + pendingReceipts.length + charges.received.length + charges.reminders.length;
   const toSettle = friends
     .filter((f) => personState(f) !== 'quite')
     .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
@@ -350,6 +365,9 @@ export default function FriendsOverview() {
         onReject={handleReject}
         charges={charges}
         onDismissCharge={dismissCharge}
+        confirmations={confirmations.received}
+        onConfirmSettlement={(id) => answerSettlement(id, true)}
+        onContestSettlement={(id) => answerSettlement(id, false)}
         onChargeAgain={(c) => {
           const f = friends.find((fr) => fr.id === c.debtor_id);
           if (f) {
@@ -461,16 +479,16 @@ export default function FriendsOverview() {
         }}
       />
 
-      <SettleUpModal
+      <SettleModal
         open={!!settleTarget}
         onClose={() => setSettleTarget(null)}
-        friendUserId={settleTarget?.id}
-        counterpartyName={settleTarget?.name}
-        suggestedAmount={settleTarget?.balance}
-        breakdown={settleTarget?.balance_breakdown}
+        friend={settleTarget?.friend}
+        direction={settleTarget?.direction}
+        breakdown={(settleTarget?.friend?.balance_breakdown || []).filter((b) => (b.currency || 'BRL') === 'BRL')}
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
         expenseCategories={expenseCategories}
+        incomeCategories={incomeCategories}
         onSaved={() => {
           setSettleTarget(null);
           load();
@@ -478,21 +496,25 @@ export default function FriendsOverview() {
         }}
       />
 
-      <RegisterReceiptModal
-        open={!!receiptTarget}
-        onClose={() => setReceiptTarget(null)}
-        friendUserId={receiptTarget?.id}
-        counterpartyName={receiptTarget?.name}
-        suggestedAmount={receiptTarget?.balance}
-        breakdown={receiptTarget?.balance_breakdown}
-        checkingAccounts={checkingAccounts}
-        incomeCategories={incomeCategories}
-        onSaved={() => {
-          setReceiptTarget(null);
-          load();
-          reloadAll();
-        }}
-      />
+      <ModalBase open={settlePickerOpen} onClose={() => setSettlePickerOpen(false)} title="Acertar com quem?" scroll>
+        <div className="am-plist">
+          {friends.length === 0 && <div className="am-empty">Adicione um amigo primeiro.</div>}
+          {friends.map((f) => (
+            <div
+              className="am-prow"
+              key={f.id}
+              onClick={() => {
+                setSettlePickerOpen(false);
+                setSettleTarget({ friend: f, direction: (f.balance || 0) > 0 ? 'recebi' : 'pago' });
+              }}
+            >
+              <span className="am-av m" style={{ background: avatarColors(f.id)[0], color: avatarColors(f.id)[1] }}>{initials(f.name)}</span>
+              <div className="nm">{f.name}</div>
+              <span className="am-mono">{(f.balance || 0) === 0 ? 'quite' : `${f.balance > 0 ? '+' : '−'} ${fmt(Math.abs(f.balance))}`}</span>
+            </div>
+          ))}
+        </div>
+      </ModalBase>
     </div>
   );
 }

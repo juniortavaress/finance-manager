@@ -195,5 +195,8 @@ export const settlementsApi = {
   recordReceipt: (id, accountId, categoryId) =>
     api.post(`/settlements/${id}/record-receipt`, { account_id: accountId, category_id: categoryId }),
   pendingReceipts: () => api.get('/settlements/pending-receipts'),
+  pendingConfirmations: () => api.get('/settlements/pending-confirmations'),
+  confirm: (id) => api.post(`/settlements/${id}/confirm`),
+  contest: (id) => api.post(`/settlements/${id}/contest`),
   remove: (id) => api.delete(`/settlements/${id}`),
 };

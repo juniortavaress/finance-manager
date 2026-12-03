@@ -12,8 +12,7 @@ import { onFriendsAction } from '../../../utils/friendsActions';
 import { fmt, fmtDateShort } from '../../../utils/format';
 import { IconCheck } from '../../../components/icons';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
-import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import SettleModal from '../../../global/modals/friends/shared/SettleModal';
 import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import { avatarColors, initials, personBalances, periodLabel } from '../friendsUi';
@@ -68,7 +67,6 @@ export default function FriendDetail() {
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleOpen, setSettleOpen] = useState(false);
-  const [receiptOpen, setReceiptOpen] = useState(false);
   const [chargeOpen, setChargeOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
 
@@ -101,9 +99,7 @@ export default function FriendDetail() {
   }
 
   function startSettle() {
-    if (total < 0) setSettleOpen(true);
-    else if (total > 0) setReceiptOpen(true);
-    else showError('Não há saldo em reais para acertar com essa pessoa.');
+    setSettleOpen(true);
   }
 
   useEffect(
@@ -391,34 +387,17 @@ export default function FriendDetail() {
         }}
       />
 
-      <SettleUpModal
+      <SettleModal
         open={settleOpen}
         onClose={() => setSettleOpen(false)}
-        friendUserId={friendUserId}
-        counterpartyName={friend.name}
-        suggestedAmount={total}
+        friend={friend}
         breakdown={breakdownBrl}
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
         expenseCategories={expenseCategories}
-        onSaved={() => {
-          setSettleOpen(false);
-          load();
-          reloadAll();
-        }}
-      />
-
-      <RegisterReceiptModal
-        open={receiptOpen}
-        onClose={() => setReceiptOpen(false)}
-        friendUserId={friendUserId}
-        counterpartyName={friend.name}
-        suggestedAmount={total}
-        breakdown={breakdownBrl}
-        checkingAccounts={checkingAccounts}
         incomeCategories={incomeCategories}
         onSaved={() => {
-          setReceiptOpen(false);
+          setSettleOpen(false);
           load();
           reloadAll();
         }}

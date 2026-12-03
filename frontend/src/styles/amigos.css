@@ -162,3 +162,20 @@
 .am-inline-add input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); font-family: inherit; font-size: 13px; color: var(--ink); }
 .am-hint { margin-top: 10px; font-size: 11.5px; color: var(--ink-soft); }
 .am-ptext { margin-bottom: 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+
+/* Acertar contas */
+.am-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; font-family: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; transition: all 0.12s ease; }
+.am-opt:hover { border-color: var(--teal); }
+.am-opt.on { border-color: var(--teal); background: var(--teal-soft); }
+.am-opt .rd { width: 16px; height: 16px; flex-shrink: 0; border: 2px solid var(--line); border-radius: 50%; box-sizing: border-box; transition: all 0.12s ease; }
+.am-opt.on .rd { border: 5px solid var(--teal); }
+.am-opt .tx { flex: 1; min-width: 0; font-weight: 500; }
+.am-opt .tx small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 400; color: var(--ink-soft); }
+.am-opt .vl { flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; }
+.am-opts { display: flex; flex-direction: column; gap: 8px; }
+.am-flow { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 6px 0 18px; color: var(--ink-faint, #8b9a97); }
+.am-flow > div { text-align: center; color: var(--ink-soft); font-size: 12px; }
+.am-flow .am-av { margin: 0 auto 6px; width: 42px; height: 42px; font-size: 14px; }
+.am-bigval { text-align: center; padding: 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; }
+.am-bigval b { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; }
+.am-bigval span { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-soft); }

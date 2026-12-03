@@ -11,8 +11,7 @@ import { expenseCategories as filterExpense, incomeCategories as filterIncome } 
 import { onFriendsAction } from '../../../utils/friendsActions';
 import { fmt } from '../../../utils/format';
 import SharedExpenseModal from '../../../global/modals/friends/shared/SharedExpenseModal';
-import SettleUpModal from '../../../global/modals/friends/shared/SettleUpModal';
-import RegisterReceiptModal from '../../../global/modals/friends/shared/RegisterReceiptModal';
+import SettleModal from '../../../global/modals/friends/shared/SettleModal';
 import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
 import NewGroupModal from '../../../global/modals/friends/shared/NewGroupModal';
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
@@ -51,7 +50,6 @@ export default function GroupDetail() {
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
-  const [receiptTarget, setReceiptTarget] = useState(null);
   const [chargeTarget, setChargeTarget] = useState(null);
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -101,9 +99,9 @@ export default function GroupDetail() {
     const t = myTransfers.find((x) => x.from_user_id === myId) || myTransfers[0];
     if (!t) return showError('Não há nada para acertar neste grupo.');
     if (t.from_user_id === myId) {
-      setSettleTarget({ toUserId: t.to_user_id, amount: t.amount, name: userOf(t.to_user_id)?.name });
+      setSettleTarget({ friend: userOf(t.to_user_id), direction: 'pago', amount: -t.amount });
     } else {
-      setReceiptTarget({ fromUserId: t.from_user_id, amount: t.amount, name: userOf(t.from_user_id)?.name });
+      setSettleTarget({ friend: userOf(t.from_user_id), direction: 'recebi', amount: t.amount });
     }
   }, [myTransfers, myId, userOf, showError]);
 
@@ -243,7 +241,7 @@ export default function GroupDetail() {
           money={money}
           nameOf={nameOf}
           userOf={userOf}
-          onPay={(t) => setSettleTarget({ toUserId: t.to_user_id, amount: t.amount, name: userOf(t.to_user_id)?.name })}
+          onPay={(t) => setSettleTarget({ friend: userOf(t.to_user_id), direction: 'pago', amount: -t.amount })}
           onCharge={chargeMember}
         />
       )}
@@ -289,33 +287,19 @@ export default function GroupDetail() {
         }}
       />
 
-      <SettleUpModal
+      <SettleModal
         open={!!settleTarget}
         onClose={() => setSettleTarget(null)}
         groupId={groupId}
-        friendUserId={settleTarget?.toUserId}
-        counterpartyName={settleTarget?.name}
-        suggestedAmount={settleTarget?.amount}
+        friend={settleTarget?.friend}
+        direction={settleTarget?.direction}
+        groupAmount={settleTarget?.amount}
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
         expenseCategories={expenseCategories}
-        onSaved={() => {
-          setSettleTarget(null);
-          done();
-        }}
-      />
-
-      <RegisterReceiptModal
-        open={!!receiptTarget}
-        onClose={() => setReceiptTarget(null)}
-        groupId={groupId}
-        friendUserId={receiptTarget?.fromUserId}
-        counterpartyName={receiptTarget?.name}
-        suggestedAmount={receiptTarget?.amount}
-        checkingAccounts={checkingAccounts}
         incomeCategories={incomeCategories}
         onSaved={() => {
-          setReceiptTarget(null);
+          setSettleTarget(null);
           done();
         }}
       />

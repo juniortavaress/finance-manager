@@ -16,6 +16,9 @@ export default function PendingModal({
   charges = { received: [], reminders: [] },
   onDismissCharge,
   onChargeAgain,
+  confirmations = [],
+  onConfirmSettlement,
+  onContestSettlement,
   children,
   empty,
 }) {
@@ -69,6 +72,27 @@ export default function PendingModal({
           </button>
         </div>
       ))}
+      {confirmations.map((s) => {
+        const iPaid = s.payer_id !== s.created_by_id;
+        const who = s.created_by_id === s.payer_id ? s.payer : s.receiver;
+        return (
+          <div className="am-pr" key={s.id}>
+            <span className="am-pr-i">
+              <IconUser />
+            </span>
+            <div className="tx">
+              {who?.name} diz que {iPaid ? 'recebeu de você' : 'te pagou'} {fmt(s.amount)}
+              <small>Confirme para o saldo mudar{s.method ? ` · ${s.method}` : ''}</small>
+            </div>
+            <button type="button" className="am-btn p" onClick={() => onConfirmSettlement(s.id)}>
+              Confirmar
+            </button>
+            <button type="button" className="am-btn" onClick={() => onContestSettlement(s.id)}>
+              Não foi isso
+            </button>
+          </div>
+        );
+      })}
       {children}
       {empty && <div className="am-empty">Nada esperando por você.</div>}
     </ModalBase>
