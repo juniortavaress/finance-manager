@@ -689,4 +689,17 @@
     flex: none;
     max-height: 420px;
   }
+  /* titulo e alternador na mesma linha, titulo menor */
+  .dv-head {
+    flex-wrap: nowrap;
+    padding: 8px 12px 8px 16px;
+    gap: 8px;
+  }
+  .dv-title {
+    font-size: 12px;
+    letter-spacing: 0.6px;
+  }
+  .dv-toggle button {
+    padding: 6px 10px;
+  }
 }
