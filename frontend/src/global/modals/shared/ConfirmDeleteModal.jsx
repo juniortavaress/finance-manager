@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { useToast } from '../../../context/ToastContext';
 
 /**

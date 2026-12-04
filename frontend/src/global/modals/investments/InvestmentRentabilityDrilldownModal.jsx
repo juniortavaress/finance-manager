@@ -1,4 +1,4 @@
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 function RentRow({ label, value }) {

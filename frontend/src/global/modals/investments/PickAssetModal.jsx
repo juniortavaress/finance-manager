@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 
 /**
  * Passo 1 de "nova compra/venda": primeiro escolhe a corretora, depois busca o

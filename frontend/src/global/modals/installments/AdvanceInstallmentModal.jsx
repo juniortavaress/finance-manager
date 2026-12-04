@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber } from '../../../utils/currency';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { useFormError } from '../../../hooks/useFormError';
 

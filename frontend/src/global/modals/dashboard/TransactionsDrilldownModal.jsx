@@ -1,7 +1,7 @@
 import { transactionsApi, dashboardApi, quotesApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 import { toLocalIso } from '../../../utils/date';
 

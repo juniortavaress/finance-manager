@@ -3,7 +3,7 @@ import { banksApi, accountsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber, numberToMasked, CURRENCY_OPTIONS } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../utils/date';

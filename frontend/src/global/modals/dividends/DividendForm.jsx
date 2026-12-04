@@ -1,4 +1,4 @@
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { DeleteButton } from '../../../pages/Dividends/components/icons';
 
 /** Casca dos formularios de provento: titulo/subtitulo, campos e acoes padrao do ModalBase. */

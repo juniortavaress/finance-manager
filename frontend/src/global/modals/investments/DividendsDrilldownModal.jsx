@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 export default function DividendsDrilldownModal({ open, onClose, byMonth, byYear, loading }) {

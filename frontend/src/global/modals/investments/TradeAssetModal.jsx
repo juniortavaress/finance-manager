@@ -4,7 +4,7 @@ import { useToast } from '../../../context/ToastContext';
 import { fmt } from '../../../utils/format';
 import { maskToNumber, numberToMasked, currencySymbol } from '../../../utils/currency';
 import { isValueBasedFixedIncome } from '../../../utils/fixedIncome';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import FixedIncomeTradeModal from './FixedIncomeTradeModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { IconTrash } from '../../../components/icons';

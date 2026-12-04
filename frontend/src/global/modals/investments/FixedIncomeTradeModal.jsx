@@ -3,7 +3,7 @@ import { investmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { fmt, fmtDateFull } from '../../../utils/format';
 import { maskToNumber, numberToMasked, currencySymbol } from '../../../utils/currency';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { IconTrash } from '../../../components/icons';
 import { localIsoDate } from '../../../utils/date';

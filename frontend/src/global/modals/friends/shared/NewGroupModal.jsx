@@ -3,7 +3,7 @@ import { friendsApi, groupsApi } from '../../../../api/resources';
 import { useAuth } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 
 const KINDS = [
   ['viagem', 'Viagem', '✈️'],

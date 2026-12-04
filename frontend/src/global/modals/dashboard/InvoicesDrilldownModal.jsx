@@ -1,7 +1,7 @@
 import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { localIsoDate } from '../../../utils/date';
 
 export default function InvoicesDrilldownModal({ open, onClose }) {

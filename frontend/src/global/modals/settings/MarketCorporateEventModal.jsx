@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { useFormError } from '../../../hooks/useFormError';
 
 /**

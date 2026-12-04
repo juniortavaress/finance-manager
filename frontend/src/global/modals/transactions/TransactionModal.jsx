@@ -4,7 +4,7 @@ import { useToast } from '../../../context/ToastContext';
 import { fmt } from '../../../utils/format';
 import { maskToNumber, numberToMasked } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../utils/date';

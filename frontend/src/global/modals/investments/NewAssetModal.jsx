@@ -3,7 +3,7 @@ import { investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { useToast } from '../../../context/ToastContext';
 import { IconTrash } from '../../../components/icons';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../hooks/useFormError';
 

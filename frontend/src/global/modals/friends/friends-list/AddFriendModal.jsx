@@ -3,7 +3,7 @@ import { friendsApi } from '../../../../api/resources';
 import { useToast } from '../../../../context/ToastContext';
 import { IconSearch } from '../../../../components/icons';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 
 const TABS = [
   ['buscar', 'Buscar'],

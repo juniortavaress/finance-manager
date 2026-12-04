@@ -9,7 +9,7 @@ import { computeSplit } from '../../../../utils/splitModes';
 import { splitEqualPreview } from '../../../../utils/split';
 import { IconTrash } from '../../../../components/icons';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 import ConfirmDeleteModal from '../../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../../components/CurrencyInput';
 import { localIsoDate } from '../../../../utils/date';

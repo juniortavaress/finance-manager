@@ -1,4 +1,4 @@
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 import { IconUser } from '../../../../components/icons';
 import { fmt } from '../../../../utils/format';
 

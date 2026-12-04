@@ -8,7 +8,7 @@ import { localIsoDate } from '../../../../utils/date';
 import { maskToNumber } from '../../../../utils/currency';
 import { fmt } from '../../../../utils/format';
 import { planAllocations } from '../../../../utils/settlement';
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 
 const METHODS = [
   ['pix', 'Pix'],

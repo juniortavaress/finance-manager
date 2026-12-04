@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { useFormError } from '../../../hooks/useFormError';
 
 export default function CancelInstallmentModal({ open, onClose, onDone, plan, scheduledTxs }) {

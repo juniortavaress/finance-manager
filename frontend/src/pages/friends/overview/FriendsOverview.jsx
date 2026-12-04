@@ -21,7 +21,7 @@ import PersonRow from './components/PersonRow';
 import ActivityTab from './components/ActivityTab';
 import { GroupCard, GroupRow } from './components/GroupCards';
 import ChargeModal from '../../../global/modals/friends/shared/ChargeModal';
-import ModalBase from '../../../global/modals/base/ModalBase';
+import ModalBase from '../../../global/modals/ModalBase';
 import { avatarColors, initials, personState } from '../friendsUi';
 
 const TABS = ['visao', 'pessoas', 'grupos', 'atividade'];

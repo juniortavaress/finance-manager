@@ -1,9 +1,14 @@
-import ModalShell from './ModalShell';
+
+// Conta quantos ModalBase estao abertos ao mesmo tempo (ex: um modal de
+// confirmacao aberto por cima de outro modal) para so destravar o scroll
+// do body quando o ultimo deles fechar.
+let openModalCount = 0;
 
 const SIZE_CLASS = { sm: ' modal-sm', md: '', lg: ' modal-lg' };
 
 /**
- * Casca unica de todos os modais do app. Cobre so a area de conteudo (a barra
+ * Casca unica de todos os modais do app (overlay, ESC, clique fora e trava de scroll
+ * ja estao aqui dentro). Cobre so a area de conteudo (a barra
  * lateral continua visivel e utilizavel -- ver `.app-shell .modal-overlay` em
  * modal.css), trava o scroll da pagina, fecha com ESC / clique fora e tem o "X"
  * que gira ao passar o mouse. Cada modal so informa o que muda:
@@ -28,13 +33,46 @@ export default function ModalBase({
   outside,
   children,
 }) {
+  const mouseDownOnOverlay = useRef(false);
+
+  // ESC fecha o modal.
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  // Trava o scroll da pagina enquanto houver modal aberto.
+  useEffect(() => {
+    if (!open) return;
+    openModalCount += 1;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      openModalCount -= 1;
+      if (openModalCount === 0) document.body.style.overflow = '';
+    };
+  }, [open]);
+
   if (!open) return null;
+
+  // Fechar ao clicar fora, protegido contra arrastar/selecionar texto e soltar fora.
+  function handleMouseDown(e) {
+    mouseDownOnOverlay.current = e.target === e.currentTarget;
+  }
+
+  function handleMouseUp(e) {
+    if (mouseDownOnOverlay.current && e.target === e.currentTarget) onClose();
+    mouseDownOnOverlay.current = false;
+  }
 
   const Body = onSubmit ? 'form' : 'div';
   const bodyProps = onSubmit ? { onSubmit } : {};
 
   return (
-    <ModalShell open={open} onClose={onClose}>
+    <div className="modal-overlay active" onMouseDown={handleMouseDown} onMouseUp={handleMouseUp}>
       <div className={`modal${SIZE_CLASS[size] ?? ''}`}>
         <div className="modal-head">
           <h2>{title}</h2>
@@ -51,6 +89,6 @@ export default function ModalBase({
         </Body>
       </div>
       {outside}
-    </ModalShell>
+    </div>
   );
 }

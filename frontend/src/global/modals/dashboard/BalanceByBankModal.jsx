@@ -1,7 +1,7 @@
 import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 
 export default function BalanceByBankModal({ open, onClose }) {
   const { data, loading } = useFetch(() => dashboardApi.balanceByBank(), []);

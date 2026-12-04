@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODALS = path.join(SRC, 'global', 'modals');
-const BASE = path.join(MODALS, 'base');
+const BASE_FILE = path.join(MODALS, 'ModalBase.jsx');
 
 const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -18,7 +18,7 @@ const walk = (dir) =>
 const rel = (p) => path.relative(SRC, p).replaceAll(path.sep, '/');
 const sources = walk(SRC).filter((f) => /\.jsx?$/.test(f));
 const inModals = (f) => f.startsWith(MODALS + path.sep);
-const inBase = (f) => f.startsWith(BASE + path.sep);
+const inBase = (f) => f === BASE_FILE;
 
 test('nenhum componente *Modal fica fora de src/global/modals', () => {
   const stray = sources.filter((f) => /Modal\.jsx?$/.test(f) && !inModals(f)).map(rel);
@@ -26,16 +26,16 @@ test('nenhum componente *Modal fica fora de src/global/modals', () => {
 });
 
 test('cada modal fica dentro de uma subpasta de dominio', () => {
-  const loose = sources.filter((f) => inModals(f) && path.dirname(f) === MODALS).map(rel);
+  const loose = sources.filter((f) => inModals(f) && !inBase(f) && path.dirname(f) === MODALS).map(rel);
   assert.deepEqual(loose, [], `Crie uma subpasta de dominio para: ${loose.join(', ')}`);
 });
 
-test('so a pasta base conhece o ModalShell e o markup da casca', () => {
+test('so o ModalBase conhece o markup da casca (overlay e cabecalho)', () => {
   const offenders = sources
     .filter((f) => !inBase(f))
     .filter((f) => {
       const text = fs.readFileSync(f, 'utf8');
-      return /ModalShell/.test(text) || /className=["'`]modal-overlay/.test(text) || /className=["'`]modal-head["'`]/.test(text);
+      return /className=["'`]modal-overlay/.test(text) || /className=["'`]modal-head["'`]/.test(text);
     })
     .map(rel);
   assert.deepEqual(offenders, [], `Use o ModalBase em vez de montar a casca: ${offenders.join(', ')}`);

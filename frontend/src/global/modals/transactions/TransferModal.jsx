@@ -3,7 +3,7 @@ import { transactionsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber, currencySymbol } from '../../../utils/currency';
 import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';

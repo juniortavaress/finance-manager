@@ -1,5 +1,5 @@
 import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 function AssetBreakdownRow({ label, value, pct, color, currency }) {

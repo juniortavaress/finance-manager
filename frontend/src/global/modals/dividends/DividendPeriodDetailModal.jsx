@@ -14,7 +14,7 @@ import {
   periodTitle,
   sumValues,
 } from '../../../pages/Dividends/utils/dividends';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 
 /**
  * Detalhamento de um periodo (mes 'AAAA-MM' ou ano 'AAAA'): total, comparacao,

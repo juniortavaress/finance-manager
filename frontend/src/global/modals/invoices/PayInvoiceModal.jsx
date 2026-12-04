@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { creditCardsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { fmt } from '../../../utils/format';
-import ModalBase from '../base/ModalBase';
+import ModalBase from '../ModalBase';
 import { useFormError } from '../../../hooks/useFormError';
 
 export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, bankName, bankId, checkingAccounts = [] }) {

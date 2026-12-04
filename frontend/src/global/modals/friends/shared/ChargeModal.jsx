@@ -4,7 +4,7 @@ import { useAuth } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { fmt } from '../../../../utils/format';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
-import ModalBase from '../../base/ModalBase';
+import ModalBase from '../../ModalBase';
 
 const CHANNELS = [
   { key: 'whatsapp', label: 'WhatsApp', button: 'Abrir no WhatsApp' },
