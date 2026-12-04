@@ -114,8 +114,11 @@ export default function BankCardTab({
       ) : (
         <div className="card">
           <h3>
-            {view.items.length} compras {view.searching ? 'em todas as faturas' : 'na fatura'}
-            <span className="bank-head-extra"> · <span style={{ color: 'var(--brick)' }}>{fmt(view.total, currency)}</span></span>
+            {view.items.length} compras
+            <span className="bank-head-extra">
+              {' '}
+              {view.searching ? 'em todas as faturas' : 'na fatura'} · <span style={{ color: 'var(--brick)' }}>{fmt(view.total, currency)}</span>
+            </span>
           </h3>
           {shown.map((tx) => (
             <TransactionRow

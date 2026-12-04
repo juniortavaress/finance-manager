@@ -110,7 +110,7 @@ export default function BankInvestmentsTab({ account, month, toolsSlot, search, 
         </div>
       ) : (
         <div className="card">
-          <h3>Movimentações · {view.total}</h3>
+          <h3>{view.total} movimentações</h3>
           {view.transactions.map((tx) => (
             <TransactionRow
               key={tx.id}
