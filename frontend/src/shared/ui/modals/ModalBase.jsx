@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 
 // Conta quantos ModalBase estao abertos ao mesmo tempo (ex: um modal de
 // confirmacao aberto por cima de outro modal) para so destravar o scroll
