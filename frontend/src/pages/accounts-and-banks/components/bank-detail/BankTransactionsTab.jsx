@@ -10,9 +10,9 @@ import FilterBar from './FilterBar';
 import { IconSearch, IconSwap } from '../../../../components/icons';
 import EmptyState from '../../../../components/EmptyState';
 import LoadMoreButton from '../../../../components/LoadMoreButton';
-import Select from '../../../../components/Select';
+import Select from '../../../../global/dropdown/Select';
 import ConfirmDeleteModal from '../../../../global/modals/shared/ConfirmDeleteModal';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../../global/toast/ToastContext';
 import TransactionRow from './TransactionRow';
 
 const PAGE_SIZE = 30;

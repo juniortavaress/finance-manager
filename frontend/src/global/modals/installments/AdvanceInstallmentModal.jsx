@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { maskToNumber } from '../../../pages/shared/utils/currency';
 import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 export default function AdvanceInstallmentModal({ open, onClose, onDone, plan, scheduledCount }) {
   const { showSuccess, showError } = useToast();
@@ -63,13 +64,13 @@ export default function AdvanceInstallmentModal({ open, onClose, onDone, plan, s
           <div className="field-row">
             <div className="field">
               <label>Quantidade de parcelas</label>
-              <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+              <Dropdown value={count} onChange={(e) => setCount(Number(e.target.value))}>
                 {Array.from({ length: scheduledCount }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             </div>
             <div className="field">
               <label>Valor total a pagar</label>

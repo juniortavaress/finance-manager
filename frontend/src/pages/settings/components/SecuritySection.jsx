@@ -5,7 +5,7 @@ import { setToken } from '../../../api/client';
 import { authApi } from '../../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';
 import { IconMonitor, IconPhone } from '../../../components/icons';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../../global/toast/ToastContext';
 import { useFormError } from '../../shared/hooks/useFormError';
 
 const MIN_PASSWORD_LENGTH = 8;

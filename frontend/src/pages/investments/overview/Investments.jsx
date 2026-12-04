@@ -14,8 +14,9 @@ import InvestmentBreakdownDrilldownModal from '../../../global/modals/investment
 import InvestmentTypeBreakdownDrilldownModal from '../../../global/modals/investments/InvestmentTypeBreakdownDrilldownModal';
 import DividendsDrilldownModal from '../../../global/modals/investments/DividendsDrilldownModal';
 import ProfitEvolutionChart from './components/ProfitEvolutionChart';
-import InfoTooltip from '../../../components/InfoTooltip';
+import InfoTooltip from '../../../global/tooltip/InfoTooltip';
 import { IconChevronDown } from '../../../components/icons';
+import Dropdown from '../../../global/dropdown/Dropdown';
 
 const KIND_LABELS = {
   dividendo: 'Dividendo',
@@ -281,14 +282,14 @@ export default function Investments() {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div className="filter-select">
-            <select value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>
+            <Dropdown value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>
               <option value="">Todas as corretoras</option>
               {bankOptions.map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
         </div>
       </div>

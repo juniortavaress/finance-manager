@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../pages/shared/hooks/useFetch';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 const TYPE_OPTIONS = [
   { value: 'renda_fixa', label: 'Renda fixa' },
@@ -218,18 +219,18 @@ export default function NewAssetModal({
     >
           <div className="field">
             <label>Banco / corretora</label>
-            <select value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
+            <Dropdown value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
               {investmentAccounts.map((a) => (
                 <option key={a.investment_account?.id} value={a.investment_account?.id}>
                   {bankNameFor(a)}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field">
             <label>Categoria</label>
-            <select
+            <Dropdown
               value={type}
               onChange={(e) => {
                 setType(e.target.value);
@@ -244,13 +245,13 @@ export default function NewAssetModal({
                   {t.label}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           {isCripto && !isEditing ? (
             <div className="field">
               <label>Criptomoeda</label>
-              <select
+              <Dropdown
                 value={code}
                 onChange={(e) => {
                   const selected = cryptoSymbols.find((s) => s.code === e.target.value);
@@ -264,7 +265,7 @@ export default function NewAssetModal({
                     {s.name} ({s.code})
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             </div>
           ) : (
             <>
@@ -296,26 +297,26 @@ export default function NewAssetModal({
             <>
               <div className="field">
                 <label>Tipo de renda fixa</label>
-                <select value={fixedIncomeType} onChange={(e) => setFixedIncomeType(e.target.value)}>
+                <Dropdown value={fixedIncomeType} onChange={(e) => setFixedIncomeType(e.target.value)}>
                   <option value="">Selecione...</option>
                   {FIXED_INCOME_TYPE_OPTIONS.map((t) => (
                     <option key={t.value} value={t.value}>
                       {t.label}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               {fixedIncomeType === 'pos_fixado' && (
                 <div className="field">
                   <label>Indexador</label>
-                  <select value={fixedIncomeIndexer} onChange={(e) => setFixedIncomeIndexer(e.target.value)}>
+                  <Dropdown value={fixedIncomeIndexer} onChange={(e) => setFixedIncomeIndexer(e.target.value)}>
                     {INDEXER_OPTIONS.map((idx) => (
                       <option key={idx} value={idx}>
                         {idx}
                       </option>
                     ))}
-                  </select>
+                  </Dropdown>
                 </div>
               )}
 

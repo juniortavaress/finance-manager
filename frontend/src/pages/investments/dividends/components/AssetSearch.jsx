@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { assetLabel } from '../utils/dividends';
-import { closeOnEscape } from '../../../shared/utils/dropdown';
+import { closeOnEscape } from '../../../../global/dropdown/closeOnEscape';
 
 /** Busca de ativo com a corretora ao lado de cada nome. */
 export default function AssetSearch({ assets, value, onChange, bankOf }) {

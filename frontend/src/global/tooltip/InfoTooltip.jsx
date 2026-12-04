@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconInfo } from './icons';
+import { IconInfo } from '../../components/icons';
 
 export default function InfoTooltip({ text }) {
   const [open, setOpen] = useState(false);

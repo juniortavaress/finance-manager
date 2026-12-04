@@ -11,7 +11,7 @@ function initials(name) {
 /**
  * Seletor de participantes por chips clicaveis: clicar num candidato disponivel
  * move ele para a lista de selecionados; clicar num selecionado remove.
- * Sem <select multiple> -- feedback visual imediato de quem esta dentro/fora.
+ * Sem <Dropdown multiple> -- feedback visual imediato de quem esta dentro/fora.
  */
 export default function ParticipantPicker({ candidates, selectedIds, onChange }) {
   const selectedSet = new Set(selectedIds.map(String));

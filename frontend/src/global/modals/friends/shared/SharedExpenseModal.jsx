@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { sharedExpensesApi } from '../../../../api/resources';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../toast/ToastContext';
 import { SHARED_CATEGORIES } from '../../../../pages/friends/utils/sharedCategories';
 import { fmt } from '../../../../pages/shared/utils/format';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../../pages/shared/utils/currency';
@@ -13,6 +13,7 @@ import ModalBase from '../../ModalBase';
 import ConfirmDeleteModal from '../../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../../components/CurrencyInput';
 import { localIsoDate } from '../../../../pages/shared/utils/date';
+import Dropdown from '../../../dropdown/Dropdown';
 
 const MODES = [
   ['equal', 'Igual'],
@@ -484,7 +485,7 @@ export default function SharedExpenseModal({
                 ))}
             </div>
           ) : (
-            <select
+            <Dropdown
               value={scope ? `${scope.type}:${scope.id}` : ''}
               onChange={(e) => {
                 const type = e.target.value.split(':')[0];
@@ -506,7 +507,7 @@ export default function SharedExpenseModal({
                   ))}
                 </optgroup>
               )}
-            </select>
+            </Dropdown>
           )}
         </div>
       )}
@@ -622,7 +623,7 @@ export default function SharedExpenseModal({
               {link && (
                 <div className="field">
                   <label>Conta de saída</label>
-                  <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+                  <Dropdown value={accountId} onChange={(e) => setAccountId(e.target.value)}>
                     {checkingAccounts.length > 0 && (
                       <optgroup label="Contas correntes">
                         {checkingAccounts.map((a) => (
@@ -637,7 +638,7 @@ export default function SharedExpenseModal({
                         ))}
                       </optgroup>
                     )}
-                  </select>
+                  </Dropdown>
                 </div>
               )}
             </>

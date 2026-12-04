@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { dividendsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
-import Select from '../../../components/Select';
+import Select from '../../dropdown/Select';
 import AssetSearch from '../../../pages/investments/dividends/components/AssetSearch';
 import { ValueField } from '../../../pages/investments/dividends/components/FormParts';
 import DividendForm from './DividendForm';

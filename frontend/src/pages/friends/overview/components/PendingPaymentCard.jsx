@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fmt } from '../../../shared/utils/format';
+import Dropdown from '../../../../global/dropdown/Dropdown';
 
 /**
  * Card de pendencia reusado para dois casos: "vincular pagamento que eu fiz"
@@ -41,7 +42,7 @@ export default function PendingPaymentCard({
         <div className="pending-payment-amount num">{fmt(amount)}</div>
       </div>
       <div className="pending-payment-actions">
-        <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+        <Dropdown value={accountId} onChange={(e) => setAccountId(e.target.value)}>
           <optgroup label="Contas correntes">
             {(checkingAccounts || []).map((a) => (
               <option key={a.id} value={a.id}>
@@ -58,15 +59,15 @@ export default function PendingPaymentCard({
               ))}
             </optgroup>
           )}
-        </select>
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        </Dropdown>
+        <Dropdown value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">Categoria...</option>
           {(categories || []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.icon} {c.name}
             </option>
           ))}
-        </select>
+        </Dropdown>
         <button
           type="button"
           className="btn btn-primary"

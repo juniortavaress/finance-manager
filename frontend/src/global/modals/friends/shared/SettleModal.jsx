@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { settlementsApi } from '../../../../api/resources';
 import CurrencyInput from '../../../../components/CurrencyInput';
 import { useAuth } from '../../../../context/AuthContext';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../toast/ToastContext';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import { localIsoDate } from '../../../../pages/shared/utils/date';
 import { maskToNumber } from '../../../../pages/shared/utils/currency';
 import { fmt } from '../../../../pages/shared/utils/format';
 import { planAllocations } from '../../../../pages/friends/utils/settlement';
 import ModalBase from '../../ModalBase';
+import Dropdown from '../../../dropdown/Dropdown';
 
 const METHODS = [
   ['pix', 'Pix'],
@@ -331,7 +332,7 @@ export default function SettleModal({
         <div className="am-grid2 even">
           <div className="field">
             <label>{paid ? 'Conta de saída' : 'Conta de entrada'}</label>
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            <Dropdown value={accountId} onChange={(e) => setAccountId(e.target.value)}>
               {paid && checkingAccounts.length > 0 && (
                 <optgroup label="Contas correntes">
                   {checkingAccounts.map((a) => (
@@ -349,16 +350,16 @@ export default function SettleModal({
               {!paid && checkingAccounts.map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>
               ))}
-            </select>
+            </Dropdown>
           </div>
           <div className="field">
             <label>Categoria</label>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <Dropdown value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">Selecione...</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
               ))}
-            </select>
+            </Dropdown>
           </div>
         </div>
       )}

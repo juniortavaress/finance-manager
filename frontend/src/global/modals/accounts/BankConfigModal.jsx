@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { banksApi, accountsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, numberToMasked, CURRENCY_OPTIONS } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
@@ -8,6 +8,7 @@ import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 const COLOR_OPTIONS = [
   '#0F5C5C',
@@ -305,13 +306,13 @@ export default function BankConfigModal({
             </div>
             <div className="field">
               <label>Moeda</label>
-              <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              <Dropdown value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 {CURRENCY_OPTIONS.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             </div>
           </div>
 

@@ -13,6 +13,7 @@ import TradeAssetModal from '../../../global/modals/investments/TradeAssetModal'
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Skeleton from '../../../components/Skeleton';
+import Dropdown from '../../../global/dropdown/Dropdown';
 
 const PAGE_SIZE = 15;
 
@@ -223,14 +224,14 @@ export default function AssetTrades() {
             />
           </div>
           <div className="filter-select">
-            <select value={bankFilter} onChange={(e) => handleBankFilterChange(e.target.value)}>
+            <Dropdown value={bankFilter} onChange={(e) => handleBankFilterChange(e.target.value)}>
               <option value="">Todas as corretoras</option>
               {banks.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../../global/toast/ToastContext';
 import { IconEye, IconEyeOff } from '../../../components/icons';
 import { useFormError } from '../../shared/hooks/useFormError';
 

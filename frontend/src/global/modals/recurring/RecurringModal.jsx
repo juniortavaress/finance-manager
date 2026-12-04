@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { recurringApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
@@ -8,6 +8,7 @@ import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 function todayIso() {
   return localIsoDate();
@@ -243,18 +244,18 @@ export default function RecurringModal({
 
           <div className="field">
             <label>Categoria</label>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <Dropdown value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               {categoryOptions.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.icon} {c.name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field">
             <label>Conta / Cartão</label>
-            <select value={accountRef} onChange={(e) => setAccountRef(e.target.value)}>
+            <Dropdown value={accountRef} onChange={(e) => setAccountRef(e.target.value)}>
               <optgroup label="Contas correntes">
                 {checkingAccounts.map((a) => (
                   <option key={a.id} value={`checking:${a.id}`}>
@@ -271,16 +272,16 @@ export default function RecurringModal({
                   ))}
                 </optgroup>
               )}
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field">
             <label>Frequência</label>
-            <select value={frequency} onChange={(e) => setFrequency(e.target.value)}>
+            <Dropdown value={frequency} onChange={(e) => setFrequency(e.target.value)}>
               <option value="monthly">Mensal</option>
               <option value="weekly">Semanal</option>
               <option value="yearly">Anual</option>
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field-row">

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { recurringApi } from '../../api/resources';
 import { useAuth } from '../../context/AuthContext';
 import { useFetch } from '../shared/hooks/useFetch';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../global/toast/ToastContext';
 import { useAccounts } from '../shared/hooks/resources/useAccounts';
 import { useBanks } from '../shared/hooks/resources/useBanks';
 import { useCategories } from '../shared/hooks/resources/useCategories';

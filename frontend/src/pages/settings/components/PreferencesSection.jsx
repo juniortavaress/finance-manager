@@ -1,8 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../../global/toast/ToastContext';
 import { getThemePref, setThemePref } from '../../shared/utils/theme';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../shared/utils/privacy';
+import Dropdown from '../../../global/dropdown/Dropdown';
 
 const THEMES = [
   { key: 'claro', label: 'Claro', preview: '' },
@@ -45,13 +46,13 @@ function PixCard() {
           <label htmlFor="pix-type">Tipo da chave</label>
           <span>Vai na mensagem de cobrança aos seus amigos.</span>
         </div>
-        <select id="pix-type" value={type} onChange={(e) => setType(e.target.value)}>
+        <Dropdown id="pix-type" value={type} onChange={(e) => setType(e.target.value)}>
           {PIX_TYPES.map(([k, label]) => (
             <option key={k} value={k}>
               {label}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </div>
       <div className="set-field">
         <div className="set-field-label">

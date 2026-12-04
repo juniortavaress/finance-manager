@@ -6,7 +6,7 @@ import { fmt } from '../../shared/utils/format';
 import { monthRange } from '../../shared/utils/date';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
-import Select from '../../../components/Select';
+import Select from '../../../global/dropdown/Select';
 import { IconCard, IconSearch, IconSwap } from '../../../components/icons';
 import FilterBar from './bank-detail/FilterBar';
 import TransactionRow from './bank-detail/TransactionRow';

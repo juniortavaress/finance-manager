@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { IconCheck, IconAlert, IconClock } from '../components/icons';
+import { IconCheck, IconAlert, IconClock } from '../../components/icons';
 
 const ToastContext = createContext(null);
 

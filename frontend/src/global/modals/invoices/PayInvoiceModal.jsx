@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { creditCardsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, bankName, bankId, checkingAccounts = [] }) {
   const { showSuccess, showError } = useToast();
@@ -64,13 +65,13 @@ export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, 
 
           <div className="field">
             <label>Conta de origem</label>
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            <Dropdown value={accountId} onChange={(e) => setAccountId(e.target.value)}>
               {checkingAccounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
     </ModalBase>
   );

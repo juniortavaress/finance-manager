@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { monthLabel, monthLabelFull } from '../../../shared/utils/format';
-import { closeOnEscape } from '../../../shared/utils/dropdown';
+import { closeOnEscape } from '../../../../global/dropdown/closeOnEscape';
 import { localIsoDate } from '../../../shared/utils/date';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);

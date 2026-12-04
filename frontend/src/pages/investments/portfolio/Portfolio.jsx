@@ -4,7 +4,7 @@ import { useFetch } from '../../shared/hooks/useFetch';
 import { useBanks } from '../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../shared/hooks/resources/useAccounts';
 import { investmentAccounts as filterInvestment } from '../../shared/utils/accounts';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../../global/toast/ToastContext';
 import { fmt, fmtDateFull } from '../../shared/utils/format';
 import { maskToNumber, numberToMasked } from '../../shared/utils/currency';
 import { isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
@@ -13,6 +13,7 @@ import CurrencyInput from '../../../components/CurrencyInput';
 import Skeleton from '../../../components/Skeleton';
 import NewAssetModal from '../../../global/modals/investments/NewAssetModal';
 import AssetDetailModal from '../../../global/modals/investments/AssetDetailModal';
+import Dropdown from '../../../global/dropdown/Dropdown';
 
 const TYPE_LABELS = {
   renda_fixa: 'Renda fixa',
@@ -291,24 +292,24 @@ export default function Portfolio() {
             />
           </div>
           <div className="filter-select">
-            <select value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>
+            <Dropdown value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>
               <option value="">Todas as corretoras</option>
               {bankOptions.map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
           <div className="filter-select">
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+            <Dropdown value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
               <option value="">Todos os tipos</option>
               {typeOptions.map((type) => (
                 <option key={type} value={type}>
                   {TYPE_LABELS[type] || type}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
         </div>
       </div>

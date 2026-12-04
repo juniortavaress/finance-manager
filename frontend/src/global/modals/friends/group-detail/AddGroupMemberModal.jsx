@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { groupsApi } from '../../../../api/resources';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../toast/ToastContext';
 import ModalBase from '../../ModalBase';
 import ParticipantPicker from '../../../../components/ParticipantPicker';
 

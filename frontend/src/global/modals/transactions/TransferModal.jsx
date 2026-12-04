@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { transactionsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, currencySymbol } from '../../../pages/shared/utils/currency';
 import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 function todayIso() {
   return localIsoDate();
@@ -155,7 +156,7 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
     >
           <div className="field">
             <label>De</label>
-            <select value={fromAccountId} onChange={(e) => setFromAccountId(e.target.value)}>
+            <Dropdown value={fromAccountId} onChange={(e) => setFromAccountId(e.target.value)}>
               <optgroup label="Contas correntes">
                 {checkingAccounts
                   .filter((a) => a.id !== toAccountId)
@@ -174,7 +175,7 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
                     </option>
                   ))}
               </optgroup>
-            </select>
+            </Dropdown>
             {fromAccount && (
               <div style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 4 }}>
                 Saldo disponível: {fmt(fromAccount.balance, fromAccount.currency)}
@@ -184,7 +185,7 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
 
           <div className="field">
             <label>Para</label>
-            <select value={toAccountId} onChange={(e) => setToAccountId(e.target.value)}>
+            <Dropdown value={toAccountId} onChange={(e) => setToAccountId(e.target.value)}>
               <optgroup label="Contas correntes">
                 {checkingAccounts
                   .filter((a) => a.id !== fromAccountId)
@@ -203,7 +204,7 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
                     </option>
                   ))}
               </optgroup>
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field-row">

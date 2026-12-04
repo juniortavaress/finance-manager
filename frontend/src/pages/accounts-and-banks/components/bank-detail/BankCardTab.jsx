@@ -7,7 +7,7 @@ import { useShowMore } from '../../hooks/useShowMore';
 import { IconCard, IconSearch } from '../../../../components/icons';
 import EmptyState from '../../../../components/EmptyState';
 import LoadMoreButton from '../../../../components/LoadMoreButton';
-import Select from '../../../../components/Select';
+import Select from '../../../../global/dropdown/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 

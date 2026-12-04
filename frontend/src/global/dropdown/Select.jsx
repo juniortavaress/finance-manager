@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { closeOnEscape } from '../pages/shared/utils/dropdown';
-import { IconChevronDown } from './icons';
+import { closeOnEscape } from './closeOnEscape';
+import { IconChevronDown } from '../../components/icons';
 
 /**
  * Lista suspensa com a identidade visual do app (substitui o <select> nativo).

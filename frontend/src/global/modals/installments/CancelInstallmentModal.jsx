@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import ModalBase from '../ModalBase';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 export default function CancelInstallmentModal({ open, onClose, onDone, plan, scheduledTxs }) {
   const { showSuccess, showError } = useToast();
@@ -56,13 +57,13 @@ export default function CancelInstallmentModal({ open, onClose, onDone, plan, sc
 
           <div className="field">
             <label>Cancelar a partir da parcela</label>
-            <select value={fromNumber} onChange={(e) => setFromNumber(Number(e.target.value))}>
+            <Dropdown value={fromNumber} onChange={(e) => setFromNumber(Number(e.target.value))}>
               {(scheduledTxs || []).map((t) => (
                 <option key={t.installment_number} value={t.installment_number}>
                   {t.installment_number}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
     </ModalBase>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { friendsApi } from '../../../../api/resources';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../toast/ToastContext';
 import { IconSearch } from '../../../../components/icons';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import ModalBase from '../../ModalBase';

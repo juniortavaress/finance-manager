@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { friendsApi, groupsApi } from '../../../../api/resources';
 import { useAuth } from '../../../../context/AuthContext';
-import { useToast } from '../../../../context/ToastContext';
+import { useToast } from '../../../toast/ToastContext';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import ModalBase from '../../ModalBase';
+import Dropdown from '../../../dropdown/Dropdown';
 
 const KINDS = [
   ['viagem', 'Viagem', '✈️'],
@@ -168,13 +169,13 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
         </div>
         <div className="field">
           <label>Moeda</label>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+          <Dropdown value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {CURRENCIES.map(([code, label]) => (
               <option key={code} value={code}>
                 {label}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </div>
       </div>
 

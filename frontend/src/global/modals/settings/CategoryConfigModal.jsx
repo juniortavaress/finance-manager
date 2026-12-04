@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { categoriesApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import CurrencyInput from '../../../components/CurrencyInput';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 const ICON_OPTIONS = [
   '🛒', '🏠', '🚗', '💻', '🍽️', '➕', '🎬', '💰', '💼', '✨', '📁', '🐾', '👕', '🎓', '🌍', '✈️', '🎁', '⚽',
@@ -141,14 +142,14 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
           }
         >
           {usage?.total > 0 && (
-            <select value={reassignTo} onChange={(e) => setReassignTo(e.target.value)}>
+            <Dropdown value={reassignTo} onChange={(e) => setReassignTo(e.target.value)}>
               <option value="">Selecione uma categoria...</option>
               {reassignOptions.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.icon} {c.name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           )}
         </ConfirmDeleteModal>
       )}</>}

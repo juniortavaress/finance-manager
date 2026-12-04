@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { fmt, fmtDateFull } from '../../../pages/shared/utils/format';
 import { maskToNumber, numberToMasked, currencySymbol } from '../../../pages/shared/utils/currency';
 import ModalBase from '../ModalBase';

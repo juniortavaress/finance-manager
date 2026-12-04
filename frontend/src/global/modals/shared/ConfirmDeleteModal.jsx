@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ModalBase from '../ModalBase';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 
 /**
  * Modal de confirmacao generico para exclusao. Usado por todos os modais com

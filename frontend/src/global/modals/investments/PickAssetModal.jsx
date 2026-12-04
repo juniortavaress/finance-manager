@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ModalBase from '../ModalBase';
+import Dropdown from '../../dropdown/Dropdown';
 
 /**
  * Passo 1 de "nova compra/venda": primeiro escolhe a corretora, depois busca o
@@ -174,13 +175,13 @@ export default function PickAssetModal({
     >
           <div className="field">
             <label>Corretora</label>
-            <select value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
+            <Dropdown value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
               {investmentAccounts.map((a) => (
                 <option key={a.investment_account?.id} value={a.investment_account?.id}>
                   {bankNameFor(a)}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           {investmentAccountId && (

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../../global/toast/ToastContext';
 import { friendsApi, groupsApi } from '../../../api/resources';
 import { useFriends } from '../hooks/useFriends';
 import { useAccounts } from '../../shared/hooks/resources/useAccounts';

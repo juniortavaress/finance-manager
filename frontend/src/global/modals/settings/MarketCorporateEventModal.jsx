@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import ModalBase from '../ModalBase';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 /**
  * Modal para registrar um evento societario GLOBAL de mercado (desdobramento/
@@ -94,10 +95,10 @@ export default function MarketCorporateEventModal({ open, onClose, onSaved }) {
     >
           <div className="field">
             <label>Tipo de evento</label>
-            <select value={type} onChange={(e) => setType(e.target.value)}>
+            <Dropdown value={type} onChange={(e) => setType(e.target.value)}>
               <option value="split">Desdobramento / Grupamento</option>
               <option value="merger">Incorporação</option>
-            </select>
+            </Dropdown>
           </div>
 
           <div className="field">

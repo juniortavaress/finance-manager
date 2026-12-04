@@ -13,7 +13,7 @@ import './styles/friends/friends.css';
 import './styles/friends/amigos.css';
 import './styles/investments/investments.css';
 import './styles/settings/settings.css';
-import './styles/global/select.css';
+import './styles/global/dropdown.css';
 import './styles/investments/dividends.css';
 import App from './App.jsx';
 import { registerPwa } from './pwa';

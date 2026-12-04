@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useFetch } from '../shared/hooks/useFetch';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../global/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
 import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../components/icons';
 import BanksSection from './components/BanksSection';
@@ -13,6 +13,7 @@ import SecuritySection from './components/SecuritySection';
 import { CURRENCY_OPTIONS } from '../shared/utils/currency';
 import MarketCorporateEventModal from '../../global/modals/settings/MarketCorporateEventModal';
 import { useFormError } from '../shared/hooks/useFormError';
+import Dropdown from '../../global/dropdown/Dropdown';
 
 const EVENT_TYPE_LABELS = {
   split: 'Desdobramento/Grupamento',
@@ -109,13 +110,13 @@ function ProfileSection({ user }) {
               Troca só o símbolo de exibição, sem converter valores. Contas com moeda própria mantêm a delas.
             </span>
           </div>
-          <select id="set-currency" value={currencyDefault} onChange={(e) => setCurrencyDefault(e.target.value)}>
+          <Dropdown id="set-currency" value={currencyDefault} onChange={(e) => setCurrencyDefault(e.target.value)}>
             {CURRENCY_OPTIONS.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.label}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </div>
 
         {dirty && (

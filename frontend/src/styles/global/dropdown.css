@@ -160,3 +160,128 @@ div.ui-control.search {
     transition: none;
   }
 }
+
+/* ---------- DROPDOWN (substituto do <select> nativo) ---------- */
+.dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.dd-trigger:focus,
+.dd-trigger.open {
+  outline: none;
+  border-color: var(--teal);
+}
+.dd-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.dd-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+.dd-trigger.open svg {
+  transform: rotate(180deg);
+}
+.dd-menu {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgba(28, 43, 41, 0.2);
+}
+.dd-menu::-webkit-scrollbar {
+  display: none;
+}
+.dd-group {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.dd-option {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.dd-option.active {
+  background: var(--bg);
+}
+.dd-option.selected {
+  background: var(--teal-soft);
+  font-weight: 600;
+}
+.dd-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dd-option .check {
+  color: var(--teal);
+}
+
+/* o dropdown assume o visual do campo onde esta (antes eram regras de `select`) */
+.set-field .dd-trigger {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 14px;
+}
+.filter-select .dd-trigger {
+  width: auto;
+  min-width: 160px;
+  background: var(--bg);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.filter-select .dd-trigger:hover {
+  border-color: var(--ink-faint);
+}
+.pending-payment-actions .dd-trigger {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+.granularity-select.dd-trigger {
+  width: auto;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}

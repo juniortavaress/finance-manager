@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { transactionsApi, recurringApi, installmentsApi } from '../../../api/resources';
-import { useToast } from '../../../context/ToastContext';
+import { useToast } from '../../toast/ToastContext';
 import { fmt } from '../../../pages/shared/utils/format';
 import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
@@ -9,6 +9,7 @@ import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
+import Dropdown from '../../dropdown/Dropdown';
 
 const INSTALLMENT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const INSTALLMENT_CUSTOM = 'custom';
@@ -301,23 +302,23 @@ export default function TransactionModal({
             <div className="field-row">
               <div className="field">
                 <label>De</label>
-                <select value={fromAccountId} onChange={(e) => setFromAccountId(e.target.value)}>
+                <Dropdown value={fromAccountId} onChange={(e) => setFromAccountId(e.target.value)}>
                   {transferAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
               <div className="field">
                 <label>Para</label>
-                <select value={toAccountId} onChange={(e) => setToAccountId(e.target.value)}>
+                <Dropdown value={toAccountId} onChange={(e) => setToAccountId(e.target.value)}>
                   {transferAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
             </div>
           )}
@@ -325,20 +326,20 @@ export default function TransactionModal({
           {!isInvoicePayment && !isTransfer && !hasSystemCategory && (
             <div className="field">
               <label>Categoria</label>
-              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              <Dropdown value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.icon} {c.name}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             </div>
           )}
 
           {!isTransfer && (!isEditing || canChangeAccount) && (
             <div className="field">
               <label>{installmentOnly ? 'Cartão' : 'Conta / Cartão'}</label>
-              <select value={accountRef} onChange={(e) => setAccountRef(e.target.value)}>
+              <Dropdown value={accountRef} onChange={(e) => setAccountRef(e.target.value)}>
                 {!installmentOnly && (
                   <optgroup label="Contas correntes">
                     {checkingAccounts.map((a) => (
@@ -357,7 +358,7 @@ export default function TransactionModal({
                     ))}
                   </optgroup>
                 )}
-              </select>
+              </Dropdown>
             </div>
           )}
 
@@ -391,7 +392,7 @@ export default function TransactionModal({
                   </button>
                 </div>
               ) : (
-                <select
+                <Dropdown
                   value={installments}
                   onChange={(e) => {
                     if (e.target.value === INSTALLMENT_CUSTOM) {
@@ -408,7 +409,7 @@ export default function TransactionModal({
                     </option>
                   ))}
                   <option value={INSTALLMENT_CUSTOM}>+ parcela (mais de 12x)</option>
-                </select>
+                </Dropdown>
               )}
               {parcelaPreview && (
                 <div
