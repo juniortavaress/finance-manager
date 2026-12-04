@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { useBanks } from '../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
-import { investmentAccounts as filterInvestment } from '../../shared/utils/accounts';
-import { useToast } from '../../../global/toast/ToastContext';
-import { fmt, fmtDateFull } from '../../shared/utils/format';
-import { maskToNumber, numberToMasked } from '../../shared/utils/currency';
-import { isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
-import { IconSearch, IconPencil, IconInfo } from '../../../components/icons';
-import CurrencyInput from '../../../components/forms/CurrencyInput';
-import Skeleton from '../../../components/feedback/Skeleton';
-import NewAssetModal from '../../../global/modals/investments/NewAssetModal';
-import AssetDetailModal from '../../../global/modals/investments/AssetDetailModal';
-import Dropdown from '../../../global/dropdown/Dropdown';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { useBanks } from '../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
+import { investmentAccounts as filterInvestment } from '../../../shared/utils/accounts';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { fmt, fmtDateFull } from '../../../shared/utils/format';
+import { maskToNumber, numberToMasked } from '../../../shared/utils/currency';
+import { isValueBasedFixedIncome } from '../../../shared/utils/fixedIncome';
+import { IconSearch, IconPencil, IconInfo } from '../../../shared/components/icons/index';
+import CurrencyInput from '../../../shared/components/forms/CurrencyInput';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+import NewAssetModal from '../../../shared/ui/modals/investments/NewAssetModal';
+import AssetDetailModal from '../../../shared/ui/modals/investments/AssetDetailModal';
+import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 const TYPE_LABELS = {
   renda_fixa: 'Renda fixa',

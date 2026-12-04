@@ -1,5 +1,5 @@
-import { IconCheck, IconPencil } from '../../../../components/icons';
-import { fmt, fmtDateFull, fmtDateShort } from '../../../shared/utils/format';
+import { IconCheck, IconPencil } from '../../../../shared/components/icons/index';
+import { fmt, fmtDateFull, fmtDateShort } from '../../../../shared/utils/format';
 
 // Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique). `showYear` e'
 // para listas que misturam anos, como o resultado de uma busca.

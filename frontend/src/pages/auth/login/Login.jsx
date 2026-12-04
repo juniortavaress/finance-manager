@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
-import { useAuth } from '../../../global/auth/AuthContext';
-import { useToast } from '../../../global/toast/ToastContext';
-import { IconEye, IconEyeOff } from '../../../components/icons';
-import { useFormError } from '../../shared/hooks/useFormError';
+import { useAuth } from '../../../shared/auth/AuthContext';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { IconEye, IconEyeOff } from '../../../shared/components/icons/index';
+import { useFormError } from '../../../shared/hooks/useFormError';
 
 const REMEMBERED_EMAIL_KEY = 'cofre_remembered_email';
 

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { creditCardsApi, transactionsApi } from '../../../../api/resources';
-import { useFetch } from '../../../shared/hooks/useFetch';
+import { useFetch } from '../../../../shared/hooks/useFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { fmt } from '../../../shared/utils/format';
+import { fmt } from '../../../../shared/utils/format';
 import { useShowMore } from '../../hooks/useShowMore';
-import { IconCard, IconSearch } from '../../../../components/icons';
-import EmptyState from '../../../../components/feedback/EmptyState';
-import LoadMoreButton from '../../../../components/lists/LoadMoreButton';
-import Select from '../../../../global/dropdown/Select';
+import { IconCard, IconSearch } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
+import LoadMoreButton from '../../../../shared/components/lists/LoadMoreButton';
+import Select from '../../../../shared/ui/dropdown/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 

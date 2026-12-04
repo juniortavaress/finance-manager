@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { fmt } from '../../../shared/utils/format';
-import Dropdown from '../../../../global/dropdown/Dropdown';
+import { fmt } from '../../../../shared/utils/format';
+import Dropdown from '../../../../shared/ui/dropdown/Dropdown';
 
 /**
  * Card de pendencia reusado para dois casos: "vincular pagamento que eu fiz"

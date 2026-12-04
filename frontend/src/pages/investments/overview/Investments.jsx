@@ -1,22 +1,22 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { investmentsApi, dividendsApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { useBanks } from '../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
-import { investmentAccounts as filterInvestment } from '../../shared/utils/accounts';
-import { fmt, monthLabelFull } from '../../shared/utils/format';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { useBanks } from '../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
+import { investmentAccounts as filterInvestment } from '../../../shared/utils/accounts';
+import { fmt, monthLabelFull } from '../../../shared/utils/format';
 import { deriveBankSummary } from './utils/investmentSummary';
-import { isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
-import Skeleton from '../../../components/feedback/Skeleton';
-import InvestmentRentabilityDrilldownModal from '../../../global/modals/investments/InvestmentRentabilityDrilldownModal';
-import InvestmentBreakdownDrilldownModal from '../../../global/modals/investments/InvestmentBreakdownDrilldownModal';
-import InvestmentTypeBreakdownDrilldownModal from '../../../global/modals/investments/InvestmentTypeBreakdownDrilldownModal';
-import DividendsDrilldownModal from '../../../global/modals/investments/DividendsDrilldownModal';
+import { isValueBasedFixedIncome } from '../../../shared/utils/fixedIncome';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+import InvestmentRentabilityDrilldownModal from '../../../shared/ui/modals/investments/InvestmentRentabilityDrilldownModal';
+import InvestmentBreakdownDrilldownModal from '../../../shared/ui/modals/investments/InvestmentBreakdownDrilldownModal';
+import InvestmentTypeBreakdownDrilldownModal from '../../../shared/ui/modals/investments/InvestmentTypeBreakdownDrilldownModal';
+import DividendsDrilldownModal from '../../../shared/ui/modals/investments/DividendsDrilldownModal';
 import ProfitEvolutionChart from './components/ProfitEvolutionChart';
-import InfoTooltip from '../../../global/tooltip/InfoTooltip';
-import { IconChevronDown } from '../../../components/icons';
-import Dropdown from '../../../global/dropdown/Dropdown';
+import InfoTooltip from '../../../shared/ui/tooltip/InfoTooltip';
+import { IconChevronDown } from '../../../shared/components/icons/index';
+import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 const KIND_LABELS = {
   dividendo: 'Dividendo',

@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { dividendsApi, investmentsApi, quotesApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { useBanks } from '../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
-import { investmentAccounts as filterInvestment } from '../../shared/utils/accounts';
-import { fmt, monthLabelFull } from '../../shared/utils/format';
-import { localIsoDate } from '../../shared/utils/date';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { useBanks } from '../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
+import { investmentAccounts as filterInvestment } from '../../../shared/utils/accounts';
+import { fmt, monthLabelFull } from '../../../shared/utils/format';
+import { localIsoDate } from '../../../shared/utils/date';
 import {
   bankCurrency,
   blurAfterPointer,
@@ -21,15 +21,15 @@ import {
   previousMonthKey,
   sumValues,
   variation,
-} from './utils/dividends';
-import DividendScheduleModal from '../../../global/modals/dividends/DividendScheduleModal';
-import DividendModal from '../../../global/modals/dividends/DividendModal';
-import DividendPeriodDetailModal from '../../../global/modals/dividends/DividendPeriodDetailModal';
+} from '../../../shared/utils/dividends';
+import DividendScheduleModal from '../../../shared/ui/modals/dividends/DividendScheduleModal';
+import DividendModal from '../../../shared/ui/modals/dividends/DividendModal';
+import DividendPeriodDetailModal from '../../../shared/ui/modals/dividends/DividendPeriodDetailModal';
 import DividendsHistoryChart from './components/DividendsHistoryChart';
 import RecurringCard from './components/RecurringCard';
 import TopPayersCard from './components/TopPayersCard';
-import { ExpandIcon } from './components/icons';
-import Skeleton from '../../../components/feedback/Skeleton';
+import { IconExpand } from '../../../shared/components/icons';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 const EMPTY_LIST = [];
 
@@ -80,7 +80,7 @@ function StatCard({ label, value, detail, detailClass = '', stripe, loading, onE
           aria-label="Ver o ano por banco"
           title="Ver o ano por banco"
         >
-          <ExpandIcon />
+          <IconExpand />
         </button>
       )}
     </div>

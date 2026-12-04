@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../global/auth/AuthContext';
+import { useAuth } from '../../../shared/auth/AuthContext';
 import { setToken } from '../../../api/client';
 import { authApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { IconMonitor, IconPhone } from '../../../components/icons';
-import { useToast } from '../../../global/toast/ToastContext';
-import { useFormError } from '../../shared/hooks/useFormError';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { IconMonitor, IconPhone } from '../../../shared/components/icons/index';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { useFormError } from '../../../shared/hooks/useFormError';
 
 const MIN_PASSWORD_LENGTH = 8;
 

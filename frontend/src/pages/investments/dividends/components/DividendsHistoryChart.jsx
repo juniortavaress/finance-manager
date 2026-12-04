@@ -1,7 +1,7 @@
-import { fmt, fmtCompact } from '../../../shared/utils/format';
-import { valuesHidden } from '../../../shared/utils/privacy';
-import { blurAfterPointer } from '../utils/dividends';
-import ChartScrollContainer from '../../../../components/charts/ChartScrollContainer';
+import { fmt, fmtCompact } from '../../../../shared/utils/format';
+import { valuesHidden } from '../../../../shared/utils/privacy';
+import { blurAfterPointer } from '../../../../shared/utils/dividends';
+import ChartScrollContainer from '../../../../shared/components/charts/ChartScrollContainer';
 
 const COL_WIDTH = 50;
 const CHAR_WIDTH = 6.4; // largura de um caractere do rotulo (fonte monoespacada)

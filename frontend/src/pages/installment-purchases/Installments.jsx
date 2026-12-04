@@ -1,28 +1,28 @@
 import { useCallback, useMemo, useState } from 'react';
 import { installmentsApi } from '../../api/resources';
-import { useAuth } from '../../global/auth/AuthContext';
-import { useFetch } from '../shared/hooks/useFetch';
-import { useAccounts } from '../shared/hooks/resources/useAccounts';
-import { useBanks } from '../shared/hooks/resources/useBanks';
-import { useCategories } from '../shared/hooks/resources/useCategories';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useAccounts } from '../../shared/hooks/resources/useAccounts';
+import { useBanks } from '../../shared/hooks/resources/useBanks';
+import { useCategories } from '../../shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   investmentAccounts as filterInvestment,
   sortBanks,
-} from '../shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../shared/utils/categories';
-import { splitTotals } from '../shared/utils/currencyTotals';
-import { localIsoDate } from '../shared/utils/date';
-import { fmt, fmtDateShort, monthLabel, monthLabelFull } from '../shared/utils/format';
-import { IconChevronDown, IconInstallments, IconSearch } from '../../components/icons';
-import EmptyState from '../../components/feedback/EmptyState';
+} from '../../shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
+import { splitTotals } from '../../shared/utils/currencyTotals';
+import { localIsoDate } from '../../shared/utils/date';
+import { fmt, fmtDateShort, monthLabel, monthLabelFull } from '../../shared/utils/format';
+import { IconChevronDown, IconInstallments, IconSearch } from '../../shared/components/icons/index';
+import EmptyState from '../../shared/components/feedback/EmptyState';
 import BankStrip from '../accounts-and-banks/components/BankStrip';
 import FilterBar from '../accounts-and-banks/components/bank-detail/FilterBar';
-import AdvanceInstallmentModal from '../../global/modals/installments/AdvanceInstallmentModal';
-import CancelInstallmentModal from '../../global/modals/installments/CancelInstallmentModal';
-import TransactionModal from '../../global/modals/transactions/TransactionModal';
-import Skeleton from '../../components/feedback/Skeleton';
+import AdvanceInstallmentModal from '../../shared/ui/modals/installments/AdvanceInstallmentModal';
+import CancelInstallmentModal from '../../shared/ui/modals/installments/CancelInstallmentModal';
+import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
+import Skeleton from '../../shared/components/feedback/Skeleton';
 
 // Acima disso a barra de progresso deixa de ser uma divisao por parcela.
 const MAX_SEGMENTS = 24;

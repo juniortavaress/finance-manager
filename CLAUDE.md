@@ -1,22 +1,42 @@
 # finance-manager
 
-## Modais (regra obrigatoria)
-
-- Todo modal vive em `frontend/src/global/modals/<dominio>/` (ex.: `accounts`, `recurring`, `installments`, `dividends`, `investments`, `transactions`, `friends`, `shared`). Crie a subpasta do dominio se ainda nao existir.
-- Todo modal e montado com o `ModalBase` (`global/modals/ModalBase.jsx`, ja com overlay/ESC/scroll embutidos): ele fornece overlay, cabecalho, "X", rodape, ESC e clique fora. Nunca monte `modal-overlay`/`modal-head` na mao.
-- Props do `ModalBase`: `open`, `onClose`, `title`, `size` (`sm|md|lg`), `headActions`, `onSubmit`, `scroll`, `footer`, `outside`.
-- O teste `npm test` (em `frontend/`, `src/global/modals/__tests__/`) falha se existir um `*Modal` fora de `global/modals` ou um modal que nao use o `ModalBase`.
-
 ## Estrutura do frontend (`frontend/src`)
 
-- **Pastas sempre em kebab-case minusculo** (`recurring-transactions`, `bank-detail`). Componentes e modais em PascalCase (`DividendModal.jsx`); hooks `useX.js`; utils em camelCase.
-- **`pages/` so tem paginas** (telas com rota em `App.jsx`) e nomes que espelham o menu lateral, para qualquer pessoa saber de qual tela se fala: `dashboard`, `reports`, `accounts-and-banks` (Contas & Bancos), `recurring-transactions` (Recorrentes), `installment-purchases` (Parcelas), `friends` (Amigos), `investments/{overview,portfolio,trades,dividends,quotes}`, `settings`, `auth/{login,register,accept-invite}`. Nada de nome generico ou so em ingles tecnico (nada de `invite`, `installments`); se nao ha rota, nao e pagina (vira `components/` da pagina dona).
-- Cada pagina tem `components/`, `hooks/` e `utils/` proprios. Hook ou util usado so por uma pagina fica dentro dela; usado por varias paginas do mesmo grupo (ex.: investments) fica em `<grupo>/shared/`.
-- **`pages/shared/`** (`hooks/`, `utils/`): o que e usado por mais de uma pagina (ou por `components/`). Nao existem mais `src/hooks` nem `src/utils`.
-- **Modais**: `global/modals/<dominio>/`, sempre com o `ModalBase` (ver acima).
-- **Estilos**: `styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`; use o mesmo nome da pagina dona). Nunca deixe um `.css` solto na raiz de `styles/`; o nome da pasta diz de onde o estilo vem. Importe o novo css em `main.jsx`.
-- **`components/`** so tem o que e generico (usado por varias paginas ou pelo layout), em subpastas pelo papel: `layout`, `feedback`, `forms`, `lists`, `banks`, `charts`, `quick-actions`, `icons`. Componente de uma pagina so fica em `pages/<pagina>/components/`. Antes de criar em `components/`, confira quem vai usar.
-- **`global/`** centraliza o que e do app inteiro: `auth` (AuthContext, sessao do usuario), `modals` (ModalBase), `dropdown` (`Dropdown` substitui `<select>`, `Select` e o campo com rotulo), `tooltip`, `toast`. Nunca use `<select>` nativo; e para dica ao passar o mouse use o Tooltip de `global/tooltip` em vez do atributo `title`.
-- **Icones**: so Lucide, via `components/icons/index.jsx` (`IconNome`). Nao desenhe SVG na mao.
-- `npm test` (em `frontend/`) valida essas regras.
-- Estado global: nao crie pastas `state/` ou `context/`. Contexto do app vai em `global/<nome>/`; valor simples (ex.: moeda padrao) fica junto do util que o usa (`pages/shared/utils/currency.js`).
+```
+app/      App.jsx, main.jsx, pwa.js (entrada, rotas, providers)
+pages/    so telas (com rota); cada uma com components/ hooks/ utils/ proprios
+shared/   tudo que e reutilizavel: ui/, components/, hooks/, utils/, auth/
+api/      client e resources (fronteira com o backend)
+styles/   css por origem
+```
+
+Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de `pages`** (o `npm test` valida). Raiz de `src` so tem essas 5 pastas; nao crie `state/`, `context/`, `hooks/`, `utils/` ou `components/` soltas.
+
+- **Pastas sempre em kebab-case minusculo.** Componentes e modais em PascalCase (`DividendModal.jsx`); hooks `useX.js`; utils em camelCase.
+- **`pages/` so tem paginas** (telas com rota em `app/App.jsx`), com nomes que espelham o menu lateral: `dashboard`, `reports`, `accounts-and-banks` (Contas & Bancos), `recurring-transactions` (Recorrentes), `installment-purchases` (Parcelas), `friends` (Amigos), `investments/{overview,portfolio,trades,dividends,quotes}`, `settings`, `auth/{login,register,accept-invite}`. Nada de nome generico (nada de `invite`, `installments`); se nao ha rota, nao e pagina (vira `components/` da pagina dona).
+- Cada pagina tem `components/`, `hooks/` e `utils/` proprios. Se so uma pagina usa, fica dentro dela. Se mais de uma (ou um modal/componente compartilhado) usa, vai para `shared/`.
+- **`shared/ui/`**: o que tem visual proprio e e do app inteiro: `modals` (ModalBase), `dropdown`, `tooltip`, `toast`.
+- **`shared/components/`** so o generico, em subpastas pelo papel: `layout`, `feedback`, `forms`, `lists`, `banks`, `charts`, `quick-actions`, `icons`.
+- **`shared/auth/`**: AuthContext (sessao do usuario). Contexto do app vai em `shared/<nome>/`; valor simples (ex.: moeda padrao) fica junto do util que o usa (`shared/utils/currency.js`).
+- **`shared/utils/`** e **`shared/hooks/`**: usados por varias paginas. Utils de um dominio usado por varias telas/modais ficam em subpasta (`utils/friends/`).
+
+## Modais (regra obrigatoria)
+
+- Todo modal vive em `frontend/src/shared/ui/modals/<dominio>/` (ex.: `accounts`, `recurring`, `installments`, `dividends`, `investments`, `transactions`, `friends`, `shared`). Crie a subpasta do dominio se nao existir. Pecas que so o modal usa (ex.: `AssetSearch`, graficos do detalhe de ativo) ficam na pasta dele.
+- Todo modal e montado com o `ModalBase` (`shared/ui/modals/ModalBase.jsx`, ja com overlay/ESC/scroll embutidos). Nunca monte `modal-overlay`/`modal-head` na mao.
+- Props do `ModalBase`: `open`, `onClose`, `title`, `size` (`sm|md|lg`), `headActions`, `onSubmit`, `scroll`, `footer`, `outside`.
+
+## Dropdown, tooltip, toast, icones
+
+- Nunca use `<select>` nativo: use `Dropdown` (`shared/ui/dropdown`, aceita `<option>`/`<optgroup>`) ou `Select` (campo com rotulo).
+- Dica ao passar o mouse: escreva `title="..."` (o `TooltipProvider` troca pela bolha do app) ou use `InfoTooltip`.
+- Toast via `useToast` (`shared/ui/toast`).
+- Icones so Lucide, via `shared/components/icons/index.jsx` (`IconNome`). Nao desenhe SVG na mao.
+
+## Estilos
+
+`styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`, ...; mesmo nome da pagina dona). Nunca deixe `.css` solto na raiz de `styles/`. Importe o novo css em `app/main.jsx`.
+
+## Testes
+
+`npm test` (em `frontend/`) valida: modais so em `shared/ui/modals` e com `ModalBase`, pastas kebab-case, raiz de `src`, `shared` sem importar `pages`, sem `<select>` nativo, sem css solto.

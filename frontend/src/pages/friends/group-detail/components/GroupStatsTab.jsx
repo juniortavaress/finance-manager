@@ -1,5 +1,5 @@
-import { CATEGORY_COLORS } from '../../utils/sharedCategories';
-import { fmtDateShort } from '../../../shared/utils/format';
+import { CATEGORY_COLORS } from '../../../../shared/utils/friends/sharedCategories';
+import { fmtDateShort } from '../../../../shared/utils/format';
 import { Avatar } from './parts';
 
 export default function GroupStatsTab({ expenses, members, myId, money, nameOf, onOpen }) {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fmtDateShort } from '../../../shared/utils/format';
+import { fmtDateShort } from '../../../../shared/utils/format';
 import { Avatar } from './parts';
 
 const STEP = 50;

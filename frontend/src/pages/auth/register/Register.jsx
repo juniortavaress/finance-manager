@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
-import { useAuth } from '../../../global/auth/AuthContext';
-import { useToast } from '../../../global/toast/ToastContext';
-import { useFormError } from '../../shared/hooks/useFormError';
+import { useAuth } from '../../../shared/auth/AuthContext';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { useFormError } from '../../../shared/hooks/useFormError';
 
 export default function Register() {
   const { register, isAuthenticated, loading } = useAuth();

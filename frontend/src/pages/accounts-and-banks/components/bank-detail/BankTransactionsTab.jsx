@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react';
 import { recurringApi, transactionsApi } from '../../../../api/resources';
-import { useFetch } from '../../../shared/hooks/useFetch';
+import { useFetch } from '../../../../shared/hooks/useFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { fmt } from '../../../shared/utils/format';
-import { localIsoDate, monthRange } from '../../../shared/utils/date';
+import { fmt } from '../../../../shared/utils/format';
+import { localIsoDate, monthRange } from '../../../../shared/utils/date';
 import { upcomingOccurrences } from '../../utils/upcoming';
 import { useShowMore } from '../../hooks/useShowMore';
 import FilterBar from './FilterBar';
-import { IconSearch, IconSwap } from '../../../../components/icons';
-import EmptyState from '../../../../components/feedback/EmptyState';
-import LoadMoreButton from '../../../../components/lists/LoadMoreButton';
-import Select from '../../../../global/dropdown/Select';
-import ConfirmDeleteModal from '../../../../global/modals/shared/ConfirmDeleteModal';
-import { useToast } from '../../../../global/toast/ToastContext';
+import { IconSearch, IconSwap } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
+import LoadMoreButton from '../../../../shared/components/lists/LoadMoreButton';
+import Select from '../../../../shared/ui/dropdown/Select';
+import ConfirmDeleteModal from '../../../../shared/ui/modals/shared/ConfirmDeleteModal';
+import { useToast } from '../../../../shared/ui/toast/ToastContext';
 import TransactionRow from './TransactionRow';
 
 const PAGE_SIZE = 30;

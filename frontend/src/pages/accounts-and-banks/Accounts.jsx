@@ -1,32 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';
-import { useFetch } from '../shared/hooks/useFetch';
-import { useAuth } from '../../global/auth/AuthContext';
-import { useBanks } from '../shared/hooks/resources/useBanks';
-import { useAccounts } from '../shared/hooks/resources/useAccounts';
-import { useCategories } from '../shared/hooks/resources/useCategories';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useBanks } from '../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../shared/hooks/resources/useAccounts';
+import { useCategories } from '../../shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   investmentAccounts as filterInvestment,
   sortBanks,
-} from '../shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../shared/utils/categories';
-import { splitTotals } from '../shared/utils/currencyTotals';
-import { fmt } from '../shared/utils/format';
-import { localIsoDate } from '../shared/utils/date';
-import { notifyDataChanged, onDataChanged } from '../shared/utils/dataChanged';
-import BankLogo from '../../components/banks/BankLogo';
-import { IconBank } from '../../components/icons';
+} from '../../shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
+import { splitTotals } from '../../shared/utils/currencyTotals';
+import { fmt } from '../../shared/utils/format';
+import { localIsoDate } from '../../shared/utils/date';
+import { notifyDataChanged, onDataChanged } from '../../shared/utils/dataChanged';
+import BankLogo from '../../shared/components/banks/BankLogo';
+import { IconBank } from '../../shared/components/icons/index';
 import BankCardTab from './components/bank-detail/BankCardTab';
 import BankInvestmentsTab from './components/bank-detail/BankInvestmentsTab';
 import BankTransactionsTab from './components/bank-detail/BankTransactionsTab';
 import MonthSelector from './components/bank-detail/MonthSelector';
-import PayInvoiceModal from '../../global/modals/invoices/PayInvoiceModal';
-import TransactionModal from '../../global/modals/transactions/TransactionModal';
-import Skeleton from '../../components/feedback/Skeleton';
-import BankConfigModal from '../../global/modals/accounts/BankConfigModal';
+import PayInvoiceModal from '../../shared/ui/modals/invoices/PayInvoiceModal';
+import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
+import Skeleton from '../../shared/components/feedback/Skeleton';
+import BankConfigModal from '../../shared/ui/modals/accounts/BankConfigModal';
 import BankStrip from './components/BankStrip';
 import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
 

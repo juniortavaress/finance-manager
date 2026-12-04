@@ -1,28 +1,28 @@
 import { useCallback, useMemo, useState } from 'react';
 import { dashboardApi } from '../../api/resources';
-import { useFetch } from '../shared/hooks/useFetch';
-import { useAuth } from '../../global/auth/AuthContext';
-import { useAccounts } from '../shared/hooks/resources/useAccounts';
-import { useCategories } from '../shared/hooks/resources/useCategories';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useAccounts } from '../../shared/hooks/resources/useAccounts';
+import { useCategories } from '../../shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   investmentAccounts as filterInvestment,
-} from '../shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../shared/utils/categories';
-import { fmt, monthLabel, monthLabelFull, fmtDateShort } from '../shared/utils/format';
+} from '../../shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
+import { fmt, monthLabel, monthLabelFull, fmtDateShort } from '../../shared/utils/format';
 import { hexToRgba } from './utils/color';
-import TransactionModal from '../../global/modals/transactions/TransactionModal';
-import TransactionsDrilldownModal from '../../global/modals/dashboard/TransactionsDrilldownModal';
-import InvoicesDrilldownModal from '../../global/modals/dashboard/InvoicesDrilldownModal';
-import BalanceByBankModal from '../../global/modals/dashboard/BalanceByBankModal';
+import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
+import TransactionsDrilldownModal from '../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
+import InvoicesDrilldownModal from '../../shared/ui/modals/dashboard/InvoicesDrilldownModal';
+import BalanceByBankModal from '../../shared/ui/modals/dashboard/BalanceByBankModal';
 import IncomeExpenseChart from './components/IncomeExpenseChart';
 import BalanceEvolutionChart from './components/BalanceEvolutionChart';
 import PeriodGranularitySelect from './components/PeriodGranularitySelect';
-import Skeleton from '../../components/feedback/Skeleton';
+import Skeleton from '../../shared/components/feedback/Skeleton';
 import AnimatedNumber from './components/AnimatedNumber';
-import { IconChevronDown } from '../../components/icons';
-import { localIsoDate } from '../shared/utils/date';
+import { IconChevronDown } from '../../shared/components/icons/index';
+import { localIsoDate } from '../../shared/utils/date';
 
 function todayPeriod() {
   const now = new Date();

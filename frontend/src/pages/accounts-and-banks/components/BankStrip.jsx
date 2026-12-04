@@ -1,5 +1,5 @@
-import BankLogo from '../../../components/banks/BankLogo';
-import { IconBank, IconPlus } from '../../../components/icons';
+import BankLogo from '../../../shared/components/banks/BankLogo';
+import { IconBank, IconPlus } from '../../../shared/components/icons/index';
 
 /**
  * Faixa de icones de banco acima do seletor de mes: "Todos" e um icone por banco.

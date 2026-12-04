@@ -1,4 +1,4 @@
-import { useToast } from '../../../../global/toast/ToastContext';
+import { useToast } from '../../../../shared/ui/toast/ToastContext';
 import { Avatar, Chevron } from './parts';
 
 export default function GroupSettingsTab({

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { dataApi } from '../../../api/resources';
-import { useToast } from '../../../global/toast/ToastContext';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
 
 const INCLUDED = [
   'Lançamentos, contas, cartões e faturas',

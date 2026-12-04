@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useBanks } from '../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
-import { sortBanks } from '../../shared/utils/accounts';
-import BankLogo from '../../../components/banks/BankLogo';
-import { IconPencil } from '../../../components/icons';
-import BankConfigModal from '../../../global/modals/accounts/BankConfigModal';
+import { useBanks } from '../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
+import { sortBanks } from '../../../shared/utils/accounts';
+import BankLogo from '../../../shared/components/banks/BankLogo';
+import { IconPencil } from '../../../shared/components/icons/index';
+import BankConfigModal from '../../../shared/ui/modals/accounts/BankConfigModal';
 
 function accountsSummary(bankAccounts) {
   const parts = [];

@@ -1,4 +1,4 @@
-import { useFetch } from '../../shared/hooks/useFetch';
+import { useFetch } from '../../../shared/hooks/useFetch';
 import { friendsApi } from '../../../api/resources';
 
 export function useFriends() {

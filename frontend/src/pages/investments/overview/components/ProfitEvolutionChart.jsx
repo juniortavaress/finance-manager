@@ -1,8 +1,8 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
-import { fmt, monthLabel } from '../../../shared/utils/format';
-import ChartScrollContainer from '../../../../components/charts/ChartScrollContainer';
-import ChartTooltip from '../../../../components/charts/ChartTooltip';
-import { CHART_COLORS } from '../../../../components/charts/theme';
+import { fmt, monthLabel } from '../../../../shared/utils/format';
+import ChartScrollContainer from '../../../../shared/components/charts/ChartScrollContainer';
+import ChartTooltip from '../../../../shared/components/charts/ChartTooltip';
+import { CHART_COLORS } from '../../../../shared/components/charts/theme';
 
 const COL_WIDTH = 56;
 const MIN_WIDTH = 100;

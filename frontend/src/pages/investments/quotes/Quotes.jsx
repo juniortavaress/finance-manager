@@ -1,7 +1,7 @@
 import { quotesApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { fmt } from '../../shared/utils/format';
-import Skeleton from '../../../components/feedback/Skeleton';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { fmt } from '../../../shared/utils/format';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 function fmtUpdatedAt(iso) {
   if (!iso) return null;

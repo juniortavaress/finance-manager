@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../global/auth/AuthContext';
-import { useFetch } from '../shared/hooks/useFetch';
-import { useToast } from '../../global/toast/ToastContext';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useToast } from '../../shared/ui/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
-import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../components/icons';
+import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../shared/components/icons/index';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
 import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
 import SecuritySection from './components/SecuritySection';
-import { CURRENCY_OPTIONS } from '../shared/utils/currency';
-import MarketCorporateEventModal from '../../global/modals/settings/MarketCorporateEventModal';
-import { useFormError } from '../shared/hooks/useFormError';
-import Dropdown from '../../global/dropdown/Dropdown';
+import { CURRENCY_OPTIONS } from '../../shared/utils/currency';
+import MarketCorporateEventModal from '../../shared/ui/modals/settings/MarketCorporateEventModal';
+import { useFormError } from '../../shared/hooks/useFormError';
+import Dropdown from '../../shared/ui/dropdown/Dropdown';
 
 const EVENT_TYPE_LABELS = {
   split: 'Desdobramento/Grupamento',

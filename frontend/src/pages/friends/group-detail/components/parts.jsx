@@ -1,4 +1,4 @@
-import { avatarColors, initials } from '../../friendsUi';
+import { avatarColors, initials } from '../../../../shared/utils/friends/friendsUi';
 
 export function Avatar({ person, size = 'm' }) {
   const [bg, fg] = avatarColors(person?.id);

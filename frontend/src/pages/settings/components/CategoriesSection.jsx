@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { dashboardApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { useCategories } from '../../shared/hooks/resources/useCategories';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
-import { fmt } from '../../shared/utils/format';
-import { IconPencil } from '../../../components/icons';
-import CategoryConfigModal from '../../../global/modals/settings/CategoryConfigModal';
-import Skeleton from '../../../components/feedback/Skeleton';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { useCategories } from '../../../shared/hooks/resources/useCategories';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
+import { fmt } from '../../../shared/utils/format';
+import { IconPencil } from '../../../shared/components/icons/index';
+import CategoryConfigModal from '../../../shared/ui/modals/settings/CategoryConfigModal';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 function CategoryGrid({ title, items, totalsById, totalsLoading, onEdit }) {
   return (

@@ -1,27 +1,27 @@
 import { useCallback, useMemo, useState } from 'react';
 import { recurringApi } from '../../api/resources';
-import { useAuth } from '../../global/auth/AuthContext';
-import { useFetch } from '../shared/hooks/useFetch';
-import { useToast } from '../../global/toast/ToastContext';
-import { useAccounts } from '../shared/hooks/resources/useAccounts';
-import { useBanks } from '../shared/hooks/resources/useBanks';
-import { useCategories } from '../shared/hooks/resources/useCategories';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useToast } from '../../shared/ui/toast/ToastContext';
+import { useAccounts } from '../../shared/hooks/resources/useAccounts';
+import { useBanks } from '../../shared/hooks/resources/useBanks';
+import { useCategories } from '../../shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   sortBanks,
-} from '../shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../shared/utils/categories';
-import { splitTotals } from '../shared/utils/currencyTotals';
-import { fmt, fmtDateShort } from '../shared/utils/format';
-import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
-import RecurringModal from '../../global/modals/recurring/RecurringModal';
-import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
-import EmptyState from '../../components/feedback/EmptyState';
-import Skeleton from '../../components/feedback/Skeleton';
+} from '../../shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
+import { splitTotals } from '../../shared/utils/currencyTotals';
+import { fmt, fmtDateShort } from '../../shared/utils/format';
+import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../shared/components/icons/index';
+import RecurringModal from '../../shared/ui/modals/recurring/RecurringModal';
+import ConfirmDeleteModal from '../../shared/ui/modals/shared/ConfirmDeleteModal';
+import EmptyState from '../../shared/components/feedback/EmptyState';
+import Skeleton from '../../shared/components/feedback/Skeleton';
 import BankStrip from '../accounts-and-banks/components/BankStrip';
 import FilterBar from '../accounts-and-banks/components/bank-detail/FilterBar';
-import { localIsoDate } from '../shared/utils/date';
+import { localIsoDate } from '../../shared/utils/date';
 
 function todayIso() {
   return localIsoDate();

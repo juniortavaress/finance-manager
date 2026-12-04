@@ -1,8 +1,8 @@
-import { fmt, monthLabel } from '../../../shared/utils/format';
-import { FREQUENCY_LABELS, assetLabel, blurAfterPointer } from '../utils/dividends';
-import Skeleton from '../../../../components/feedback/Skeleton';
-import { IconRepeat } from '../../../../components/icons';
-import EmptyState from '../../../../components/feedback/EmptyState';
+import { fmt, monthLabel } from '../../../../shared/utils/format';
+import { FREQUENCY_LABELS, assetLabel, blurAfterPointer } from '../../../../shared/utils/dividends';
+import Skeleton from '../../../../shared/components/feedback/Skeleton';
+import { IconRepeat } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
 
 /** Proventos recorrentes em ordem alfabetica, com a data do proximo pagamento. */
 export default function RecurringCard({ schedules, loading, banksById, amountOf, onSelect, onCreate }) {

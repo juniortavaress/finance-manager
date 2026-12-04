@@ -1,5 +1,5 @@
-import { fmt } from '../../../shared/utils/format';
-import { avatarColors, initials, personState, personBalances } from '../../friendsUi';
+import { fmt } from '../../../../shared/utils/format';
+import { avatarColors, initials, personState, personBalances } from '../../../../shared/utils/friends/friendsUi';
 
 /**
  * Linha de uma pessoa: avatar, grupos em comum, um saldo por moeda e as acoes.

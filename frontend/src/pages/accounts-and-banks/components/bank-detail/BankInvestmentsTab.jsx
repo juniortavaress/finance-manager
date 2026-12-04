@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { transactionsApi } from '../../../../api/resources';
-import { useFetch } from '../../../shared/hooks/useFetch';
+import { useFetch } from '../../../../shared/hooks/useFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { useBanks } from '../../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
-import { monthRange } from '../../../shared/utils/date';
-import { IconSearch, IconSwap } from '../../../../components/icons';
-import EmptyState from '../../../../components/feedback/EmptyState';
-import Select from '../../../../global/dropdown/Select';
+import { useBanks } from '../../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../../shared/hooks/resources/useAccounts';
+import { monthRange } from '../../../../shared/utils/date';
+import { IconSearch, IconSwap } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
+import Select from '../../../../shared/ui/dropdown/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';
 

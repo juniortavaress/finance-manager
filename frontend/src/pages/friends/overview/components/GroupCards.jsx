@@ -1,5 +1,5 @@
-import { fmt } from '../../../shared/utils/format';
-import { avatarColors, initials, periodLabel } from '../../friendsUi';
+import { fmt } from '../../../../shared/utils/format';
+import { avatarColors, initials, periodLabel } from '../../../../shared/utils/friends/friendsUi';
 
 function balanceOf(v) {
   if (v > 0) return { color: 'var(--teal)', label: 'você tem a receber' };

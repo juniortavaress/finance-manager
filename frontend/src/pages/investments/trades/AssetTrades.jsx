@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { useBanks } from '../../shared/hooks/resources/useBanks';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
-import { investmentAccounts as filterInvestment } from '../../shared/utils/accounts';
-import { fmt, fmtDateShort } from '../../shared/utils/format';
-import { onDataChanged } from '../../shared/utils/dataChanged';
-import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
-import { IconSearch, IconPencil, IconTrash } from '../../../components/icons';
-import AssetTradeFlow from '../../../components/quick-actions/AssetTradeFlow';
-import TradeAssetModal from '../../../global/modals/investments/TradeAssetModal';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
-import LoadMoreButton from '../../../components/lists/LoadMoreButton';
-import Skeleton from '../../../components/feedback/Skeleton';
-import Dropdown from '../../../global/dropdown/Dropdown';
+import { useFetch } from '../../../shared/hooks/useFetch';
+import { useBanks } from '../../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
+import { investmentAccounts as filterInvestment } from '../../../shared/utils/accounts';
+import { fmt, fmtDateShort } from '../../../shared/utils/format';
+import { onDataChanged } from '../../../shared/utils/dataChanged';
+import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../shared/utils/fixedIncome';
+import { IconSearch, IconPencil, IconTrash } from '../../../shared/components/icons/index';
+import AssetTradeFlow from '../../../shared/components/quick-actions/AssetTradeFlow';
+import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetModal';
+import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
+import LoadMoreButton from '../../../shared/components/lists/LoadMoreButton';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 const PAGE_SIZE = 15;
 

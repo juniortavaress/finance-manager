@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { friendsApi, groupsApi } from '../../../api/resources';
-import { useAuth } from '../../../global/auth/AuthContext';
-import { useToast } from '../../../global/toast/ToastContext';
+import { useAuth } from '../../../shared/auth/AuthContext';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
 
 /**
  * Pagina publica aberta pelos links de convite (`/convite/grupo/:token` e

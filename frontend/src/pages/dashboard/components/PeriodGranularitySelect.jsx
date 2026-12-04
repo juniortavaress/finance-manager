@@ -1,4 +1,4 @@
-import Dropdown from '../../../global/dropdown/Dropdown';
+import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 export default function PeriodGranularitySelect({ value, onChange }) {
   return (

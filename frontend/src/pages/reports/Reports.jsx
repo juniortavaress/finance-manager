@@ -1,6 +1,6 @@
 import { reportsApi } from '../../api/resources';
-import { useFetch } from '../shared/hooks/useFetch';
-import { monthLabel } from '../shared/utils/format';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { monthLabel } from '../../shared/utils/format';
 
 export default function Reports() {
   const { data } = useFetch(() => reportsApi.monthlyComparison(6), []);

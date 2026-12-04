@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
-import { useAuth } from '../../../global/auth/AuthContext';
-import { useToast } from '../../../global/toast/ToastContext';
-import { getThemePref, setThemePref } from '../../shared/utils/theme';
-import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../shared/utils/privacy';
-import Dropdown from '../../../global/dropdown/Dropdown';
+import { useAuth } from '../../../shared/auth/AuthContext';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { getThemePref, setThemePref } from '../../../shared/utils/theme';
+import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../../shared/utils/privacy';
+import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 const THEMES = [
   { key: 'claro', label: 'Claro', preview: '' },
