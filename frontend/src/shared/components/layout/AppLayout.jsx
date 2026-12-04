@@ -1,3 +1,6 @@
+// Moldura das páginas logadas: sidebar, área de conteúdo e atalhos globais.
+// Usado por: app/App.jsx
+
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';

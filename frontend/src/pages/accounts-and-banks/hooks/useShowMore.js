@@ -1,3 +1,9 @@
+// Hook de paginação local "ver mais": mostra N itens e libera mais a cada clique.
+// Usado por:
+//   - pages/accounts-and-banks/components/AllBanksTabs.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+
 import { useState } from 'react';
 
 // Quantas linhas mostrar de uma lista que ja' veio inteira. A contagem vale para

@@ -1,3 +1,6 @@
+// Raiz do app: providers, rotas e carregamento preguiçoso das páginas.
+// Usado por: app/main.jsx
+
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';

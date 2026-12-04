@@ -1,3 +1,6 @@
+// Abas "todas as contas correntes" e "todos os cartões" da página Contas & Bancos.
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useMemo, useState } from 'react';
 import { creditCardsApi, transactionsApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';

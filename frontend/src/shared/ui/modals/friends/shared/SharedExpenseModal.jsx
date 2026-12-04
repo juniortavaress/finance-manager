@@ -1,3 +1,9 @@
+// Modal para criar ou editar uma despesa dividida entre amigos.
+// Usado por:
+//   - pages/friends/friend-detail/FriendDetail.jsx
+//   - pages/friends/group-detail/GroupDetail.jsx
+//   - pages/friends/overview/FriendsOverview.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../../auth/AuthContext';
 import { sharedExpensesApi } from '../../../../../api/resources';

@@ -1,3 +1,6 @@
+// Atalho global "+" para criar rapidamente uma transação, transferência ou compra de ativo.
+// Usado por: shared/components/layout/AppLayout.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAccounts } from '../../hooks/resources/useAccounts';

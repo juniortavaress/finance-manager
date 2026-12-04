@@ -1,3 +1,6 @@
+// Página Relatórios (/relatorios), ainda em breve.
+// Usado por: app/App.jsx
+
 import { reportsApi } from '../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';
 import { monthLabel } from '../../shared/utils/format';

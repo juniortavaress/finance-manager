@@ -1,3 +1,8 @@
+// Modal para cadastrar um novo ativo (ação, FII, cripto, renda fixa...).
+// Usado por:
+//   - pages/investments/portfolio/Portfolio.jsx
+//   - shared/components/quick-actions/AssetTradeFlow.jsx
+
 import { useEffect, useState } from 'react';
 import { investmentsApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';

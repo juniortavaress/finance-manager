@@ -1,3 +1,8 @@
+// Fluxo de nova compra/venda de ativo: escolher ativo, depois preencher a operação.
+// Usado por:
+//   - pages/investments/trades/AssetTrades.jsx
+//   - shared/components/quick-actions/QuickAddTransaction.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../hooks/useFetch';

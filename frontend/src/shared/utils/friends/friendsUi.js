@@ -1,3 +1,6 @@
+// Auxiliares visuais da área de Amigos: iniciais, cores de avatar, saldos e períodos.
+// Usado por: vários arquivos (11 no total)
+
 // Pequenos helpers visuais da area de Amigos.
 const AVATAR_COLORS = [
   ['#e4eeec', '#0f5c5c'],

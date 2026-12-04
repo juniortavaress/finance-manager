@@ -1,3 +1,6 @@
+// Menu lateral com os grupos de navegação, privacidade dos valores e instalação do app.
+// Usado por: shared/components/layout/AppLayout.jsx
+
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';

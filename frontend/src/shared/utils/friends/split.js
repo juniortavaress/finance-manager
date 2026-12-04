@@ -1,3 +1,6 @@
+// Prévia ao vivo da divisão igualitária (espelho do cálculo do servidor).
+// Usado por: shared/ui/modals/friends/shared/SharedExpenseModal.jsx
+
 // Espelho client-side do split_service.py, usado so para o preview ao vivo no
 // modal -- o backend sempre recalcula e valida por conta propria no submit.
 export function splitEqualPreview(totalAmount, participantIds) {

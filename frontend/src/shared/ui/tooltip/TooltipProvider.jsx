@@ -1,3 +1,6 @@
+// Troca o tooltip nativo (title) pela bolha com a identidade visual do app.
+// Usado por: app/App.jsx
+
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 

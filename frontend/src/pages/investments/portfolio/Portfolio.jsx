@@ -1,3 +1,6 @@
+// Página Carteira (/investimentos/carteira): tabela de ativos, filtros e detalhe do ativo.
+// Usado por: app/App.jsx
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';

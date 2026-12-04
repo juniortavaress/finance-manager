@@ -1,3 +1,8 @@
+// Busca de ativo dentro dos formulários de dividendo.
+// Usado por:
+//   - shared/ui/modals/dividends/DividendModal.jsx
+//   - shared/ui/modals/dividends/DividendScheduleModal.jsx
+
 import { useMemo, useState } from 'react';
 import { assetLabel } from '../../../utils/dividends';
 import { closeOnEscape } from '../../dropdown/closeOnEscape';

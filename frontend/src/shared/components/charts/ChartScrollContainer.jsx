@@ -1,3 +1,12 @@
+// Contêiner de gráfico com rolagem horizontal (arrastar, roda e toque).
+// Usado por:
+//   - pages/dashboard/components/BalanceEvolutionChart.jsx
+//   - pages/dashboard/components/IncomeExpenseChart.jsx
+//   - pages/investments/dividends/components/DividendsHistoryChart.jsx
+//   - pages/investments/overview/components/ProfitEvolutionChart.jsx
+//   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx
+//   - shared/ui/modals/investments/UpcomingDividendsChart.jsx
+
 import { useEffect } from 'react';
 import { useDragScroll } from '../../hooks/useDragScroll';
 

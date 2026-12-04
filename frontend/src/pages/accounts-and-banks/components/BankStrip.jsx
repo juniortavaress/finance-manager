@@ -1,3 +1,9 @@
+// Faixa de chips para escolher o banco (ou "todos") na página Contas & Bancos.
+// Usado por:
+//   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/installment-purchases/Installments.jsx
+//   - pages/recurring-transactions/RecurringTransactions.jsx
+
 import BankLogo from '../../../shared/components/banks/BankLogo';
 import { IconBank, IconPlus } from '../../../shared/components/icons/index';
 

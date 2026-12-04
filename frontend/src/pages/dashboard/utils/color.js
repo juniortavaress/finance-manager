@@ -1,3 +1,6 @@
+// Converte cor hex em rgba (usado nos gráficos do dashboard).
+// Usado por: pages/dashboard/Dashboard.jsx
+
 export function hexToRgba(hex, alpha) {
   const clean = hex.replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;

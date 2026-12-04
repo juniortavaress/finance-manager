@@ -1,3 +1,9 @@
+// Soma valores em moedas diferentes sem converter: moeda principal e demais embaixo.
+// Usado por:
+//   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/installment-purchases/Installments.jsx
+//   - pages/recurring-transactions/RecurringTransactions.jsx
+
 import { fmt } from './format';
 
 // Total de valores em moedas diferentes, sem conversao: o valor grande e' so' o

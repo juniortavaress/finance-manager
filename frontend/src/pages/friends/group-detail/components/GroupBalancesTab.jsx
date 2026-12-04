@@ -1,3 +1,6 @@
+// Aba Saldos do grupo: quem deve a quem e sugestões de acerto.
+// Usado por: pages/friends/group-detail/GroupDetail.jsx
+
 import { Arrow, Avatar } from './parts';
 
 export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, myId, money, nameOf, userOf, onPay, onCharge }) {

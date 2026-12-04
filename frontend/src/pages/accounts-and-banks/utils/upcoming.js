@@ -1,3 +1,6 @@
+// Calcula as próximas ocorrências dos recorrentes de uma conta, que o servidor ainda não criou.
+// Usado por: pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+
 // Ocorrencias futuras dos recorrentes de uma conta. O servidor so' cria o
 // lancamento quando a data chega (e o manual, quando e' marcado como pago),
 // entao o que ainda vai vencer e' calculado aqui, sem gravar nada.

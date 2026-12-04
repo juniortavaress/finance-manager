@@ -1,3 +1,6 @@
+// Gráfico de evolução de um ativo, usado no detalhe do ativo.
+// Usado por: shared/ui/modals/investments/AssetDetailModal.jsx
+
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { fmt, monthLabel } from '../../../utils/format';
 import ChartScrollContainer from '../../../components/charts/ChartScrollContainer';

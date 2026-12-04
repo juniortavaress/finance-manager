@@ -1,3 +1,12 @@
+// Barra de filtros da lista de transações (busca, categoria, datas, tipo).
+// Usado por:
+//   - pages/accounts-and-banks/components/AllBanksTabs.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankInvestmentsTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+//   - pages/installment-purchases/Installments.jsx
+//   - pages/recurring-transactions/RecurringTransactions.jsx
+
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconSearch, IconSliders } from '../../../../shared/components/icons/index';

@@ -1,3 +1,6 @@
+// Modal com as faturas de cartão em aberto.
+// Usado por: pages/dashboard/Dashboard.jsx
+
 import { dashboardApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';

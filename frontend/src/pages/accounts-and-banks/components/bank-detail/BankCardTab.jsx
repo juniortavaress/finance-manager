@@ -1,3 +1,6 @@
+// Aba de cartão de crédito de um banco: faturas e gastos do cartão.
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useState } from 'react';
 import { creditCardsApi, transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';

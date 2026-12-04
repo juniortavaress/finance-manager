@@ -1,3 +1,8 @@
+/*
+ * Variáveis de cor, tipografia e resets globais, claro e escuro.
+ * Usado por: app/main.jsx
+ */
+
 :root {
   --bg: #f1f3ef;
   --surface: #ffffff;

@@ -1,3 +1,6 @@
+// Modal para cancelar as parcelas futuras de uma compra parcelada.
+// Usado por: pages/installment-purchases/Installments.jsx
+
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

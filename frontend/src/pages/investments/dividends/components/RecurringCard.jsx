@@ -1,3 +1,6 @@
+// Card de um provento recorrente (frequência, valor e ativo).
+// Usado por: pages/investments/dividends/Dividends.jsx
+
 import { fmt, monthLabel } from '../../../../shared/utils/format';
 import { FREQUENCY_LABELS, assetLabel, blurAfterPointer } from '../../../../shared/utils/dividends';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';

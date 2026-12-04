@@ -1,3 +1,8 @@
+/*
+ * Estilos antigos de Amigos (chips, grupos, pendências); a unificar com amigos.css.
+ * Usado por: app/main.jsx
+ */
+
 .acct-bank-head .chip {
   width: 10px;
   height: 10px;

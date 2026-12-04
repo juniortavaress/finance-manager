@@ -1,3 +1,6 @@
+// Gráfico dos próximos dividendos de um ativo, usado no detalhe do ativo.
+// Usado por: shared/ui/modals/investments/AssetDetailModal.jsx
+
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { fmt, monthLabel } from '../../../utils/format';
 import ChartScrollContainer from '../../../components/charts/ChartScrollContainer';

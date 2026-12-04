@@ -1,3 +1,8 @@
+// Modal para criar ou configurar um banco: nome, moeda, cor, saldo inicial, limite e datas do cartão.
+// Usado por:
+//   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/settings/components/BanksSection.jsx
+
 import { useEffect, useState } from 'react';
 import { banksApi, accountsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

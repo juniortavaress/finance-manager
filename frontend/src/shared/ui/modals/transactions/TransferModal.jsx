@@ -1,3 +1,6 @@
+// Modal para transferir dinheiro entre contas, com câmbio quando as moedas diferem.
+// Usado por: shared/components/quick-actions/QuickAddTransaction.jsx
+
 import { useEffect, useState } from 'react';
 import { transactionsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

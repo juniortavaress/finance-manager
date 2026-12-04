@@ -1,3 +1,6 @@
+// Linha e card de um grupo na visão geral de Amigos.
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import { fmt } from '../../../../shared/utils/format';
 import { avatarColors, initials, periodLabel } from '../../../../shared/utils/friends/friendsUi';
 

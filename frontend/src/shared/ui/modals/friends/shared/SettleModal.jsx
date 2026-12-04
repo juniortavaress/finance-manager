@@ -1,3 +1,9 @@
+// Modal para acertar contas com um amigo ou grupo (registrar pagamento).
+// Usado por:
+//   - pages/friends/friend-detail/FriendDetail.jsx
+//   - pages/friends/group-detail/GroupDetail.jsx
+//   - pages/friends/overview/FriendsOverview.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { settlementsApi } from '../../../../../api/resources';
 import CurrencyInput from '../../../../components/forms/CurrencyInput';

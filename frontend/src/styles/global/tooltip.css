@@ -1,3 +1,8 @@
+/*
+ * Estilos da bolha de tooltip e do ícone de informação.
+ * Usado por: app/main.jsx
+ */
+
 /* ---------- TOOLTIP (bolha unica do app, ver global/tooltip) ---------- */
 .tooltip-bubble {
   position: fixed;

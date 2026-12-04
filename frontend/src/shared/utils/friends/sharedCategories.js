@@ -1,4 +1,9 @@
 // Categorias fixas das despesas divididas (mesma lista do backend).
+// Usado por:
+//   - pages/friends/group-detail/components/GroupStatsTab.jsx
+//   - shared/ui/modals/friends/shared/SharedExpenseModal.jsx
+
+// Categorias fixas das despesas divididas (mesma lista do backend).
 export const SHARED_CATEGORIES = [
   'Moradia',
   'Contas',

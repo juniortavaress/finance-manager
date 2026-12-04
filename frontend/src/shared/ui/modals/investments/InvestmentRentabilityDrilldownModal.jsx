@@ -1,3 +1,6 @@
+// Modal com a rentabilidade dos investimentos por período.
+// Usado por: pages/investments/overview/Investments.jsx
+
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';
 

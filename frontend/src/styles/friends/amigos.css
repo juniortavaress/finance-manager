@@ -1,3 +1,8 @@
+/*
+ * Estilos da área de Amigos (prefixo am-).
+ * Usado por: app/main.jsx
+ */
+
 /* Area de Amigos (visao geral com abas). Prefixo am- = amigos. */
 .am-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; margin-bottom: 28px; }
 .am-ttl { display: flex; align-items: center; gap: 14px; }

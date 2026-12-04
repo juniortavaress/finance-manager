@@ -1,6 +1,7 @@
 // Valida as convencoes de pastas descritas no CLAUDE.md. Rodar com: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,4 +47,13 @@ test('nada usa <select> nativo fora de global/dropdown', () => {
     .filter((f) => /<select[\s>]/.test(fs.readFileSync(f, 'utf8')))
     .map(rel);
   assert.deepEqual(bad, [], `Use o Dropdown de global/dropdown: ${bad.join(', ')}`);
+});
+
+test('todo arquivo importado tem cabecalho (descricao + "Usado por") atualizado', () => {
+  const script = path.resolve(SRC, '..', 'scripts', 'update-file-headers.mjs');
+  try {
+    execFileSync(process.execPath, [script, '--check'], { encoding: 'utf8' });
+  } catch (e) {
+    assert.fail(`Cabecalho faltando ou desatualizado. Escreva a descricao no topo e rode "npm run headers":\n${e.stdout}`);
+  }
 });

@@ -1,3 +1,8 @@
+/*
+ * Estilos da página Carteira (tabela de ativos).
+ * Usado por: app/main.jsx
+ */
+
 .acct-type-card.clickable {
   cursor: pointer;
 }

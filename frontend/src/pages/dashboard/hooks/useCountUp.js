@@ -1,3 +1,6 @@
+// Hook que conta de 0 até um valor com animação (usado pelo AnimatedNumber).
+// Usado por: pages/dashboard/components/AnimatedNumber.jsx
+
 import { useEffect, useRef, useState } from 'react';
 
 function easeOutCubic(t) {

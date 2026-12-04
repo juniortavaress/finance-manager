@@ -1,3 +1,6 @@
+// Página de um grupo (/amigos/grupos/:id) com abas de despesas, saldos, estatísticas e ajustes.
+// Usado por: app/App.jsx
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';

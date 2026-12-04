@@ -1,3 +1,6 @@
+// Página Compras e vendas (/investimentos/compras-vendas): lista de operações com ativos.
+// Usado por: app/App.jsx
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';

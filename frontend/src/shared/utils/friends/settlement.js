@@ -1,3 +1,6 @@
+// Planeja como distribuir um acerto de contas entre as dívidas de origem.
+// Usado por: shared/ui/modals/friends/shared/SettleModal.jsx
+
 // Planejamento de acertos de contas entre amigos.
 //
 // Em Amigos o saldo total e a soma de varias ORIGENS isoladas (avulso + um

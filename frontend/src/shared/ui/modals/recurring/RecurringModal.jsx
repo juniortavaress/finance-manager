@@ -1,3 +1,8 @@
+// Modal para criar ou editar uma transação recorrente.
+// Usado por:
+//   - pages/recurring-transactions/RecurringTransactions.jsx
+//   - shared/components/quick-actions/QuickAddTransaction.jsx
+
 import { useEffect, useState } from 'react';
 import { recurringApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

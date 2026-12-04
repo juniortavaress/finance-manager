@@ -37,6 +37,10 @@ Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de 
 
 `styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`, ...; mesmo nome da pagina dona). Nunca deixe `.css` solto na raiz de `styles/`. Importe o novo css em `app/main.jsx`.
 
+## Cabecalho dos arquivos
+
+Todo arquivo de `src` que e importado por outro comeca com 1-2 linhas dizendo **o que ele e** (ex.: "Modal para criar ou editar uma transacao.") e um bloco `Usado por:` (lista os arquivos que o importam; com mais de 10, so a contagem). Para arquivo novo: escreva a descricao no topo (`// Descricao` e `// Usado por:`; em css `/* ... */`) e rode `npm run headers` em `frontend/` para preencher/atualizar o `Usado por`. Rode de novo sempre que mudar imports ou mover arquivos; o `npm test` falha se estiver desatualizado.
+
 ## Testes
 
 `npm test` (em `frontend/`) valida: modais so em `shared/ui/modals` e com `ModalBase`, pastas kebab-case, raiz de `src`, `shared` sem importar `pages`, sem `<select>` nativo, sem css solto.

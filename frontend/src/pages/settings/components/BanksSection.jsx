@@ -1,3 +1,6 @@
+// Seção Bancos das Configurações: cadastrar, editar e arquivar bancos.
+// Usado por: pages/settings/Settings.jsx
+
 import { useMemo, useState } from 'react';
 import { useBanks } from '../../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../../shared/hooks/resources/useAccounts';

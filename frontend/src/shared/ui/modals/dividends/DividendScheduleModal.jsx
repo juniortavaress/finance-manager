@@ -1,3 +1,6 @@
+// Modal para criar ou editar um provento recorrente.
+// Usado por: pages/investments/dividends/Dividends.jsx
+
 import { useEffect, useState } from 'react';
 import { dividendsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

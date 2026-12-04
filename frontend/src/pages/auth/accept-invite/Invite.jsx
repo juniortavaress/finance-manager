@@ -1,3 +1,6 @@
+// Página /convite/:kind/:token: aceitar convite de amizade ou de grupo.
+// Usado por: app/App.jsx
+
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { friendsApi, groupsApi } from '../../../api/resources';

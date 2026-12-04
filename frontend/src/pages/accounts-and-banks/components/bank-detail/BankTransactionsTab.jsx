@@ -1,3 +1,6 @@
+// Aba de transações da conta corrente de um banco, com filtros e "ver mais".
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useMemo, useState } from 'react';
 import { recurringApi, transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';

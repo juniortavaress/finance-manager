@@ -1,3 +1,6 @@
+// Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
+// Usado por: vários arquivos (53 no total)
+
 import { api, downloadFile } from './client';
 
 export const authApi = {

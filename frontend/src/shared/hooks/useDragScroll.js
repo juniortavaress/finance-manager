@@ -1,3 +1,6 @@
+// Hook que permite rolar um elemento horizontalmente arrastando com o mouse.
+// Usado por: shared/components/charts/ChartScrollContainer.jsx
+
 import { useEffect, useRef } from 'react';
 
 export function useDragScroll() {

@@ -1,3 +1,6 @@
+// Aba Atividade: feed das últimas movimentações entre amigos e grupos.
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import { useState } from 'react';
 import { useAuth } from '../../../../shared/auth/AuthContext';
 import { fmt, fmtDateShort } from '../../../../shared/utils/format';

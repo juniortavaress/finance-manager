@@ -1,3 +1,6 @@
+// Seletor de participantes de uma despesa dividida (quem está dentro/fora).
+// Usado por: shared/ui/modals/friends/group-detail/AddGroupMemberModal.jsx
+
 function initials(name) {
   if (!name) return '?';
   return name

@@ -1,3 +1,6 @@
+// Cálculo das formas de dividir uma despesa, tudo em centavos.
+// Usado por: shared/ui/modals/friends/shared/SharedExpenseModal.jsx
+
 // Calculo das formas de dividir uma despesa, tudo em CENTAVOS (inteiros) para
 // nunca sobrar nem faltar um centavo. O backend valida de novo no envio.
 

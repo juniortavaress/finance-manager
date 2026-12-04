@@ -1,3 +1,6 @@
+// Erro de formulário: guarda a mensagem e já a exibe como toast.
+// Usado por: vários arquivos (18 no total)
+
 import { useCallback, useState } from 'react';
 import { useToast } from '../ui/toast/ToastContext';
 

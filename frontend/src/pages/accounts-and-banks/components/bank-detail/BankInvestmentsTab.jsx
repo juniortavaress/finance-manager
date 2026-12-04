@@ -1,3 +1,6 @@
+// Aba de investimentos de um banco: posição e movimentações da corretora.
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useState } from 'react';
 import { transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';

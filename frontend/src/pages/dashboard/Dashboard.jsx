@@ -1,3 +1,6 @@
+// Página inicial (/): saldo, receitas e despesas do período, faturas e gráficos.
+// Usado por: app/App.jsx
+
 import { useCallback, useMemo, useState } from 'react';
 import { dashboardApi } from '../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';

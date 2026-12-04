@@ -1,3 +1,6 @@
+// Gráfico de receitas x despesas por mês ou ano no dashboard.
+// Usado por: pages/dashboard/Dashboard.jsx
+
 import { useState } from 'react';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { fmt, monthLabel } from '../../../shared/utils/format';

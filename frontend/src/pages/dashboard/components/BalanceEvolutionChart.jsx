@@ -1,3 +1,6 @@
+// Gráfico de evolução do saldo ao longo do tempo no dashboard.
+// Usado por: pages/dashboard/Dashboard.jsx
+
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { fmt, monthLabel } from '../../../shared/utils/format';
 import ChartScrollContainer from '../../../shared/components/charts/ChartScrollContainer';

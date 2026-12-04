@@ -1,3 +1,6 @@
+// Linha de uma pessoa (amigo) com o saldo na visão geral de Amigos.
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import { fmt } from '../../../../shared/utils/format';
 import { avatarColors, initials, personState, personBalances } from '../../../../shared/utils/friends/friendsUi';
 

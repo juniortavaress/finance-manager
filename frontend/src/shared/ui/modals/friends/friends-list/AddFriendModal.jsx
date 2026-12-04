@@ -1,3 +1,6 @@
+// Modal para adicionar um amigo: buscar usuário, criar contato e gerenciar convites.
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import { useEffect, useState } from 'react';
 import { friendsApi } from '../../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';

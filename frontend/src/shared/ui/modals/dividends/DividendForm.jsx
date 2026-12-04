@@ -1,3 +1,8 @@
+// Casca dos formulários de provento: título, subtítulo, excluir e Cancelar/Salvar.
+// Usado por:
+//   - shared/ui/modals/dividends/DividendModal.jsx
+//   - shared/ui/modals/dividends/DividendScheduleModal.jsx
+
 import ModalBase from '../ModalBase';
 import { IconTrash } from '../../../components/icons';
 

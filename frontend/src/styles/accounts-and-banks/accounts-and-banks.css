@@ -1,3 +1,8 @@
+/*
+ * Estilos da página Contas & Bancos e do detalhe do banco.
+ * Usado por: app/main.jsx
+ */
+
 .bank-stat.card-stat {
   border-top-color: var(--brick);
 }

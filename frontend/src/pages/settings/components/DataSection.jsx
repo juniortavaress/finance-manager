@@ -1,3 +1,6 @@
+// Seção Dados das Configurações: exportar todos os dados do usuário.
+// Usado por: pages/settings/Settings.jsx
+
 import { useState } from 'react';
 import { dataApi } from '../../../api/resources';
 import { useToast } from '../../../shared/ui/toast/ToastContext';

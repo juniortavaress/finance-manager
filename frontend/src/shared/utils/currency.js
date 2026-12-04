@@ -1,3 +1,6 @@
+// Máscara de valor monetário, símbolo das moedas e moeda padrão do usuário.
+// Usado por: vários arquivos (17 no total)
+
 // Mascara valores como um caixa eletronico: cada digito digitado entra pela
 // direita, empurrando os centavos. Elimina qualquer ambiguidade entre "." e ","
 // (formato BR de milhar vs. decimal) porque o usuario nunca digita o separador.

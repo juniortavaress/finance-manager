@@ -1,3 +1,6 @@
+// Lista suspensa própria que substitui o <select> nativo (aceita <option> e <optgroup>).
+// Usado por: vários arquivos (21 no total)
+
 import { Children, Fragment, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronDown } from '../../components/icons/index';

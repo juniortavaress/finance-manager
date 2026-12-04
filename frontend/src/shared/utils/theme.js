@@ -1,3 +1,8 @@
+// Tema claro/escuro/sistema: leitura, aplicação e escuta da preferência.
+// Usado por:
+//   - app/main.jsx
+//   - pages/settings/components/PreferencesSection.jsx
+
 const THEME_KEY = 'atmos_theme';
 export const THEME_OPTIONS = ['claro', 'escuro', 'auto'];
 

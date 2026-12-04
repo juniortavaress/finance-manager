@@ -1,3 +1,6 @@
+// Modal para pagar uma fatura de cartão escolhendo a conta de origem.
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useEffect, useState } from 'react';
 import { creditCardsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

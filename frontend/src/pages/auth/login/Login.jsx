@@ -1,3 +1,6 @@
+// Página de login (/login).
+// Usado por: app/App.jsx
+
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';

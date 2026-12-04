@@ -1,3 +1,6 @@
+// Página Cotações (/cotacoes): cotações de mercado dos ativos.
+// Usado por: app/App.jsx
+
 import { quotesApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';
 import { fmt } from '../../../shared/utils/format';

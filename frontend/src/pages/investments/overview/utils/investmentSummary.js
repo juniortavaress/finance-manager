@@ -1,3 +1,6 @@
+// Recorta o resumo "todas as corretoras" para uma corretora específica, sem nova chamada.
+// Usado por: pages/investments/overview/Investments.jsx
+
 /**
  * Recorta o resumo "todas as corretoras" (GET /investments/summary) para uma
  * corretora específica sem nova chamada ao backend, replicando o que a rota

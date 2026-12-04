@@ -1,3 +1,12 @@
+// Campo de seleção com rótulo e visual do app (versão por lista de opções).
+// Usado por:
+//   - pages/accounts-and-banks/components/AllBanksTabs.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankInvestmentsTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+//   - shared/ui/modals/dividends/DividendModal.jsx
+//   - shared/ui/modals/dividends/DividendScheduleModal.jsx
+
 import { useEffect, useRef, useState } from 'react';
 import { closeOnEscape } from './closeOnEscape';
 import { IconChevronDown } from '../../components/icons/index';

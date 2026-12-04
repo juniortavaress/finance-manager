@@ -1,3 +1,6 @@
+// Modal para adicionar um membro a um grupo.
+// Usado por: pages/friends/group-detail/GroupDetail.jsx
+
 import { useEffect, useState } from 'react';
 import { groupsApi } from '../../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';

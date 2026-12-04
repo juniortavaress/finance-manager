@@ -1,3 +1,6 @@
+// Casca única de todos os modais: overlay, cabeçalho, rodapé, ESC, clique fora e trava de scroll.
+// Usado por: vários arquivos (32 no total)
+
 import { useEffect, useRef } from 'react';
 
 // Conta quantos ModalBase estao abertos ao mesmo tempo (ex: um modal de

@@ -1,3 +1,10 @@
+// Linha de uma transação nas listas do banco (ícone, descrição, valor, ações).
+// Usado por:
+//   - pages/accounts-and-banks/components/AllBanksTabs.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankInvestmentsTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+
 import { IconCheck, IconPencil } from '../../../../shared/components/icons/index';
 import { fmt, fmtDateFull, fmtDateShort } from '../../../../shared/utils/format';
 

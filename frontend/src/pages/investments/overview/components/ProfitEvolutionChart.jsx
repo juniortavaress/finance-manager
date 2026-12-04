@@ -1,3 +1,6 @@
+// Gráfico de evolução do lucro dos investimentos.
+// Usado por: pages/investments/overview/Investments.jsx
+
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { fmt, monthLabel } from '../../../../shared/utils/format';
 import ChartScrollContainer from '../../../../shared/components/charts/ChartScrollContainer';

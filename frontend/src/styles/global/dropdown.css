@@ -1,3 +1,8 @@
+/*
+ * Estilos do Select e do Dropdown (lista suspensa própria).
+ * Usado por: app/main.jsx
+ */
+
 /* ---------- LISTA SUSPENSA E CAMPOS ---------- */
 .ui-backdrop {
   position: fixed;

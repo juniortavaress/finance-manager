@@ -1,3 +1,6 @@
+// Card de um pagamento pendente de confirmação (confirmar ou recusar).
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import { useState } from 'react';
 import { fmt } from '../../../../shared/utils/format';
 import Dropdown from '../../../../shared/ui/dropdown/Dropdown';

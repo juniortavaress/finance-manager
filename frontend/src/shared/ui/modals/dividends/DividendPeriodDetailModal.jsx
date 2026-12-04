@@ -1,3 +1,6 @@
+// Modal com o detalhe dos dividendos de um período, por banco e por ativo.
+// Usado por: pages/investments/dividends/Dividends.jsx
+
 import { useState } from 'react';
 import { fmt, fmtDateFull } from '../../../utils/format';
 import { localIsoDate } from '../../../utils/date';

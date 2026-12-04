@@ -1,3 +1,8 @@
+// Tela cheia de carregamento (inicial do app e troca de página).
+// Usado por:
+//   - app/App.jsx
+//   - shared/components/layout/ProtectedRoute.jsx
+
 export default function LoadingScreen() {
   return (
     <div className="loading-screen">

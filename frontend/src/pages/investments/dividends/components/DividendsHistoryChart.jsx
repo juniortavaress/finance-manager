@@ -1,3 +1,6 @@
+// Gráfico do histórico de dividendos recebidos por período.
+// Usado por: pages/investments/dividends/Dividends.jsx
+
 import { fmt, fmtCompact } from '../../../../shared/utils/format';
 import { valuesHidden } from '../../../../shared/utils/privacy';
 import { blurAfterPointer } from '../../../../shared/utils/dividends';

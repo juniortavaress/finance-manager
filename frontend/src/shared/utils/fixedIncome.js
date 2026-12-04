@@ -1,3 +1,11 @@
+// Regras e rótulos de renda fixa (pós-fixado por valor, taxa contratada).
+// Usado por:
+//   - pages/investments/overview/Investments.jsx
+//   - pages/investments/portfolio/Portfolio.jsx
+//   - pages/investments/trades/AssetTrades.jsx
+//   - shared/ui/modals/investments/AssetDetailModal.jsx
+//   - shared/ui/modals/investments/TradeAssetModal.jsx
+
 // Indexadores pos-fixados que o backend calcula sozinho (CDI/Selic via Banco
 // Central) - ver INDEXER_SGS_CODES em economic_index_service.py.
 const AUTO_INDEXERS = ['CDI', 'SELIC'];

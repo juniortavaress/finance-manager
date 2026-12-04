@@ -1,3 +1,6 @@
+// Descobre o logo de um banco pelo nome (domínio conhecido e serviço de favicons).
+// Usado por: shared/components/banks/BankLogo.jsx
+
 // Dominio de cada banco conhecido; o logo vem do servico publico de favicons.
 const BANK_DOMAINS = [
   ['nubank', 'nubank.com.br'],

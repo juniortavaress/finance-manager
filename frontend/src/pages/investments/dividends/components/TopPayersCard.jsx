@@ -1,3 +1,6 @@
+// Card com os ativos que mais pagaram dividendos.
+// Usado por: pages/investments/dividends/Dividends.jsx
+
 import { useState } from 'react';
 import { fmt } from '../../../../shared/utils/format';
 import { assetLabel, formatPercent } from '../../../../shared/utils/dividends';

@@ -1,3 +1,11 @@
+// Modo "ocultar valores": estado salvo e assinatura de quem precisa reagir.
+// Usado por:
+//   - pages/investments/dividends/components/DividendsHistoryChart.jsx
+//   - pages/settings/components/PreferencesSection.jsx
+//   - shared/components/layout/AppLayout.jsx
+//   - shared/components/layout/Sidebar.jsx
+//   - shared/utils/format.js
+
 const PRIVACY_KEY = 'atmos_hide_values';
 const listeners = new Set();
 let hidden = localStorage.getItem(PRIVACY_KEY) === '1';

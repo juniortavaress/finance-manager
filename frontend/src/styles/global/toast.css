@@ -1,3 +1,8 @@
+/*
+ * Estilos dos avisos (toasts).
+ * Usado por: app/main.jsx
+ */
+
 .toast-stack {
   position: fixed;
   top: 20px;

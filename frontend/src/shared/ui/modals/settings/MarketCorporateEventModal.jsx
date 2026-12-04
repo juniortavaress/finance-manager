@@ -1,3 +1,6 @@
+// Modal para registrar um evento societário (desdobramento, grupamento, incorporação).
+// Usado por: pages/settings/Settings.jsx
+
 import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

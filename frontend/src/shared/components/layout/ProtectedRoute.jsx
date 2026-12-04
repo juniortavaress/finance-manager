@@ -1,3 +1,6 @@
+// Barra rotas de quem não está logado, redirecionando para o login.
+// Usado por: app/App.jsx
+
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';

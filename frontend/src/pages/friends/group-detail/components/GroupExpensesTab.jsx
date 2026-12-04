@@ -1,3 +1,6 @@
+// Aba Despesas do grupo: lista das despesas divididas.
+// Usado por: pages/friends/group-detail/GroupDetail.jsx
+
 import { useState } from 'react';
 import { fmtDateShort } from '../../../../shared/utils/format';
 import { Avatar } from './parts';

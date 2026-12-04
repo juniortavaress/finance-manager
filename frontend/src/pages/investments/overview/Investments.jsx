@@ -1,3 +1,6 @@
+// Página Visão geral de Investimentos (/investimentos): patrimônio, rentabilidade e composição.
+// Usado por: app/App.jsx
+
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { investmentsApi, dividendsApi } from '../../../api/resources';

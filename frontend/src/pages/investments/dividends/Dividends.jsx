@@ -1,3 +1,6 @@
+// Página Dividendos (/investimentos/dividendos): histórico, próximos e proventos recorrentes.
+// Usado por: app/App.jsx
+
 import { useCallback, useMemo, useState } from 'react';
 import { dividendsApi, investmentsApi, quotesApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';

@@ -1,3 +1,6 @@
+// Seletor Mensal/Anual dos gráficos do dashboard.
+// Usado por: pages/dashboard/Dashboard.jsx
+
 import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 
 export default function PeriodGranularitySelect({ value, onChange }) {

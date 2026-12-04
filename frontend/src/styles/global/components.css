@@ -1,3 +1,8 @@
+/*
+ * Estilos de componentes compartilhados (gráficos com rolagem, estado vazio, listas).
+ * Usado por: app/main.jsx
+ */
+
 /* charts: scroll horizontal (drag + wheel + touch nativo) */
 
 .chart-scroll {

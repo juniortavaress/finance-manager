@@ -1,3 +1,6 @@
+// Seletor de mês (setas e calendário) usado nas abas do banco.
+// Usado por: pages/accounts-and-banks/Accounts.jsx
+
 import { useState } from 'react';
 import { monthLabel, monthLabelFull } from '../../../../shared/utils/format';
 import { closeOnEscape } from '../../../../shared/ui/dropdown/closeOnEscape';

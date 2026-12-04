@@ -1,3 +1,8 @@
+/*
+ * Estilos do layout: sidebar, navegação, topo e estrutura das páginas.
+ * Usado por: app/main.jsx
+ */
+
 .app-shell {
   display: flex;
   min-height: 100vh;

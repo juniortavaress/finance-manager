@@ -1,3 +1,6 @@
+// Aba Estatísticas do grupo: resumo, gasto por categoria e maiores despesas.
+// Usado por: pages/friends/group-detail/GroupDetail.jsx
+
 import { CATEGORY_COLORS } from '../../../../shared/utils/friends/sharedCategories';
 import { fmtDateShort } from '../../../../shared/utils/format';
 import { Avatar } from './parts';

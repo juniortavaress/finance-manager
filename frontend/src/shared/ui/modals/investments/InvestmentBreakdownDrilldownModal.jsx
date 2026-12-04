@@ -1,3 +1,6 @@
+// Modal com a composição dos investimentos por ativo ou corretora.
+// Usado por: pages/investments/overview/Investments.jsx
+
 import { fmt } from '../../../utils/format';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';

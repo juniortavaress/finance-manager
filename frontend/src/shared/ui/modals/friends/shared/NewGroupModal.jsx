@@ -1,3 +1,8 @@
+// Modal para criar um grupo de despesas.
+// Usado por:
+//   - pages/friends/group-detail/GroupDetail.jsx
+//   - pages/friends/overview/FriendsOverview.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { friendsApi, groupsApi } from '../../../../../api/resources';
 import { useAuth } from '../../../../auth/AuthContext';

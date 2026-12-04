@@ -1,3 +1,8 @@
+// Campo de valor com símbolo da moeda usado nos formulários de dividendo.
+// Usado por:
+//   - shared/ui/modals/dividends/DividendModal.jsx
+//   - shared/ui/modals/dividends/DividendScheduleModal.jsx
+
 import CurrencyInput from '../../../components/forms/CurrencyInput';
 
 /** Campo de valor, com um seletor opcional alinhado ao rotulo. */

@@ -1,3 +1,6 @@
+// Modal genérico de confirmação de exclusão, usado por cima de outros modais.
+// Usado por: vários arquivos (13 no total)
+
 import { useState } from 'react';
 import ModalBase from '../ModalBase';
 import { useToast } from '../../toast/ToastContext';

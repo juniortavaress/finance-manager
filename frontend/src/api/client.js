@@ -1,3 +1,9 @@
+// Cliente HTTP do app: token de sessão, chamadas à API e download de arquivos.
+// Usado por:
+//   - api/resources.js
+//   - pages/settings/components/SecuritySection.jsx
+//   - shared/auth/AuthContext.jsx
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const TOKEN_KEY = 'cofre_token';

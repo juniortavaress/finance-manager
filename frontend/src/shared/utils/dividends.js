@@ -1,3 +1,14 @@
+// Rótulos, nomes de ativo e valores exibidos dos dividendos.
+// Usado por:
+//   - pages/investments/dividends/Dividends.jsx
+//   - pages/investments/dividends/components/DividendsHistoryChart.jsx
+//   - pages/investments/dividends/components/RecurringCard.jsx
+//   - pages/investments/dividends/components/TopPayersCard.jsx
+//   - shared/ui/modals/dividends/AssetSearch.jsx
+//   - shared/ui/modals/dividends/DividendModal.jsx
+//   - shared/ui/modals/dividends/DividendPeriodDetailModal.jsx
+//   - shared/ui/modals/dividends/DividendScheduleModal.jsx
+
 import { monthLabel, monthLabelFull } from './format';
 
 export const KIND_LABELS = {

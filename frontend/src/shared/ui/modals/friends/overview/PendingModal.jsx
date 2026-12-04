@@ -1,3 +1,6 @@
+// Modal com as pendências: pedidos de amizade, cobranças e acertos a confirmar.
+// Usado por: pages/friends/overview/FriendsOverview.jsx
+
 import ModalBase from '../../ModalBase';
 import { IconUser } from '../../../../components/icons/index';
 import { fmt } from '../../../../utils/format';

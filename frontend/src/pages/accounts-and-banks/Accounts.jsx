@@ -1,3 +1,6 @@
+// Página Contas & Bancos (/contas): lista de bancos, contas, cartões e o detalhe de cada banco.
+// Usado por: app/App.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';

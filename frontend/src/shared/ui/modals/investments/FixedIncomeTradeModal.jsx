@@ -1,3 +1,6 @@
+// Modal de aporte ou resgate de renda fixa, lançado só por valor.
+// Usado por: shared/ui/modals/investments/TradeAssetModal.jsx
+
 import { useEffect, useRef, useState } from 'react';
 import { investmentsApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

@@ -1,3 +1,6 @@
+// Página Parcelas (/parcelas): compras parceladas, próximas parcelas, adiantar e cancelar.
+// Usado por: app/App.jsx
+
 import { useCallback, useMemo, useState } from 'react';
 import { installmentsApi } from '../../api/resources';
 import { useAuth } from '../../shared/auth/AuthContext';

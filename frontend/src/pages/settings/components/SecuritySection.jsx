@@ -1,3 +1,6 @@
+// Seção Segurança das Configurações: trocar senha, sessões ativas e encerrar conta.
+// Usado por: pages/settings/Settings.jsx
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';

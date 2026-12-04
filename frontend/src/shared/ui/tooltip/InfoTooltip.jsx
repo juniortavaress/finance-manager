@@ -1,3 +1,6 @@
+// Ícone "i" que mostra um texto explicativo na bolha do app.
+// Usado por: pages/investments/overview/Investments.jsx
+
 import { IconInfo } from '../../components/icons/index';
 
 /** Icone "i" que mostra `text` na bolha do app ao passar o mouse ou focar (ver TooltipProvider). */

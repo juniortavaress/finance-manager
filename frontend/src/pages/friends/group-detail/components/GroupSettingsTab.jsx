@@ -1,3 +1,6 @@
+// Aba Ajustes do grupo: membros, convidar e preferências (ex.: simplificar dívidas).
+// Usado por: pages/friends/group-detail/GroupDetail.jsx
+
 import { useToast } from '../../../../shared/ui/toast/ToastContext';
 import { Avatar, Chevron } from './parts';
 

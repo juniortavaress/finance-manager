@@ -1,3 +1,6 @@
+// Modal com o detalhe de um ativo: posição, evolução, dividendos e operações.
+// Usado por: pages/investments/portfolio/Portfolio.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { dividendsApi, investmentsApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';

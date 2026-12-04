@@ -1,3 +1,6 @@
+// Avisos (toasts) de sucesso, erro e informação: provider e hook useToast.
+// Usado por: vários arquivos (38 no total)
+
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { IconCheck, IconAlert, IconClock } from '../../components/icons/index';
 

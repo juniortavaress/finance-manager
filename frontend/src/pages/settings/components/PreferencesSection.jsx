@@ -1,3 +1,6 @@
+// Seção Preferências das Configurações: moeda, tema e chave PIX.
+// Usado por: pages/settings/Settings.jsx
+
 import { useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useToast } from '../../../shared/ui/toast/ToastContext';

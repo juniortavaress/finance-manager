@@ -1,3 +1,6 @@
+// Página Configurações (/configuracoes): seções de preferências, categorias, bancos, segurança e dados.
+// Usado por: app/App.jsx
+
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../shared/auth/AuthContext';

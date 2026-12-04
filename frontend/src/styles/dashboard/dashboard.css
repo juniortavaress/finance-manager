@@ -1,3 +1,8 @@
+/*
+ * Estilos do dashboard: barras de categoria, faturas e gráficos.
+ * Usado por: app/main.jsx
+ */
+
 .hbar-goal {
   position: absolute;
   top: 0;

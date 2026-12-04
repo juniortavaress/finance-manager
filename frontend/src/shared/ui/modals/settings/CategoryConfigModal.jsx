@@ -1,3 +1,6 @@
+// Modal para criar, editar ou excluir uma categoria (com reatribuição).
+// Usado por: pages/settings/components/CategoriesSection.jsx
+
 import { useEffect, useState } from 'react';
 import { categoriesApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';

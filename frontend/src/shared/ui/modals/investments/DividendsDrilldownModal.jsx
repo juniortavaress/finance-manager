@@ -1,3 +1,6 @@
+// Modal com os dividendos recebidos por mês ou ano, aberto da visão geral.
+// Usado por: pages/investments/overview/Investments.jsx
+
 import { useState } from 'react';
 import { fmt } from '../../../utils/format';
 import ModalBase from '../ModalBase';

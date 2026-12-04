@@ -1,3 +1,6 @@
+// Seção Categorias das Configurações: criar, editar e excluir categorias.
+// Usado por: pages/settings/Settings.jsx
+
 import { useMemo, useState } from 'react';
 import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';

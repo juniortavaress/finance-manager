@@ -1,3 +1,8 @@
+/*
+ * Estilos de carregamento: skeleton e tela de loading.
+ * Usado por: app/main.jsx
+ */
+
 .skeleton {
   background: linear-gradient(90deg, var(--bg) 25%, var(--line) 37%, var(--bg) 63%);
   background-size: 400% 100%;

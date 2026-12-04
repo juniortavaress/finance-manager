@@ -1,3 +1,6 @@
+// Modal do passo 1 de compra/venda: escolher a corretora e o ativo.
+// Usado por: shared/components/quick-actions/AssetTradeFlow.jsx
+
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ModalBase from '../ModalBase';
