@@ -1,0 +1,1016 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.card h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-faint);
+  font-weight: 500;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card h3 .action {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--teal);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+/* stat card w/ ledger stripe */
+
+.stat-card {
+  position: relative;
+  padding-left: 26px;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--stripe, var(--teal));
+}
+
+.stat-card .label {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.stat-card .value {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.stat-card .delta {
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--ink-faint);
+}
+
+.stat-card .delta.up {
+  color: var(--teal);
+}
+
+.stat-card .delta.down {
+  color: var(--brick);
+}
+
+.stat-card-expand {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.stat-card-expand:hover {
+  background: var(--bg);
+  color: var(--ink-soft);
+}
+
+.stat-card-expand svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* bank mini card */
+
+.bank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bank-row:last-child {
+  border-bottom: none;
+}
+
+.bank-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bank-chip {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.bank-name {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.bank-sub {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.bank-val {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* horizontal bar chart — categorias */
+
+.hbar-row {
+  margin-bottom: 13px;
+}
+
+.hbar-row-clickable {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 4px 6px;
+  margin: 0 -6px 9px;
+  outline: none;
+}
+
+.hbar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 5px;
+}
+
+.hbar-top .cat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.hbar-top .catdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.hbar-top .val {
+  color: var(--ink-soft);
+}
+
+.hbar-track {
+  position: relative;
+  height: 8px;
+  background: var(--bg);
+  border-radius: 5px;
+  overflow: visible;
+}
+
+.hbar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 5px;
+  transform-origin: left center;
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, transform 0.18s ease;
+}
+
+.hbar-row-clickable:hover .hbar-fill,
+.hbar-row-clickable:focus-visible .hbar-fill {
+  transform: scaleY(1.15);
+}
+
+/* recharts: remove o outline de foco que o navegador desenha ao clicar numa barra/area */
+
+.recharts-wrapper *:focus,
+.recharts-surface *:focus {
+  outline: none;
+}
+
+.badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.badge.warn {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.badge.ok {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.badge.danger {
+  background: var(--brick-soft);
+  color: var(--brick);
+}
+
+.add-cat {
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 16px;
+  background: none;
+}
+
+.add-cat:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* cards accounts screen */
+
+.acct-block {
+  margin-bottom: 26px;
+}
+
+.acct-bank-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.acct-bank-head .name {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.acct-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.acct-type-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.acct-type-card .t-label {
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.acct-type-card .t-val {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.acct-type-card .t-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+.acct-types.n1 {
+  grid-template-columns: 1fr;
+}
+
+.acct-types.n2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.acct-bank-link {
+  cursor: pointer;
+}
+
+.acct-bank-link:hover {
+  color: var(--teal);
+}
+
+/* estado vazio, centralizado no card */
+
+/* card inteiro vazio: altura propria para o conteudo ficar no meio */
+
+.empty-card {
+  height: 220px;
+}
+
+/* transações list */
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+
+.tx-row:last-child {
+  border-bottom: none;
+}
+
+.tx-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tx-left > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.tx-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.tx-desc {
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tx-meta {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.tx-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.tx-val.neg {
+  color: var(--brick);
+}
+
+.tx-val.pos {
+  color: var(--teal);
+}
+
+/* débitos automáticos list */
+
+.auto-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+
+.auto-row:last-child {
+  border-bottom: none;
+}
+
+.auto-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.auto-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--gold-soft);
+  flex-shrink: 0;
+}
+
+.auto-desc {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.auto-meta {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.auto-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.auto-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.parc-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.parc-desc {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.parc-meta {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.parc-total {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.filter-search {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.filter-search svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.filter-search input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  width: 100%;
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--ink);
+}
+
+.empty-state {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 13px;
+}
+
+.list-scroll-hidden {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.list-scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .tx-row {
+    flex-wrap: wrap;
+  }
+  .tx-left {
+    min-width: 0;
+    width: 100%;
+  }
+  .tx-val {
+    margin-left: 46px;
+  }
+}
+
+/* parcelas: banco na linha de baixo, progresso por parcela, parcelas do parcelamento e proximos meses */
+
+.parc-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.parc-meta-line > span + span::before {
+  content: '·';
+  margin-right: 6px;
+}
+
+.bank-tab-count {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.bank-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bank-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 21px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.bank-sub {
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.bank-stats {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bank-stats.n1 {
+  grid-template-columns: 1fr;
+}
+
+.bank-stats.n2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.bank-stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.bank-stat:hover {
+  border-color: var(--teal);
+}
+
+.bank-stat-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 26px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-faint);
+}
+
+.bank-stat-value {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.bank-stat-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bank-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.bank-tab {
+  border: none;
+  background: none;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.bank-tab.active {
+  color: var(--teal);
+  border-color: var(--teal);
+  font-weight: 600;
+}
+
+/* busca (com os filtros dentro), no fim da linha das abas */
+
+.bank-tools {
+  margin: 0 0 4px auto;
+  display: flex;
+}
+
+.filter-date {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-family: inherit;
+}
+
+/* mesmo "marcar como pago" da tela de Recorrentes: so' o icone */
+
+.tx-pay {
+  width: 26px;
+  height: 26px;
+  /* nao aumenta a altura da linha */
+  margin: -4px 0;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.tx-pay svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tx-pay:hover,
+.tx-pay:focus-visible {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+/* Contas & Bancos: topo com o banco (ou "Todos") e, a direita, a faixa de bancos sobre o seletor de mes */
+
+.acct-topbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  margin-bottom: 28px;
+}
+
+.acct-topbar h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 28px;
+}
+
+.acct-all-logo {
+  background: var(--dark);
+}
+
+.acct-all-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* a faixa fica no topo do bloco e o seletor na base dele */
+
+.acct-side {
+  position: relative;
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.acct-side .period-nav-btn {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+/* etiqueta do banco nas linhas da visao "Todos" */
+
+.acct-bank-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.acct-row-logo {
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.acct-row-icon {
+  width: 11px;
+  height: 11px;
+  vertical-align: -1px;
+}
+
+/* selinho do banco no canto do icone de uma linha, nas listas que misturam bancos */
+
+.tx-icon {
+  position: relative;
+}
+
+.bank-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* dividendos & proventos */
+
+.div-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.div-row:last-child {
+  border-bottom: none;
+}
+
+.div-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.div-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  background: var(--gold-soft);
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.div-desc {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.div-meta {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.div-right {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.div-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.div-next {
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.set-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 20px;
+  margin-bottom: 14px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.set-row:last-child {
+  border-bottom: none;
+}
+
+.set-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.set-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.set-switch.on {
+  background: var(--teal);
+}
+
+.set-switch.on span {
+  transform: translateX(18px);
+}
+
+/* ---------- DIVIDENDOS: modais ---------- */
+
+.modal-overlay:has(.dv-modal) {
+  padding: 20px;
+  /* estes modais continuam rolando pelo fundo, como antes */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.modal.dv-modal {
+  max-height: none;
+  overflow: hidden;
+}
+
+.modal-overlay:has(.dv-modal)::-webkit-scrollbar {
+  display: none;
+}
+
+/* detalhamento do periodo */
+
+.modal.dv-detail {
+  max-width: 560px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+}
+
+.dv-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* formularios */
+
+.modal.dv-form {
+  overflow: visible;
+  border-radius: 16px;
+}
+
+.dv-form-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 28px 4px;
+}
+
+.dv-form-head h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.dv-form-head p {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.dv-form-actions-top {
+  display: flex;
+  gap: 4px;
+  margin: -4px -8px 0 0;
+}
+
+.dv-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 28px 28px;
+}
+
+.dv-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.dv-form-footer button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dv-form-footer button[type='submit'] {
+  padding: 0 28px;
+  background: var(--teal);
+  color: #fff;
+}
+
+.dv-form-footer button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

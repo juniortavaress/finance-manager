@@ -1,0 +1,77 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+const SHOW_DELAY_MS = 300;
+const GAP = 8;
+
+/**
+ * Troca o tooltip nativo do navegador (atributo `title`) por uma bolha com a
+ * identidade visual do app. Funciona para qualquer elemento com `title` ou
+ * `data-tooltip`, no hover e no foco do teclado, entao basta escrever
+ * `<button title="Excluir">`: nao e preciso embrulhar nada. Montar uma vez, no App.
+ */
+export default function TooltipProvider() {
+  const [tip, setTip] = useState(null); // { text, rect }
+  const timer = useRef(null);
+  const current = useRef(null);
+
+  useEffect(() => {
+    function hide() {
+      clearTimeout(timer.current);
+      current.current = null;
+      setTip(null);
+    }
+
+    function show(e) {
+      const el = e.target instanceof Element ? e.target.closest('[title], [data-tooltip]') : null;
+      if (!el || el === current.current) return;
+      // Guarda o texto e tira o `title` para o navegador nao mostrar o dele.
+      if (el.hasAttribute('title')) {
+        const title = el.getAttribute('title');
+        el.removeAttribute('title');
+        if (title) el.dataset.tooltip = title;
+      }
+      const text = el.dataset.tooltip;
+      if (!text) return;
+      hide();
+      current.current = el;
+      timer.current = setTimeout(() => setTip({ text, rect: el.getBoundingClientRect() }), SHOW_DELAY_MS);
+    }
+
+    function leave(e) {
+      if (current.current && !(e.relatedTarget instanceof Node && current.current.contains(e.relatedTarget))) hide();
+    }
+
+    document.addEventListener('mouseover', show);
+    document.addEventListener('focusin', show);
+    document.addEventListener('mouseout', leave);
+    document.addEventListener('focusout', hide);
+    document.addEventListener('mousedown', hide, true);
+    document.addEventListener('keydown', hide, true);
+    window.addEventListener('scroll', hide, true);
+    return () => {
+      hide();
+      document.removeEventListener('mouseover', show);
+      document.removeEventListener('focusin', show);
+      document.removeEventListener('mouseout', leave);
+      document.removeEventListener('focusout', hide);
+      document.removeEventListener('mousedown', hide, true);
+      document.removeEventListener('keydown', hide, true);
+      window.removeEventListener('scroll', hide, true);
+    };
+  }, []);
+
+  if (!tip) return null;
+  const { rect, text } = tip;
+  const above = rect.top > 48;
+  const style = {
+    left: Math.min(Math.max(rect.left + rect.width / 2, 12), window.innerWidth - 12),
+    ...(above ? { bottom: window.innerHeight - rect.top + GAP } : { top: rect.bottom + GAP }),
+  };
+  return createPortal(
+    <div className="tooltip-bubble" role="tooltip" style={style}>
+      {text}
+    </div>,
+    document.body
+  );
+}

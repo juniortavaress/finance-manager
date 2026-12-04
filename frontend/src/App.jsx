@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './global/toast/ToastContext';
+import TooltipProvider from './global/tooltip/TooltipProvider';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import LoadingScreen from './components/feedback/LoadingScreen';
@@ -28,6 +29,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
+        <TooltipProvider />
         <AuthProvider>
           <Suspense fallback={<LoadingScreen />}>
           <Routes>

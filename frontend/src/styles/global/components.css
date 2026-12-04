@@ -1,0 +1,172 @@
+/* charts: scroll horizontal (drag + wheel + touch nativo) */
+
+.chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  min-width: 0;
+  max-width: 100%;
+  scrollbar-width: none; /* firefox */
+  -ms-overflow-style: none; /* legacy edge */
+}
+
+.chart-scroll::-webkit-scrollbar {
+  display: none; /* chrome/safari */
+}
+
+.chart-scroll.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* tooltip customizado dos gráficos (Recharts) */
+
+.chart-tooltip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12.5px;
+  box-shadow: 0 4px 16px rgba(28, 43, 41, 0.12);
+}
+
+.chart-tooltip-label {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.chart-tooltip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.chart-tooltip-name {
+  color: var(--ink-soft);
+}
+
+.chart-tooltip-val {
+  margin-left: auto;
+  padding-left: 10px;
+  font-weight: 600;
+}
+
+.empty-card .empty-block {
+  padding-bottom: 0;
+}
+
+.empty-card .empty-block-action {
+  display: none;
+}
+
+.empty-block-sub {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.empty-block {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 24px;
+  text-align: center;
+}
+
+.empty-block-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.empty-block-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.empty-block strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.empty-block-action {
+  min-height: 42px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.empty-block button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.empty-block button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* o "ver mais" ja traz a propria linha: sem a da ultima linha, ficaria dupla */
+
+.tx-row:has(+ .load-more-row) {
+  border-bottom: none;
+}
+
+.load-more-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.load-more-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--teal);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 4px 2px;
+}
+
+.load-more-btn:hover:not(:disabled) {
+  color: var(--teal-dark, var(--teal));
+  text-decoration: underline;
+}
+
+.load-more-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.load-more-btn svg {
+  transform: rotate(-90deg);
+}

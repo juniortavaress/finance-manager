@@ -1,17 +1,10 @@
-import { useState } from 'react';
 import { IconInfo } from '../../components/icons';
 
+/** Icone "i" que mostra `text` na bolha do app ao passar o mouse ou focar (ver TooltipProvider). */
 export default function InfoTooltip({ text }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <span
-      className="info-tooltip"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
+    <span className="info-tooltip" data-tooltip={text} tabIndex={0}>
       <IconInfo className="info-tooltip-icon" />
-      {open && <div className="info-tooltip-bubble">{text}</div>}
     </span>
   );
 }

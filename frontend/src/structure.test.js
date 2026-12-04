@@ -24,3 +24,13 @@ test('estilos ficam em styles/<origem>/, sem css solto na raiz', () => {
   const loose = fs.readdirSync(path.join(SRC, 'styles')).filter((f) => f.endsWith('.css'));
   assert.deepEqual(loose, [], `Mova para uma subpasta: ${loose.join(', ')}`);
 });
+
+test('nada usa <select> nativo fora de global/dropdown', () => {
+  const walkFiles = (d) =>
+    fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkFiles(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const bad = walkFiles(SRC)
+    .filter((f) => f.endsWith('.jsx') && !f.includes(`${path.sep}global${path.sep}dropdown${path.sep}`))
+    .filter((f) => /<select[\s>]/.test(fs.readFileSync(f, 'utf8')))
+    .map(rel);
+  assert.deepEqual(bad, [], `Use o Dropdown de global/dropdown: ${bad.join(', ')}`);
+});

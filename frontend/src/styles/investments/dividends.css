@@ -1,10 +1,13 @@
 /* ---------- DIVIDENDOS: pagina ---------- */
+
 .dv-new {
   position: relative;
 }
+
 .dv-new button.period {
   font-family: 'IBM Plex Mono', monospace;
 }
+
 .dv-menu {
   position: absolute;
   right: 0;
@@ -19,6 +22,7 @@
   border-radius: 10px;
   box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
 }
+
 .dv-menu button {
   display: flex;
   flex-direction: column;
@@ -33,11 +37,13 @@
   text-align: left;
   cursor: pointer;
 }
+
 .dv-menu button span {
   font-size: 11.5px;
   font-weight: 400;
   color: var(--ink-soft);
 }
+
 .dv-menu button:hover {
   background: var(--bg);
 }
@@ -49,6 +55,7 @@
   margin: -8px 0 20px;
   border-bottom: 1px solid var(--line);
 }
+
 .dv-tabs button {
   display: flex;
   align-items: center;
@@ -64,10 +71,12 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .dv-tabs button.active {
   border-bottom-color: var(--teal);
   color: var(--ink);
 }
+
 .dv-swatch {
   width: 8px;
   height: 8px;
@@ -89,15 +98,18 @@
   opacity: 0.65;
   cursor: pointer;
 }
+
 .dv-expand:hover,
 .dv-expand:focus-visible {
   opacity: 1;
 }
 
 /* cards com cabecalho (titulo + linha) */
+
 .card.dv-card {
   padding: 0;
 }
+
 .dv-head {
   display: flex;
   flex-wrap: wrap;
@@ -109,6 +121,7 @@
   padding: 8px 12px 8px 22px;
   border-bottom: 1px solid var(--line);
 }
+
 .dv-title {
   font-size: 13.5px;
   line-height: 1;
@@ -117,12 +130,15 @@
   letter-spacing: 1px;
   color: var(--ink-soft);
 }
+
 .dv-title-row {
   display: flex;
   align-items: center;
   gap: 5px;
 }
+
 /* Ajuste optico: maiusculas centralizadas pela caixa parecem altas no cabecalho. */
+
 .dv-head .dv-title,
 .dv-head .dv-tip {
   position: relative;
@@ -135,6 +151,7 @@
   border-radius: 8px;
   padding: 2px;
 }
+
 .dv-toggle button {
   border: none;
   border-radius: 6px;
@@ -145,14 +162,17 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .dv-toggle button.active {
   background: var(--surface);
   color: var(--ink);
 }
+
 .dv-toggle.pill {
   border-radius: 999px;
   padding: 3px;
 }
+
 .dv-toggle.pill button {
   border-radius: 999px;
   height: 28px;
@@ -162,16 +182,19 @@
 .dv-chart {
   padding: 20px 22px;
 }
+
 .dv-bars,
 .dv-bar-labels {
   display: flex;
   gap: 6px;
 }
+
 .dv-bars {
   height: 250px;
   align-items: flex-end;
   border-bottom: 1px solid var(--line);
 }
+
 .dv-bar {
   flex: 1;
   min-width: 0;
@@ -187,29 +210,36 @@
   background: transparent;
   cursor: pointer;
 }
+
 /* So' onde ha mouse: no toque o :hover fica "grudado" na barra tocada. */
+
 @media (hover: hover) {
   .dv-bar:hover {
     background: var(--bg);
   }
 }
+
 .dv-bar-total {
   padding-bottom: 4px;
   font-size: 11px;
   white-space: nowrap;
   color: var(--ink);
 }
+
 .dv-bar-part {
   width: 100%;
   max-width: 34px;
   flex-shrink: 0;
 }
+
 .dv-bar-part.top {
   border-radius: 4px 4px 0 0;
 }
+
 .dv-bar-labels {
   margin-top: 6px;
 }
+
 .dv-bar-labels span {
   flex: 1;
   min-width: 0;
@@ -224,18 +254,21 @@
   align-items: stretch;
   gap: 20px;
 }
+
 .card.dv-column {
   flex: 1 1 340px;
   height: 580px;
   display: flex;
   flex-direction: column;
 }
+
 .dv-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }
+
 .dv-scroll::-webkit-scrollbar {
   display: none;
 }
@@ -253,15 +286,19 @@
   text-align: left;
   cursor: pointer;
 }
+
 .dv-recurring:last-child {
   border-bottom: none;
 }
+
 .dv-recurring:hover {
   background: var(--bg);
 }
+
 .dv-recurring.paused {
   opacity: 0.5;
 }
+
 .dv-date {
   width: 34px;
   flex-shrink: 0;
@@ -270,24 +307,28 @@
   align-items: center;
   gap: 2px;
 }
+
 .dv-date strong {
   font-family: 'Fraunces', serif;
   font-weight: 600;
   font-size: 21px;
   line-height: 1;
 }
+
 .dv-date span {
   font-size: 10px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+
 .dv-stripe {
   width: 3px;
   height: 32px;
   flex-shrink: 0;
   border-radius: 3px;
 }
+
 .dv-grow {
   flex: 1;
   min-width: 0;
@@ -295,6 +336,7 @@
   flex-direction: column;
   gap: 3px;
 }
+
 .dv-name {
   font-size: 14px;
   font-weight: 600;
@@ -302,6 +344,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .dv-meta {
   font-size: 12px;
   color: var(--ink-soft);
@@ -313,36 +356,43 @@
   gap: 8px;
   padding: 11px 0;
 }
+
 .dv-payer-line {
   display: flex;
   align-items: baseline;
   gap: 12px;
 }
+
 .dv-payer-line .dv-name {
   flex: 1;
   min-width: 0;
 }
+
 .dv-payer-line .dv-name small {
   margin-left: 6px;
   font-size: 11px;
   font-weight: 400;
   color: var(--ink-soft);
 }
+
 .dv-track {
   height: 4px;
   border-radius: 4px;
   background: var(--bg);
 }
+
 .dv-track > div {
   height: 4px;
   border-radius: 4px;
 }
 
 /* ajuda (?) */
+
 .dv-tip {
   position: relative;
   display: flex;
 }
+
 .dv-tip > button {
   width: 25px;
   height: 25px;
@@ -355,6 +405,7 @@
   background: transparent;
   cursor: help;
 }
+
 .dv-tip > button span {
   width: 13px;
   height: 13px;
@@ -368,6 +419,7 @@
   font-weight: 600;
   line-height: 1;
 }
+
 .dv-tip-bubble {
   position: absolute;
   left: 50%;
@@ -384,6 +436,7 @@
   line-height: 1.45;
   text-align: center;
 }
+
 .dv-tip-bubble::before {
   content: '';
   position: absolute;
@@ -393,21 +446,6 @@
   height: 7px;
   transform: translateX(-50%) rotate(45deg);
   background: var(--dark);
-}
-
-/* ---------- DIVIDENDOS: modais ---------- */
-.modal-overlay:has(.dv-modal) {
-  padding: 20px;
-  /* estes modais continuam rolando pelo fundo, como antes */
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.modal.dv-modal {
-  max-height: none;
-  overflow: hidden;
-}
-.modal-overlay:has(.dv-modal)::-webkit-scrollbar {
-  display: none;
 }
 
 .dv-icon-btn {
@@ -424,54 +462,45 @@
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
+
 .dv-icon-btn svg {
   width: 16px;
   height: 16px;
   transition: transform 0.25s ease;
 }
+
 .dv-icon-btn:hover:not(:disabled),
 .dv-icon-btn:focus-visible {
   background: var(--bg);
   color: var(--ink);
 }
+
 .dv-icon-btn:disabled {
   opacity: 0.3;
   cursor: default;
 }
+
 .dv-icon-btn.close:hover svg {
   transform: rotate(90deg);
 }
+
 .dv-icon-btn.danger:hover,
 .dv-icon-btn.danger:focus-visible {
   background: var(--brick-soft);
   color: var(--brick);
 }
 
-/* detalhamento do periodo */
-.modal.dv-detail {
-  max-width: 560px;
-  max-height: calc(100vh - 40px);
-  max-height: calc(100dvh - 40px);
-  display: flex;
-  flex-direction: column;
-}
-.dv-detail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-}
 .dv-detail-nav {
   display: flex;
   align-items: center;
   gap: 4px;
 }
+
 .dv-detail-nav .dv-icon-btn {
   font-size: 24px;
   line-height: 1;
 }
+
 .dv-detail-nav h2 {
   min-width: 170px;
   text-align: center;
@@ -479,6 +508,7 @@
   font-weight: 600;
   font-size: 19px;
 }
+
 .dv-detail-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -490,21 +520,26 @@
   gap: 28px;
   padding: 24px 24px 28px;
 }
+
 .dv-detail-body::-webkit-scrollbar {
   display: none;
 }
+
 .dv-detail-body > * {
   flex-shrink: 0;
 }
+
 .dv-total {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .dv-total strong {
   font-size: 30px;
   font-weight: 600;
 }
+
 .dv-compare {
   display: flex;
   flex-wrap: wrap;
@@ -513,6 +548,7 @@
   font-size: 12px;
   color: var(--ink-soft);
 }
+
 .dv-badge {
   padding: 4px 10px;
   border-radius: 999px;
@@ -520,21 +556,26 @@
   color: var(--teal);
   font-weight: 600;
 }
+
 .dv-badge.down {
   background: var(--brick-soft);
   color: var(--brick);
 }
+
 .dv-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .dv-section.assets {
   gap: 14px;
 }
+
 .dv-section.banks + .dv-section.assets {
   margin-top: 20px;
 }
+
 .dv-section-head {
   display: flex;
   justify-content: space-between;
@@ -542,6 +583,7 @@
   gap: 8px;
   min-height: 32px;
 }
+
 .dv-section-head h3 {
   font-size: 12px;
   font-weight: 600;
@@ -549,6 +591,7 @@
   letter-spacing: 1px;
   color: var(--ink-soft);
 }
+
 .dv-link {
   min-height: 32px;
   border: none;
@@ -558,6 +601,7 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .dv-bank {
   display: flex;
   flex-direction: column;
@@ -571,20 +615,24 @@
   text-align: left;
   cursor: pointer;
 }
+
 .dv-bank.active {
   border-color: var(--teal);
   background: var(--teal-soft);
 }
+
 .dv-bank-line {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
 }
+
 .dv-bank-line .dv-bank-name {
   flex: 1;
   font-weight: 500;
 }
+
 .dv-asset-row {
   display: flex;
   align-items: center;
@@ -598,12 +646,15 @@
   text-align: left;
   cursor: pointer;
 }
+
 .dv-asset-row:hover {
   background: var(--bg);
 }
+
 .dv-asset-row.receipt {
   padding-left: 20px;
 }
+
 .dv-asset-value {
   display: flex;
   flex-direction: column;
@@ -612,96 +663,43 @@
   flex-shrink: 0;
   font-size: 13.5px;
 }
+
 .dv-asset-value small {
   font-size: 11px;
   color: var(--ink-soft);
 }
 
-/* formularios */
-.modal.dv-form {
-  overflow: visible;
-  border-radius: 16px;
-}
-.dv-form-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 24px 28px 4px;
-}
-.dv-form-head h2 {
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 20px;
-}
-.dv-form-head p {
-  margin-top: 5px;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-}
-.dv-form-actions-top {
-  display: flex;
-  gap: 4px;
-  margin: -4px -8px 0 0;
-}
-.dv-form-body {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 22px 28px 28px;
-}
 .dv-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 12px;
 }
+
 .dv-grid .full {
   grid-column: 1 / -1;
 }
+
 .dv-value {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .dv-value.with-toggle {
   margin-top: 14px;
 }
+
 /* O seletor fica fora do fluxo para a altura dele nao afastar o rotulo do campo. */
+
 .dv-value-label {
   position: relative;
   display: flex;
 }
+
 .dv-value-label .dv-toggle {
   position: absolute;
   right: 0;
   bottom: -2px;
-}
-
-.dv-form-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 6px;
-}
-.dv-form-footer button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.dv-form-footer button[type='submit'] {
-  padding: 0 28px;
-  background: var(--teal);
-  color: #fff;
-}
-.dv-form-footer button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 @media (max-width: 480px) {

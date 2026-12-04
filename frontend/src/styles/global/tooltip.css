@@ -1,0 +1,31 @@
+/* ---------- TOOLTIP (bolha unica do app, ver global/tooltip) ---------- */
+.tooltip-bubble {
+  position: fixed;
+  z-index: 1200;
+  max-width: 260px;
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(28, 43, 41, 0.25);
+}
+
+/* icone de info ao lado de titulos de card; o texto aparece na bolha acima */
+.info-tooltip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  vertical-align: middle;
+  cursor: help;
+}
+.info-tooltip-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-faint);
+}

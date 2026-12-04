@@ -1,0 +1,128 @@
+.mini-toggle {
+  width: 30px;
+  height: 18px;
+  background: var(--teal);
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+}
+
+.mini-toggle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  left: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: 0.15s;
+}
+
+.mini-toggle.off {
+  background: var(--line);
+}
+
+.mini-toggle.off::after {
+  left: 2px;
+}
+
+/* recorrentes: grupos por situacao, banco na linha de baixo e acoes na linha */
+
+.rec-group-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0 6px;
+  font-size: 10.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.rec-group:first-child .rec-group-head {
+  padding-top: 0;
+}
+
+.rec-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* o respiro lateral e' do destaque ao passar o mouse; o divisor segue na largura do conteudo */
+  margin: 0 -10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.rec-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rec-row:hover {
+  background: var(--bg);
+}
+
+.rec-row:has(+ .rec-row:hover)::after,
+.rec-row:hover::after {
+  border-bottom-color: transparent;
+}
+
+.rec-row:hover .parc-desc {
+  color: var(--teal);
+}
+
+.rec-row.paused {
+  opacity: 0.5;
+}
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec-title .parc-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-val {
+  min-width: 104px;
+  text-align: right;
+}
+
+.bank-stat-alert {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--brick-soft);
+  color: var(--brick);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 720px) {
+  .rec-row {
+    flex-wrap: wrap;
+  }
+  .rec-val {
+    min-width: 0;
+  }
+}

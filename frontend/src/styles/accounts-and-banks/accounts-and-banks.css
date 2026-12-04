@@ -1,71 +1,11 @@
-.bank-title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.bank-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 21px;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-.bank-sub {
-  color: var(--ink-soft);
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.bank-stats {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 16px;
-  grid-template-columns: repeat(3, 1fr);
-}
-.bank-stats.n1 {
-  grid-template-columns: 1fr;
-}
-.bank-stats.n2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-.bank-stat {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
-  border-radius: var(--radius);
-  padding: 14px 18px;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  min-width: 0;
-}
-.bank-stat:hover {
-  border-color: var(--teal);
-}
 .bank-stat.card-stat {
   border-top-color: var(--brick);
 }
+
 .bank-stat.inv-stat {
   border-top-color: var(--gold);
 }
-.bank-stat-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 26px;
-  margin-bottom: 6px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--ink-faint);
-}
+
 .bank-stat-action {
   border-radius: 6px;
   background: var(--teal-soft);
@@ -76,45 +16,13 @@
   letter-spacing: 0;
   padding: 4px 9px;
 }
-.bank-stat-value {
-  font-size: 21px;
-  font-weight: 600;
-}
-.bank-stat-sub {
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  margin-top: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.bank-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 14px;
-}
-.bank-tab {
-  border: none;
-  background: none;
-  padding: 10px 16px;
-  font-size: 13.5px;
-  color: var(--ink-soft);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  cursor: pointer;
-}
-.bank-tab.active {
-  color: var(--teal);
-  border-color: var(--teal);
-  font-weight: 600;
-}
 .bank-period {
   position: relative;
 }
+
 /* largura fixa para as setas nao andarem ao trocar de mes */
+
 .bank-period-label {
   min-width: 120px;
   padding: 0;
@@ -128,9 +36,11 @@
   user-select: none;
   touch-action: manipulation;
 }
+
 .bank-period-label:disabled {
   cursor: default;
 }
+
 .month-pop {
   position: absolute;
   top: calc(100% + 8px);
@@ -146,20 +56,24 @@
   border-radius: var(--radius);
   box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
 }
+
 .month-pop-year {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .month-pop-year strong {
   font-weight: 600;
   color: var(--ink);
 }
+
 .month-pop-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
+
 .month-pop-grid button {
   height: 32px;
   border: 1px solid transparent;
@@ -169,30 +83,31 @@
   font: inherit;
   cursor: pointer;
 }
+
 .month-pop-grid button:hover {
   background: var(--bg);
 }
+
 .month-pop-grid button.current {
   border-color: var(--line);
 }
+
 .month-pop-grid button.selected {
   background: var(--teal-soft);
   color: var(--teal);
   font-weight: 600;
 }
+
 /* durante a busca: apagado por inteiro, sem somar com o apagado das setas */
+
 .bank-period.disabled {
   opacity: 0.45;
 }
+
 .bank-period.disabled .period-nav-btn:disabled {
   opacity: 1;
 }
 
-/* busca (com os filtros dentro), no fim da linha das abas */
-.bank-tools {
-  margin: 0 0 4px auto;
-  display: flex;
-}
 .bank-search {
   display: flex;
   align-items: center;
@@ -205,6 +120,7 @@
   border-radius: 999px;
   color: var(--ink-faint);
 }
+
 .bank-search label {
   flex: 1;
   min-width: 0;
@@ -214,11 +130,13 @@
   gap: 8px;
   cursor: text;
 }
+
 .bank-search label svg {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
 }
+
 .bank-search input {
   flex: 1;
   min-width: 0;
@@ -228,13 +146,17 @@
   color: var(--ink);
   font-size: 13px;
 }
+
 .bank-search input::placeholder {
   color: var(--ink-faint);
 }
+
 .bank-filter-wrap {
   position: relative;
 }
+
 /* fundo clicavel que fecha os pop-ups de filtros e de meses */
+
 .bank-pop-backdrop {
   position: fixed;
   inset: 0;
@@ -243,6 +165,7 @@
   background: transparent;
   cursor: default;
 }
+
 .bank-filter-pop {
   position: absolute;
   top: calc(100% + 8px);
@@ -258,7 +181,9 @@
   border-radius: var(--radius);
   box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
 }
+
 /* mesmos rotulos dos cards e mesmas pilulas do seletor de mes e da busca */
+
 .bank-filter-pop .ui-field {
   gap: 6px;
   font-size: 11px;
@@ -267,6 +192,7 @@
   text-transform: uppercase;
   color: var(--ink-faint);
 }
+
 .bank-filter-pop .ui-control {
   height: 34px;
   padding: 0 14px;
@@ -276,13 +202,16 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
 }
+
 .bank-filter-pop .ui-control:focus,
 .bank-filter-pop .ui-control.open {
   border-color: var(--line);
 }
+
 .bank-filter-pop button.ui-control:focus-visible {
   border-color: var(--teal);
 }
+
 .bank-filter-pop .ui-options {
   padding: 6px;
   border-radius: var(--radius);
@@ -290,12 +219,14 @@
   text-transform: none;
   letter-spacing: 0;
 }
+
 .bank-filter-pop .ui-option {
   min-height: 34px;
   padding: 0 10px;
   border-radius: 7px;
   font-size: 13px;
 }
+
 .filter-toggle {
   position: relative;
   width: 26px;
@@ -311,19 +242,24 @@
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease;
 }
+
 .filter-toggle svg {
   width: 15px;
   height: 15px;
 }
+
 .filter-toggle:hover {
   background: var(--surface);
   color: var(--teal);
 }
+
 .filter-toggle.open {
   background: var(--teal-soft);
   color: var(--teal);
 }
+
 /* bolinha: ha filtro aplicado */
+
 .filter-toggle.active::after {
   content: '';
   position: absolute;
@@ -334,53 +270,23 @@
   border-radius: 50%;
   background: var(--gold);
 }
-.filter-date {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  font-family: inherit;
-}
 
 .tx-row-clickable {
   cursor: pointer;
 }
+
 /* ainda nao entrou no saldo: so' um pouco mais claro, sem perder a leitura */
+
 .tx-row-faded .tx-icon,
 .tx-row-faded .tx-desc,
 .tx-row-faded .tx-val {
   opacity: 0.75;
 }
+
 .tx-row-faded.tx-row-clickable:hover .tx-desc {
   opacity: 1;
 }
-/* mesmo "marcar como pago" da tela de Recorrentes: so' o icone */
-.tx-pay {
-  width: 26px;
-  height: 26px;
-  /* nao aumenta a altura da linha */
-  margin: -4px 0;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink-faint);
-  cursor: pointer;
-}
-.tx-pay svg {
-  width: 14px;
-  height: 14px;
-}
-.tx-pay:hover,
-.tx-pay:focus-visible {
-  background: var(--teal-soft);
-  color: var(--teal);
-}
+
 .tx-badge {
   flex-shrink: 0;
   padding: 2px 8px;
@@ -390,15 +296,18 @@
   font-size: 10.5px;
   font-weight: 600;
 }
+
 .tx-row-clickable:hover .tx-desc {
   color: var(--teal);
 }
+
 .tx-desc-line {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
+
 .tx-edit-icon {
   width: 13px;
   height: 13px;
@@ -407,9 +316,11 @@
   opacity: 0;
   transition: opacity 0.15s ease;
 }
+
 .tx-row-clickable:hover .tx-edit-icon {
   opacity: 1;
 }
+
 .tx-right {
   text-align: right;
   flex-shrink: 0;
@@ -436,33 +347,6 @@
   }
 }
 
-/* Contas & Bancos: topo com o banco (ou "Todos") e, a direita, a faixa de bancos sobre o seletor de mes */
-.acct-topbar {
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 62px;
-  margin-bottom: 28px;
-}
-.acct-topbar h1 {
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 28px;
-}
-.acct-all-logo {
-  background: var(--dark);
-}
-.acct-all-logo svg {
-  width: 28px;
-  height: 28px;
-}
-/* a faixa fica no topo do bloco e o seletor na base dele */
-.acct-side {
-  position: relative;
-  width: 260px;
-  flex-shrink: 0;
-}
 .acct-strip {
   position: absolute;
   /* a folga deixa o anel e a subida do hover aparecerem sem o corte da rolagem; a margem negativa mantem os icones no lugar */
@@ -476,9 +360,11 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+
 .acct-strip::-webkit-scrollbar {
   display: none;
 }
+
 .acct-side .bank-period {
   position: absolute;
   right: 0;
@@ -497,14 +383,11 @@
   font-size: 12.5px;
   cursor: default;
 }
-.acct-side .period-nav-btn {
-  width: 22px;
-  height: 22px;
-  font-size: 10px;
-}
+
 .acct-side .bank-period-label {
   min-width: 110px;
 }
+
 .acct-chip {
   display: flex;
   flex-shrink: 0;
@@ -514,6 +397,7 @@
   cursor: pointer;
   transition: opacity 0.15s ease;
 }
+
 .acct-chip > * {
   width: 22px;
   height: 22px;
@@ -521,68 +405,58 @@
   border-radius: 6px;
   transition: transform 0.12s ease;
 }
+
 .acct-chip:hover > * {
   transform: translateY(-1px);
 }
+
 .acct-chip.active > * {
   box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--teal);
 }
+
 .acct-strip.has-selection .acct-chip:not(.active) {
   opacity: 0.55;
 }
+
 .acct-strip.has-selection .acct-chip:not(.active):hover {
   opacity: 1;
 }
+
 .acct-chip:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
   border-radius: 6px;
 }
+
 .acct-chip-all,
 .acct-chip-new {
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .acct-chip-all {
   background: var(--dark);
   color: #fff;
 }
+
 .acct-chip-all svg {
   width: 14px;
   height: 14px;
 }
+
 .acct-chip-new {
   border: 1.5px dashed var(--ink-faint);
   color: var(--ink-soft);
 }
+
 .acct-chip-new svg {
   width: 12px;
   height: 12px;
 }
+
 .acct-chip-logo {
   font-size: 11px;
-}
-/* etiqueta do banco nas linhas da visao "Todos" */
-.acct-bank-tag {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 3px 9px 3px 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  font-size: 11.5px;
-  color: var(--ink-soft);
-}
-.acct-row-logo {
-  border-radius: 8px;
-  font-size: 15px;
-}
-.acct-row-icon {
-  width: 11px;
-  height: 11px;
-  vertical-align: -1px;
 }
 
 @media (max-width: 720px) {
@@ -603,23 +477,12 @@
   }
 }
 
-/* selinho do banco no canto do icone de uma linha, nas listas que misturam bancos */
-.tx-icon {
-  position: relative;
-}
-.bank-badge {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  display: flex;
-  border-radius: 5px;
-  box-shadow: 0 0 0 2px var(--surface);
-}
 .bank-badge .acct-logo {
   border-radius: 4px;
 }
 
 /* sem seletor de mes (ex.: Parcelas), a faixa de bancos desce para a base do bloco do titulo */
+
 .acct-side-end .acct-strip {
   top: auto;
   bottom: -6px;
