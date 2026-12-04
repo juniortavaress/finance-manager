@@ -11,8 +11,8 @@ import { isValueBasedFixedIncome } from '../../utils/fixedIncome';
 import { IconSearch, IconPencil, IconInfo } from '../../components/icons';
 import CurrencyInput from '../../components/CurrencyInput';
 import Skeleton from '../../components/Skeleton';
-import NewAssetModal from '../../components/modals/NewAssetModal';
-import AssetDetailModal from './components/AssetDetailModal';
+import NewAssetModal from '../../global/modals/investments/NewAssetModal';
+import AssetDetailModal from '../../global/modals/investments/AssetDetailModal';
 
 const TYPE_LABELS = {
   renda_fixa: 'Renda fixa',

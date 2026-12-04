@@ -12,10 +12,10 @@ import {
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
 import { fmt, monthLabel, monthLabelFull, fmtDateShort } from '../../utils/format';
 import { hexToRgba } from '../../utils/color';
-import TransactionModal from '../../components/modals/TransactionModal';
-import TransactionsDrilldownModal from './components/TransactionsDrilldownModal';
-import InvoicesDrilldownModal from './components/InvoicesDrilldownModal';
-import BalanceByBankModal from './components/BalanceByBankModal';
+import TransactionModal from '../../global/modals/transactions/TransactionModal';
+import TransactionsDrilldownModal from '../../global/modals/dashboard/TransactionsDrilldownModal';
+import InvoicesDrilldownModal from '../../global/modals/dashboard/InvoicesDrilldownModal';
+import BalanceByBankModal from '../../global/modals/dashboard/BalanceByBankModal';
 import IncomeExpenseChart from './components/IncomeExpenseChart';
 import BalanceEvolutionChart from './components/BalanceEvolutionChart';
 import PeriodGranularitySelect from '../../components/PeriodGranularitySelect';

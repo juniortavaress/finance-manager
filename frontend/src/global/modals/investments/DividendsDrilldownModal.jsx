@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fmt } from '../../../utils/format';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 export default function DividendsDrilldownModal({ open, onClose, byMonth, byYear, loading }) {
@@ -10,15 +10,12 @@ export default function DividendsDrilldownModal({ open, onClose, byMonth, byYear
   const rows = view === 'month' ? byMonth : byYear;
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>Dividendos</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body">
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Dividendos"
+      size="sm"
+    >
           <div className="seg" style={{ marginBottom: 14 }}>
             <div className={`seg-opt${view === 'month' ? ' active' : ''}`} onClick={() => setView('month')}>
               Mês a mês
@@ -50,8 +47,6 @@ export default function DividendsDrilldownModal({ open, onClose, byMonth, byYear
               </div>
             ))}
           </div>
-        </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

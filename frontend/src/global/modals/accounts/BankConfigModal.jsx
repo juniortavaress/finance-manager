@@ -3,8 +3,8 @@ import { banksApi, accountsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber, numberToMasked, CURRENCY_OPTIONS } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
-import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
+import ModalBase from '../base/ModalBase';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';
@@ -267,23 +267,37 @@ export default function BankConfigModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-wide">
-        <div className="modal-head">
-          <h2>{isEditing ? 'Configurar banco' : 'Novo banco'}</h2>
-          <div className="modal-head-actions">
-            {isEditing && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Configurar banco' : 'Novo banco'}
+      onSubmit={handleSubmit}
+      headActions={<>{isEditing && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={openDeleteModal}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar banco'}
+            </button></>}
+      outside={<>{isEditing && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDelete}
+          title="Excluir banco"
+          loading={checkingUsage}
+          message={
+            usage?.total > 0
+              ? `Isso vai apagar definitivamente ${usage.total} registro(s) (transações, faturas e parcelamentos) vinculados a este banco. Esta ação não pode ser desfeita.`
+              : 'Tem certeza? Este banco e suas contas serão apagados definitivamente. Esta ação não pode ser desfeita.'
+          }
+        />
+      )}</>}
+    >
           <div className="bank-cfg-top">
             <div className="field">
               <label>Nome do banco</label>
@@ -337,32 +351,6 @@ export default function BankConfigModal({
               </div>
             </div>
           ))}
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar banco'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir banco"
-          loading={checkingUsage}
-          message={
-            usage?.total > 0
-              ? `Isso vai apagar definitivamente ${usage.total} registro(s) (transações, faturas e parcelamentos) vinculados a este banco. Esta ação não pode ser desfeita.`
-              : 'Tem certeza? Este banco e suas contas serão apagados definitivamente. Esta ação não pode ser desfeita.'
-          }
-        />
-      )}
-    </ModalShell>
+    </ModalBase>
   );
 }

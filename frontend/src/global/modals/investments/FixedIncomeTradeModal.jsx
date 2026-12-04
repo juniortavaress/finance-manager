@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { investmentsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { fmt, fmtDateFull } from '../../utils/format';
-import { maskToNumber, numberToMasked, currencySymbol } from '../../utils/currency';
-import ModalShell from './ModalShell';
-import CurrencyInput from '../CurrencyInput';
-import { IconTrash } from '../icons';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import { investmentsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { fmt, fmtDateFull } from '../../../utils/format';
+import { maskToNumber, numberToMasked, currencySymbol } from '../../../utils/currency';
+import ModalBase from '../base/ModalBase';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { IconTrash } from '../../../components/icons';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();
@@ -183,25 +183,23 @@ export default function FixedIncomeTradeModal({
   const hint = { fontSize: 11.5, marginTop: 4, color: 'var(--ink-faint)' };
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>
-            {isEdit ? 'Editar' : isSell ? 'Resgatar' : 'Aportar em'} {effectiveAsset.code || effectiveAsset.name}
-          </h2>
-          <div className="modal-head-actions">
-            {isEdit && onDelete && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={`${isEdit ? 'Editar' : isSell ? 'Resgatar' : 'Aportar em'} ${effectiveAsset.code || effectiveAsset.name}`}
+      onSubmit={handleSubmit}
+      headActions={<>{isEdit && onDelete && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={onDelete}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onBack || onClose}>
+              {onBack ? 'Voltar' : 'Cancelar'}
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : isSell ? 'Registrar resgate' : 'Registrar aporte'}
+            </button></>}
+    >
           <div className="field">
             <label>Data do {isSell ? 'resgate' : 'aporte'}</label>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -288,17 +286,6 @@ export default function FixedIncomeTradeModal({
             <label>Nº da nota (opcional)</label>
             <input type="text" placeholder="Ex.: 123456" value={noteId} onChange={(e) => setNoteId(e.target.value)} />
           </div>
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onBack || onClose}>
-              {onBack ? 'Voltar' : 'Cancelar'}
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : isSell ? 'Registrar resgate' : 'Registrar aporte'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

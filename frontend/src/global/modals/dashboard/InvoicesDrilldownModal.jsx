@@ -1,7 +1,7 @@
 import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import { localIsoDate } from '../../../utils/date';
 
 export default function InvoicesDrilldownModal({ open, onClose }) {
@@ -9,15 +9,13 @@ export default function InvoicesDrilldownModal({ open, onClose }) {
   const invoices = data?.invoices || [];
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-lg">
-        <div className="modal-head">
-          <h2>Faturas em aberto</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body modal-body-scroll">
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Faturas em aberto"
+      size="lg"
+      scroll
+    >
           {!loading && invoices.length === 0 && <div className="empty-state">Nenhuma fatura em aberto.</div>}
           {invoices.map((inv) => {
             const isLate = inv.due_date < localIsoDate();
@@ -34,8 +32,6 @@ export default function InvoicesDrilldownModal({ open, onClose }) {
               </div>
             );
           })}
-        </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

@@ -15,7 +15,7 @@ import { expenseCategories as filterExpense, incomeCategories as filterIncome } 
 import { splitTotals } from '../../utils/currencyTotals';
 import { fmt, fmtDateShort } from '../../utils/format';
 import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
-import RecurringModal from './components/RecurringModal';
+import RecurringModal from '../../global/modals/recurring/RecurringModal';
 import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import EmptyState from '../../components/EmptyState';
 import Skeleton from '../../components/Skeleton';

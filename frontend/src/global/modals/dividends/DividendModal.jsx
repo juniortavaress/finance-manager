@@ -3,14 +3,14 @@ import { dividendsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
-import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
-import AssetSearch from './AssetSearch';
-import { DividendForm, ValueField } from './FormParts';
+import AssetSearch from '../../../pages/Dividends/components/AssetSearch';
+import { ValueField } from '../../../pages/Dividends/components/FormParts';
+import DividendForm from './DividendForm';
 import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';
-import { KIND_LABELS, assetLabel } from '../utils/dividends';
+import { KIND_LABELS, assetLabel } from '../../../pages/Dividends/utils/dividends';
 
 const KINDS = ['dividendo', 'rendimento', 'jcp', 'bonificacao', 'extraordinario', 'outro'];
 
@@ -96,8 +96,21 @@ export default function DividendModal({ open, onClose, onSaved, onDeleted, divid
     : 'Um recebimento único';
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <DividendForm
+    <DividendForm
+      open={open}
+      outside={
+        <>
+      {isEditing && (
+      <ConfirmDeleteModal
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        title="Excluir recebimento"
+        message="Tem certeza que deseja excluir este recebimento? A receita correspondente também será removida da conta de investimento. Esta ação não pode ser desfeita."
+      />
+    )}
+        </>
+      }
         title={isEditing ? 'Editar recebimento' : 'Dividendo avulso'}
         subtitle={subtitle}
         onClose={onClose}
@@ -127,17 +140,6 @@ export default function DividendModal({ open, onClose, onSaved, onDeleted, divid
             Este recebimento veio de um provento recorrente. Editar aqui corrige só esta ocorrência.
           </p>
         )}
-      </DividendForm>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir recebimento"
-          message="Tem certeza que deseja excluir este recebimento? A receita correspondente também será removida da conta de investimento. Esta ação não pode ser desfeita."
-        />
-      )}
-    </ModalShell>
+    </DividendForm>
   );
 }

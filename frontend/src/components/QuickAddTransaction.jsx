@@ -12,9 +12,9 @@ import { notifyDataChanged } from '../utils/dataChanged';
 import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from './icons';
 import { emitFriendsAction } from '../utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
-import TransactionModal from './modals/TransactionModal';
-import TransferModal from './modals/TransferModal';
-import RecurringModal from '../pages/RecurringTransactions/components/RecurringModal';
+import TransactionModal from '../global/modals/transactions/TransactionModal';
+import TransferModal from '../global/modals/transactions/TransferModal';
+import RecurringModal from '../global/modals/recurring/RecurringModal';
 
 function isTypingTarget(element) {
   return element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName));

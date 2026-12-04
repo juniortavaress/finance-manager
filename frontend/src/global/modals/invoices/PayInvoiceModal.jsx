@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { creditCardsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { fmt } from '../../utils/format';
-import ModalShell from './ModalShell';
-import { useFormError } from '../../hooks/useFormError';
+import { creditCardsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { fmt } from '../../../utils/format';
+import ModalBase from '../base/ModalBase';
+import { useFormError } from '../../../hooks/useFormError';
 
 export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, bankName, bankId, checkingAccounts = [] }) {
   const { showSuccess, showError } = useToast();
@@ -44,16 +44,19 @@ export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, 
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>Pagar fatura</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Pagar fatura"
+      size="sm"
+      onSubmit={handleSubmit}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Pagando...' : 'Confirmar pagamento'}
+            </button></>}
+    >
           <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 14 }}>
             Fatura {bankName} — saldo em aberto: <strong>{fmt(outstanding)}</strong>. O valor será debitado da conta
             escolhida.
@@ -69,17 +72,6 @@ export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, 
               ))}
             </select>
           </div>
-
-          <div className="modal-actions" style={{ marginTop: 20 }}>
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Pagando...' : 'Confirmar pagamento'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

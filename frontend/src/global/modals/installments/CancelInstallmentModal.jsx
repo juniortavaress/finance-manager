@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import { useFormError } from '../../../hooks/useFormError';
 
 export default function CancelInstallmentModal({ open, onClose, onDone, plan, scheduledTxs }) {
@@ -39,16 +39,19 @@ export default function CancelInstallmentModal({ open, onClose, onDone, plan, sc
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>Cancelar parcelas</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <form className="modal-body" onSubmit={handleCancel}>
-
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Cancelar parcelas"
+      size="sm"
+      onSubmit={handleCancel}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Voltar
+            </div>
+            <button className="btn btn-danger" type="submit" disabled={submitting}>
+              {submitting ? 'Cancelando...' : 'Confirmar cancelamento'}
+            </button></>}
+    >
           <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 14 }}>{plan?.description}</p>
 
           <div className="field">
@@ -61,17 +64,6 @@ export default function CancelInstallmentModal({ open, onClose, onDone, plan, sc
               ))}
             </select>
           </div>
-
-          <div className="modal-actions" style={{ marginTop: 20 }}>
-            <div className="btn btn-ghost" onClick={onClose}>
-              Voltar
-            </div>
-            <button className="btn btn-danger" type="submit" disabled={submitting}>
-              {submitting ? 'Cancelando...' : 'Confirmar cancelamento'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

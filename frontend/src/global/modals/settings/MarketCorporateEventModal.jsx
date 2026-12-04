@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import { useFormError } from '../../../hooks/useFormError';
 
 /**
@@ -80,16 +80,18 @@ export default function MarketCorporateEventModal({ open, onClose, onSaved }) {
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>Novo evento societário</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Novo evento societário"
+      onSubmit={handleSubmit}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : 'Salvar evento'}
+            </button></>}
+    >
           <div className="field">
             <label>Tipo de evento</label>
             <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -156,17 +158,6 @@ export default function MarketCorporateEventModal({ open, onClose, onSaved }) {
             <label>Nota (opcional)</label>
             <input type="text" value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : 'Salvar evento'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

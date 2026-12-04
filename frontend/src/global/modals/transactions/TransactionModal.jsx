@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { transactionsApi, recurringApi, installmentsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { fmt } from '../../utils/format';
-import { maskToNumber, numberToMasked } from '../../utils/currency';
-import { IconTrash } from '../icons';
-import ModalShell from './ModalShell';
-import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
-import CurrencyInput from '../CurrencyInput';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import { transactionsApi, recurringApi, installmentsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { fmt } from '../../../utils/format';
+import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import { IconTrash } from '../../../components/icons';
+import ModalBase from '../base/ModalBase';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 const INSTALLMENT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const INSTALLMENT_CUSTOM = 'custom';
@@ -212,20 +212,18 @@ export default function TransactionModal({
     installments > 1 && numericAmount > 0 ? `${installments}x de ${fmt(numericAmount / installments)}` : '';
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>
-            {isEditing
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={<>{isEditing
               ? isTransfer
                 ? 'Transferência entre contas'
                 : 'Editar transação'
               : installmentOnly
               ? 'Nova compra parcelada'
-              : 'Nova transação'}
-          </h2>
-          <div className="modal-head-actions">
-            {isEditing && (
+              : 'Nova transação'}</>}
+      onSubmit={handleSubmit}
+      headActions={<>{isEditing && (
               <button
                 type="button"
                 className="modal-delete-trigger"
@@ -235,14 +233,30 @@ export default function TransactionModal({
               >
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar transação'}
+            </button></>}
+      outside={<>{isEditing && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDelete}
+          title="Excluir transação"
+          confirmLabel={isInstallment ? 'Excluir esta e as seguintes' : 'Excluir'}
+          message={
+            isInstallment
+              ? `Esta transação faz parte de um parcelamento. Cancelar a parcela ${transaction.installment_number} e as seguintes? Esta ação não pode ser desfeita.`
+              : isTransfer
+              ? 'Esta é uma transferência entre contas. Excluir vai remover o lançamento nas duas contas. Esta ação não pode ser desfeita.'
+              : 'Tem certeza que deseja excluir esta transação? Esta ação não pode ser desfeita.'
+          }
+        />
+      )}</>}
+    >
           {!isEditing && !installmentOnly && (
             <div className="field">
               <div className="seg">
@@ -430,34 +444,6 @@ export default function TransactionModal({
               <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
             </div>
           )}
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar transação'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir transação"
-          confirmLabel={isInstallment ? 'Excluir esta e as seguintes' : 'Excluir'}
-          message={
-            isInstallment
-              ? `Esta transação faz parte de um parcelamento. Cancelar a parcela ${transaction.installment_number} e as seguintes? Esta ação não pode ser desfeita.`
-              : isTransfer
-              ? 'Esta é uma transferência entre contas. Excluir vai remover o lançamento nas duas contas. Esta ação não pode ser desfeita.'
-              : 'Tem certeza que deseja excluir esta transação? Esta ação não pode ser desfeita.'
-          }
-        />
-      )}
-    </ModalShell>
+    </ModalBase>
   );
 }

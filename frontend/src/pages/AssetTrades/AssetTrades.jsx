@@ -9,7 +9,7 @@ import { onDataChanged } from '../../utils/dataChanged';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../utils/fixedIncome';
 import { IconSearch, IconPencil, IconTrash } from '../../components/icons';
 import AssetTradeFlow from '../../components/AssetTradeFlow';
-import TradeAssetModal from '../../components/modals/TradeAssetModal';
+import TradeAssetModal from '../../global/modals/investments/TradeAssetModal';
 import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import LoadMoreButton from '../../components/LoadMoreButton';
 import Skeleton from '../../components/Skeleton';

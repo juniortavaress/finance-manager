@@ -1,4 +1,4 @@
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalShell from './ModalShell';
 
 const SIZE_CLASS = { sm: ' modal-sm', md: '', lg: ' modal-lg' };
 

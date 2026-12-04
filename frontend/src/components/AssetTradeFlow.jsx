@@ -4,9 +4,9 @@ import { useFetch } from '../hooks/useFetch';
 import { useBanks } from '../hooks/resources/useBanks';
 import { useAccounts } from '../hooks/resources/useAccounts';
 import { investmentAccounts as filterInvestment } from '../utils/accounts';
-import PickAssetModal from './modals/PickAssetModal';
-import NewAssetModal from './modals/NewAssetModal';
-import TradeAssetModal from './modals/TradeAssetModal';
+import PickAssetModal from '../global/modals/investments/PickAssetModal';
+import NewAssetModal from '../global/modals/investments/NewAssetModal';
+import TradeAssetModal from '../global/modals/investments/TradeAssetModal';
 
 /**
  * Fluxo completo de compra/venda: escolher (ou criar) o ativo e registrar a operacao.

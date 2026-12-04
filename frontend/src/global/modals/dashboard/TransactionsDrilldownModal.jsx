@@ -1,7 +1,7 @@
 import { transactionsApi, dashboardApi, quotesApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import Skeleton from '../../../components/Skeleton';
 import { toLocalIso } from '../../../utils/date';
 
@@ -97,15 +97,14 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
   const grandTotal = items.reduce((sum, i) => sum + i.amountBrl, 0);
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-lg">
-        <div className="modal-head">
-          <h2>{title}</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body modal-body-scroll">
+    <ModalBase open={open} onClose={onClose} title={title} size="lg" scroll footer={
+ scheduledTotal > 0 && !initialLoading ? (
+          <div className="tx-total-row">
+            <span className="tx-total-label">Total com programados</span>
+            <span className="num tx-total-value">{fmt(grandTotal)}</span>
+          </div>
+        ) : null
+    }>
           {initialLoading &&
             [0, 1, 2, 3, 4].map((i) => (
               <div className="tx-row" key={i}>
@@ -149,24 +148,6 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
                 </div>
               </div>
             ))}
-        </div>
-        {!initialLoading && scheduledTotal > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '14px 24px',
-              borderTop: '1px solid var(--line)',
-            }}
-          >
-            <span style={{ fontSize: 12.5, color: 'var(--ink-faint)' }}>Total com programados</span>
-            <span className="num" style={{ fontSize: 16, fontWeight: 700 }}>
-              {fmt(grandTotal)}
-            </span>
-          </div>
-        )}
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

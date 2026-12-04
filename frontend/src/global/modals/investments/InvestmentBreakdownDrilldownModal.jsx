@@ -1,5 +1,5 @@
 import { fmt } from '../../../utils/format';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 function BreakdownRow({ label, value, color, original, originalCurrency, currency }) {
@@ -23,15 +23,12 @@ export default function InvestmentBreakdownDrilldownModal({ open, onClose, title
   if (!open) return null;
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>{title}</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body">
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="sm"
+    >
           {loading &&
             [0, 1, 2].map((i) => (
               <div className="bank-row" key={i}>
@@ -56,8 +53,6 @@ export default function InvestmentBreakdownDrilldownModal({ open, onClose, title
               currency={currency}
             />
           ))}
-        </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

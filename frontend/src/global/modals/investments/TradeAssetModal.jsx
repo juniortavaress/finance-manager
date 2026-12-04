@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { investmentsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { fmt } from '../../utils/format';
-import { maskToNumber, numberToMasked, currencySymbol } from '../../utils/currency';
-import { isValueBasedFixedIncome } from '../../utils/fixedIncome';
-import ModalShell from './ModalShell';
+import { investmentsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { fmt } from '../../../utils/format';
+import { maskToNumber, numberToMasked, currencySymbol } from '../../../utils/currency';
+import { isValueBasedFixedIncome } from '../../../utils/fixedIncome';
+import ModalBase from '../base/ModalBase';
 import FixedIncomeTradeModal from './FixedIncomeTradeModal';
-import CurrencyInput from '../CurrencyInput';
-import { IconTrash } from '../icons';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { IconTrash } from '../../../components/icons';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();
@@ -162,25 +162,27 @@ function UnitsTradeModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>
-            {isEdit ? 'Editar' : isSell ? 'Vender' : 'Comprar'} {effectiveAsset.code || effectiveAsset.name}
-          </h2>
-          <div className="modal-head-actions">
-            {isEdit && onDelete && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={`${isEdit ? 'Editar' : isSell ? 'Vender' : 'Comprar'} ${effectiveAsset.code || effectiveAsset.name}`}
+      onSubmit={handleSubmit}
+      headActions={<>{isEdit && onDelete && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={onDelete}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onBack || onClose}>
+              {onBack ? 'Voltar' : 'Cancelar'}
+            </div>
+            <button
+              className="btn btn-primary"
+              type="submit"
+              disabled={submitting || (isSell && numericQuantity > availableQuantity)}
+            >
+              {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : isSell ? 'Registrar venda' : 'Registrar compra'}
+            </button></>}
+    >
           <div className="field">
             <label>Nº da nota (opcional)</label>
             <input type="text" placeholder="Ex.: 123456" value={noteId} onChange={(e) => setNoteId(e.target.value)} />
@@ -248,22 +250,7 @@ function UnitsTradeModal({
               <CurrencyInput value={totalAmount} onChange={handleTotalChange} placeholder={`${symbol} 0,00`} />
             </div>
           </div>
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onBack || onClose}>
-              {onBack ? 'Voltar' : 'Cancelar'}
-            </div>
-            <button
-              className="btn btn-primary"
-              type="submit"
-              disabled={submitting || (isSell && numericQuantity > availableQuantity)}
-            >
-              {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : isSell ? 'Registrar venda' : 'Registrar compra'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }
 

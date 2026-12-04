@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { transactionsApi } from '../../api/resources';
-import { useToast } from '../../context/ToastContext';
-import { maskToNumber, currencySymbol } from '../../utils/currency';
-import { fmt } from '../../utils/format';
-import ModalShell from './ModalShell';
-import CurrencyInput from '../CurrencyInput';
-import { localIsoDate } from '../../utils/date';
-import { useFormError } from '../../hooks/useFormError';
+import { transactionsApi } from '../../../api/resources';
+import { useToast } from '../../../context/ToastContext';
+import { maskToNumber, currencySymbol } from '../../../utils/currency';
+import { fmt } from '../../../utils/format';
+import ModalBase from '../base/ModalBase';
+import CurrencyInput from '../../../components/CurrencyInput';
+import { localIsoDate } from '../../../utils/date';
+import { useFormError } from '../../../hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();
@@ -137,16 +137,22 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>Transferir entre contas</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Transferir entre contas"
+      onSubmit={handleSubmit}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button
+              className="btn btn-primary"
+              type="submit"
+              disabled={submitting || allAccounts.length < 2}
+            >
+              {submitting ? 'Transferindo...' : 'Transferir'}
+            </button></>}
+    >
           <div className="field">
             <label>De</label>
             <select value={fromAccountId} onChange={(e) => setFromAccountId(e.target.value)}>
@@ -233,21 +239,6 @@ export default function TransferModal({ open, onClose, onCreated, checkingAccoun
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button
-              className="btn btn-primary"
-              type="submit"
-              disabled={submitting || allAccounts.length < 2}
-            >
-              {submitting ? 'Transferindo...' : 'Transferir'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber } from '../../../utils/currency';
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { useFormError } from '../../../hooks/useFormError';
 
@@ -45,16 +45,19 @@ export default function AdvanceInstallmentModal({ open, onClose, onDone, plan, s
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>Adiantar parcelas</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <form className="modal-body" onSubmit={handleAdvance}>
-
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Adiantar parcelas"
+      size="sm"
+      onSubmit={handleAdvance}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Confirmando...' : 'Confirmar'}
+            </button></>}
+    >
           <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 14 }}>{plan?.description}</p>
 
           <div className="field-row">
@@ -73,17 +76,6 @@ export default function AdvanceInstallmentModal({ open, onClose, onDone, plan, s
               <CurrencyInput value={totalAmount} onChange={setTotalAmount} />
             </div>
           </div>
-
-          <div className="modal-actions" style={{ marginTop: 20 }}>
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Confirmando...' : 'Confirmar'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

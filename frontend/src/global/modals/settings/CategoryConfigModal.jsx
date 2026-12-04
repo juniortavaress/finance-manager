@@ -4,8 +4,8 @@ import { useToast } from '../../../context/ToastContext';
 import { maskToNumber, numberToMasked } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
 import CurrencyInput from '../../../components/CurrencyInput';
-import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
+import ModalBase from '../base/ModalBase';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../hooks/useFormError';
 
 const ICON_OPTIONS = [
@@ -110,23 +110,49 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
   );
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{isEditing ? 'Editar categoria' : 'Nova categoria'}</h2>
-          <div className="modal-head-actions">
-            {isEditing && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Editar categoria' : 'Nova categoria'}
+      onSubmit={handleSubmit}
+      headActions={<>{isEditing && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={openDeleteModal}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar categoria'}
+            </button></>}
+      outside={<>{isEditing && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDelete}
+          title="Excluir categoria"
+          loading={checkingUsage}
+          confirmDisabled={usage?.total > 0 && !reassignTo}
+          message={
+            usage?.total > 0
+              ? `Esta categoria está em uso em ${usage.total} registro(s). Escolha para onde mover antes de excluir. Esta ação não pode ser desfeita.`
+              : 'Tem certeza que deseja excluir esta categoria? Esta ação não pode ser desfeita.'
+          }
+        >
+          {usage?.total > 0 && (
+            <select value={reassignTo} onChange={(e) => setReassignTo(e.target.value)}>
+              <option value="">Selecione uma categoria...</option>
+              {reassignOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.icon} {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </ConfirmDeleteModal>
+      )}</>}
+    >
           <div className="field">
             <div className="seg">
               <div className={`seg-opt despesa${kind === 'expense' ? ' active' : ''}`} onClick={() => setKind('expense')}>
@@ -196,44 +222,6 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
               <CurrencyInput value={budgetAmount} onChange={setBudgetAmount} />
             </div>
           )}
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar categoria'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir categoria"
-          loading={checkingUsage}
-          confirmDisabled={usage?.total > 0 && !reassignTo}
-          message={
-            usage?.total > 0
-              ? `Esta categoria está em uso em ${usage.total} registro(s). Escolha para onde mover antes de excluir. Esta ação não pode ser desfeita.`
-              : 'Tem certeza que deseja excluir esta categoria? Esta ação não pode ser desfeita.'
-          }
-        >
-          {usage?.total > 0 && (
-            <select value={reassignTo} onChange={(e) => setReassignTo(e.target.value)}>
-              <option value="">Selecione uma categoria...</option>
-              {reassignOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.icon} {c.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </ConfirmDeleteModal>
-      )}
-    </ModalShell>
+    </ModalBase>
   );
 }

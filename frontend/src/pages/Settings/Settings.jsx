@@ -11,7 +11,7 @@ import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
 import SecuritySection from './components/SecuritySection';
 import { CURRENCY_OPTIONS } from '../../utils/currency';
-import MarketCorporateEventModal from './components/MarketCorporateEventModal';
+import MarketCorporateEventModal from '../../global/modals/settings/MarketCorporateEventModal';
 import { useFormError } from '../../hooks/useFormError';
 
 const EVENT_TYPE_LABELS = {

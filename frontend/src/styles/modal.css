@@ -478,3 +478,33 @@
     width: 100%;
   }
 }
+
+/* Titulo com subtitulo (ex.: formularios de provento) */
+.modal-head h2 .dv-form-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+/* Navegacao de periodo no titulo do detalhe de proventos */
+.dv-detail-title {
+  margin: 0 8px;
+}
+
+/* Rodape com total do drilldown de transacoes */
+.tx-total-row {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+}
+.tx-total-label {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+.tx-total-value {
+  font-size: 16px;
+  font-weight: 700;
+}

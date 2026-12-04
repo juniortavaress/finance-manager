@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { investmentsApi } from '../../api/resources';
-import { useFetch } from '../../hooks/useFetch';
-import { useToast } from '../../context/ToastContext';
-import { IconTrash } from '../icons';
-import ModalShell from './ModalShell';
-import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
-import { useFormError } from '../../hooks/useFormError';
+import { investmentsApi } from '../../../api/resources';
+import { useFetch } from '../../../hooks/useFetch';
+import { useToast } from '../../../context/ToastContext';
+import { IconTrash } from '../../../components/icons';
+import ModalBase from '../base/ModalBase';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
+import { useFormError } from '../../../hooks/useFormError';
 
 const TYPE_OPTIONS = [
   { value: 'renda_fixa', label: 'Renda fixa' },
@@ -184,23 +184,38 @@ export default function NewAssetModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{isEditing ? 'Editar ativo' : 'Novo ativo'}</h2>
-          <div className="modal-head-actions">
-            {isEditing && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Editar ativo' : 'Novo ativo'}
+      onSubmit={handleSubmit}
+      headActions={<>{isEditing && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteModalOpen(true)}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting
+                ? 'Salvando...'
+                : isEditing
+                ? 'Salvar alterações'
+                : deferCreate
+                ? 'Próximo'
+                : 'Salvar ativo'}
+            </button></>}
+      outside={<>{isEditing && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDelete}
+          title="Excluir ativo"
+          message="Tem certeza que deseja excluir este ativo? Só é possível excluir ativos sem compras ou vendas registradas. Esta ação não pode ser desfeita."
+        />
+      )}</>}
+    >
           <div className="field">
             <label>Banco / corretora</label>
             <select value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
@@ -336,33 +351,6 @@ export default function NewAssetModal({
               </div>
             </>
           )}
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting
-                ? 'Salvando...'
-                : isEditing
-                ? 'Salvar alterações'
-                : deferCreate
-                ? 'Próximo'
-                : 'Salvar ativo'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir ativo"
-          message="Tem certeza que deseja excluir este ativo? Só é possível excluir ativos sem compras ou vendas registradas. Esta ação não pode ser desfeita."
-        />
-      )}
-    </ModalShell>
+    </ModalBase>
   );
 }

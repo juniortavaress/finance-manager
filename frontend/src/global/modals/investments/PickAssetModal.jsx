@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import ModalShell from './ModalShell';
+import ModalBase from '../base/ModalBase';
 
 /**
  * Passo 1 de "nova compra/venda": primeiro escolhe a corretora, depois busca o
@@ -107,56 +107,14 @@ export default function PickAssetModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{isSell ? 'Nova venda' : 'Nova compra'}</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body">
-          <div className="field">
-            <label>Corretora</label>
-            <select value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
-              {investmentAccounts.map((a) => (
-                <option key={a.investment_account?.id} value={a.investment_account?.id}>
-                  {bankNameFor(a)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {investmentAccountId && (
-            <div className="field" ref={searchWrapRef}>
-              <label>Ativo</label>
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Buscar ou cadastrar ativo..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => setSearchOpen(true)}
-                autoComplete="off"
-              />
-            </div>
-          )}
-
-          {!investmentAccountId && (
-            <div className="empty-hint" style={{ marginBottom: 16 }}>
-              Você ainda não tem nenhuma corretora cadastrada.
-            </div>
-          )}
-
-          <div className="modal-actions" style={{ marginTop: 20 }}>
-            <div className="btn btn-ghost" onClick={onClose}>
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isSell ? 'Nova venda' : 'Nova compra'}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
               Cancelar
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {searchOpen &&
+            </div></>}
+      outside={<>{searchOpen &&
         dropdownRect &&
         createPortal(
           <div
@@ -212,7 +170,39 @@ export default function PickAssetModal({
             )}
           </div>,
           document.body
-        )}
-    </ModalShell>
+        )}</>}
+    >
+          <div className="field">
+            <label>Corretora</label>
+            <select value={investmentAccountId} onChange={(e) => setInvestmentAccountId(e.target.value)}>
+              {investmentAccounts.map((a) => (
+                <option key={a.investment_account?.id} value={a.investment_account?.id}>
+                  {bankNameFor(a)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {investmentAccountId && (
+            <div className="field" ref={searchWrapRef}>
+              <label>Ativo</label>
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="Buscar ou cadastrar ativo..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setSearchOpen(true)}
+                autoComplete="off"
+              />
+            </div>
+          )}
+
+          {!investmentAccountId && (
+            <div className="empty-hint" style={{ marginBottom: 16 }}>
+              Você ainda não tem nenhuma corretora cadastrada.
+            </div>
+          )}
+    </ModalBase>
   );
 }

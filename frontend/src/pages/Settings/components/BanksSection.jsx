@@ -4,7 +4,7 @@ import { useAccounts } from '../../../hooks/resources/useAccounts';
 import { sortBanks } from '../../../utils/accounts';
 import BankLogo from '../../../components/BankLogo';
 import { IconPencil } from '../../../components/icons';
-import BankConfigModal from '../../Accounts/components/BankConfigModal';
+import BankConfigModal from '../../../global/modals/accounts/BankConfigModal';
 
 function accountsSummary(bankAccounts) {
   const parts = [];

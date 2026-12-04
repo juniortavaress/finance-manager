@@ -23,10 +23,10 @@ import BankCardTab from '../BankDetail/components/BankCardTab';
 import BankInvestmentsTab from '../BankDetail/components/BankInvestmentsTab';
 import BankTransactionsTab from '../BankDetail/components/BankTransactionsTab';
 import MonthSelector from '../BankDetail/components/MonthSelector';
-import PayInvoiceModal from '../../components/modals/PayInvoiceModal';
-import TransactionModal from '../../components/modals/TransactionModal';
+import PayInvoiceModal from '../../global/modals/invoices/PayInvoiceModal';
+import TransactionModal from '../../global/modals/transactions/TransactionModal';
 import Skeleton from '../../components/Skeleton';
-import BankConfigModal from './components/BankConfigModal';
+import BankConfigModal from '../../global/modals/accounts/BankConfigModal';
 import BankStrip from './components/BankStrip';
 import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
 

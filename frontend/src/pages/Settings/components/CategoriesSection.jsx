@@ -5,7 +5,7 @@ import { useCategories } from '../../../hooks/resources/useCategories';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../utils/categories';
 import { fmt } from '../../../utils/format';
 import { IconPencil } from '../../../components/icons';
-import CategoryConfigModal from './CategoryConfigModal';
+import CategoryConfigModal from '../../../global/modals/settings/CategoryConfigModal';
 import Skeleton from '../../../components/Skeleton';
 
 function CategoryGrid({ title, items, totalsById, totalsLoading, onEdit }) {

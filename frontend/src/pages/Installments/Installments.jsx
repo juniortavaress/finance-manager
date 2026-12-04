@@ -19,9 +19,9 @@ import { IconChevronDown, IconInstallments, IconSearch } from '../../components/
 import EmptyState from '../../components/EmptyState';
 import BankStrip from '../Accounts/components/BankStrip';
 import FilterBar from '../BankDetail/components/FilterBar';
-import AdvanceInstallmentModal from './components/AdvanceInstallmentModal';
-import CancelInstallmentModal from './components/CancelInstallmentModal';
-import TransactionModal from '../../components/modals/TransactionModal';
+import AdvanceInstallmentModal from '../../global/modals/installments/AdvanceInstallmentModal';
+import CancelInstallmentModal from '../../global/modals/installments/CancelInstallmentModal';
+import TransactionModal from '../../global/modals/transactions/TransactionModal';
 import Skeleton from '../../components/Skeleton';
 
 // Acima disso a barra de progresso deixa de ser uma divisao por parcela.

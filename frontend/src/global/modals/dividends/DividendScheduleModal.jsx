@@ -4,13 +4,13 @@ import { useToast } from '../../../context/ToastContext';
 import { fmt } from '../../../utils/format';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
-import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
-import AssetSearch from './AssetSearch';
-import { DividendForm, ValueField } from './FormParts';
+import AssetSearch from '../../../pages/Dividends/components/AssetSearch';
+import { ValueField } from '../../../pages/Dividends/components/FormParts';
+import DividendForm from './DividendForm';
 import { useFormError } from '../../../hooks/useFormError';
-import { FREQUENCY_LABELS, KIND_LABELS, assetLabel } from '../utils/dividends';
+import { FREQUENCY_LABELS, KIND_LABELS, assetLabel } from '../../../pages/Dividends/utils/dividends';
 
 const KINDS = ['dividendo', 'rendimento', 'jcp', 'cupom', 'outro'];
 const FREQUENCY_OPTIONS = Object.entries(FREQUENCY_LABELS).map(([value, label]) => ({ value, label }));
@@ -146,8 +146,21 @@ export default function DividendScheduleModal({ open, onClose, onSaved, schedule
     : 'Se repete automaticamente';
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <DividendForm
+    <DividendForm
+      open={open}
+      outside={
+        <>
+      {isEditing && (
+      <ConfirmDeleteModal
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        title="Excluir provento recorrente"
+        message="Tem certeza? Os recebimentos já registrados no histórico não serão apagados, mas nenhum novo será gerado. Esta ação não pode ser desfeita."
+      />
+    )}
+        </>
+      }
         title={isEditing ? 'Editar recorrente' : 'Novo recorrente'}
         subtitle={subtitle}
         onClose={onClose}
@@ -197,17 +210,6 @@ export default function DividendScheduleModal({ open, onClose, onSaved, schedule
             </div>
           }
         />
-      </DividendForm>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir provento recorrente"
-          message="Tem certeza? Os recebimentos já registrados no histórico não serão apagados, mas nenhum novo será gerado. Esta ação não pode ser desfeita."
-        />
-      )}
-    </ModalShell>
+    </DividendForm>
   );
 }

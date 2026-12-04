@@ -3,9 +3,9 @@ import { dividendsApi, investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateFull } from '../../../utils/format';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../utils/fixedIncome';
-import InvestmentEvolutionChart from './InvestmentEvolutionChart';
-import UpcomingDividendsChart from './UpcomingDividendsChart';
-import ModalShell from '../../../components/modals/ModalShell';
+import InvestmentEvolutionChart from '../../../pages/Portfolio/components/InvestmentEvolutionChart';
+import UpcomingDividendsChart from '../../../pages/Portfolio/components/UpcomingDividendsChart';
+import ModalBase from '../base/ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 const TYPE_LABELS = {
@@ -121,20 +121,13 @@ export default function AssetDetailModal({ open, onClose, asset }) {
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-lg">
-        <div className="modal-head">
-          <div>
-            <h2>{asset?.code || asset?.name}</h2>
-            <div style={{ fontSize: 12, color: 'var(--ink-faint)', marginTop: 2 }}>
-              {TYPE_LABELS[asset?.type] || asset?.type}
-            </div>
-          </div>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body modal-body-scroll">
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={asset?.code || asset?.name}
+      size="lg"
+      scroll
+    >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <h3 style={{ fontSize: 13, margin: 0 }}>{chartView === 'evolution' ? 'Evolução' : 'Dividendos'}</h3>
             {!divLoading && dividendsByMonth.length > 0 && (
@@ -252,8 +245,6 @@ export default function AssetDetailModal({ open, onClose, asset }) {
                 </div>
               </div>
             ))}
-        </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

@@ -13,9 +13,8 @@ import {
   periodKeyOf,
   periodTitle,
   sumValues,
-} from '../utils/dividends';
-import { CloseButton } from './icons';
-import ModalShell from '../../../components/modals/ModalShell';
+} from '../../../pages/Dividends/utils/dividends';
+import ModalBase from '../base/ModalBase';
 
 /**
  * Detalhamento de um periodo (mes 'AAAA-MM' ou ano 'AAAA'): total, comparacao,
@@ -102,10 +101,8 @@ export default function DividendPeriodDetailModal({
   const selectedBank = bankId ? bankMap.get(bankId)?.bank : null;
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal dv-modal dv-detail">
-        <div className="dv-detail-head">
-          <div className="dv-detail-nav">
+    <ModalBase open={open} onClose={onClose} size="lg" scroll title={
+<div className="dv-detail-nav">
             <button
               type="button"
               className="dv-icon-btn"
@@ -115,7 +112,7 @@ export default function DividendPeriodDetailModal({
             >
               ‹
             </button>
-            <h2>{periodTitle(periodKey)}</h2>
+            <span className="dv-detail-title">{periodTitle(periodKey)}</span>
             <button
               type="button"
               className="dv-icon-btn"
@@ -126,9 +123,7 @@ export default function DividendPeriodDetailModal({
               ›
             </button>
           </div>
-          <CloseButton onClick={onClose} />
-        </div>
-
+    }>
         <div className="dv-detail-body">
           <div className="dv-total">
             <span className="dv-meta">
@@ -238,7 +233,6 @@ export default function DividendPeriodDetailModal({
             {rows.length === 0 && <div className="empty-state">Nenhum recebimento neste período.</div>}
           </div>
         </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

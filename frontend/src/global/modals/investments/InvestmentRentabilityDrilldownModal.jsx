@@ -1,4 +1,4 @@
-import ModalShell from '../../../components/modals/ModalShell';
+import ModalBase from '../base/ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
 function RentRow({ label, value }) {
@@ -29,15 +29,12 @@ export default function InvestmentRentabilityDrilldownModal({
   if (!open) return null;
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal modal-sm">
-        <div className="modal-head">
-          <h2>Rentabilidade</h2>
-          <button className="modal-close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-body">
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Rentabilidade"
+      size="sm"
+    >
           {loading ? (
             [0, 1, 2].map((i) => (
               <div className="bank-row" key={i}>
@@ -54,8 +51,6 @@ export default function InvestmentRentabilityDrilldownModal({
               <RentRow label="Último mês" value={rentabilityLastMonth} />
             </>
           )}
-        </div>
-      </div>
-    </ModalShell>
+    </ModalBase>
   );
 }

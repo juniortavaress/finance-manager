@@ -22,9 +22,9 @@ import {
   sumValues,
   variation,
 } from './utils/dividends';
-import DividendScheduleModal from './components/DividendScheduleModal';
-import DividendModal from './components/DividendModal';
-import DividendPeriodDetailModal from './components/DividendPeriodDetailModal';
+import DividendScheduleModal from '../../global/modals/dividends/DividendScheduleModal';
+import DividendModal from '../../global/modals/dividends/DividendModal';
+import DividendPeriodDetailModal from '../../global/modals/dividends/DividendPeriodDetailModal';
 import DividendsHistoryChart from './components/DividendsHistoryChart';
 import RecurringCard from './components/RecurringCard';
 import TopPayersCard from './components/TopPayersCard';

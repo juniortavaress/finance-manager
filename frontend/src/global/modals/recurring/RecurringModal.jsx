@@ -3,8 +3,8 @@ import { recurringApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { maskToNumber, numberToMasked } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons';
-import ModalShell from '../../../components/modals/ModalShell';
-import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
+import ModalBase from '../base/ModalBase';
+import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { localIsoDate } from '../../../utils/date';
 import { useFormError } from '../../../hooks/useFormError';
@@ -173,23 +173,32 @@ export default function RecurringModal({
   }
 
   return (
-    <ModalShell open={open} onClose={onClose}>
-      <div className="modal">
-        <div className="modal-head">
-          <h2>{isEditing ? 'Editar recorrente' : 'Novo recorrente'}</h2>
-          <div className="modal-head-actions">
-            {isEditing && (
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Editar recorrente' : 'Novo recorrente'}
+      onSubmit={handleSubmit}
+      headActions={<>{isEditing && (
               <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteModalOpen(true)}>
                 <IconTrash />
               </button>
-            )}
-            <button className="modal-close" onClick={onClose}>
-              ✕
-            </button>
-          </div>
-        </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
-
+            )}</>}
+      footer={<><div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar recorrente'}
+            </button></>}
+      outside={<>{isEditing && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDelete}
+          title="Excluir recorrente"
+          message="Excluir este recorrente? As transações já confirmadas continuam no histórico; as futuras agendadas serão removidas. Esta ação não pode ser desfeita."
+        />
+      )}</>}
+    >
           <div className="field">
             <div className="seg">
               <div className={`seg-opt despesa${type === 'expense' ? ' active' : ''}`} onClick={() => handleTypeChange('expense')}>
@@ -323,27 +332,6 @@ export default function RecurringModal({
               <span>Descontar automaticamente</span>
             </div>
           )}
-
-          <div className="modal-actions">
-            <div className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Salvar recorrente'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {isEditing && (
-        <ConfirmDeleteModal
-          open={deleteModalOpen}
-          onClose={() => setDeleteModalOpen(false)}
-          onConfirm={handleDelete}
-          title="Excluir recorrente"
-          message="Excluir este recorrente? As transações já confirmadas continuam no histórico; as futuras agendadas serão removidas. Esta ação não pode ser desfeita."
-        />
-      )}
-    </ModalShell>
+    </ModalBase>
   );
 }
