@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconSearch, IconSliders } from '../../../components/icons';
-import { closeOnEscape } from '../../../utils/dropdown';
+import { closeOnEscape } from '../../shared/utils/dropdown';
 
 /**
  * Busca das abas do banco, com o botao de filtros (so' o icone) dentro dela.

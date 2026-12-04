@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import ModalBase from '../ModalBase';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 export default function CancelInstallmentModal({ open, onClose, onDone, plan, scheduledTxs }) {
   const { showSuccess, showError } = useToast();

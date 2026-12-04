@@ -1,19 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
 import { recurringApi } from '../../api/resources';
 import { useAuth } from '../../context/AuthContext';
-import { useFetch } from '../../hooks/useFetch';
+import { useFetch } from '../shared/hooks/useFetch';
 import { useToast } from '../../context/ToastContext';
-import { useAccounts } from '../../hooks/resources/useAccounts';
-import { useBanks } from '../../hooks/resources/useBanks';
-import { useCategories } from '../../hooks/resources/useCategories';
+import { useAccounts } from '../shared/hooks/resources/useAccounts';
+import { useBanks } from '../shared/hooks/resources/useBanks';
+import { useCategories } from '../shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   sortBanks,
-} from '../../utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
-import { splitTotals } from '../../utils/currencyTotals';
-import { fmt, fmtDateShort } from '../../utils/format';
+} from '../shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../shared/utils/categories';
+import { splitTotals } from '../shared/utils/currencyTotals';
+import { fmt, fmtDateShort } from '../shared/utils/format';
 import { IconBell, IconCheck, IconRepeat, IconSearch } from '../../components/icons';
 import RecurringModal from '../../global/modals/recurring/RecurringModal';
 import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
@@ -21,7 +21,7 @@ import EmptyState from '../../components/EmptyState';
 import Skeleton from '../../components/Skeleton';
 import BankStrip from '../accounts/components/BankStrip';
 import FilterBar from '../bank-detail/components/FilterBar';
-import { localIsoDate } from '../../utils/date';
+import { localIsoDate } from '../shared/utils/date';
 
 function todayIso() {
   return localIsoDate();

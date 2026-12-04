@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
-import { fmt, fmtDateShort } from '../../../../utils/format';
+import { fmt, fmtDateShort } from '../../../shared/utils/format';
 import { IconCheck } from '../../../../components/icons';
 
 const STEP = 50;

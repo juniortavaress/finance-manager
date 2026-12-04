@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { investmentsApi } from '../api/resources';
-import { useFetch } from '../hooks/useFetch';
-import { useBanks } from '../hooks/resources/useBanks';
-import { useAccounts } from '../hooks/resources/useAccounts';
-import { investmentAccounts as filterInvestment } from '../utils/accounts';
+import { useFetch } from '../pages/shared/hooks/useFetch';
+import { useBanks } from '../pages/shared/hooks/resources/useBanks';
+import { useAccounts } from '../pages/shared/hooks/resources/useAccounts';
+import { investmentAccounts as filterInvestment } from '../pages/shared/utils/accounts';
 import PickAssetModal from '../global/modals/investments/PickAssetModal';
 import NewAssetModal from '../global/modals/investments/NewAssetModal';
 import TradeAssetModal from '../global/modals/investments/TradeAssetModal';

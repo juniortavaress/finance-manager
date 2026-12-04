@@ -1,6 +1,6 @@
 import ModalBase from '../../ModalBase';
 import { IconUser } from '../../../../components/icons';
-import { fmt } from '../../../../utils/format';
+import { fmt } from '../../../../pages/shared/utils/format';
 
 /**
  * Tudo o que espera uma resposta sua em Amigos: pedidos de amizade e

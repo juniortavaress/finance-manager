@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { dividendsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { fmt } from '../../../utils/format';
-import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/currency';
+import { fmt } from '../../../pages/shared/utils/format';
+import { currencySymbol, maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
 import AssetSearch from '../../../pages/dividends/components/AssetSearch';
 import { ValueField } from '../../../pages/dividends/components/FormParts';
 import DividendForm from './DividendForm';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 import { FREQUENCY_LABELS, KIND_LABELS, assetLabel } from '../../../pages/dividends/utils/dividends';
 
 const KINDS = ['dividendo', 'rendimento', 'jcp', 'cupom', 'outro'];

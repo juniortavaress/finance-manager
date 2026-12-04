@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { creditCardsApi, transactionsApi } from '../../../api/resources';
-import { useFetch } from '../../../hooks/useFetch';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { fmt } from '../../../utils/format';
-import { useShowMore } from '../utils/useShowMore';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useDebouncedValue } from '../../shared/hooks/useDebouncedValue';
+import { fmt } from '../../shared/utils/format';
+import { useShowMore } from '../../shared/hooks/useShowMore';
 import { IconCard, IconSearch } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';

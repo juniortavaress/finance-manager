@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { friendsApi } from '../../../../api/resources';
 import { useAuth } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
-import { fmt } from '../../../../utils/format';
+import { fmt } from '../../../../pages/shared/utils/format';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import ModalBase from '../../ModalBase';
 

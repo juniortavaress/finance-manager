@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { recurringApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
-import { localIsoDate } from '../../../utils/date';
-import { useFormError } from '../../../hooks/useFormError';
+import { localIsoDate } from '../../../pages/shared/utils/date';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { closeOnEscape } from '../utils/dropdown';
+import { closeOnEscape } from '../pages/shared/utils/dropdown';
 import { IconChevronDown } from './icons';
 
 /**

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { maskToNumber } from '../../../utils/currency';
+import { maskToNumber } from '../../../pages/shared/utils/currency';
 import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 export default function AdvanceInstallmentModal({ open, onClose, onDone, plan, scheduledCount }) {
   const { showSuccess, showError } = useToast();

@@ -1,6 +1,6 @@
 import { dashboardApi } from '../../../api/resources';
-import { useFetch } from '../../../hooks/useFetch';
-import { fmt } from '../../../utils/format';
+import { useFetch } from '../../../pages/shared/hooks/useFetch';
+import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
 
 export default function BalanceByBankModal({ open, onClose }) {

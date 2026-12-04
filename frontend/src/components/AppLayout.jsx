@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import QuickAddTransaction from './QuickAddTransaction';
 import { IconMenu } from './icons';
-import { subscribePrivacy, valuesHidden } from '../utils/privacy';
+import { subscribePrivacy, valuesHidden } from '../pages/shared/utils/privacy';
 
 export default function AppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

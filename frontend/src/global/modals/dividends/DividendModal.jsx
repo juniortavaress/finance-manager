@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { dividendsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { currencySymbol, maskToNumber, numberToMasked } from '../../../utils/currency';
+import { currencySymbol, maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
 import AssetSearch from '../../../pages/dividends/components/AssetSearch';
 import { ValueField } from '../../../pages/dividends/components/FormParts';
 import DividendForm from './DividendForm';
-import { localIsoDate } from '../../../utils/date';
-import { useFormError } from '../../../hooks/useFormError';
+import { localIsoDate } from '../../../pages/shared/utils/date';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 import { KIND_LABELS, assetLabel } from '../../../pages/dividends/utils/dividends';
 
 const KINDS = ['dividendo', 'rendimento', 'jcp', 'bonificacao', 'extraordinario', 'outro'];

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
-import { useFetch } from '../../../hooks/useFetch';
+import { useFetch } from '../../../pages/shared/hooks/useFetch';
 import { useToast } from '../../../context/ToastContext';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 const TYPE_OPTIONS = [
   { value: 'renda_fixa', label: 'Renda fixa' },

@@ -4,10 +4,10 @@ import CurrencyInput from '../../../../components/CurrencyInput';
 import { useAuth } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
-import { localIsoDate } from '../../../../utils/date';
-import { maskToNumber } from '../../../../utils/currency';
-import { fmt } from '../../../../utils/format';
-import { planAllocations } from '../../../../utils/settlement';
+import { localIsoDate } from '../../../../pages/shared/utils/date';
+import { maskToNumber } from '../../../../pages/shared/utils/currency';
+import { fmt } from '../../../../pages/shared/utils/format';
+import { planAllocations } from '../../../../pages/friends/utils/settlement';
 import ModalBase from '../../ModalBase';
 
 const METHODS = [

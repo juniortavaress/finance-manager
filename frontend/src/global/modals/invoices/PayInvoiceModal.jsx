@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { creditCardsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { fmt } from '../../../utils/format';
+import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 export default function PayInvoiceModal({ open, onClose, onPaid, card, invoice, bankName, bankId, checkingAccounts = [] }) {
   const { showSuccess, showError } = useToast();

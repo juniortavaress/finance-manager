@@ -1,4 +1,4 @@
-import { fmt } from '../../../../utils/format';
+import { fmt } from '../../../shared/utils/format';
 import { avatarColors, initials, periodLabel } from '../../friendsUi';
 
 function balanceOf(v) {

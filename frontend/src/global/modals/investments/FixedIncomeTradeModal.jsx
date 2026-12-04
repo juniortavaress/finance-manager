@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { investmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { fmt, fmtDateFull } from '../../../utils/format';
-import { maskToNumber, numberToMasked, currencySymbol } from '../../../utils/currency';
+import { fmt, fmtDateFull } from '../../../pages/shared/utils/format';
+import { maskToNumber, numberToMasked, currencySymbol } from '../../../pages/shared/utils/currency';
 import ModalBase from '../ModalBase';
 import CurrencyInput from '../../../components/CurrencyInput';
 import { IconTrash } from '../../../components/icons';
-import { localIsoDate } from '../../../utils/date';
-import { useFormError } from '../../../hooks/useFormError';
+import { localIsoDate } from '../../../pages/shared/utils/date';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 function todayIso() {
   return localIsoDate();

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { transactionsApi } from '../../../api/resources';
-import { useFetch } from '../../../hooks/useFetch';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { useBanks } from '../../../hooks/resources/useBanks';
-import { useAccounts } from '../../../hooks/resources/useAccounts';
-import { monthRange } from '../../../utils/date';
+import { useFetch } from '../../shared/hooks/useFetch';
+import { useDebouncedValue } from '../../shared/hooks/useDebouncedValue';
+import { useBanks } from '../../shared/hooks/resources/useBanks';
+import { useAccounts } from '../../shared/hooks/resources/useAccounts';
+import { monthRange } from '../../shared/utils/date';
 import { IconSearch, IconSwap } from '../../../components/icons';
 import EmptyState from '../../../components/EmptyState';
 import Select from '../../../components/Select';

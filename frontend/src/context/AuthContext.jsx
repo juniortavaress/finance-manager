@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { getToken, setToken } from '../api/client';
 import { authApi } from '../api/resources';
 import { setDefaultCurrency } from '../state/currentUserCurrency';
-import { clearFetchCache } from '../hooks/useFetch';
+import { clearFetchCache } from '../pages/shared/hooks/useFetch';
 
 const AuthContext = createContext(null);
 

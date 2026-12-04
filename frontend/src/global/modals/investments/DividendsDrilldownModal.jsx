@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fmt } from '../../../utils/format';
+import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 

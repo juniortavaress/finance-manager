@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { categoriesApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import CurrencyInput from '../../../components/CurrencyInput';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 const ICON_OPTIONS = [
   '🛒', '🏠', '🚗', '💻', '🍽️', '➕', '🎬', '💰', '💼', '✨', '📁', '🐾', '👕', '🎓', '🌍', '✈️', '🎁', '⚽',

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import ModalBase from '../ModalBase';
-import { useFormError } from '../../../hooks/useFormError';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 /**
  * Modal para registrar um evento societario GLOBAL de mercado (desdobramento/

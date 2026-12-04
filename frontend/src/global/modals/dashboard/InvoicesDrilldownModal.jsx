@@ -1,8 +1,8 @@
 import { dashboardApi } from '../../../api/resources';
-import { useFetch } from '../../../hooks/useFetch';
-import { fmt, fmtDateShort } from '../../../utils/format';
+import { useFetch } from '../../../pages/shared/hooks/useFetch';
+import { fmt, fmtDateShort } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import { localIsoDate } from '../../../utils/date';
+import { localIsoDate } from '../../../pages/shared/utils/date';
 
 export default function InvoicesDrilldownModal({ open, onClose }) {
   const { data, loading } = useFetch(() => dashboardApi.periodInvoices(), []);

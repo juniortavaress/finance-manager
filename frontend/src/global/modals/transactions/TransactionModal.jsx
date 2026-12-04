@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { transactionsApi, recurringApi, installmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
-import { fmt } from '../../../utils/format';
-import { maskToNumber, numberToMasked } from '../../../utils/currency';
+import { fmt } from '../../../pages/shared/utils/format';
+import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../components/CurrencyInput';
-import { localIsoDate } from '../../../utils/date';
-import { useFormError } from '../../../hooks/useFormError';
+import { localIsoDate } from '../../../pages/shared/utils/date';
+import { useFormError } from '../../../pages/shared/hooks/useFormError';
 
 const INSTALLMENT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const INSTALLMENT_CUSTOM = 'custom';

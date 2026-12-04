@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { bankLogoOverride, bankLogoUrl } from '../utils/bankLogo';
+import { bankLogoOverride, bankLogoUrl } from '../pages/shared/utils/bankLogo';
 
 // Logo do banco; sem imagem (ou se falhar ao carregar) mostra a letra inicial na cor do banco.
 export default function BankLogo({ bank, size = 48, className = 'bank-logo' }) {

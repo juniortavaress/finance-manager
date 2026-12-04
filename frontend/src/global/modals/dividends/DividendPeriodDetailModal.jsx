@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { fmt, fmtDateFull } from '../../../utils/format';
-import { localIsoDate } from '../../../utils/date';
+import { fmt, fmtDateFull } from '../../../pages/shared/utils/format';
+import { localIsoDate } from '../../../pages/shared/utils/date';
 import {
   ASSET_TYPE_LABELS,
   KIND_LABELS,

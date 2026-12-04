@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { sharedExpensesApi } from '../../../../api/resources';
 import { useToast } from '../../../../context/ToastContext';
-import { SHARED_CATEGORIES } from '../../../../utils/sharedCategories';
-import { fmt } from '../../../../utils/format';
-import { currencySymbol, maskToNumber, numberToMasked } from '../../../../utils/currency';
-import { computeSplit } from '../../../../utils/splitModes';
-import { splitEqualPreview } from '../../../../utils/split';
+import { SHARED_CATEGORIES } from '../../../../pages/friends/utils/sharedCategories';
+import { fmt } from '../../../../pages/shared/utils/format';
+import { currencySymbol, maskToNumber, numberToMasked } from '../../../../pages/shared/utils/currency';
+import { computeSplit } from '../../../../pages/friends/utils/splitModes';
+import { splitEqualPreview } from '../../../../pages/friends/utils/split';
 import { IconTrash } from '../../../../components/icons';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import ModalBase from '../../ModalBase';
 import ConfirmDeleteModal from '../../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../../components/CurrencyInput';
-import { localIsoDate } from '../../../../utils/date';
+import { localIsoDate } from '../../../../pages/shared/utils/date';
 
 const MODES = [
   ['equal', 'Igual'],

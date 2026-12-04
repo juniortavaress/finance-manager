@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useDragScroll } from '../../hooks/useDragScroll';
+import { useDragScroll } from '../../pages/shared/hooks/useDragScroll';
 
 export default function ChartScrollContainer({ width, height, children }) {
   const scrollRef = useDragScroll();

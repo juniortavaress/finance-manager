@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { setValuesHidden, subscribePrivacy, valuesHidden } from '../utils/privacy';
+import { setValuesHidden, subscribePrivacy, valuesHidden } from '../pages/shared/utils/privacy';
 import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../pwa';
 import {
   IconDashboard,
