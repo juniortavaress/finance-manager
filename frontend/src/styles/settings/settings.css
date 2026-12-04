@@ -550,3 +550,14 @@
     flex-direction: column;
   }
 }
+
+/* so' no celular (no desktop, baixar e sair ficam na barra lateral) */
+.set-mobile-only {
+  display: none;
+}
+@media (max-width: 720px) {
+  .set-mobile-only {
+    display: block;
+    margin-top: 16px;
+  }
+}

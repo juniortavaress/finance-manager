@@ -1,67 +1,14 @@
 // Menu lateral com os grupos de navegação, privacidade dos valores e instalação do app.
 // Usado por: shared/components/layout/AppLayout.jsx
 
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { Fragment, useState, useSyncExternalStore } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useToast } from '../../ui/toast/ToastContext';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../utils/privacy';
-import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../../../app/pwa';
-import {
-  IconDashboard,
-  IconBank,
-  IconSwap,
-  IconInstallments,
-  IconRepeat,
-  IconTrendUp,
-  IconWallet,
-  IconCoin,
-  IconChart,
-  IconGear,
-  IconUsers,
-  IconLogout,
-  IconChevronDown,
-  IconClose,
-  IconDownload,
-  IconEye,
-  IconEyeOff,
-} from '../icons/index';
-
-const NAV_GROUPS = [
-  {
-    label: 'Início',
-    items: [
-      { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
-      { to: '/relatorios', label: 'Relatórios', icon: IconChart, disabled: true },
-    ],
-  },
-  {
-    label: 'Dia a dia',
-    items: [
-      { to: '/contas', label: 'Contas & Bancos', icon: IconBank, end: true },
-      { to: '/recorrentes', label: 'Recorrentes', icon: IconRepeat },
-      { to: '/parcelas', label: 'Parcelas', icon: IconInstallments },
-      { to: '/amigos', label: 'Amigos', icon: IconUsers },
-    ],
-  },
-  {
-    label: 'Investimentos',
-    items: [
-      { to: '/investimentos', label: 'Visão geral', icon: IconTrendUp, end: true },
-      { to: '/investimentos/carteira', label: 'Carteira', icon: IconWallet, disabled: false },
-      { to: '/investimentos/compras-vendas', label: 'Compras e vendas', icon: IconSwap, disabled: false },
-      { to: '/investimentos/dividendos', label: 'Dividendos', icon: IconCoin, disabled: false },
-      { to: '/cotacoes', label: 'Cotações', icon: IconChart },
-    ],
-  },
-  {
-    label: 'Ajustes',
-    items: [
-      { install: true },
-      { to: '/configuracoes', label: 'Configurações', icon: IconGear },
-    ],
-  },
-];
+import { useInstallApp } from '../../hooks/useInstallApp';
+import { NAV_GROUPS } from './navigation';
+import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff } from '../icons/index';
 
 function initials(name) {
   if (!name) return '?';
@@ -73,25 +20,13 @@ function initials(name) {
     .join('');
 }
 
-export default function Sidebar({ onClose }) {
+export default function Sidebar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const hidden = useSyncExternalStore(subscribePrivacy, valuesHidden);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { showInfo } = useToast();
-  const [installable, setInstallable] = useState(canInstall());
-  useEffect(() => onInstallAvailabilityChange(setInstallable), []);
-
-  async function handleInstall() {
-    // Le o estado atual do convite (nao o do render), que pode ter chegado depois.
-    if (installable || canInstall()) {
-      await promptInstall();
-      return;
-    }
-    showInfo(
-      'Se o Atmos já está instalado, abra-o pelo ícone do app. Senão, no navegador: menu ⋮ → "Instalar aplicativo". No iPhone: Compartilhar → "Adicionar à Tela de Início".'
-    );
-  }
+  const { canShow: canInstallApp, install: handleInstall } = useInstallApp();
 
   function handleLogout() {
     logout();
@@ -112,9 +47,6 @@ export default function Sidebar({ onClose }) {
           <div className="wordmark">Atmos</div>
           <span className="sub">gestão financeira</span>
         </div>
-        <button type="button" className="sidebar-close" onClick={onClose} aria-label="Fechar menu">
-          <IconClose />
-        </button>
       </div>
 
       <nav>
@@ -123,7 +55,7 @@ export default function Sidebar({ onClose }) {
             <div className="navgroup-label">{group.label}</div>
             {group.items.map(({ to, label, icon: Icon, end, disabled, install }) =>
               install ? (
-                !isStandalone() && (
+                canInstallApp && (
                   <button key="install" type="button" className="navitem navitem-button" onClick={handleInstall}>
                     <IconDownload />
                     Baixar app

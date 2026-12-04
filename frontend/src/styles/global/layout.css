@@ -47,22 +47,6 @@
   width: 16px;
   height: 16px;
 }
-.sidebar-close {
-  display: none;
-  margin-left: auto;
-  border: none;
-  background: none;
-  color: rgba(238, 242, 240, 0.7);
-  cursor: pointer;
-  padding: 4px;
-}
-.sidebar-close svg {
-  width: 20px;
-  height: 20px;
-}
-.mobile-nav-toggle {
-  display: none;
-}
 .brand .logo {
   width: 34px;
   height: 34px;
@@ -84,11 +68,16 @@
   margin-top: 3px;
   display: block;
 }
-nav {
+.sidebar nav {
   display: flex;
   flex-direction: column;
   padding: 6px 12px;
   overflow-y: auto;
+  /* rola, mas sem barra de rolagem aparecendo */
+  scrollbar-width: none;
+}
+.sidebar nav::-webkit-scrollbar {
+  display: none;
 }
 .navgroup-label {
   font-family: 'IBM Plex Mono', monospace;
@@ -376,53 +365,12 @@ main {
   .app-shell {
     flex-direction: column;
   }
-  .mobile-nav-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: 14px;
-    left: 14px;
-    z-index: 60;
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: 10px;
-    background: var(--dark);
-    color: #eef2f0;
-    cursor: pointer;
-    box-shadow: 0 2px 10px rgba(28, 43, 41, 0.25);
-  }
-  .mobile-nav-toggle svg {
-    width: 20px;
-    height: 20px;
-  }
-  .sidebar-close {
-    display: block;
-  }
+  /* no celular a navegacao e' o menu de baixo (mobile-nav) */
   .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 84vw;
-    max-width: 300px;
-    height: 100vh;
-    z-index: 70;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-  }
-  .app-shell.mobile-nav-open .sidebar {
-    transform: translateX(0);
-  }
-  .mobile-nav-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(28, 43, 41, 0.45);
-    z-index: 65;
+    display: none;
   }
   main {
     padding: 20px;
-    padding-top: 68px;
   }
   .grid-4,
   .grid-3,
@@ -446,20 +394,12 @@ body {
   }
 }
 @media (max-width: 720px) {
-  /* Respeita o notch / barra de gestos quando aberto como app (viewport-fit=cover). */
+  /* Respeita o notch / barra de gestos quando aberto como app (viewport-fit=cover); deixa espaco para o menu de baixo. */
   main {
-    padding-top: calc(68px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     padding-left: calc(20px + env(safe-area-inset-left, 0px));
     padding-right: calc(20px + env(safe-area-inset-right, 0px));
-  }
-  .mobile-nav-toggle {
-    top: calc(14px + env(safe-area-inset-top, 0px));
-    left: calc(14px + env(safe-area-inset-left, 0px));
-  }
-  .sidebar {
-    padding-top: calc(26px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -581,6 +521,7 @@ body {
 @media (max-width: 720px) {
   .quick-add {
     right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    /* acima do menu de baixo */
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }

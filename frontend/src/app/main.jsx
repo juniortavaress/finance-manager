@@ -8,6 +8,8 @@ import '../styles/global/tooltip.css';
 import '../styles/global/dropdown.css';
 import '../styles/global/components.css';
 import '../styles/shared/common.css';
+import '../styles/shared/month-selector.css';
+import '../styles/global/mobile-nav.css';
 import '../styles/modals/modal.css';
 import '../styles/accounts-and-banks/accounts-and-banks.css';
 import '../styles/dashboard/dashboard.css';

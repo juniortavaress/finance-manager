@@ -11,6 +11,7 @@ import { usePageActions } from '../../shared/components/quick-actions/PageAction
 import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../shared/components/icons/index';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
+import MobileAccountCard from './components/MobileAccountCard';
 import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
 import SecuritySection from './components/SecuritySection';
@@ -247,6 +248,8 @@ export default function Settings() {
           )}
         </div>
       </div>
+
+      <MobileAccountCard />
 
       {user?.is_admin && (
         <MarketCorporateEventModal

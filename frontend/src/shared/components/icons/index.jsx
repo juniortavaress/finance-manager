@@ -1,5 +1,5 @@
 // Ícones do app (Lucide) com os nomes IconX; ponto único para trocar ou adicionar ícones.
-// Usado por: vários arquivos (44 no total)
+// Usado por: vários arquivos (45 no total)
 
 /*
  * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.

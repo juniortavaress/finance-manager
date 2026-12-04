@@ -1,5 +1,5 @@
 // Sessão do usuário logado (login, cadastro, logout, perfil) e provider/hook useAuth.
-// Usado por: vários arquivos (21 no total)
+// Usado por: vários arquivos (22 no total)
 
 import { createContext, Fragment, useContext, useEffect, useState, useCallback } from 'react';
 import { getToken, setToken } from '../../api/client';

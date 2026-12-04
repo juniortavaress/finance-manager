@@ -38,6 +38,10 @@ Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de 
 - **Botões de ação de uma tela ficam no "+" flutuante, não no topo direito.** A tela registra as suas com `usePageActions([{ key, label, icon, onSelect }])` (`shared/components/quick-actions/PageActions.jsx`) e o `QuickAddTransaction` as mostra. Não crie botão "+ novo ..." no topo da página.
 - **Seletor de mês único:** `shared/components/period/MonthSelector.jsx` (setas + calendário, prop `max` para bloquear o futuro). Qualquer tela com escolha de mês usa ele; não faça setas de mês na mão.
 
+## Navegação (desktop e celular)
+
+O menu é definido uma vez em `shared/components/layout/navigation.js` (seções e itens). No desktop vira a barra lateral (`Sidebar`); no celular, o menu de baixo (`MobileNav`): uma aba por seção, seção com um item vai direto, com vários abre um popup, e a seção atual fica em destaque. Item novo de menu entra só em `navigation.js`. No celular "Baixar app" e "Sair" ficam em Configurações.
+
 ## Estilos
 
 `styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`, ...; mesmo nome da pagina dona). Nunca deixe `.css` solto na raiz de `styles/`. Importe o novo css em `app/main.jsx`.

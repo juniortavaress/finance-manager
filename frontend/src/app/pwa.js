@@ -1,7 +1,7 @@
 // Registro do service worker e convite de instalação do app (PWA).
 // Usado por:
 //   - app/main.jsx
-//   - shared/components/layout/Sidebar.jsx
+//   - shared/hooks/useInstallApp.js
 
 // Registro do service worker e captura do convite de instalacao do app.
 
