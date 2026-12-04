@@ -69,6 +69,17 @@
     position: fixed;
     inset: 0;
     z-index: 38;
+    /* escurece a tela atras para o popup se destacar de qualquer pagina */
+    background: rgba(10, 18, 17, 0.5);
+    animation: mobile-nav-fade 0.15s ease;
+  }
+  @keyframes mobile-nav-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .mobile-nav-popup {
     position: fixed;
@@ -81,9 +92,9 @@
     gap: 2px;
     padding: 6px;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: 0 12px 30px rgba(28, 43, 41, 0.18);
+    border: 1px solid var(--teal);
+    border-radius: 14px;
+    box-shadow: 0 -4px 40px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(28, 43, 41, 0.25);
   }
   .mobile-nav-option {
     display: flex;
