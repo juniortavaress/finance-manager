@@ -20,7 +20,7 @@ export default function MobileNav() {
   const { canShow: canInstall, install } = useInstallApp();
   const [openLabel, setOpenLabel] = useState(null);
 
-  useEffect(() => setOpenLabel(null), [pathname]);
+  useEffect(() => setOpenLabel(null), [pathname, search]);
 
   const open = GROUPS.find((g) => g.label === openLabel);
   const settingsSections = (open?.mobileSettings || []).filter((s) => !s.adminOnly || user?.is_admin);
@@ -36,6 +36,7 @@ export default function MobileNav() {
               key={key}
               to={`/configuracoes?secao=${key}`}
               role="menuitem"
+              onClick={() => setOpenLabel(null)}
               className={`mobile-nav-option${pathname === '/configuracoes' && currentSection === key ? ' active' : ''}`}
             >
               <Icon />
@@ -67,6 +68,7 @@ export default function MobileNav() {
               to={to}
               end={end}
               role="menuitem"
+              onClick={() => setOpenLabel(null)}
               className={({ isActive }) => `mobile-nav-option${isActive ? ' active' : ''}`}
             >
               <Icon />

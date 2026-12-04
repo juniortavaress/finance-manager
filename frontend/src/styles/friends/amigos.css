@@ -206,3 +206,13 @@
 .am-prow.off { opacity: 0.45; }
 .am-lnk { border: 0; background: none; color: var(--teal); font-size: 12.5px; cursor: pointer; padding: 0; font-family: inherit; }
 .am-lnk:hover { text-decoration: underline; }
+
+/* Celular: filtros descem para uma linha propria e as linhas de pessoas quebram (nome, saldo e depois as acoes). */
+@media (max-width: 720px) {
+  .am-tabs { flex-wrap: wrap; }
+  .am-fl { flex-basis: 100%; margin: 0; padding: 8px 0 10px; }
+  .am-row { flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; }
+  .am-row .vl { min-width: 0 !important; }
+  .am-row .acts { min-width: 0 !important; flex-basis: 100%; justify-content: flex-end; }
+  .am-row .acts:empty { display: none; }
+}
