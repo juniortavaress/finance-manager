@@ -23,6 +23,7 @@
 .am-lbl { font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-faint); }
 .am-big { margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 21px; font-weight: 600; }
 .am-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-soft); min-height: 16px; }
+@media (max-width: 720px) { .am-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .am-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; } .am-stat { padding: 12px 14px; } .am-big { font-size: 16px; white-space: nowrap; } }
 
 .am-tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
 .am-tab { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: 10px 16px; border: 0; background: none; font-family: inherit; font-size: 13.5px; color: var(--ink-soft); cursor: pointer; transition: color 0.12s ease; }

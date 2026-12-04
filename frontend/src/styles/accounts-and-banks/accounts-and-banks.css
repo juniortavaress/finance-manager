@@ -377,9 +377,34 @@
     align-items: flex-start;
     gap: 10px;
   }
+  .acct-side {
+    width: 100%;
+    align-items: stretch;
+  }
   .acct-strip,
   .acct-side .month-selector {
     position: static;
+  }
+  /* bancos maiores e faceis de tocar; o seletor de mes ocupa a linha toda */
+  .acct-strip {
+    max-width: none;
+    gap: 12px;
+    padding: 6px 4px;
+  }
+  .acct-chip > * {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px;
+  }
+  .acct-side .month-selector {
+    height: 42px;
+    justify-content: space-between;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .acct-side .month-selector-label {
+    flex: 1;
   }
 }
 
