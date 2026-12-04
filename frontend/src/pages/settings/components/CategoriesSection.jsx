@@ -36,6 +36,7 @@ function CategoryGrid({ title, items, totalsById, totalsLoading, onEdit }) {
               </div>
             </div>
             <button
+              className="cat-edit-btn"
               title="Editar categoria"
               onClick={() => onEdit(c)}
               style={{

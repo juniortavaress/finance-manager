@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { useToast } from '../ui/toast/ToastContext';
 import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../../app/pwa';
 
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+
 export function useInstallApp() {
   const { showInfo } = useToast();
   const [installable, setInstallable] = useState(canInstall());
@@ -18,11 +20,11 @@ export function useInstallApp() {
       await promptInstall();
       return;
     }
-    showInfo(
-      'Se o Atmos já está instalado, abra-o pelo ícone do app. Senão, no navegador: menu ⋮ → "Instalar aplicativo". No iPhone: Compartilhar → "Adicionar à Tela de Início".'
-    );
+    // iPhone nao tem convite automatico: so da para orientar o passo a passo.
+    showInfo('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
   }
 
   // Dentro do app ja instalado nao ha o que baixar.
-  return { canShow: !isStandalone(), install };
+  // Sem convite do navegador (e fora do iPhone) nao ha o que oferecer, entao o botao nao aparece.
+  return { canShow: !isStandalone() && (installable || isIos()), install };
 }

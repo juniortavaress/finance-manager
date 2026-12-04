@@ -541,6 +541,19 @@
   .set-topbar {
     display: none;
   }
+  /* categorias: sem o lapis, o cartao inteiro abre a edicao */
+  .cat-tile .cat-edit-btn {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: var(--radius) !important;
+  }
+  .cat-tile .cat-edit-btn svg {
+    display: none;
+  }
+  .cat-tile-info {
+    min-width: 0;
+  }
   /* no celular as secoes ficam no popup do menu de baixo (Ajustes) */
   .set-nav {
     display: none;
