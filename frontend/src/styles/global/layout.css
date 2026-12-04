@@ -426,6 +426,11 @@ body {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+  /* a caixa do menu fechado (invisivel) ocupa espaco e bloquearia o toque no que esta atras (ex.: o botao Ocultar valores) */
+  pointer-events: none;
+}
+.quick-add-fab {
+  pointer-events: auto;
 }
 .quick-add-menu {
   display: flex;
