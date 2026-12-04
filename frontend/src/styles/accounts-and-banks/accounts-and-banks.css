@@ -249,8 +249,23 @@
   .bank-filter-wrap {
     flex: 1;
   }
+  /* no celular nao ha busca por texto */
+  .bank-search label {
+    display: none;
+  }
+  .bank-search:not(:has(.filter-toggle)) {
+    display: none; /* sem filtros e sem busca, nada a mostrar */
+  }
   .bank-search {
-    width: 100%;
+    width: auto;
+    justify-content: flex-end;
+  }
+  .bank-tools {
+    width: auto;
+    margin-left: auto;
+  }
+  .bank-filter-wrap {
+    flex: none;
   }
 }
 
