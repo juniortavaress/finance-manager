@@ -31,40 +31,11 @@ import DividendPeriodDetailModal from '../../../shared/ui/modals/dividends/Divid
 import DividendsHistoryChart from './components/DividendsHistoryChart';
 import RecurringCard from './components/RecurringCard';
 import TopPayersCard from './components/TopPayersCard';
-import { IconExpand } from '../../../shared/components/icons';
+import { IconCoin, IconExpand, IconRepeat } from '../../../shared/components/icons';
+import { usePageActions } from '../../../shared/components/quick-actions/PageActions';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 const EMPTY_LIST = [];
-
-function NewDividendMenu({ onSingle, onRecurring }) {
-  const [open, setOpen] = useState(false);
-
-  function pick(action) {
-    setOpen(false);
-    action();
-  }
-
-  return (
-    <div className="dv-new" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      {open && <button type="button" className="ui-backdrop" tabIndex={-1} aria-label="Fechar menu" onClick={() => setOpen(false)} />}
-      <button type="button" className="period" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        + novo provento
-      </button>
-      {open && (
-        <div className="dv-menu">
-          <button type="button" onClick={() => pick(onSingle)}>
-            Dividendo avulso
-            <span>Um recebimento único</span>
-          </button>
-          <button type="button" onClick={() => pick(onRecurring)}>
-            Provento recorrente
-            <span>Se repete automaticamente</span>
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function StatCard({ label, value, detail, detailClass = '', stripe, loading, onExpand }) {
   return (
@@ -253,6 +224,11 @@ export default function Dividends() {
     setScheduleModalOpen(true);
   }
 
+  usePageActions([
+    { key: 'dividend', label: 'Dividendo avulso', icon: IconCoin, onSelect: () => openDividend(null) },
+    { key: 'schedule', label: 'Provento recorrente', icon: IconRepeat, onSelect: () => openSchedule(null) },
+  ]);
+
   function closeAndReload(close) {
     close(false);
     reload();
@@ -265,7 +241,6 @@ export default function Dividends() {
           <h1>Dividendos &amp; Proventos</h1>
           <p className="page-sub">Sua renda passiva, mês a mês.</p>
         </div>
-        <NewDividendMenu onSingle={() => openDividend(null)} onRecurring={() => openSchedule(null)} />
       </div>
 
       {payingBanks.length > 1 && (

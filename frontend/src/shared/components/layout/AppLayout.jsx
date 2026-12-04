@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import QuickAddTransaction from '../quick-actions/QuickAddTransaction';
+import { PageActionsProvider } from '../quick-actions/PageActions';
 import { IconMenu } from '../icons/index';
 import { subscribePrivacy, valuesHidden } from '../../utils/privacy';
 
@@ -28,6 +29,7 @@ export default function AppLayout() {
   }, [mobileNavOpen]);
 
   return (
+    <PageActionsProvider>
     <div className={`app-shell${mobileNavOpen ? ' mobile-nav-open' : ''}`}>
       <button
         type="button"
@@ -44,5 +46,6 @@ export default function AppLayout() {
       </main>
       <QuickAddTransaction />
     </div>
+    </PageActionsProvider>
   );
 }

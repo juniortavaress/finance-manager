@@ -25,7 +25,8 @@ import { IconBank } from '../../shared/components/icons/index';
 import BankCardTab from './components/bank-detail/BankCardTab';
 import BankInvestmentsTab from './components/bank-detail/BankInvestmentsTab';
 import BankTransactionsTab from './components/bank-detail/BankTransactionsTab';
-import MonthSelector from './components/bank-detail/MonthSelector';
+import { usePageActions } from '../../shared/components/quick-actions/PageActions';
+import MonthSelector from '../../shared/components/period/MonthSelector';
 import PayInvoiceModal from '../../shared/ui/modals/invoices/PayInvoiceModal';
 import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
 import Skeleton from '../../shared/components/feedback/Skeleton';
@@ -121,6 +122,7 @@ export default function Accounts() {
   const [editingTx, setEditingTx] = useState(null);
   const [payingInvoice, setPayingInvoice] = useState(false);
   const [newBankOpen, setNewBankOpen] = useState(false);
+  usePageActions([{ key: 'new-bank', label: 'Novo banco', icon: IconBank, onSelect: () => setNewBankOpen(true) }]);
 
   // O que e' lancado pelo botao "+" tambem precisa atualizar as listas das abas.
   useEffect(() => onDataChanged(() => setRefreshKey((k) => k + 1)), []);
@@ -317,7 +319,7 @@ export default function Accounts() {
           </div>
         </div>
         <div className="acct-side">
-          <BankStrip banks={sortedBanks} selectedId={bank?.id} onSelect={selectBank} onNew={() => setNewBankOpen(true)} />
+          <BankStrip banks={sortedBanks} selectedId={bank?.id} onSelect={selectBank} />
           {/* A busca vale para tudo, entao o mes fica apagado enquanto ela dura. */}
           <MonthSelector
             month={shownMonth}

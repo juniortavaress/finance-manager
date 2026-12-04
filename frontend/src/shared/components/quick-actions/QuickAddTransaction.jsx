@@ -15,6 +15,7 @@ import { notifyDataChanged } from '../../utils/dataChanged';
 import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from '../icons/index';
 import { emitFriendsAction } from '../../utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
+import { usePageActionsList } from './PageActions';
 import TransactionModal from '../../ui/modals/transactions/TransactionModal';
 import TransferModal from '../../ui/modals/transactions/TransferModal';
 import RecurringModal from '../../ui/modals/recurring/RecurringModal';
@@ -28,6 +29,7 @@ export default function QuickAddTransaction() {
   const [modal, setModal] = useState(null);
   const [tradeKind, setTradeKind] = useState(null);
   const { pathname, search } = useLocation();
+  const pageActions = usePageActionsList();
   const { accounts } = useAccounts();
   const { categories } = useCategories();
   const checkingAccounts = useMemo(() => filterChecking(accounts), [accounts]);
@@ -35,9 +37,6 @@ export default function QuickAddTransaction() {
   const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
   const expenseCategories = useMemo(() => filterExpense(categories), [categories]);
   const incomeCategories = useMemo(() => filterIncome(categories), [categories]);
-
-  // Dividendos ja tem o proprio botao de adicionar no topo.
-  const hideButton = pathname === '/investimentos/dividendos';
 
   // Na tela de Parcelas o menu tambem cadastra uma compra parcelada.
   const onInstallments = pathname === '/parcelas';
@@ -125,8 +124,23 @@ export default function QuickAddTransaction() {
   return (
     <>
       {menuOpen && <div className="quick-add-scrim" onClick={() => setMenuOpen(false)} />}
-      <div className={`quick-add${menuOpen ? ' open' : ''}${hideButton ? ' hidden' : ''}`}>
+      <div className={`quick-add${menuOpen ? ' open' : ''}`}>
         <div className="quick-add-menu">
+          {pageActions.map((action) => (
+            <button
+              type="button"
+              key={action.key}
+              onClick={() => {
+                setMenuOpen(false);
+                action.onSelect();
+              }}
+            >
+              <span className="quick-add-label">{action.label}</span>
+              <span className="quick-add-dot">
+                <action.icon strokeLinecap="round" strokeLinejoin="round" />
+              </span>
+            </button>
+          ))}
           {onFriends && (
             <>
               {friendsMode === 'friend' && (

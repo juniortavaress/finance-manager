@@ -5,13 +5,13 @@
 //   - pages/recurring-transactions/RecurringTransactions.jsx
 
 import BankLogo from '../../../shared/components/banks/BankLogo';
-import { IconBank, IconPlus } from '../../../shared/components/icons/index';
+import { IconBank } from '../../../shared/components/icons/index';
 
 /**
  * Faixa de icones de banco acima do seletor de mes: "Todos" e um icone por banco.
- * Clicar filtra a pagina por aquele banco; o "+" (so' com `onNew`) abre o cadastro de um novo banco.
+ * Clicar filtra a pagina por aquele banco (o cadastro de um novo banco fica no "+" flutuante).
  */
-export default function BankStrip({ banks, selectedId, onSelect, onNew }) {
+export default function BankStrip({ banks, selectedId, onSelect }) {
   return (
     <div className={`acct-strip${selectedId ? ' has-selection' : ''}`} role="group" aria-label="Filtrar por banco">
       <button
@@ -39,13 +39,6 @@ export default function BankStrip({ banks, selectedId, onSelect, onNew }) {
           <BankLogo bank={bank} size={22} className="acct-logo acct-chip-logo" />
         </button>
       ))}
-      {onNew && (
-        <button type="button" className="acct-chip" aria-label="Novo banco" title="Novo banco" onClick={onNew}>
-          <span className="acct-chip-new">
-            <IconPlus />
-          </span>
-        </button>
-      )}
     </div>
   );
 }

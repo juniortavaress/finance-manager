@@ -13,7 +13,7 @@ import {
   investmentAccounts as filterInvestment,
 } from '../../shared/utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
-import { fmt, monthLabel, monthLabelFull, fmtDateShort } from '../../shared/utils/format';
+import { fmt, monthLabel, fmtDateShort } from '../../shared/utils/format';
 import { hexToRgba } from './utils/color';
 import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
 import TransactionsDrilldownModal from '../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
@@ -23,6 +23,7 @@ import IncomeExpenseChart from './components/IncomeExpenseChart';
 import BalanceEvolutionChart from './components/BalanceEvolutionChart';
 import PeriodGranularitySelect from './components/PeriodGranularitySelect';
 import Skeleton from '../../shared/components/feedback/Skeleton';
+import MonthSelector from '../../shared/components/period/MonthSelector';
 import AnimatedNumber from './components/AnimatedNumber';
 import { IconChevronDown } from '../../shared/components/icons/index';
 import { localIsoDate } from '../../shared/utils/date';
@@ -83,24 +84,13 @@ export default function Dashboard() {
   });
 
   const latestPeriod = todayPeriod();
-  const atLatestPeriod = period.year === latestPeriod.year && period.month === latestPeriod.month;
 
-  function shiftMonth(delta) {
-    setPeriod((p) => {
-      let month = p.month + delta;
-      let year = p.year;
-      if (month > 12) {
-        month = 1;
-        year += 1;
-      } else if (month < 1) {
-        month = 12;
-        year -= 1;
-      }
-      if (year > latestPeriod.year || (year === latestPeriod.year && month > latestPeriod.month)) {
-        return { year: latestPeriod.year, month: latestPeriod.month };
-      }
-      return { year, month };
-    });
+  const pad = (n) => String(n).padStart(2, '0');
+  const monthKey = (p) => `${p.year}-${pad(p.month)}`;
+  function selectMonth(ym) {
+    const year = Number(ym.slice(0, 4));
+    const month = Number(ym.slice(5, 7));
+    setPeriod({ year, month });
   }
 
   function handleCreated() {
@@ -129,22 +119,7 @@ export default function Dashboard() {
           <h1>{greeting(user?.name)}</h1>
           <p className="page-sub">Aqui está o resumo das suas finanças.</p>
         </div>
-        <div className="period period-nav">
-          <button type="button" className="period-nav-btn" onClick={() => shiftMonth(-1)}>
-            ◀
-          </button>
-          <span>
-            {monthLabelFull(period.month)} {period.year}
-          </span>
-          <button
-            type="button"
-            className="period-nav-btn"
-            onClick={() => shiftMonth(1)}
-            disabled={atLatestPeriod}
-          >
-            ▶
-          </button>
-        </div>
+        <MonthSelector month={monthKey(period)} max={monthKey(latestPeriod)} onChange={selectMonth} />
       </div>
 
       <div className="grid grid-4" style={{ marginBottom: 20 }}>

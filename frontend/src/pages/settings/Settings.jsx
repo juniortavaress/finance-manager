@@ -7,6 +7,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useFetch } from '../../shared/hooks/useFetch';
 import { useToast } from '../../shared/ui/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
+import { usePageActions } from '../../shared/components/quick-actions/PageActions';
 import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../shared/components/icons/index';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
@@ -141,6 +142,7 @@ function ProfileSection({ user }) {
 }
 
 function MarketSection({ events, onNew, onRemove }) {
+  usePageActions([{ key: 'new-market-event', label: 'Novo evento societário', icon: IconTrendUp, onSelect: onNew }]);
   return (
     <>
       <div className="set-section-head">
@@ -148,9 +150,6 @@ function MarketSection({ events, onNew, onRemove }) {
           <h2>Eventos societários</h2>
           <p>Desdobramentos, grupamentos e incorporações aplicados às posições do mercado.</p>
         </div>
-        <button type="button" className="set-btn set-btn-primary" onClick={onNew}>
-          + Novo evento
-        </button>
       </div>
 
       <div className="set-card set-list">

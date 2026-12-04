@@ -11,7 +11,6 @@ import { fmt, fmtDateShort } from '../../../shared/utils/format';
 import { onDataChanged } from '../../../shared/utils/dataChanged';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../shared/utils/fixedIncome';
 import { IconSearch, IconPencil, IconTrash } from '../../../shared/components/icons/index';
-import AssetTradeFlow from '../../../shared/components/quick-actions/AssetTradeFlow';
 import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
 import LoadMoreButton from '../../../shared/components/lists/LoadMoreButton';
@@ -143,7 +142,6 @@ export default function AssetTrades() {
     setSalesAccumulated((prev) => mergeById(sellPage === 1 ? [] : prev, sellData.asset_transactions));
   }, [sellData, sellPage]);
 
-  const [flowKind, setFlowKind] = useState(null);
   const [editTrade, setEditTrade] = useState(null);
   const [deletingTrade, setDeletingTrade] = useState(null);
 
@@ -200,18 +198,6 @@ export default function AssetTrades() {
         <div>
           <h1>Compras e vendas</h1>
           <p className="page-sub">Histórico das operações com os seus ativos.</p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div className="period" onClick={() => setFlowKind('sell')}>
-            + nova venda
-          </div>
-          <div
-            className="period"
-            style={{ background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }}
-            onClick={() => setFlowKind('buy')}
-          >
-            + nova compra
-          </div>
         </div>
       </div>
 
@@ -349,7 +335,6 @@ export default function AssetTrades() {
         />
       </div>
 
-      <AssetTradeFlow kind={flowKind} onClose={() => setFlowKind(null)} onSaved={reload} />
 
       <TradeAssetModal
         open={!!editTrade}

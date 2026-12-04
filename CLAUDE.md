@@ -33,6 +33,11 @@ Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de 
 - Toast via `useToast` (`shared/ui/toast`).
 - Icones so Lucide, via `shared/components/icons/index.jsx` (`IconNome`). Nao desenhe SVG na mao.
 
+## Ações da tela e seletor de mês
+
+- **Botões de ação de uma tela ficam no "+" flutuante, não no topo direito.** A tela registra as suas com `usePageActions([{ key, label, icon, onSelect }])` (`shared/components/quick-actions/PageActions.jsx`) e o `QuickAddTransaction` as mostra. Não crie botão "+ novo ..." no topo da página.
+- **Seletor de mês único:** `shared/components/period/MonthSelector.jsx` (setas + calendário, prop `max` para bloquear o futuro). Qualquer tela com escolha de mês usa ele; não faça setas de mês na mão.
+
 ## Estilos
 
 `styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`, ...; mesmo nome da pagina dona). Nunca deixe `.css` solto na raiz de `styles/`. Importe o novo css em `app/main.jsx`.

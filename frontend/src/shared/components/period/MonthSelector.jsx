@@ -1,10 +1,12 @@
-// Seletor de mês (setas e calendário) usado nas abas do banco.
-// Usado por: pages/accounts-and-banks/Accounts.jsx
+// Seletor de mês único do app (setas + calendário de meses), usado no Dashboard e em Contas & Bancos.
+// Usado por:
+//   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/dashboard/Dashboard.jsx
 
 import { useState } from 'react';
-import { monthLabel, monthLabelFull } from '../../../../shared/utils/format';
-import { closeOnEscape } from '../../../../shared/ui/dropdown/closeOnEscape';
-import { localIsoDate } from '../../../../shared/utils/date';
+import { monthLabel, monthLabelFull } from '../../utils/format';
+import { closeOnEscape } from '../../ui/dropdown/closeOnEscape';
+import { localIsoDate } from '../../utils/date';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -16,15 +18,17 @@ function shiftMonth(ym, delta) {
 }
 
 /**
- * Seletor de mes ('AAAA-MM') do topo da pagina do banco: as setas andam de um em
- * um e o duplo clique no mes (ou Enter) abre a escolha direta de mes e ano.
+ * Seletor de mes ('AAAA-MM') do topo das paginas: as setas andam de um em um e o
+ * duplo clique no mes (ou Enter) abre a escolha direta de mes e ano. `max`
+ * ('AAAA-MM') impede ir para depois de um mes (ex.: o Dashboard nao mostra o futuro).
  */
-export default function MonthSelector({ month, onChange, disabled, title }) {
+export default function MonthSelector({ month, onChange, disabled, title, max }) {
   // Ano que o pop-up mostra; null quando ele esta fechado.
   const [pickerYear, setPickerYear] = useState(null);
   const open = pickerYear !== null && !disabled;
   const close = () => setPickerYear(null);
   const currentMonth = localIsoDate().slice(0, 7);
+  const atMax = !!max && month >= max;
 
   function handleLabelClick(e) {
     // detail 0 e' o teclado; 2 e' o segundo clique do duplo clique.
@@ -33,16 +37,16 @@ export default function MonthSelector({ month, onChange, disabled, title }) {
 
   return (
     <div
-      className={`period period-nav bank-period${disabled ? ' disabled' : ''}`}
+      className={`period period-nav month-selector${disabled ? ' disabled' : ''}`}
       title={title}
       onKeyDown={closeOnEscape(open, close)}
     >
-      <button type="button" className="period-nav-btn" disabled={disabled} onClick={() => onChange(shiftMonth(month, -1))}>
+      <button type="button" className="period-nav-btn" aria-label="Mês anterior" disabled={disabled} onClick={() => onChange(shiftMonth(month, -1))}>
         ◀
       </button>
       <button
         type="button"
-        className="bank-period-label"
+        className="month-selector-label"
         disabled={disabled}
         aria-expanded={open}
         title={disabled ? undefined : 'Duplo clique para escolher o mês'}
@@ -50,7 +54,7 @@ export default function MonthSelector({ month, onChange, disabled, title }) {
       >
         {monthLabelFull(Number(month.slice(5, 7)))} {month.slice(0, 4)}
       </button>
-      <button type="button" className="period-nav-btn" disabled={disabled} onClick={() => onChange(shiftMonth(month, 1))}>
+      <button type="button" className="period-nav-btn" aria-label="Próximo mês" disabled={disabled || atMax} onClick={() => onChange(shiftMonth(month, 1))}>
         ▶
       </button>
 
@@ -77,6 +81,7 @@ export default function MonthSelector({ month, onChange, disabled, title }) {
                     key={value}
                     className={classes.join(' ')}
                     aria-pressed={value === month}
+                    disabled={!!max && value > max}
                     onClick={() => {
                       onChange(value);
                       close();

@@ -487,9 +487,6 @@ body {
   align-items: flex-end;
   gap: 8px;
 }
-.quick-add.hidden {
-  display: none;
-}
 .quick-add-menu {
   display: flex;
   flex-direction: column;

@@ -7,7 +7,8 @@ import { useFetch } from '../../../shared/hooks/useFetch';
 import { useCategories } from '../../../shared/hooks/resources/useCategories';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { fmt } from '../../../shared/utils/format';
-import { IconPencil } from '../../../shared/components/icons/index';
+import { IconGrid, IconPencil } from '../../../shared/components/icons/index';
+import { usePageActions } from '../../../shared/components/quick-actions/PageActions';
 import CategoryConfigModal from '../../../shared/ui/modals/settings/CategoryConfigModal';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 
@@ -92,6 +93,8 @@ export default function CategoriesSection() {
     return map;
   }, [catData]);
 
+  usePageActions([{ key: 'new-category', label: 'Nova categoria', icon: IconGrid, onSelect: openNewCategory }]);
+
   function openNewCategory() {
     setEditingCategory(null);
     setNewCategoryKind('expense');
@@ -110,9 +113,6 @@ export default function CategoriesSection() {
           <h2>Categorias</h2>
           <p>Organize suas receitas e despesas. O valor mostrado é o total do mês atual.</p>
         </div>
-        <button type="button" className="set-btn set-btn-primary" onClick={openNewCategory}>
-          + Nova categoria
-        </button>
       </div>
 
       <CategoryGrid
