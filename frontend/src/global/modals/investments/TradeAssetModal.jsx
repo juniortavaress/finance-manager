@@ -3,7 +3,7 @@ import { investmentsApi } from '../../../api/resources';
 import { useToast } from '../../../context/ToastContext';
 import { fmt } from '../../../pages/shared/utils/format';
 import { maskToNumber, numberToMasked, currencySymbol } from '../../../pages/shared/utils/currency';
-import { isValueBasedFixedIncome } from '../../../pages/shared/utils/fixedIncome';
+import { isValueBasedFixedIncome } from '../../../pages/investments/shared/utils/fixedIncome';
 import ModalBase from '../ModalBase';
 import FixedIncomeTradeModal from './FixedIncomeTradeModal';
 import CurrencyInput from '../../../components/CurrencyInput';

@@ -5,12 +5,12 @@ import { currencySymbol, maskToNumber, numberToMasked } from '../../../pages/sha
 import { getDefaultCurrency } from '../../../state/currentUserCurrency';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../../components/Select';
-import AssetSearch from '../../../pages/dividends/components/AssetSearch';
-import { ValueField } from '../../../pages/dividends/components/FormParts';
+import AssetSearch from '../../../pages/investments/dividends/components/AssetSearch';
+import { ValueField } from '../../../pages/investments/dividends/components/FormParts';
 import DividendForm from './DividendForm';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
-import { KIND_LABELS, assetLabel } from '../../../pages/dividends/utils/dividends';
+import { KIND_LABELS, assetLabel } from '../../../pages/investments/dividends/utils/dividends';
 
 const KINDS = ['dividendo', 'rendimento', 'jcp', 'bonificacao', 'extraordinario', 'outro'];
 

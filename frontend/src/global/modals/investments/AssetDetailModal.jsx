@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { dividendsApi, investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../pages/shared/hooks/useFetch';
 import { fmt, fmtDateFull } from '../../../pages/shared/utils/format';
-import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../pages/shared/utils/fixedIncome';
-import InvestmentEvolutionChart from '../../../pages/portfolio/components/InvestmentEvolutionChart';
-import UpcomingDividendsChart from '../../../pages/portfolio/components/UpcomingDividendsChart';
+import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../pages/investments/shared/utils/fixedIncome';
+import InvestmentEvolutionChart from '../../../pages/investments/portfolio/components/InvestmentEvolutionChart';
+import UpcomingDividendsChart from '../../../pages/investments/portfolio/components/UpcomingDividendsChart';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 

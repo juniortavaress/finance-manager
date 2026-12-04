@@ -1,5 +1,5 @@
 import ModalBase from '../ModalBase';
-import { DeleteButton } from '../../../pages/dividends/components/icons';
+import { DeleteButton } from '../../../pages/investments/dividends/components/icons';
 
 /** Casca dos formularios de provento: titulo/subtitulo, campos e acoes padrao do ModalBase. */
 export default function DividendForm({ open, title, subtitle, onClose, onDelete, onSubmit, submitting, outside, children }) {

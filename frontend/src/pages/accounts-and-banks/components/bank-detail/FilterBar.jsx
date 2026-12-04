@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { IconSearch, IconSliders } from '../../../../components/icons';
+import { closeOnEscape } from '../../../shared/utils/dropdown';
+
+/**
+ * Busca das abas do banco, com o botao de filtros (so' o icone) dentro dela.
+ * Aparece na linha das abas, no elemento `slot`; os campos de filtro vem em
+ * `children` e abrem num pop-up sob o botao. `active` marca o botao quando ha
+ * algum filtro aplicado, mesmo com o pop-up fechado.
+ */
+export default function FilterBar({ slot, search, onSearch, placeholder, active, children }) {
+  const [open, setOpen] = useState(false);
+
+  const tools = (
+    <div className="bank-filter-wrap" onKeyDown={closeOnEscape(open, () => setOpen(false))}>
+      <div className="bank-search">
+        <label>
+          <IconSearch aria-hidden="true" />
+          <input
+            type="text"
+            placeholder={placeholder}
+            aria-label={placeholder}
+            value={search}
+            onChange={(e) => onSearch(e.target.value)}
+          />
+        </label>
+        {children && (
+        <button
+          type="button"
+          className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}`}
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={active ? 'Filtros (ativos)' : 'Filtros'}
+          title="Filtros"
+        >
+          <IconSliders />
+        </button>
+        )}
+      </div>
+      {open && children && (
+        <>
+          <button
+            type="button"
+            className="bank-pop-backdrop"
+            tabIndex={-1}
+            aria-label="Fechar filtros"
+            onClick={() => setOpen(false)}
+          />
+          <div className="bank-filter-pop">{children}</div>
+        </>
+      )}
+    </div>
+  );
+
+  return slot ? createPortal(tools, slot) : null;
+}
