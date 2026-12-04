@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAccounts } from '../pages/shared/hooks/resources/useAccounts';
-import { useCategories } from '../pages/shared/hooks/resources/useCategories';
+import { useAccounts } from '../../pages/shared/hooks/resources/useAccounts';
+import { useCategories } from '../../pages/shared/hooks/resources/useCategories';
 import {
   checkingAccounts as filterChecking,
   creditCardAccounts as filterCreditCard,
   investmentAccounts as filterInvestment,
-} from '../pages/shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../pages/shared/utils/categories';
-import { notifyDataChanged } from '../pages/shared/utils/dataChanged';
-import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from './icons';
-import { emitFriendsAction } from '../pages/shared/utils/friendsActions';
+} from '../../pages/shared/utils/accounts';
+import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../pages/shared/utils/categories';
+import { notifyDataChanged } from '../../pages/shared/utils/dataChanged';
+import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from '../icons';
+import { emitFriendsAction } from '../../pages/shared/utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
-import TransactionModal from '../global/modals/transactions/TransactionModal';
-import TransferModal from '../global/modals/transactions/TransferModal';
-import RecurringModal from '../global/modals/recurring/RecurringModal';
+import TransactionModal from '../../global/modals/transactions/TransactionModal';
+import TransferModal from '../../global/modals/transactions/TransferModal';
+import RecurringModal from '../../global/modals/recurring/RecurringModal';
 
 function isTypingTarget(element) {
   return element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName));

@@ -16,13 +16,13 @@ import { splitTotals } from '../shared/utils/currencyTotals';
 import { localIsoDate } from '../shared/utils/date';
 import { fmt, fmtDateShort, monthLabel, monthLabelFull } from '../shared/utils/format';
 import { IconChevronDown, IconInstallments, IconSearch } from '../../components/icons';
-import EmptyState from '../../components/EmptyState';
+import EmptyState from '../../components/feedback/EmptyState';
 import BankStrip from '../accounts-and-banks/components/BankStrip';
 import FilterBar from '../accounts-and-banks/components/bank-detail/FilterBar';
 import AdvanceInstallmentModal from '../../global/modals/installments/AdvanceInstallmentModal';
 import CancelInstallmentModal from '../../global/modals/installments/CancelInstallmentModal';
 import TransactionModal from '../../global/modals/transactions/TransactionModal';
-import Skeleton from '../../components/Skeleton';
+import Skeleton from '../../components/feedback/Skeleton';
 
 // Acima disso a barra de progresso deixa de ser uma divisao por parcela.
 const MAX_SEGMENTS = 24;

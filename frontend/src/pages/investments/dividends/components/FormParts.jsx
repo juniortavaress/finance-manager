@@ -1,4 +1,4 @@
-import CurrencyInput from '../../../../components/CurrencyInput';
+import CurrencyInput from '../../../../components/forms/CurrencyInput';
 
 /** Campo de valor, com um seletor opcional alinhado ao rotulo. */
 export function ValueField({ label, symbol, value, onChange, toggle, hint }) {

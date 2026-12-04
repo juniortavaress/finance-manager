@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useBanks } from '../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../shared/hooks/resources/useAccounts';
 import { sortBanks } from '../../shared/utils/accounts';
-import BankLogo from '../../../components/BankLogo';
+import BankLogo from '../../../components/banks/BankLogo';
 import { IconPencil } from '../../../components/icons';
 import BankConfigModal from '../../../global/modals/accounts/BankConfigModal';
 

@@ -5,7 +5,7 @@ import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/curren
 import { IconTrash } from '../../../components/icons';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
-import CurrencyInput from '../../../components/CurrencyInput';
+import CurrencyInput from '../../../components/forms/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
 import Dropdown from '../../dropdown/Dropdown';

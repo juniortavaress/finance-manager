@@ -6,7 +6,7 @@ import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../pages/in
 import InvestmentEvolutionChart from '../../../pages/investments/portfolio/components/InvestmentEvolutionChart';
 import UpcomingDividendsChart from '../../../pages/investments/portfolio/components/UpcomingDividendsChart';
 import ModalBase from '../ModalBase';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 
 const TYPE_LABELS = {
   renda_fixa: 'Renda fixa',

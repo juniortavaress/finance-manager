@@ -3,7 +3,7 @@ import { installmentsApi } from '../../../api/resources';
 import { useToast } from '../../toast/ToastContext';
 import { maskToNumber } from '../../../pages/shared/utils/currency';
 import ModalBase from '../ModalBase';
-import CurrencyInput from '../../../components/CurrencyInput';
+import CurrencyInput from '../../../components/forms/CurrencyInput';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
 import Dropdown from '../../dropdown/Dropdown';
 

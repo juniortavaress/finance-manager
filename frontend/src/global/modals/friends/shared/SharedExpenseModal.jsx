@@ -11,7 +11,7 @@ import { IconTrash } from '../../../../components/icons';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';
 import ModalBase from '../../ModalBase';
 import ConfirmDeleteModal from '../../shared/ConfirmDeleteModal';
-import CurrencyInput from '../../../../components/CurrencyInput';
+import CurrencyInput from '../../../../components/forms/CurrencyInput';
 import { localIsoDate } from '../../../../pages/shared/utils/date';
 import Dropdown from '../../../dropdown/Dropdown';
 

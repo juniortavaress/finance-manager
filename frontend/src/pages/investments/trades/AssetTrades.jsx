@@ -8,11 +8,11 @@ import { fmt, fmtDateShort } from '../../shared/utils/format';
 import { onDataChanged } from '../../shared/utils/dataChanged';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
 import { IconSearch, IconPencil, IconTrash } from '../../../components/icons';
-import AssetTradeFlow from '../../../components/AssetTradeFlow';
+import AssetTradeFlow from '../../../components/quick-actions/AssetTradeFlow';
 import TradeAssetModal from '../../../global/modals/investments/TradeAssetModal';
 import ConfirmDeleteModal from '../../../global/modals/shared/ConfirmDeleteModal';
-import LoadMoreButton from '../../../components/LoadMoreButton';
-import Skeleton from '../../../components/Skeleton';
+import LoadMoreButton from '../../../components/lists/LoadMoreButton';
+import Skeleton from '../../../components/feedback/Skeleton';
 import Dropdown from '../../../global/dropdown/Dropdown';
 
 const PAGE_SIZE = 15;

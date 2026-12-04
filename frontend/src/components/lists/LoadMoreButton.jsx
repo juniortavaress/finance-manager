@@ -1,4 +1,4 @@
-import { IconChevronDown } from './icons';
+import { IconChevronDown } from '../icons';
 
 export default function LoadMoreButton({ shown, total, onClick, loading }) {
   if (!total || shown >= total) return null;

@@ -1,5 +1,5 @@
 import ModalBase from '../ModalBase';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 
 function RentRow({ label, value }) {
   const hasValue = value != null;

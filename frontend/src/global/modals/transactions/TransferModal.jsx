@@ -4,7 +4,7 @@ import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, currencySymbol } from '../../../pages/shared/utils/currency';
 import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import CurrencyInput from '../../../components/CurrencyInput';
+import CurrencyInput from '../../../components/forms/CurrencyInput';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';
 import Dropdown from '../../dropdown/Dropdown';

@@ -29,7 +29,7 @@ import DividendsHistoryChart from './components/DividendsHistoryChart';
 import RecurringCard from './components/RecurringCard';
 import TopPayersCard from './components/TopPayersCard';
 import { ExpandIcon } from './components/icons';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 
 const EMPTY_LIST = [];
 

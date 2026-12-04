@@ -15,5 +15,7 @@
 - **`pages/shared/`** (`hooks/`, `utils/`): o que e usado por mais de uma pagina (ou por `components/`). Nao existem mais `src/hooks` nem `src/utils`.
 - **Modais**: `global/modals/<dominio>/`, sempre com o `ModalBase` (ver acima).
 - **Estilos**: `styles/<origem>/arquivo.css` (`global`, `modals`, `shared`, `accounts-and-banks`, `friends`, `investments`, `settings`, `auth`; use o mesmo nome da pagina dona). Nunca deixe um `.css` solto na raiz de `styles/`; o nome da pasta diz de onde o estilo vem. Importe o novo css em `main.jsx`.
-- **Tooltips e dropdowns** (em andamento): nao usar `title`/`<select>` nativos; usar os componentes proprios em `global/tooltip` e `global/dropdown` quando existirem.
+- **`components/`** so tem o que e generico (usado por varias paginas ou pelo layout), em subpastas pelo papel: `layout`, `feedback`, `forms`, `lists`, `banks`, `charts`, `quick-actions`, `icons`. Componente de uma pagina so fica em `pages/<pagina>/components/`. Antes de criar em `components/`, confira quem vai usar.
+- **`global/`** centraliza o que e do app inteiro e tem visual proprio: `modals` (ModalBase), `dropdown` (`Dropdown` substitui `<select>`, `Select` e o campo com rotulo), `tooltip`, `toast`. Nunca use `<select>` nativo; e para dica ao passar o mouse use o Tooltip de `global/tooltip` em vez do atributo `title`.
+- **Icones**: so Lucide, via `components/icons/index.jsx` (`IconNome`). Nao desenhe SVG na mao.
 - `npm test` (em `frontend/`) valida essas regras.

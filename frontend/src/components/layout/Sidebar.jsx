@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../global/toast/ToastContext';
-import { setValuesHidden, subscribePrivacy, valuesHidden } from '../pages/shared/utils/privacy';
-import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../pwa';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../global/toast/ToastContext';
+import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../pages/shared/utils/privacy';
+import { canInstall, isStandalone, onInstallAvailabilityChange, promptInstall } from '../../pwa';
 import {
   IconDashboard,
   IconBank,
@@ -22,7 +22,7 @@ import {
   IconDownload,
   IconEye,
   IconEyeOff,
-} from './icons';
+} from '../icons';
 
 const NAV_GROUPS = [
   {

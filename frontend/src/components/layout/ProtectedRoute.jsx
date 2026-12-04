@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { investmentsApi } from '../api/resources';
-import LoadingScreen from './LoadingScreen';
+import { useAuth } from '../../context/AuthContext';
+import { investmentsApi } from '../../api/resources';
+import LoadingScreen from '../feedback/LoadingScreen';
 
 export default function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();

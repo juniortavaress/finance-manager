@@ -1,0 +1,88 @@
+/*
+ * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.
+ * Para um icone novo, importe o do `lucide-react` aqui e exporte como `IconNome`;
+ * nao desenhe SVG na mao. Tamanho e cor vem do CSS do lugar onde o icone e usado.
+ */
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  Archive,
+  Bell,
+  Check,
+  ChartNoAxesColumn,
+  ChevronDown,
+  CircleDollarSign,
+  Clock,
+  CreditCard,
+  Download,
+  Eye,
+  EyeOff,
+  Info,
+  Landmark,
+  LayoutDashboard,
+  LayoutGrid,
+  Lock,
+  LogOut,
+  Menu,
+  Monitor,
+  Pencil,
+  Plus,
+  Repeat,
+  Rows3,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Smartphone,
+  Trash2,
+  TrendingUp,
+  TriangleAlert,
+  User,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+
+const STROKE = 1.8;
+const icon = (Lucide, defaults = {}) =>
+  function Icon(props) {
+    return <Lucide strokeWidth={STROKE} {...defaults} {...props} />;
+  };
+
+export const IconDashboard = icon(LayoutDashboard);
+export const IconBank = icon(Landmark);
+export const IconSwap = icon(ArrowLeftRight);
+export const IconArrowDown = icon(ArrowDown);
+export const IconArrowUp = icon(ArrowUp);
+export const IconInstallments = icon(Rows3);
+export const IconCard = icon(CreditCard);
+export const IconGrid = icon(LayoutGrid);
+export const IconTrendUp = icon(TrendingUp);
+export const IconWallet = icon(Wallet);
+export const IconCoin = icon(CircleDollarSign);
+export const IconChart = icon(ChartNoAxesColumn);
+export const IconGear = icon(Settings);
+export const IconUser = icon(User);
+export const IconLogout = icon(LogOut);
+export const IconPencil = icon(Pencil);
+export const IconInfo = icon(Info);
+export const IconTrash = icon(Trash2);
+export const IconArchive = icon(Archive);
+export const IconEye = icon(Eye);
+export const IconEyeOff = icon(EyeOff);
+export const IconLock = icon(Lock);
+export const IconSliders = icon(SlidersHorizontal);
+export const IconMonitor = icon(Monitor);
+export const IconPhone = icon(Smartphone);
+export const IconChevronDown = icon(ChevronDown, { size: 14, strokeWidth: 2 });
+export const IconSearch = icon(Search, { strokeWidth: 2 });
+export const IconCheck = icon(Check);
+export const IconAlert = icon(TriangleAlert);
+export const IconClock = icon(Clock);
+export const IconRepeat = icon(Repeat);
+export const IconBell = icon(Bell);
+export const IconMenu = icon(Menu);
+export const IconUsers = icon(Users);
+export const IconClose = icon(X);
+export const IconDownload = icon(Download);
+export const IconPlus = icon(Plus, { strokeWidth: 2 });

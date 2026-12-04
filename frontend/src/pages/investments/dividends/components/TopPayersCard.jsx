@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { fmt } from '../../../shared/utils/format';
 import { assetLabel, formatPercent } from '../utils/dividends';
-import Skeleton from '../../../../components/Skeleton';
+import Skeleton from '../../../../components/feedback/Skeleton';
 import { IconCoin } from '../../../../components/icons';
-import EmptyState from '../../../../components/EmptyState';
+import EmptyState from '../../../../components/feedback/EmptyState';
 
 function InfoTip({ children }) {
   const [open, setOpen] = useState(false);

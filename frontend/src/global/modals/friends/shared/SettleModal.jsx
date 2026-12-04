@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { settlementsApi } from '../../../../api/resources';
-import CurrencyInput from '../../../../components/CurrencyInput';
+import CurrencyInput from '../../../../components/forms/CurrencyInput';
 import { useAuth } from '../../../../context/AuthContext';
 import { useToast } from '../../../toast/ToastContext';
 import { avatarColors, initials } from '../../../../pages/friends/friendsUi';

@@ -1,6 +1,6 @@
 import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 
 function BreakdownRow({ label, value, color, original, originalCurrency, currency }) {
   return (

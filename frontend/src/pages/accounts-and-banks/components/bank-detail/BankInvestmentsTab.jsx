@@ -6,7 +6,7 @@ import { useBanks } from '../../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
 import { monthRange } from '../../../shared/utils/date';
 import { IconSearch, IconSwap } from '../../../../components/icons';
-import EmptyState from '../../../../components/EmptyState';
+import EmptyState from '../../../../components/feedback/EmptyState';
 import Select from '../../../../global/dropdown/Select';
 import FilterBar from './FilterBar';
 import TransactionRow from './TransactionRow';

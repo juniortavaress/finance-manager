@@ -8,7 +8,7 @@ import { investmentAccounts as filterInvestment } from '../../shared/utils/accou
 import { fmt, monthLabelFull } from '../../shared/utils/format';
 import { deriveBankSummary } from './utils/investmentSummary';
 import { isValueBasedFixedIncome } from '../shared/utils/fixedIncome';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 import InvestmentRentabilityDrilldownModal from '../../../global/modals/investments/InvestmentRentabilityDrilldownModal';
 import InvestmentBreakdownDrilldownModal from '../../../global/modals/investments/InvestmentBreakdownDrilldownModal';
 import InvestmentTypeBreakdownDrilldownModal from '../../../global/modals/investments/InvestmentTypeBreakdownDrilldownModal';

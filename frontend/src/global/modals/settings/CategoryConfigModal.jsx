@@ -3,7 +3,7 @@ import { categoriesApi } from '../../../api/resources';
 import { useToast } from '../../toast/ToastContext';
 import { maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import { IconTrash } from '../../../components/icons';
-import CurrencyInput from '../../../components/CurrencyInput';
+import CurrencyInput from '../../../components/forms/CurrencyInput';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';

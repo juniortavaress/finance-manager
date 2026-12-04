@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fmt } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 
 export default function DividendsDrilldownModal({ open, onClose, byMonth, byYear, loading }) {
   const [view, setView] = useState('month');

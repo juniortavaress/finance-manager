@@ -2,7 +2,7 @@ import { transactionsApi, dashboardApi, quotesApi } from '../../../api/resources
 import { useFetch } from '../../../pages/shared/hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../pages/shared/utils/format';
 import ModalBase from '../ModalBase';
-import Skeleton from '../../../components/Skeleton';
+import Skeleton from '../../../components/feedback/Skeleton';
 import { toLocalIso } from '../../../pages/shared/utils/date';
 
 function lastDayIso(year, month) {

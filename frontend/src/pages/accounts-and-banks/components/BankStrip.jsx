@@ -1,4 +1,4 @@
-import BankLogo from '../../../components/BankLogo';
+import BankLogo from '../../../components/banks/BankLogo';
 import { IconBank, IconPlus } from '../../../components/icons';
 
 /**

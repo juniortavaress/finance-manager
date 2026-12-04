@@ -6,7 +6,7 @@ import { maskToNumber, numberToMasked, currencySymbol } from '../../../pages/sha
 import { isValueBasedFixedIncome } from '../../../pages/investments/shared/utils/fixedIncome';
 import ModalBase from '../ModalBase';
 import FixedIncomeTradeModal from './FixedIncomeTradeModal';
-import CurrencyInput from '../../../components/CurrencyInput';
+import CurrencyInput from '../../../components/forms/CurrencyInput';
 import { IconTrash } from '../../../components/icons';
 import { localIsoDate } from '../../../pages/shared/utils/date';
 import { useFormError } from '../../../pages/shared/hooks/useFormError';

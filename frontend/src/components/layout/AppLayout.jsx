@@ -1,9 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
-import QuickAddTransaction from './QuickAddTransaction';
-import { IconMenu } from './icons';
-import { subscribePrivacy, valuesHidden } from '../pages/shared/utils/privacy';
+import QuickAddTransaction from '../quick-actions/QuickAddTransaction';
+import { IconMenu } from '../icons';
+import { subscribePrivacy, valuesHidden } from '../../pages/shared/utils/privacy';
 
 export default function AppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

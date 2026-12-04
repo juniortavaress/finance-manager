@@ -18,9 +18,9 @@ import InvoicesDrilldownModal from '../../global/modals/dashboard/InvoicesDrilld
 import BalanceByBankModal from '../../global/modals/dashboard/BalanceByBankModal';
 import IncomeExpenseChart from './components/IncomeExpenseChart';
 import BalanceEvolutionChart from './components/BalanceEvolutionChart';
-import PeriodGranularitySelect from '../../components/PeriodGranularitySelect';
-import Skeleton from '../../components/Skeleton';
-import AnimatedNumber from '../../components/AnimatedNumber';
+import PeriodGranularitySelect from './components/PeriodGranularitySelect';
+import Skeleton from '../../components/feedback/Skeleton';
+import AnimatedNumber from './components/AnimatedNumber';
 import { IconChevronDown } from '../../components/icons';
 import { localIsoDate } from '../shared/utils/date';
 

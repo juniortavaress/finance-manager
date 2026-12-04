@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { groupsApi } from '../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';
 import ModalBase from '../../ModalBase';
-import ParticipantPicker from '../../../../components/ParticipantPicker';
+import ParticipantPicker from '../shared/ParticipantPicker';
 
 export default function AddGroupMemberModal({ open, onClose, onAdded, groupId, candidates }) {
   const { showSuccess, showError } = useToast();
