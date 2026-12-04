@@ -186,8 +186,11 @@ export function AllCardsTab({ rows, accounts, banks, categories, invoicesPending
       ) : (
         <div className="card">
           <h3>
-            {view.items.length} compras {view.searching ? 'em todas as faturas' : 'nas faturas'} ·{' '}
-            <span style={{ color: 'var(--brick)' }}>{view.totals.map(([currency, value]) => fmt(value, currency)).join(' · ')}</span>
+            {view.items.length} compras {view.searching ? 'em todas as faturas' : 'nas faturas'}
+            <span className="bank-head-extra">
+              {' '}
+              · <span style={{ color: 'var(--brick)' }}>{view.totals.map(([currency, value]) => fmt(value, currency)).join(' · ')}</span>
+            </span>
           </h3>
           {shown.map((tx) => (
             <TransactionRow

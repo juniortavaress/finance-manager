@@ -148,9 +148,12 @@ export default function BankTransactionsTab({
       ) : view ? (
         <div className="card">
           <h3>
-            {view.confirmed.total} transações ·{' '}
-            <span style={{ color: 'var(--teal)' }}>entradas {fmt(view.confirmed.sum_income, account.currency)}</span> ·{' '}
-            <span style={{ color: 'var(--brick)' }}>saídas {fmt(view.confirmed.sum_expense, account.currency)}</span>
+            {view.confirmed.total} transações
+            <span className="bank-head-extra">
+              {' '}
+              · <span style={{ color: 'var(--teal)' }}>entradas {fmt(view.confirmed.sum_income, account.currency)}</span> ·{' '}
+              <span style={{ color: 'var(--brick)' }}>saídas {fmt(view.confirmed.sum_expense, account.currency)}</span>
+            </span>
             {view.pending.length > 0 && <span>{view.pending.length} a vencer</span>}
           </h3>
           {view.pending.map((tx) => (

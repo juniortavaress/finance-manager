@@ -525,6 +525,21 @@
     color: var(--teal);
     font-weight: 700;
   }
+  /* sem o cabecalho de totais das listas (os totais ja estao nos cartoes de cima) */
+  .bank-list-head {
+    display: none;
+  }
+  /* cabecalho das listas so com a contagem (os totais ja estao nos cartoes de cima) */
+  .bank-head-extra {
+    display: none;
+  }
+  /* subtitulo em linha unica: sem o "neste banco" */
+  .bank-sub-extra {
+    display: none;
+  }
+  .acct-topbar .bank-sub {
+    white-space: nowrap;
+  }
   /* o titulo cede espaco ao botao de trocar de banco (nao passa por baixo dele) */
   .acct-topbar h1 {
     font-size: 21px;

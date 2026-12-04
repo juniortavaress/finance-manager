@@ -1,7 +1,7 @@
 // Página Contas & Bancos (/contas): lista de bancos, contas, cartões e o detalhe de cada banco.
 // Usado por: app/App.jsx
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';
@@ -110,6 +110,7 @@ export default function Accounts() {
   // Um mes so' para a pagina toda. Sem escolha do usuario, conta e
   // investimentos abrem no mes atual e o cartao na fatura que pede atencao.
   const [month, setMonth] = useState(null);
+  const swipeStart = useRef(null);
   // A busca fica aqui para o seletor de mes dar lugar ao aviso de que
   // ela vale para tudo. Trocar de banco ou de aba comeca uma busca vazia.
   const searchScope = `${bank?.id || 'todos'}:${tab}`;
@@ -220,6 +221,26 @@ export default function Accounts() {
     setSearchParams(id ? { banco: id, tab: tab || 'extrato' } : { tab: tab || 'extrato' }, { replace: true });
   }
 
+  // Celular: arrastar para o lado troca de banco, em ordem (Todos, banco 1, 2, ... e volta para Todos).
+  function onTouchStart(e) {
+    const t0 = e.touches[0];
+    const blocked = e.target.closest?.('input, textarea, .bank-filter-pop, .month-pop, .bank-switch-pop, .modal-overlay');
+    swipeStart.current = blocked || window.innerWidth > 720 ? null : { x: t0.clientX, y: t0.clientY };
+  }
+  function onTouchEnd(e) {
+    const s = swipeStart.current;
+    swipeStart.current = null;
+    if (!s || sortedBanks.length === 0) return;
+    const t1 = e.changedTouches[0];
+    const dx = t1.clientX - s.x;
+    const dy = t1.clientY - s.y;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    const ids = [null, ...sortedBanks.map((b) => b.id)];
+    const at = ids.indexOf(bank?.id ?? null);
+    const step = dx < 0 ? 1 : -1;
+    selectBank(ids[(at + step + ids.length) % ids.length]);
+  }
+
   function selectTab(next) {
     if (next !== tab) setSearchState({ scope: '', text: '' });
     setSearchParams(bank ? { banco: bank.id, tab: next } : { tab: next }, { replace: true });
@@ -301,7 +322,7 @@ export default function Accounts() {
     <MonthFilterContext.Provider
       value={{ month: shownMonth, onChange: setMonth, disabled: searching, title: searching ? 'A busca vale para todo o histórico' : undefined }}
     >
-    <div className="screen active">
+    <div className="screen active" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="acct-topbar">
         <div className="bank-title">
           {bank ? (
@@ -315,7 +336,7 @@ export default function Accounts() {
             <h1>{bank ? bank.name : 'Contas & Bancos'}</h1>
             {bank ? (
               <div className="bank-sub">
-                Patrimônio neste banco <b className="num">{patrimonyText}</b>
+                Patrimônio<span className="bank-sub-extra"> neste banco</span> <b className="num">{patrimonyText}</b>
               </div>
             ) : (
               <p className="page-sub">Seu dinheiro em um só lugar.</p>
