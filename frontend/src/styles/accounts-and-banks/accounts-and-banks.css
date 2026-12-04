@@ -529,6 +529,10 @@
   .bank-list-head {
     display: none;
   }
+  /* o navegador so cuida da rolagem vertical; o gesto horizontal chega ao JS (arrastar troca de banco) */
+  .acct-swipe {
+    touch-action: pan-y;
+  }
   /* cabecalho das listas so com a contagem (os totais ja estao nos cartoes de cima) */
   .bank-head-extra {
     display: none;

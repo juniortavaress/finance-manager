@@ -322,7 +322,7 @@ export default function Accounts() {
     <MonthFilterContext.Provider
       value={{ month: shownMonth, onChange: setMonth, disabled: searching, title: searching ? 'A busca vale para todo o histórico' : undefined }}
     >
-    <div className="screen active" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="screen active acct-swipe" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="acct-topbar">
         <div className="bank-title">
           {bank ? (
