@@ -1019,3 +1019,48 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Celular: cartoes de resumo em 2 colunas (o ultimo, se sobrar, ocupa a linha toda) e mais compactos. */
+@media (max-width: 720px) {
+  .grid-4,
+  .bank-stats,
+  .bank-stats.n2,
+  .bank-stats.n3,
+  .am-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .grid-4 > :last-child:nth-child(odd),
+  .bank-stats > :last-child:nth-child(odd),
+  .am-stats > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .stat-card {
+    padding: 12px 14px 12px 18px;
+  }
+  .stat-card .value,
+  .bank-stat-value,
+  .am-big {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .bank-stat,
+  .am-stat {
+    padding: 12px 14px;
+  }
+}
+
+/* Celular: abas compactas para caberem todas em uma linha, sem quebrar o texto. */
+@media (max-width: 720px) {
+  .bank-tabs {
+    gap: 0;
+  }
+  .bank-tabs {
+    flex-wrap: wrap; /* a busca desce para a linha de baixo */
+  }
+  .bank-tab {
+    padding: 10px 8px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}

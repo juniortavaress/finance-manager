@@ -70,3 +70,17 @@
   color: var(--ink-faint);
   margin-top: 2px;
 }
+
+@media (max-width: 720px) {
+  /* quantidades longas (cripto) quebram de linha em vez de serem cortadas */
+  .compra-left {
+    flex: 1;
+  }
+  .compra-val {
+    min-width: 0;
+    max-width: 48%;
+  }
+  .compra-unit {
+    overflow-wrap: anywhere;
+  }
+}

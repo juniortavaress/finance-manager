@@ -241,13 +241,6 @@
 }
 
 @media (max-width: 720px) {
-  .bank-stats,
-  .bank-stats.n2 {
-    grid-template-columns: 1fr;
-  }
-  .bank-tabs {
-    flex-wrap: wrap;
-  }
   /* no celular a busca desce para uma linha propria, de ponta a ponta */
   .bank-tools {
     width: 100%;

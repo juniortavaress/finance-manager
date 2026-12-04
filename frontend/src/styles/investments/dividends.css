@@ -678,3 +678,15 @@
     transition: none;
   }
 }
+
+@media (max-width: 720px) {
+  /* colunas de calendario/maiores pagadores: altura pelo conteudo (sem o vazio) e lista rolavel limitada */
+  .card.dv-column {
+    height: auto;
+    flex-basis: 100%;
+  }
+  .dv-scroll {
+    flex: none;
+    max-height: 420px;
+  }
+}
