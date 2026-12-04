@@ -8,9 +8,9 @@ import EmptyState from '../../../components/EmptyState';
 import LoadMoreButton from '../../../components/LoadMoreButton';
 import Select from '../../../components/Select';
 import { IconCard, IconSearch, IconSwap } from '../../../components/icons';
-import FilterBar from '../../BankDetail/components/FilterBar';
-import TransactionRow from '../../BankDetail/components/TransactionRow';
-import { useShowMore } from '../../BankDetail/utils/useShowMore';
+import FilterBar from '../../bank-detail/components/FilterBar';
+import TransactionRow from '../../bank-detail/components/TransactionRow';
+import { useShowMore } from '../../bank-detail/utils/useShowMore';
 
 const PAGE_SIZE = 30;
 const PLAN_OPTIONS = [

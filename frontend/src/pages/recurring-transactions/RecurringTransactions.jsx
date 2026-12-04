@@ -19,8 +19,8 @@ import RecurringModal from '../../global/modals/recurring/RecurringModal';
 import ConfirmDeleteModal from '../../global/modals/shared/ConfirmDeleteModal';
 import EmptyState from '../../components/EmptyState';
 import Skeleton from '../../components/Skeleton';
-import BankStrip from '../Accounts/components/BankStrip';
-import FilterBar from '../BankDetail/components/FilterBar';
+import BankStrip from '../accounts/components/BankStrip';
+import FilterBar from '../bank-detail/components/FilterBar';
 import { localIsoDate } from '../../utils/date';
 
 function todayIso() {

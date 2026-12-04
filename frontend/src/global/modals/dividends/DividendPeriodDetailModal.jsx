@@ -13,7 +13,7 @@ import {
   periodKeyOf,
   periodTitle,
   sumValues,
-} from '../../../pages/Dividends/utils/dividends';
+} from '../../../pages/dividends/utils/dividends';
 import ModalBase from '../ModalBase';
 
 /**

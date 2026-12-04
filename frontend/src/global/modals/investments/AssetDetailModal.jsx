@@ -3,8 +3,8 @@ import { dividendsApi, investmentsApi } from '../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateFull } from '../../../utils/format';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../utils/fixedIncome';
-import InvestmentEvolutionChart from '../../../pages/Portfolio/components/InvestmentEvolutionChart';
-import UpcomingDividendsChart from '../../../pages/Portfolio/components/UpcomingDividendsChart';
+import InvestmentEvolutionChart from '../../../pages/portfolio/components/InvestmentEvolutionChart';
+import UpcomingDividendsChart from '../../../pages/portfolio/components/UpcomingDividendsChart';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/Skeleton';
 
