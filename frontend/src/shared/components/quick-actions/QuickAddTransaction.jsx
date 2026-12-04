@@ -1,6 +1,7 @@
 // Atalho global "+" para criar rapidamente uma transação, transferência ou compra de ativo.
 // Usado por: shared/components/layout/AppLayout.jsx
 
+import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAccounts } from '../../hooks/resources/useAccounts';
@@ -26,6 +27,7 @@ function isTypingTarget(element) {
 
 export default function QuickAddTransaction() {
   const [menuOpen, setMenuOpen] = useState(false);
+  useExclusivePopup(menuOpen, () => setMenuOpen(false));
   const [modal, setModal] = useState(null);
   const [tradeKind, setTradeKind] = useState(null);
   const { pathname, search } = useLocation();

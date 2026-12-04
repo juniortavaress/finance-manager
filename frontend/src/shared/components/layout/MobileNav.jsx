@@ -6,6 +6,7 @@ import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router
 import { useAuth } from '../../auth/AuthContext';
 import { useInstallApp } from '../../hooks/useInstallApp';
 import { IconDownload, IconLogout } from '../icons/index';
+import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 import { NAV_GROUPS } from './navigation';
 
 // Só entra o que dá para abrir (item "em breve" e o "Baixar app" ficam de fora).
@@ -23,6 +24,7 @@ export default function MobileNav() {
   useEffect(() => setOpenLabel(null), [pathname, search]);
 
   const open = GROUPS.find((g) => g.label === openLabel);
+  useExclusivePopup(!!open, () => setOpenLabel(null));
   const settingsSections = (open?.mobileSettings || []).filter((s) => !s.adminOnly || user?.is_admin);
   const currentSection = new URLSearchParams(search).get('secao') || 'perfil';
 

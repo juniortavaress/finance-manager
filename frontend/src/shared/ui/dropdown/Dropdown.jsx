@@ -4,6 +4,7 @@
 import { Children, Fragment, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronDown } from '../../components/icons/index';
+import { useExclusivePopup } from '../popups/useExclusivePopup';
 
 const MENU_MAX_HEIGHT = 240;
 
@@ -61,6 +62,8 @@ export default function Dropdown({ value, onChange, children, id, disabled = fal
     triggerRef.current?.focus();
   }
 
+  useExclusivePopup(open, close, 'nested');
+
   useLayoutEffect(() => {
     if (!open) return;
     function update() {
@@ -113,7 +116,9 @@ export default function Dropdown({ value, onChange, children, id, disabled = fal
     }
   }
 
-  const spaceBelow = rect ? window.innerHeight - rect.bottom : 0;
+  // No celular o menu de baixo ocupa o fim da tela: o dropdown nao pode passar por baixo dele.
+  const bottomReserve = window.innerWidth <= 720 ? 84 : 0;
+  const spaceBelow = rect ? window.innerHeight - rect.bottom - bottomReserve : 0;
   const openUp = rect && spaceBelow < Math.min(MENU_MAX_HEIGHT, items.length * 40) && rect.top > spaceBelow;
   const menuStyle = rect && {
     left: rect.left,

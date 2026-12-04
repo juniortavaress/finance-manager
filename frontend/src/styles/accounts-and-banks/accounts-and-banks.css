@@ -71,6 +71,46 @@
 
 /* fundo clicavel que fecha os pop-ups de filtros e de meses */
 
+/* mes dentro do popup de filtros: so no celular */
+.bank-filter-month {
+  display: none;
+}
+.filter-toggle.mobile-only-toggle {
+  display: none;
+}
+@media (max-width: 720px) {
+  .filter-toggle.mobile-only-toggle {
+    display: flex;
+  }
+  .bank-filter-month {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .bank-filter-month .month-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .bank-filter-month .month-selector-label {
+    flex: 1;
+  }
+}
+
 .bank-pop-backdrop {
   position: fixed;
   inset: 0;
@@ -259,6 +299,10 @@
   .bank-search {
     width: auto;
     justify-content: flex-end;
+    border: 0;
+    padding: 0;
+    background: none;
+    min-height: 0;
   }
   .bank-tools {
     width: auto;
@@ -350,10 +394,12 @@
   border-radius: 6px;
 }
 
-.acct-chip-all,
 .acct-chip-all {
-  background: var(--dark);
-  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal-soft);
+  color: var(--teal);
 }
 
 .acct-chip-all svg {
@@ -365,8 +411,16 @@
   font-size: 11px;
 }
 
+.bank-switch {
+  display: none;
+}
+
 @media (max-width: 720px) {
+  .acct-side {
+    position: static;
+  }
   .acct-topbar {
+    position: relative;
     flex-direction: column;
     min-height: 0;
   }
@@ -385,26 +439,126 @@
   .acct-side .month-selector {
     position: static;
   }
-  /* bancos maiores e faceis de tocar; o seletor de mes ocupa a linha toda */
+  /* bancos: a fileira de icones vira um botao no topo direito que abre a lista */
   .acct-strip {
-    max-width: none;
+    display: none;
+  }
+  .bank-switch {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 21;
+  }
+  .bank-switch-btn {
+    position: relative;
+    z-index: 20; /* acima do fundo que fecha o popup */
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .bank-switch-btn.open {
+    border-color: var(--teal);
+  }
+  .bank-switch-btn > :first-child {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50%;
+  }
+  .bank-switch-btn svg:last-child {
+    transition: transform 0.15s ease;
+  }
+  .bank-switch-btn.open svg:last-child {
+    transform: rotate(180deg);
+  }
+  .bank-switch-pop {
+    z-index: 20;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 240px;
+    max-height: 60vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
+  }
+  .bank-switch-opt {
+    display: flex;
+    align-items: center;
     gap: 12px;
-    padding: 6px 4px;
-  }
-  .acct-chip > * {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 10px;
-  }
-  .acct-side .month-selector {
-    height: 42px;
-    justify-content: space-between;
-    padding: 0 8px;
-    border-radius: 12px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
     font-size: 14px;
+    text-align: left;
+    cursor: pointer;
   }
-  .acct-side .month-selector-label {
-    flex: 1;
+  .bank-switch-opt > :first-child {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .bank-switch-opt svg:last-child:not(:first-child) {
+    margin-left: auto;
+    width: 16px;
+    height: 16px;
+    color: var(--teal);
+  }
+  .bank-switch-opt.active {
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 700;
+  }
+  /* o titulo cede espaco ao botao de trocar de banco (nao passa por baixo dele) */
+  .acct-topbar h1 {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  .acct-topbar .bank-title > div:last-child {
+    min-width: 0;
+    padding-right: 74px;
+  }
+  /* o mes sai de cima e vai para dentro do botao de filtros */
+  .acct-side .month-selector {
+    display: none;
+  }
+  .acct-side {
+    width: 100%;
+  }
+  /* botao na base do cartao, de ponta a ponta */
+  .bank-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .bank-stat:has(.bank-stat-action) {
+    padding-bottom: 52px;
+  }
+  .bank-stat-action {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 12.5px;
   }
 }
 

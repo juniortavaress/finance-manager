@@ -27,6 +27,7 @@ import BankInvestmentsTab from './components/bank-detail/BankInvestmentsTab';
 import BankTransactionsTab from './components/bank-detail/BankTransactionsTab';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
 import MonthSelector from '../../shared/components/period/MonthSelector';
+import { MonthFilterContext } from './components/bank-detail/monthFilterContext';
 import PayInvoiceModal from '../../shared/ui/modals/invoices/PayInvoiceModal';
 import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
 import Skeleton from '../../shared/components/feedback/Skeleton';
@@ -297,6 +298,9 @@ export default function Accounts() {
   const statClass = { extrato: '', cartao: ' card-stat', inv: ' inv-stat' };
 
   return (
+    <MonthFilterContext.Provider
+      value={{ month: shownMonth, onChange: setMonth, disabled: searching, title: searching ? 'A busca vale para todo o histórico' : undefined }}
+    >
     <div className="screen active">
       <div className="acct-topbar">
         <div className="bank-title">
@@ -496,5 +500,6 @@ export default function Accounts() {
         />
       )}
     </div>
+    </MonthFilterContext.Provider>
   );
 }

@@ -1,11 +1,13 @@
 // Seletor de mês único do app (setas + calendário de meses), usado no Dashboard e em Contas & Bancos.
 // Usado por:
 //   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
 //   - pages/dashboard/Dashboard.jsx
 
 import { useState } from 'react';
 import { monthLabel, monthLabelFull } from '../../utils/format';
 import { closeOnEscape } from '../../ui/dropdown/closeOnEscape';
+import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 import { localIsoDate } from '../../utils/date';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -27,12 +29,15 @@ export default function MonthSelector({ month, onChange, disabled, title, max })
   const [pickerYear, setPickerYear] = useState(null);
   const open = pickerYear !== null && !disabled;
   const close = () => setPickerYear(null);
+  useExclusivePopup(open, close, 'nested');
   const currentMonth = localIsoDate().slice(0, 7);
   const atMax = !!max && month >= max;
 
   function handleLabelClick(e) {
     // detail 0 e' o teclado; 2 e' o segundo clique do duplo clique.
-    if (e.detail === 0 || e.detail === 2) setPickerYear(Number(month.slice(0, 4)));
+    // No toque (sem mouse) um toque basta: duplo toque e' dificil de acertar.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    if (touch || e.detail === 0 || e.detail === 2) setPickerYear(Number(month.slice(0, 4)));
   }
 
   return (

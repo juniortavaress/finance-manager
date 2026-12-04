@@ -7,10 +7,13 @@
 //   - pages/installment-purchases/Installments.jsx
 //   - pages/recurring-transactions/RecurringTransactions.jsx
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconSearch, IconSliders } from '../../../../shared/components/icons/index';
 import { closeOnEscape } from '../../../../shared/ui/dropdown/closeOnEscape';
+import MonthSelector from '../../../../shared/components/period/MonthSelector';
+import { MonthFilterContext } from './monthFilterContext';
+import { useExclusivePopup } from '../../../../shared/ui/popups/useExclusivePopup';
 
 /**
  * Busca das abas do banco, com o botao de filtros (so' o icone) dentro dela.
@@ -20,6 +23,10 @@ import { closeOnEscape } from '../../../../shared/ui/dropdown/closeOnEscape';
  */
 export default function FilterBar({ slot, search, onSearch, placeholder, active, children }) {
   const [open, setOpen] = useState(false);
+  // No celular o mes escolhe-se aqui dentro (no desktop fica ao lado do titulo).
+  const monthCtx = useContext(MonthFilterContext);
+  const hasPopup = !!children || !!monthCtx;
+  useExclusivePopup(open, () => setOpen(false));
 
   const tools = (
     <div className="bank-filter-wrap" onKeyDown={closeOnEscape(open, () => setOpen(false))}>
@@ -34,10 +41,10 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
             onChange={(e) => onSearch(e.target.value)}
           />
         </label>
-        {children && (
+        {hasPopup && (
         <button
           type="button"
-          className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}`}
+          className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}${children ? '' : ' mobile-only-toggle'}`}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={active ? 'Filtros (ativos)' : 'Filtros'}
@@ -47,7 +54,7 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
         </button>
         )}
       </div>
-      {open && children && (
+      {open && hasPopup && (
         <>
           <button
             type="button"
@@ -56,7 +63,15 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
             aria-label="Fechar filtros"
             onClick={() => setOpen(false)}
           />
-          <div className="bank-filter-pop">{children}</div>
+          <div className="bank-filter-pop">
+            {monthCtx && (
+              <div className="bank-filter-month">
+                <span>Mês</span>
+                <MonthSelector month={monthCtx.month} onChange={monthCtx.onChange} disabled={monthCtx.disabled} title={monthCtx.title} />
+              </div>
+            )}
+            {children}
+          </div>
         </>
       )}
     </div>
