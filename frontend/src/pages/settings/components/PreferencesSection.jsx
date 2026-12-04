@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../global/auth/AuthContext';
 import { useToast } from '../../../global/toast/ToastContext';
 import { getThemePref, setThemePref } from '../../shared/utils/theme';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../shared/utils/privacy';

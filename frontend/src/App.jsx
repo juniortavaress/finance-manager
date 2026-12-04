@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider } from './global/auth/AuthContext';
 import { ToastProvider } from './global/toast/ToastContext';
 import TooltipProvider from './global/tooltip/TooltipProvider';
 import ProtectedRoute from './components/layout/ProtectedRoute';

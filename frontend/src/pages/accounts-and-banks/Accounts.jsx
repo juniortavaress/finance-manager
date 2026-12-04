@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { creditCardsApi, investmentsApi, quotesApi } from '../../api/resources';
 import { useFetch } from '../shared/hooks/useFetch';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../global/auth/AuthContext';
 import { useBanks } from '../shared/hooks/resources/useBanks';
 import { useAccounts } from '../shared/hooks/resources/useAccounts';
 import { useCategories } from '../shared/hooks/resources/useCategories';

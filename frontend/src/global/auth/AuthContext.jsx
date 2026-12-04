@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { getToken, setToken } from '../api/client';
-import { authApi } from '../api/resources';
-import { setDefaultCurrency } from '../state/currentUserCurrency';
-import { clearFetchCache } from '../pages/shared/hooks/useFetch';
+import { createContext, Fragment, useContext, useEffect, useState, useCallback } from 'react';
+import { getToken, setToken } from '../../api/client';
+import { authApi } from '../../api/resources';
+import { setDefaultCurrency } from '../../pages/shared/utils/currency';
+import { clearFetchCache } from '../../pages/shared/hooks/useFetch';
 
 const AuthContext = createContext(null);
 
@@ -64,7 +64,8 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, isAuthenticated: !!user }}>
-      {children}
+      {/* Trocar a moeda padrao remonta a arvore: assim todo valor ja na tela e' reformatado. */}
+      <Fragment key={user?.currency_default || 'BRL'}>{children}</Fragment>
     </AuthContext.Provider>
   );
 }

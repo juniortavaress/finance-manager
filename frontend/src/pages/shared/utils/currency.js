@@ -35,3 +35,16 @@ const CURRENCY_SYMBOLS = Object.fromEntries(CURRENCY_OPTIONS.map((c) => [c.code,
 export function currencySymbol(code) {
   return CURRENCY_SYMBOLS[code] || code || 'R$';
 }
+
+// Moeda padrao do usuario logado (a do perfil). E' uma variavel de modulo porque
+// fmt() e' funcao pura, sem acesso a contexto. O AuthProvider atualiza aqui e
+// remonta a arvore quando ela muda (ver global/auth/AuthContext.jsx).
+let defaultCurrency = 'BRL';
+
+export function setDefaultCurrency(code) {
+  defaultCurrency = code || 'BRL';
+}
+
+export function getDefaultCurrency() {
+  return defaultCurrency;
+}

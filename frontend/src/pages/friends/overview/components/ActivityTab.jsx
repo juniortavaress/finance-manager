@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../../../../context/AuthContext';
+import { useAuth } from '../../../../global/auth/AuthContext';
 import { fmt, fmtDateShort } from '../../../shared/utils/format';
 import { IconCheck } from '../../../../components/icons';
 

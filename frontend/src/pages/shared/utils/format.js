@@ -1,5 +1,4 @@
-import { getDefaultCurrency } from '../../../state/currentUserCurrency';
-import { currencySymbol } from './currency';
+import { currencySymbol, getDefaultCurrency } from './currency';
 import { valuesHidden } from './privacy';
 
 export function fmt(value, currency) {

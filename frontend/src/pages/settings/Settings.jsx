@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../global/auth/AuthContext';
 import { useFetch } from '../shared/hooks/useFetch';
 import { useToast } from '../../global/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';

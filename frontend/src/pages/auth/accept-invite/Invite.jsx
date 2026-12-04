@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { friendsApi, groupsApi } from '../../../api/resources';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../global/auth/AuthContext';
 import { useToast } from '../../../global/toast/ToastContext';
 
 /**

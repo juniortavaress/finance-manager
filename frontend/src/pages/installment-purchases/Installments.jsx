@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { installmentsApi } from '../../api/resources';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../global/auth/AuthContext';
 import { useFetch } from '../shared/hooks/useFetch';
 import { useAccounts } from '../shared/hooks/resources/useAccounts';
 import { useBanks } from '../shared/hooks/resources/useBanks';

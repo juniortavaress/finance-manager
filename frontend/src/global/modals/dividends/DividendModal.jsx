@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { dividendsApi } from '../../../api/resources';
 import { useToast } from '../../toast/ToastContext';
-import { currencySymbol, maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
-import { getDefaultCurrency } from '../../../state/currentUserCurrency';
+import { currencySymbol, getDefaultCurrency, maskToNumber, numberToMasked } from '../../../pages/shared/utils/currency';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import Select from '../../dropdown/Select';
 import AssetSearch from '../../../pages/investments/dividends/components/AssetSearch';

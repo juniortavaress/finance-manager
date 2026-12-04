@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../../../../context/AuthContext';
+import { useAuth } from '../../../auth/AuthContext';
 import { sharedExpensesApi } from '../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';
 import { SHARED_CATEGORIES } from '../../../../pages/friends/utils/sharedCategories';

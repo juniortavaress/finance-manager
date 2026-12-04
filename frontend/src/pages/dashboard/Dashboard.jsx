@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { dashboardApi } from '../../api/resources';
 import { useFetch } from '../shared/hooks/useFetch';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../global/auth/AuthContext';
 import { useAccounts } from '../shared/hooks/resources/useAccounts';
 import { useCategories } from '../shared/hooks/resources/useCategories';
 import {

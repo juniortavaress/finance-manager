@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../global/auth/AuthContext';
 import { investmentsApi } from '../../api/resources';
 import LoadingScreen from '../feedback/LoadingScreen';
 

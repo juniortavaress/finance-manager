@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../global/auth/AuthContext';
 import { setToken } from '../../../api/client';
 import { authApi } from '../../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';
