@@ -228,7 +228,10 @@ export default function Settings() {
               key={key}
               type="button"
               className={`set-nav-item${active === key ? ' active' : ''}`}
-              onClick={() => setSearchParams({ secao: key }, { replace: true })}
+              onClick={(e) => {
+                e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                setSearchParams({ secao: key }, { replace: true });
+              }}
             >
               <Icon />
               {label}

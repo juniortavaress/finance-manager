@@ -542,6 +542,17 @@
     position: static;
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: none;
+    /* sombras nas pontas: aparecem so quando ha mais itens daquele lado */
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left center / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right center / 28px 100% no-repeat local,
+      linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent) left center / 12px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(0, 0, 0, 0.18), transparent) right center / 12px 100% no-repeat scroll,
+      var(--surface);
+  }
+  .set-nav::-webkit-scrollbar {
+    display: none;
   }
   .set-nav-item {
     white-space: nowrap;
