@@ -8,10 +8,10 @@ import { useFetch } from '../../shared/hooks/useFetch';
 import { useToast } from '../../shared/ui/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
-import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconTrash, IconUser, IconTrendUp } from '../../shared/components/icons/index';
+import { IconTrash, IconTrendUp } from '../../shared/components/icons/index';
+import { visibleSettingsSections } from '../../shared/components/layout/settingsSections';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
-import MobileAccountCard from './components/MobileAccountCard';
 import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
 import SecuritySection from './components/SecuritySection';
@@ -189,15 +189,7 @@ export default function Settings() {
   );
   const events = eventsData?.market_corporate_events || [];
 
-  const sections = [
-    { key: 'perfil', label: 'Perfil', icon: IconUser },
-    { key: 'bancos', label: 'Bancos', icon: IconBank },
-    { key: 'categorias', label: 'Categorias', icon: IconGrid },
-    { key: 'preferencias', label: 'Preferências', icon: IconSliders },
-    { key: 'dados', label: 'Meus dados', icon: IconDownload },
-    { key: 'seguranca', label: 'Segurança', icon: IconLock },
-    user?.is_admin && { key: 'mercado', label: 'Eventos societários', icon: IconTrendUp },
-  ].filter(Boolean);
+  const sections = visibleSettingsSections(user);
 
   const requested = searchParams.get('secao');
   const active = sections.some((s) => s.key === requested) ? requested : sections[0].key;
@@ -214,7 +206,7 @@ export default function Settings() {
 
   return (
     <div className="screen active">
-      <div className="topbar">
+      <div className="topbar set-topbar">
         <div>
           <h1>Configurações</h1>
           <p className="page-sub">Deixe o Atmos do seu jeito.</p>
@@ -222,7 +214,7 @@ export default function Settings() {
       </div>
 
       <div className="set-layout">
-        <nav className="set-nav" aria-label="Seções de configurações">
+        <nav className="set-nav set-nav-desktop" aria-label="Seções de configurações">
           {sections.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -252,7 +244,6 @@ export default function Settings() {
         </div>
       </div>
 
-      <MobileAccountCard />
 
       {user?.is_admin && (
         <MarketCorporateEventModal

@@ -16,6 +16,7 @@ import {
   IconGear,
   IconUsers,
 } from '../icons/index';
+import { SETTINGS_SECTIONS } from './settingsSections';
 
 // `icon` da seção e' o do menu de baixo (celular). `install: true` e' o "Baixar app" (so' na barra lateral).
 export const NAV_GROUPS = [
@@ -52,5 +53,7 @@ export const NAV_GROUPS = [
     label: 'Ajustes',
     icon: IconGear,
     items: [{ install: true }, { to: '/configuracoes', label: 'Configurações', icon: IconGear }],
+    // No celular, o menu de Ajustes abre um popup com as seções de Configurações.
+    mobileSettings: SETTINGS_SECTIONS,
   },
 ];

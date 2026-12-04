@@ -2,7 +2,10 @@
 // Usado por: shared/components/layout/AppLayout.jsx
 
 import { useEffect, useState } from 'react';
-import { NavLink, matchPath, useLocation } from 'react-router-dom';
+import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
+import { useInstallApp } from '../../hooks/useInstallApp';
+import { IconDownload, IconLogout } from '../icons/index';
 import { NAV_GROUPS } from './navigation';
 
 // Só entra o que dá para abrir (item "em breve" e o "Baixar app" ficam de fora).
@@ -11,19 +14,54 @@ const GROUPS = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.to 
 const isItemActive = (item, pathname) => !!matchPath({ path: item.to, end: item.end ?? false }, pathname);
 
 export default function MobileNav() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const { canShow: canInstall, install } = useInstallApp();
   const [openLabel, setOpenLabel] = useState(null);
 
   useEffect(() => setOpenLabel(null), [pathname]);
 
   const open = GROUPS.find((g) => g.label === openLabel);
+  const settingsSections = (open?.mobileSettings || []).filter((s) => !s.adminOnly || user?.is_admin);
+  const currentSection = new URLSearchParams(search).get('secao') || 'perfil';
 
   return (
     <>
       {open && <div className="mobile-nav-scrim" onClick={() => setOpenLabel(null)} />}
       {open && (
         <div className="mobile-nav-popup" role="menu" aria-label={open.label}>
-          {open.items.map(({ to, label, icon: Icon, end }) => (
+          {settingsSections.length > 0 && settingsSections.map(({ key, label, icon: Icon }) => (
+            <Link
+              key={key}
+              to={`/configuracoes?secao=${key}`}
+              role="menuitem"
+              className={`mobile-nav-option${pathname === '/configuracoes' && currentSection === key ? ' active' : ''}`}
+            >
+              <Icon />
+              {label}
+            </Link>
+          ))}
+          {settingsSections.length > 0 && (
+            <>
+              {canInstall && (
+                <button type="button" role="menuitem" className="mobile-nav-option" onClick={() => { setOpenLabel(null); install(); }}>
+                  <IconDownload />
+                  Baixar app
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="mobile-nav-option"
+                onClick={() => { setOpenLabel(null); logout(); navigate('/login', { replace: true }); }}
+              >
+                <IconLogout />
+                Sair
+              </button>
+            </>
+          )}
+          {settingsSections.length === 0 && open.items.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -48,7 +86,7 @@ export default function MobileNav() {
               <span>{group.label}</span>
             </>
           );
-          return group.items.length === 1 ? (
+          return group.items.length === 1 && !group.mobileSettings ? (
             <NavLink key={group.label} to={group.items[0].to} end={group.items[0].end} className={tab} aria-current={active ? 'page' : undefined}>
               {content}
             </NavLink>

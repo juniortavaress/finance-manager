@@ -83,6 +83,12 @@
     color: var(--ink-soft);
     font-size: 14px;
     text-decoration: none;
+    background: none;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
   }
   .mobile-nav-option svg {
     width: 20px;

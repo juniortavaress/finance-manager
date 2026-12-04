@@ -1,6 +1,6 @@
 // Instalar o app (PWA): diz se o botão "Baixar app" deve aparecer e faz a instalação ou mostra como instalar.
 // Usado por:
-//   - pages/settings/components/MobileAccountCard.jsx
+//   - shared/components/layout/MobileNav.jsx
 //   - shared/components/layout/Sidebar.jsx
 
 import { useEffect, useState } from 'react';

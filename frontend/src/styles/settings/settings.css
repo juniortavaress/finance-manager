@@ -538,20 +538,11 @@
   .set-layout {
     grid-template-columns: 1fr;
   }
-  .set-nav {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* sombras nas pontas: aparecem so quando ha mais itens daquele lado */
-    background:
-      linear-gradient(to right, var(--surface) 30%, transparent) left center / 28px 100% no-repeat local,
-      linear-gradient(to left, var(--surface) 30%, transparent) right center / 28px 100% no-repeat local,
-      linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent) left center / 12px 100% no-repeat scroll,
-      linear-gradient(to left, rgba(0, 0, 0, 0.18), transparent) right center / 12px 100% no-repeat scroll,
-      var(--surface);
+  .set-topbar {
+    display: none;
   }
-  .set-nav::-webkit-scrollbar {
+  /* no celular as secoes ficam no popup do menu de baixo (Ajustes) */
+  .set-nav {
     display: none;
   }
   .set-nav-item {
@@ -560,15 +551,11 @@
   .set-section-head {
     flex-direction: column;
   }
-}
-
-/* so' no celular (no desktop, baixar e sair ficam na barra lateral) */
-.set-mobile-only {
-  display: none;
-}
-@media (max-width: 720px) {
-  .set-mobile-only {
-    display: block;
-    margin-top: 16px;
+  /* sem o titulo da pagina no celular, a secao assume o papel dele (mesmo tamanho dos outros titulos) */
+  .set-section-head h2 {
+    font-size: 28px;
+  }
+  .set-section-head p {
+    margin-top: 4px;
   }
 }
