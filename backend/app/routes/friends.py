@@ -12,7 +12,7 @@ from decimal import Decimal, InvalidOperation
 
 from app.models.user import PLACEHOLDER_DOMAIN
 from app.services.auth_service import hash_password
-from app.models import Charge, Friendship, Group, SharedExpense, Settlement, User
+from app.models import Charge, ExpenseParticipant, ExpensePayer, Friendship, Group, GroupMember, SharedExpense, Settlement, User
 from app.validation import like_pattern
 from app.services.split_service import compute_friend_pair_balance, compute_friend_total_balance
 
@@ -475,8 +475,33 @@ def remove_friend(friend_user_id):
     if compute_friend_pair_balance(g.current_user.id, friend_user_id) != 0:
         raise ApiError("Acerte as despesas avulsas antes de remover este amigo", 400)
     db.session.delete(friendship)
+    db.session.flush()
+    _drop_orphan_placeholder(friend_user_id)
     db.session.commit()
     return {"ok": True}
+
+
+def _drop_orphan_placeholder(user_id):
+    """Pessoa sem conta que ficou sem nenhum amigo e sem historico (grupo, despesa, acerto, cobranca) deixa de existir."""
+    person = db.session.get(User, user_id)
+    if person is None or not person.is_placeholder:
+        return
+    uid = person.id
+    in_use = (
+        db.session.query(Friendship.id).filter((Friendship.requester_id == uid) | (Friendship.addressee_id == uid)).first()
+        or db.session.query(GroupMember.id).filter(GroupMember.user_id == uid).first()
+        or db.session.query(ExpenseParticipant.id).filter(ExpenseParticipant.user_id == uid).first()
+        or db.session.query(ExpensePayer.id).filter(ExpensePayer.user_id == uid).first()
+        or db.session.query(SharedExpense.id)
+        .filter((SharedExpense.paid_by_id == uid) | (SharedExpense.created_by == uid))
+        .first()
+        or db.session.query(Settlement.id)
+        .filter((Settlement.payer_id == uid) | (Settlement.receiver_id == uid) | (Settlement.created_by_id == uid))
+        .first()
+        or db.session.query(Charge.id).filter((Charge.creditor_id == uid) | (Charge.debtor_id == uid)).first()
+    )
+    if not in_use:
+        db.session.delete(person)
 
 
 @friends_bp.post("/charges/<uuid:charge_id>/dismiss")
