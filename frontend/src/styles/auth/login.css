@@ -10,13 +10,13 @@
 }
 
 .auth-side {
-  width: 44%;
-  max-width: 560px;
+  width: 55%;
+  max-width: 880px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 48px 56px;
+  padding: 48px clamp(56px, 6vw, 110px);
   background: var(--dark);
   color: #eef2f0;
 }
@@ -48,7 +48,7 @@
 }
 .auth-pitch li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   font-size: 14.5px;
   line-height: 22px;

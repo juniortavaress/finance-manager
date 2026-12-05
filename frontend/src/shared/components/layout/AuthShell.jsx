@@ -45,7 +45,7 @@ export default function AuthShell({ children, center = false }) {
             ))}
           </ul>
         </div>
-        <div className="auth-foot">Seus dados ficam só com você.</div>
+        <div className="auth-foot">Atmos · finanças pessoais sem complicação.</div>
       </aside>
       <main className="auth-main">
         <div className="login-card" style={center ? { textAlign: 'center' } : undefined}>
