@@ -1,7 +1,7 @@
 import gzip
 import os
 
-from flask import Flask, request
+from flask import Flask, g, request
 from flask_cors import CORS
 
 from app.extensions import db, migrate
@@ -39,14 +39,21 @@ def create_app():
         "connect_args": {"prepare_threshold": None},
     }
     app.config["JWT_SECRET"] = _jwt_secret()
-    app.config["JWT_EXPIRES_MINUTES"] = int(os.environ.get("JWT_EXPIRES_MINUTES", "10080"))
+    app.config["JWT_EXPIRES_MINUTES"] = int(os.environ.get("JWT_EXPIRES_MINUTES", "43200"))
 
     db.init_app(app)
     migrate.init_app(app, db)
 
     # max_age: o navegador guarda o preflight (OPTIONS) por 2h em vez de fazer
     # uma ida extra ao servidor antes de CADA chamada da API.
-    CORS(app, origins=_cors_origins(), max_age=7200)
+    CORS(app, origins=_cors_origins(), max_age=7200, expose_headers=["X-Refreshed-Token"])
+
+    @app.after_request
+    def _send_refreshed_token(response):
+        token = g.pop("refreshed_token", None)
+        if token:
+            response.headers["X-Refreshed-Token"] = token
+        return response
 
     @app.after_request
     def add_security_headers(response):

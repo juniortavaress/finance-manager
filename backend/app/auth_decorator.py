@@ -4,12 +4,12 @@ import uuid
 from functools import wraps
 
 import jwt
-from flask import g, request
+from flask import current_app, g, request
 
 from app.errors import ApiError
 from app.extensions import commit_if_dirty
 from app.models import AuthSession, User
-from app.services.auth_service import decode_token
+from app.services.auth_service import decode_token, issue_token
 from app.services.finance_service import sync_due_installments
 
 
@@ -18,6 +18,11 @@ from app.services.finance_service import sync_due_installments
 # por minuto (por processo).
 _SYNC_INTERVAL_SECONDS = 60
 _last_sync_by_user = {}
+
+# Sessao deslizante: quem usa o app nao precisa logar de novo. Quando o token tem mais
+# que isto de idade, a sessao e' estendida e a resposta traz um token novo (header
+# X-Refreshed-Token); quem fica sem usar pelo prazo todo precisa logar.
+_REFRESH_AFTER = dt.timedelta(days=1)
 
 # O ultimo acesso de cada dispositivo so e atualizado a cada alguns minutos.
 _LAST_USED_INTERVAL = dt.timedelta(minutes=5)
@@ -67,6 +72,11 @@ def login_required(fn):
             if session.last_used_at is None or now - session.last_used_at > _LAST_USED_INTERVAL:
                 session.last_used_at = now
             g.current_session_id = session.id
+            issued = dt.datetime.fromtimestamp(payload.get("iat", 0), dt.timezone.utc)
+            if now - issued > _REFRESH_AFTER:
+                minutes = current_app.config["JWT_EXPIRES_MINUTES"]
+                session.expires_at = now + dt.timedelta(minutes=minutes)
+                g.refreshed_token = issue_token(user, session.id)
 
         g.current_user = user
         _sync_installments_throttled(user.id)

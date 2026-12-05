@@ -50,6 +50,10 @@ async function request(path, { method = 'GET', body, params, signal } = {}) {
     throw new ApiError('Não foi possível conectar ao servidor. Verifique sua conexão.', 0);
   }
 
+  // Sessao deslizante: o servidor manda um token novo de vez em quando enquanto a pessoa usa o app.
+  const refreshed = res.headers.get('X-Refreshed-Token');
+  if (refreshed && res.ok) setToken(refreshed);
+
   let data = null;
   try {
     data = await res.json();
