@@ -33,6 +33,12 @@ function monthYear(iso) {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 }
 
+const Chevron = () => (
+  <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+);
+
 export default function FriendDetail() {
   const { friendUserId } = useParams();
   const navigate = useNavigate();
