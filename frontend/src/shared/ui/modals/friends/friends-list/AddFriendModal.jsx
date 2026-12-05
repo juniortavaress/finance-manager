@@ -4,7 +4,9 @@
 import { useEffect, useState } from 'react';
 import { friendsApi } from '../../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';
-import { IconCopy, IconSend } from '../../../../components/icons/index';
+import EmptyState from '../../../../components/feedback/EmptyState';
+import { IconCopy, IconSend, IconUsers } from '../../../../components/icons/index';
+import InfoTooltip from '../../../tooltip/InfoTooltip';
 import RowMenu from '../../../../components/lists/RowMenu';
 import { avatarColors, initials } from '../../../../utils/friends/friendsUi';
 import ModalBase from '../../ModalBase';
@@ -13,6 +15,7 @@ const TABS = [
   ['buscar', 'Buscar'],
   ['link', 'Por link'],
   ['contato', 'Sem conta'],
+  ['pendentes', 'Pendentes'],
 ];
 
 function Person({ person, children, sub }) {
@@ -93,6 +96,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
   const url = link ? `${window.location.origin}/convite/amigo/${link.token}` : '';
   const received = requests?.received || [];
   const sent = requests?.sent || [];
+  const pendingCount = received.length + sent.length;
 
   async function handleSend(userId) {
     try {
@@ -163,6 +167,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
         {TABS.map(([k, label]) => (
           <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
             {label}
+            {k === 'pendentes' && pendingCount > 0 && <span className="am-cnt"> {pendingCount}</span>}
           </button>
         ))}
       </div>
@@ -170,7 +175,9 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
       {tab === 'buscar' && (
         <>
           <div className="field">
-            <label>Nome ou e-mail</label>
+            <label>
+              Nome ou e-mail <InfoTooltip text="Só aparece quem já tem conta no Atmos." />
+            </label>
             <input type="text" placeholder="Digite ao menos 2 letras..." value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
           </div>
           {searching && <div className="am-hint">Buscando...</div>}
@@ -190,12 +197,12 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
               ))}
             </div>
           )}
-          <div className="am-hint">Só aparece quem já tem conta no Atmos.</div>
         </>
       )}
 
       {tab === 'link' && (
-        <>
+        <div className="field">
+          <label>Link de convite</label>
           <div className="am-link">
             <span>{url || 'Gerando link...'}</span>
             <button type="button" className="row-menu-btn" title="Copiar link" aria-label="Copiar link" onClick={copy} disabled={!url}>
@@ -206,8 +213,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
             </button>
             <RowMenu label="Opções do link" items={[{ key: 'new', label: 'Gerar novo link', onSelect: regenerate }]} />
           </div>
-          <div className="am-hint">Quem abrir o link vira seu amigo, mesmo sem conta. Vale por 30 dias.</div>
-        </>
+        </div>
       )}
 
       {tab === 'contato' && (
@@ -229,9 +235,12 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
         </>
       )}
 
-      {(received.length > 0 || sent.length > 0) && (
-        <>
-          <div className="am-sec" style={{ marginTop: 22 }}>Pedidos pendentes</div>
+      {tab === 'pendentes' &&
+        (pendingCount === 0 ? (
+          <div className="empty-card">
+            <EmptyState icon={IconUsers} title="Nenhum pedido pendente" subtitle="Pedidos enviados e recebidos aparecem aqui." />
+          </div>
+        ) : (
           <div className="am-plist">
             {received.map((r) => (
               <Person key={r.id} person={r.requester} sub="te enviou um pedido">
@@ -245,8 +254,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
               </Person>
             ))}
           </div>
-        </>
-      )}
+        ))}
     </ModalBase>
   );
 }

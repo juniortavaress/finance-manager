@@ -1,5 +1,7 @@
 // Ícone "i" que mostra um texto explicativo na bolha do app.
-// Usado por: pages/investments/overview/Investments.jsx
+// Usado por:
+//   - pages/investments/overview/Investments.jsx
+//   - shared/ui/modals/friends/friends-list/AddFriendModal.jsx
 
 import { IconInfo } from '../../components/icons/index';
 
