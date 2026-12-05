@@ -1,63 +1,32 @@
-// Seletor de participantes de uma despesa dividida (quem está dentro/fora).
+// Lista de pessoas com checkbox para escolher quem entra (usada ao adicionar membros a um grupo).
 // Usado por: shared/ui/modals/friends/group-detail/AddGroupMemberModal.jsx
 
-function initials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
+import { IconCheck } from '../../../../components/icons/index';
+import { avatarColors, initials } from '../../../../utils/friends/friendsUi';
 
-/**
- * Seletor de participantes por chips clicaveis: clicar num candidato disponivel
- * move ele para a lista de selecionados; clicar num selecionado remove.
- * Sem <Dropdown multiple> -- feedback visual imediato de quem esta dentro/fora.
- */
+/** Mesmo visual da lista "Quem participa" do modal de novo grupo: clicar na linha marca ou desmarca. */
 export default function ParticipantPicker({ candidates, selectedIds, onChange }) {
-  const selectedSet = new Set(selectedIds.map(String));
-  const available = candidates.filter((c) => !selectedSet.has(String(c.id)));
-  const selected = candidates.filter((c) => selectedSet.has(String(c.id)));
+  const selected = new Set(selectedIds.map(String));
 
-  function toggleAdd(id) {
-    onChange([...selectedIds, id]);
-  }
-
-  function toggleRemove(id) {
-    onChange(selectedIds.filter((x) => String(x) !== String(id)));
+  function toggle(id) {
+    onChange(selected.has(String(id)) ? selectedIds.filter((x) => String(x) !== String(id)) : [...selectedIds, id]);
   }
 
   return (
-    <div className="participant-picker">
-      <div className="participant-picker-section">
-        <div className="participant-picker-label">Selecionados</div>
-        <div className="chip-row">
-          {selected.length === 0 && <span className="chip-empty">Ninguém selecionado ainda</span>}
-          {selected.map((c) => (
-            <button type="button" key={c.id} className="chip chip-selected" onClick={() => toggleRemove(c.id)}>
-              <span className="chip-avatar">{initials(c.name)}</span>
-              {c.name}
-              <span className="chip-remove">✕</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {available.length > 0 && (
-        <div className="participant-picker-section">
-          <div className="participant-picker-label">Disponíveis</div>
-          <div className="chip-row">
-            {available.map((c) => (
-              <button type="button" key={c.id} className="chip" onClick={() => toggleAdd(c.id)}>
-                <span className="chip-avatar">{initials(c.name)}</span>
-                {c.name}
-              </button>
-            ))}
+    <div className="am-plist">
+      {candidates.map((c) => {
+        const [bg, fg] = avatarColors(c.id);
+        const on = selected.has(String(c.id));
+        return (
+          <div className="am-prow" key={c.id} onClick={() => toggle(c.id)}>
+            <span className={`am-ck${on ? ' on' : ''}`}>{on && <IconCheck />}</span>
+            <span className="am-av m" style={{ background: bg, color: fg }}>{initials(c.name)}</span>
+            <div className="nm">
+              {c.name} {c.is_placeholder && <span className="am-tag o">sem conta</span>}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 }

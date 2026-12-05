@@ -166,7 +166,7 @@ export default function GroupSettingsTab({
           <div className="am-row" onClick={onEdit}>
             <div className="tx">
               <div className="t1">Editar grupo</div>
-              <div className="t2">nome, tipo, cor e período</div>
+              <div className="t2">nome, ícone, tipo e cor</div>
             </div>
             <Chevron />
           </div>

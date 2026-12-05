@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react';
 import { friendsApi } from '../../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';
-import { IconSearch } from '../../../../components/icons/index';
+import { IconCopy, IconSend } from '../../../../components/icons/index';
+import RowMenu from '../../../../components/lists/RowMenu';
 import { avatarColors, initials } from '../../../../utils/friends/friendsUi';
 import ModalBase from '../../ModalBase';
 
@@ -139,7 +140,25 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <ModalBase open={open} onClose={onClose} title="Adicionar amigo" scroll>
+    <ModalBase
+      open={open}
+      onClose={onClose}
+      title="Adicionar amigo"
+      scroll
+      onSubmit={tab === 'contato' ? addWithoutAccount : undefined}
+      footer={
+        tab === 'contato' ? (
+          <>
+            <div className="btn btn-ghost" onClick={onClose}>
+              Cancelar
+            </div>
+            <button type="submit" className="btn btn-primary" disabled={saving || !form.name.trim()}>
+              {saving ? 'Adicionando...' : 'Adicionar sem conta'}
+            </button>
+          </>
+        ) : undefined
+      }
+    >
       <div className="am-seg2">
         {TABS.map(([k, label]) => (
           <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
@@ -152,10 +171,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
         <>
           <div className="field">
             <label>Nome ou e-mail</label>
-            <div className="filter-search">
-              <IconSearch />
-              <input type="text" placeholder="Digite ao menos 2 letras..." value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
-            </div>
+            <input type="text" placeholder="Digite ao menos 2 letras..." value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
           </div>
           {searching && <div className="am-hint">Buscando...</div>}
           {!searching && query.trim().length >= 2 && results.length === 0 && <div className="am-hint">Nenhum usuário encontrado.</div>}
@@ -180,33 +196,22 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
 
       {tab === 'link' && (
         <>
-          <p className="am-ptext">Qualquer pessoa com o link pode se tornar sua amiga, mesmo sem conta ainda.</p>
           <div className="am-link">
             <span>{url || 'Gerando link...'}</span>
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button type="button" className="am-btn g" style={{ flex: 1, padding: '10px 14px', fontSize: 13 }} onClick={whatsapp} disabled={!url}>
-              Enviar no WhatsApp
+            <button type="button" className="row-menu-btn" title="Copiar link" aria-label="Copiar link" onClick={copy} disabled={!url}>
+              <IconCopy />
             </button>
-            <button type="button" className="am-btn p" style={{ flex: 1, padding: '10px 14px', fontSize: 13 }} onClick={copy} disabled={!url}>
-              Copiar link
+            <button type="button" className="row-menu-btn" title="Enviar no WhatsApp" aria-label="Enviar no WhatsApp" onClick={whatsapp} disabled={!url}>
+              <IconSend />
             </button>
+            <RowMenu label="Opções do link" items={[{ key: 'new', label: 'Gerar novo link', onSelect: regenerate }]} />
           </div>
-          <div style={{ display: 'flex', marginTop: 8 }}>
-            <button type="button" className="am-btn" style={{ flex: 1, padding: '10px 14px', fontSize: 13 }} onClick={regenerate}>
-              Gerar novo link (revoga o atual)
-            </button>
-          </div>
-          <div className="am-hint">O link vale por 30 dias e você pode revogá-lo quando quiser.</div>
+          <div className="am-hint">Quem abrir o link vira seu amigo, mesmo sem conta. Vale por 30 dias.</div>
         </>
       )}
 
       {tab === 'contato' && (
-        <form onSubmit={addWithoutAccount}>
-          <p className="am-ptext">
-            Adicione alguém que ainda não usa o Atmos. Pode entrar em despesas e grupos desde já; quando criar conta com o mesmo
-            e-mail, o histórico vai junto.
-          </p>
+        <>
           <div className="field">
             <label>Nome</label>
             <input type="text" value={form.name} maxLength={120} onChange={setField('name')} autoFocus />
@@ -221,10 +226,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
               <input type="tel" value={form.phone} placeholder="(11) 9…" onChange={setField('phone')} />
             </div>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={saving || !form.name.trim()}>
-            {saving ? 'Adicionando...' : 'Adicionar sem conta'}
-          </button>
-        </form>
+        </>
       )}
 
       {(received.length > 0 || sent.length > 0) && (

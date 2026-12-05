@@ -2,6 +2,7 @@
 // Usado por:
 //   - pages/friends/group-detail/components/GroupSettingsTab.jsx
 //   - pages/friends/overview/components/PersonRow.jsx
+//   - shared/ui/modals/friends/friends-list/AddFriendModal.jsx
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
