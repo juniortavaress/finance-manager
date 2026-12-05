@@ -89,6 +89,7 @@ export default function SharedExpenseModal({
   friends = [],
   checkingAccounts = [],
   creditCardAccounts = [],
+  expenseCategories = [],
   currency: currencyProp = 'BRL',
 }) {
   const { user } = useAuth();
@@ -114,6 +115,7 @@ export default function SharedExpenseModal({
   const [payerAmounts, setPayerAmounts] = useState({});
   const [link, setLink] = useState(true);
   const [accountId, setAccountId] = useState('');
+  const [payerCategoryId, setPayerCategoryId] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -193,6 +195,7 @@ export default function SharedExpenseModal({
       setPayerId(myId);
       setLink((checkingAccounts?.length || 0) + (creditCardAccounts?.length || 0) > 0);
       setAccountId(checkingAccounts?.[0]?.id || creditCardAccounts?.[0]?.id || '');
+      setPayerCategoryId('');
       setScope(groupId ? { type: 'group', id: groupId } : friendUserId ? { type: 'friend', id: friendUserId } : null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -300,6 +303,7 @@ export default function SharedExpenseModal({
     };
     if (canLink && link && accountId) {
       payload.payer_account_id = accountId;
+      if (payerCategoryId) payload.payer_category_id = payerCategoryId;
     }
 
     setSubmitting(true);
@@ -644,6 +648,17 @@ export default function SharedExpenseModal({
                         ))}
                       </optgroup>
                     )}
+                  </Dropdown>
+                </div>
+              )}
+              {link && expenseCategories.length > 0 && (
+                <div className="field">
+                  <label>Categoria na sua conta</label>
+                  <Dropdown value={payerCategoryId} onChange={(e) => setPayerCategoryId(e.target.value)}>
+                    <option value="">Despesas compartilhadas</option>
+                    {expenseCategories.map((c) => (
+                      <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                    ))}
                   </Dropdown>
                 </div>
               )}

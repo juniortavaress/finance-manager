@@ -59,6 +59,21 @@ def split_by_percentage(total: Decimal, percentages: dict) -> dict:
     return shares
 
 
+def rescale_shares(shares: dict, new_total: Decimal) -> dict:
+    """Reparte `new_total` mantendo a proporcao de cada parte (metodo do maior resto, soma exata em centavos)."""
+    old_cents = {uid: _to_cents(v) for uid, v in shares.items()}
+    old_total = sum(old_cents.values())
+    new_cents = _to_cents(new_total)
+    if old_total <= 0:
+        raise ValueError("Despesa sem partes para redistribuir")
+    raw = {uid: Decimal(c) * new_cents / old_total for uid, c in old_cents.items()}
+    floors = {uid: int(r) for uid, r in raw.items()}
+    remainder = new_cents - sum(floors.values())
+    for uid in sorted(raw, key=lambda u: (-(raw[u] - floors[u]), str(u)))[:remainder]:
+        floors[uid] += 1
+    return {uid: Decimal(c) / 100 for uid, c in floors.items()}
+
+
 def compute_group_net_balances(group_id) -> dict:
     """Positivo = a receber. Negativo = deve. Soma sempre exatamente 0."""
     net = defaultdict(lambda: Decimal("0"))

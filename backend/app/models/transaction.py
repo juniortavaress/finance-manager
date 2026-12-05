@@ -75,6 +75,7 @@ class Transaction(BaseModel):
             "transfer_pair_id": str(self.transfer_pair_id) if self.transfer_pair_id else None,
             "exchange_rate": float(self.exchange_rate) if self.exchange_rate is not None else None,
             "transfer_pair_account_id": str(self.transfer_pair.account_id) if self.transfer_pair else None,
+            "shared_expense_id": str(self.shared_expense.id) if self.shared_expense else None,
             "category": self.category.to_dict() if self.category else None,
             "account": self.account.to_dict() if self.account else None,
         }

@@ -171,7 +171,8 @@ export default function TransactionModal({
           description: description.trim(),
           date,
           amount: numericAmount,
-          ...(isInvoicePayment || hasSystemCategory ? {} : { category_id: categoryId }),
+          // Categoria de sistema (ex.: Despesas compartilhadas) so e' trocada se a pessoa escolher outra.
+          ...(isInvoicePayment || (hasSystemCategory && categoryId === transaction.category_id) ? {} : { category_id: categoryId }),
           ...(canChangeAccount ? { account_id: accId } : {}),
         });
         showSuccess('Transação atualizada com sucesso.');
@@ -260,11 +261,20 @@ export default function TransactionModal({
               ? `Esta transação faz parte de um parcelamento. Cancelar a parcela ${transaction.installment_number} e as seguintes? Esta ação não pode ser desfeita.`
               : isTransfer
               ? 'Esta é uma transferência entre contas. Excluir vai remover o lançamento nas duas contas. Esta ação não pode ser desfeita.'
+              : transaction.shared_expense_id
+              ? 'Este lançamento vem de uma despesa dividida em Amigos. Excluir remove só o seu lançamento: a despesa continua lá e volta para as Pendências, para você vincular a uma conta de novo. Esta ação não pode ser desfeita.'
               : 'Tem certeza que deseja excluir esta transação? Esta ação não pode ser desfeita.'
           }
         />
       )}</>}
     >
+          {isEditing && transaction.shared_expense_id && (
+            <div className="fatura-note show" style={{ marginTop: 0, marginBottom: 16 }}>
+              Este lançamento vem de uma despesa dividida em Amigos. Se você alterar a descrição, a data ou o valor aqui,
+              a despesa lá também muda.
+            </div>
+          )}
+
           {!isEditing && !installmentOnly && (
             <div className="field">
               <div className="seg">
@@ -330,10 +340,15 @@ export default function TransactionModal({
             </div>
           )}
 
-          {!isInvoicePayment && !isTransfer && !hasSystemCategory && (
+          {!isInvoicePayment && !isTransfer && (
             <div className="field">
               <label>Categoria</label>
               <Dropdown value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                {hasSystemCategory && (
+                  <option value={transaction.category_id}>
+                    {transaction.category.icon} {transaction.category.name}
+                  </option>
+                )}
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.icon} {c.name}

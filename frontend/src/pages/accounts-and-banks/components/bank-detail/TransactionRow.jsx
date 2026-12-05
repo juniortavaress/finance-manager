@@ -45,6 +45,7 @@ export default function TransactionRow({ transaction, currency, detail, icon, fa
           <div className="tx-meta">
             {bank ? `${bank.name} · ` : ''}{detail || category?.name} · {(showYear ? fmtDateFull : fmtDateShort)(transaction.date)}
             {transaction.status === 'scheduled' ? ' · agendada' : ''}
+            {transaction.shared_expense_id ? ' · (amigos)' : ''}
             {transaction.note ? ` · ${transaction.note}` : ''}
           </div>
         </div>

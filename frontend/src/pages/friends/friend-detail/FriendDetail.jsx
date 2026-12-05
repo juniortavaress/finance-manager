@@ -325,6 +325,7 @@ export default function FriendDetail() {
         friends={friends}
         checkingAccounts={checkingAccounts}
         creditCardAccounts={creditCardAccounts}
+        expenseCategories={expenseCategories}
         onSaved={() => {
           setExpenseOpen(false);
           load();

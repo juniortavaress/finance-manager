@@ -19,6 +19,7 @@ from app.models import (
 )
 from app.models.transaction import TRANSACTION_STATUSES
 from app.validation import like_pattern
+from app.services.split_service import rescale_shares
 from app.services.finance_service import (
     add_months,
     apply_transaction_side_effects,
@@ -548,6 +549,18 @@ def update_transfer(transaction_id):
     return {"transaction_out": out_tx.to_dict(), "transaction_in": in_tx.to_dict()}
 
 
+def _sync_shared_expense(shared, tx):
+    """Reflete descricao, data e valor do lancamento na despesa dividida de origem (Amigos)."""
+    shared.description = tx.description
+    shared.date = tx.date
+    if tx.amount != shared.total_amount:
+        shares = {p.user_id: p.share_amount for p in shared.participants}
+        new_shares = rescale_shares(shares, tx.amount)
+        for p in shared.participants:
+            p.share_amount = new_shares[p.user_id]
+        shared.total_amount = tx.amount
+
+
 @transactions_bp.patch("/<uuid:transaction_id>")
 @login_required
 def update_transaction(transaction_id):
@@ -558,6 +571,13 @@ def update_transaction(transaction_id):
     data = request.get_json(silent=True) or {}
     if tx.is_transfer and any(f in data for f in ("amount", "account_id", "category_id")):
         raise ApiError("Não é possível editar valor, conta ou categoria de uma transferência por aqui.", 400)
+
+    # Lancamento vindo de uma despesa dividida em Amigos: o que muda aqui muda la tambem.
+    shared = tx.shared_expense
+    if shared and "amount" in data:
+        new_amount = Decimal(str(data["amount"])).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if new_amount != tx.amount and len(shared.payers) > 1:
+            raise ApiError("Esta despesa teve mais de um pagador em Amigos. Altere o valor por lá.", 400)
     if "status" in data and data["status"] not in TRANSACTION_STATUSES:
         raise ApiError("Status inválido", 400)
 
@@ -619,6 +639,9 @@ def update_transaction(transaction_id):
         if category is None:
             raise ApiError("Categoria não encontrada", 404)
         tx.category_id = category.id
+
+    if shared:
+        _sync_shared_expense(shared, tx)
 
     db.session.flush()
     apply_transaction_side_effects(tx, current_account)

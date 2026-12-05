@@ -128,6 +128,13 @@ class SharedExpense(BaseModel):
     notes = db.Column(db.Text, nullable=True)
     category = db.Column(db.Text, nullable=False, default="Outros", server_default="Outros")
 
+    # Lancamento do pagador gerado por esta despesa (e o caminho inverso: transaction.shared_expense).
+    transaction = db.relationship(
+        "Transaction",
+        foreign_keys=[transaction_id],
+        backref=db.backref("shared_expense", uselist=False, lazy="selectin"),
+    )
+
     participants = db.relationship(
         "ExpenseParticipant", backref="shared_expense", cascade="all, delete-orphan", lazy="selectin"
     )
