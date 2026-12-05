@@ -18,6 +18,13 @@ const KINDS = [
   ['evento', 'Evento', '🎉'],
   ['outro', 'Outro', '👥'],
 ];
+// Icones para escolher no grupo (o tipo sugere um, mas qualquer um pode ser usado).
+const ICONS = [
+  '✈️', '🧳', '🏖️', '⛰️', '🏕️', '⛵', '🚗', '🚌',
+  '🏠', '🏡', '🛋️', '🛒', '🍽️', '🍕', '🍻', '☕',
+  '❤️', '💑', '🎉', '🎂', '🎁', '🎬', '🎮', '🎵',
+  '⚽', '🎓', '💼', '🐾', '💊', '🌍', '✨', '👥',
+];
 const COLORS = ['#0f5c5c', '#a6432c', '#c0912f', '#820ad1', '#3d7a8c', '#1c2b29'];
 const CURRENCIES = [
   ['BRL', 'BRL · Real'],
@@ -53,6 +60,7 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
   const [name, setName] = useState('');
   const [currency, setCurrency] = useState('BRL');
   const [kind, setKind] = useState('viagem');
+  const [icon, setIcon] = useState(KINDS[0][2]);
   const [color, setColor] = useState(COLORS[0]);
   const [selected, setSelected] = useState([]);
   const [simplify, setSimplify] = useState(true);
@@ -71,6 +79,7 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setName(group.name);
       setCurrency(group.currency || 'BRL');
       setKind(group.kind || 'outro');
+      setIcon(group.icon || KINDS.find(([k]) => k === group.kind)?.[2] || '👥');
       setColor(group.color_hex || COLORS[0]);
       setSimplify(!!group.simplify_debts);
       setLink(!!group.invite_enabled);
@@ -78,6 +87,7 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setName('');
       setCurrency('BRL');
       setKind('viagem');
+      setIcon(KINDS[0][2]);
       setColor(COLORS[0]);
       setSelected([]);
       setSimplify(true);
@@ -87,7 +97,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
 
   const people = useMemo(() => [...friends, ...extra.filter((x) => !friends.some((f) => f.id === x.id))], [friends, extra]);
   const count = selected.length + 1;
-  const icon = KINDS.find(([k]) => k === kind)?.[2] || '👥';
 
   function toggle(id) {
     setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
@@ -180,8 +189,19 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
         <label>Tipo</label>
         <div className="am-chips">
           {KINDS.map(([k, label]) => (
-            <button type="button" key={k} className={`am-chip${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>
+            <button type="button" key={k} className={`am-chip${kind === k ? ' on' : ''}`} onClick={() => { setKind(k); setIcon(KINDS.find(([key]) => key === k)[2]); }}>
               {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="field">
+        <label>Ícone</label>
+        <div className="am-icons">
+          {ICONS.map((i) => (
+            <button type="button" key={i} className={icon === i ? 'on' : ''} onClick={() => setIcon(i)} aria-label={`Ícone ${i}`}>
+              {i}
             </button>
           ))}
         </div>
@@ -242,11 +262,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
 
       <Toggle title="Simplificar dívidas" sub="reduz o número de transferências para zerar o grupo" on={simplify} onChange={setSimplify} />
       <Toggle title="Permitir entrada por link" sub="quem tiver o link entra sem precisar de convite" on={link} onChange={setLink} />
-      <div className="am-note" style={{ marginTop: 6 }}>
-        {simplify
-          ? 'Com a simplificação, o app recalcula quem paga a quem de forma otimizada. O saldo de cada pessoa continua exatamente o mesmo.'
-          : 'Sem simplificação, cada pessoa só deve a quem realmente pagou por ela, o que costuma ser mais fácil de entender.'}
-      </div>
       {error && <p style={{ marginTop: 12, fontSize: 12.5, color: 'var(--brick)' }}>{error}</p>}
     </ModalBase>
   );

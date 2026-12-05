@@ -167,6 +167,10 @@
 /* Modais de Amigos: formulario do grupo e adicionar amigo */
 .am-grid2 { display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
 .am-grid2.even { grid-template-columns: 1fr 1fr; }
+.am-icons { display: flex; flex-wrap: wrap; gap: 8px; }
+.am-icons button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1.5px solid transparent; border-radius: 8px; background: var(--bg); font-size: 16px; cursor: pointer; transition: border-color 0.12s ease; }
+.am-icons button:hover { border-color: var(--line); }
+.am-icons button.on { background: var(--teal-soft); border-color: var(--teal); }
 .am-swatches { display: flex; gap: 8px; align-items: center; height: 40px; }
 .am-swatches i { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--surface); }
 .am-swatches i.on { border-color: var(--ink); }
