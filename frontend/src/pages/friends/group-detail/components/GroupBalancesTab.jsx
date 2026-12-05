@@ -7,17 +7,24 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
   const ordered = [...myTransfers, ...transfers.filter((t) => !myTransfers.includes(t))];
   // A coluna do botao "Pagar" so existe se algum acerto for seu; senao sobraria um vazio ao lado do valor.
   const hasPay = transfers.some((t) => t.from_user_id === myId);
-  // Mesma conta do saldo: o que adiantou (todos os pagadores da despesa) - o que consumiu
-  // + acertos ja confirmados (quem pagou um acerto entra positivo; quem recebeu, negativo).
+  // Mesma conta do saldo (pagou - consumiu): "pagou" soma o que adiantou nas despesas (todos os
+  // pagadores) e os acertos ja confirmados (quem pagou um acerto soma; quem recebeu, desconta).
   const confirmed = (settlements || []).filter((s) => s.status === 'confirmed');
-  const stats = members.map((m) => ({
-    ...m,
-    paid: expenses.reduce((s, e) => s + (e.payers || []).filter((p) => p.user_id === m.user_id).reduce((a, p) => a + p.amount, 0), 0),
-    consumed: expenses.reduce((s, e) => s + (e.participants.find((x) => x.user_id === m.user_id)?.share_amount || 0), 0),
-    settled:
+  const stats = members.map((m) => {
+    const advanced = expenses.reduce(
+      (s, e) => s + (e.payers || []).filter((p) => p.user_id === m.user_id).reduce((a, p) => a + p.amount, 0),
+      0
+    );
+    const settled =
       confirmed.filter((s) => s.payer_id === m.user_id).reduce((a, s) => a + s.amount, 0) -
-      confirmed.filter((s) => s.receiver_id === m.user_id).reduce((a, s) => a + s.amount, 0),
-  }));
+      confirmed.filter((s) => s.receiver_id === m.user_id).reduce((a, s) => a + s.amount, 0);
+    return {
+      ...m,
+      paid: advanced + settled,
+      hasSettled: Math.abs(settled) >= 0.005,
+      consumed: expenses.reduce((s, e) => s + (e.participants.find((x) => x.user_id === m.user_id)?.share_amount || 0), 0),
+    };
+  });
 
   return (
     <div className="am-two" style={{ gridTemplateColumns: '1.35fr 1fr' }}>
@@ -74,15 +81,9 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
             <div className="tx">
               <div className="t1">{m.user_id === myId ? 'Você' : m.user?.name}</div>
               <div className="t2" style={{ whiteSpace: 'normal' }}>
-                pagou {money(m.paid)}
+                <span title={m.hasSettled ? 'Inclui os acertos já feitos no grupo' : undefined}>pagou {money(m.paid)}</span>
                 <br />
                 consumiu {money(m.consumed)}
-                {Math.abs(m.settled) >= 0.005 && (
-                  <>
-                    <br />
-                    {m.settled > 0 ? 'acertou' : 'recebeu em acertos'} {money(Math.abs(m.settled))}
-                  </>
-                )}
               </div>
             </div>
             <div className="vl">
