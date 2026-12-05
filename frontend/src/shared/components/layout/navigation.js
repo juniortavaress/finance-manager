@@ -23,10 +23,7 @@ export const NAV_GROUPS = [
   {
     label: 'Início',
     icon: IconDashboard,
-    items: [
-      { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
-      { to: '/relatorios', label: 'Relatórios', icon: IconChart },
-    ],
+    items: [{ to: '/', label: 'Dashboard', icon: IconDashboard, end: true }],
   },
   {
     label: 'Dia a dia',
@@ -52,8 +49,12 @@ export const NAV_GROUPS = [
   {
     label: 'Ajustes',
     icon: IconGear,
-    items: [{ install: true }, { to: '/configuracoes', label: 'Configurações', icon: IconGear }],
-    // No celular, o menu de Ajustes abre um popup com as seções de Configurações.
+    items: [
+      { install: true },
+      { to: '/relatorios', label: 'Relatórios', icon: IconChart },
+      { to: '/configuracoes', label: 'Configurações', icon: IconGear },
+    ],
+    // No celular, o menu de Ajustes abre um popup com Relatórios e as seções de Configurações.
     mobileSettings: SETTINGS_SECTIONS,
   },
 ];

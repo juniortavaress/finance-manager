@@ -26,6 +26,8 @@ export default function MobileNav() {
   const open = GROUPS.find((g) => g.label === openLabel);
   useExclusivePopup(!!open, () => setOpenLabel(null));
   const settingsSections = (open?.mobileSettings || []).filter((s) => !s.adminOnly || user?.is_admin);
+  // Itens do Ajustes que nao sao uma secao de Configuracoes (ex.: Relatorios) entram junto das opcoes.
+  const extraLinks = open?.mobileSettings ? open.items.filter((i) => i.to !== '/configuracoes') : [];
   const currentSection = new URLSearchParams(search).get('secao') || 'perfil';
 
   return (
@@ -44,6 +46,19 @@ export default function MobileNav() {
               <Icon />
               {label}
             </Link>
+          ))}
+          {settingsSections.length > 0 && extraLinks.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              role="menuitem"
+              onClick={() => setOpenLabel(null)}
+              className={({ isActive }) => `mobile-nav-option${isActive ? ' active' : ''}`}
+            >
+              <Icon />
+              {label}
+            </NavLink>
           ))}
           {settingsSections.length > 0 && (
             <>
