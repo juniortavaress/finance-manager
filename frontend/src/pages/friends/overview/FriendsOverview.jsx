@@ -13,7 +13,8 @@ import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditC
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
 import { fmt } from '../../../shared/utils/format';
-import { IconBell, IconUsers } from '../../../shared/components/icons/index';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
+import { IconBell, IconCheck, IconUser, IconUsers } from '../../../shared/components/icons/index';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
 import NewGroupModal from '../../../shared/ui/modals/friends/shared/NewGroupModal';
@@ -328,13 +329,13 @@ export default function FriendsOverview() {
           <div className="am-card">
             <div className="am-card-h"><h3>Para zerar tudo</h3></div>
             <div className="am-scroll">
-              {toSettle.length === 0 && <div className="am-empty">Ninguém deve nada a ninguém.</div>}
+              {toSettle.length === 0 && <EmptyState icon={IconCheck} title="Tudo em dia" subtitle="Ninguém deve nada a ninguém." />}
               {toSettle.map((f) => personRow(f, 'm'))}
             </div>
           </div>
           <div className="am-card">
             <div className="am-card-h"><h3>Seus grupos</h3></div>
-            {groups.length === 0 && <div className="am-empty">Nenhum grupo ainda.</div>}
+            {groups.length === 0 && <EmptyState icon={IconUsers} title="Nenhum grupo ainda" subtitle="Crie um grupo para dividir despesas." />}
             {groups.map((g) => (
               <GroupRow key={g.id} group={g} onOpen={openGroup} />
             ))}
@@ -345,14 +346,14 @@ export default function FriendsOverview() {
       {tab === 'pessoas' && (
         <div className="am-card">
           <div className="am-card-h"><h3>Seus amigos</h3></div>
-          {people.length === 0 && <div className="am-empty">Nenhuma pessoa por aqui.</div>}
+          {people.length === 0 && <EmptyState icon={IconUser} title="Nenhum amigo por aqui" subtitle="Adicione amigos para dividir despesas." />}
           {people.map((f) => personRow(f, 'l', true))}
         </div>
       )}
 
       {tab === 'grupos' &&
         ((groupFilter === 'ativos' ? groups : archivedGroups).length === 0 ? (
-          <div className="am-card"><div className="am-empty">{groupFilter === 'ativos' ? 'Nenhum grupo ainda.' : 'Nenhum grupo arquivado.'}</div></div>
+          <div className="am-card"><EmptyState icon={IconUsers} title={groupFilter === 'ativos' ? 'Nenhum grupo ainda' : 'Nenhum grupo arquivado'} subtitle={groupFilter === 'ativos' ? 'Crie um grupo para dividir despesas.' : undefined} /></div>
         ) : (
           <div className="am-gcards">
             {(groupFilter === 'ativos' ? groups : archivedGroups).map((g) => (
@@ -386,7 +387,7 @@ export default function FriendsOverview() {
         {pendingPayments.map((e) => (
           <PendingPaymentCard
             key={e.id}
-            label={`Você pagou "${e.description}" — em qual conta saiu?`}
+            label={<>Você pagou "<strong>{e.description}</strong>" de qual conta saiu?</>}
             amount={e.total_amount}
             kind="expense"
             checkingAccounts={checkingAccounts}
@@ -483,7 +484,7 @@ export default function FriendsOverview() {
 
       <ModalBase open={settlePickerOpen} onClose={() => setSettlePickerOpen(false)} title="Acertar com quem?" scroll>
         <div className="am-plist">
-          {friends.length === 0 && <div className="am-empty">Adicione um amigo primeiro.</div>}
+          {friends.length === 0 && <div className="empty-card"><EmptyState icon={IconUser} title="Adicione um amigo primeiro" /></div>}
           {friends.map((f) => (
             <div
               className="am-prow"

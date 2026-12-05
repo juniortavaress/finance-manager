@@ -1,6 +1,8 @@
 // Aba Saldos do grupo: quem deve a quem e sugestões de acerto.
 // Usado por: pages/friends/group-detail/GroupDetail.jsx
 
+import { IconCheck } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
 import { Arrow, Avatar } from './parts';
 
 export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, settlements, myId, money, nameOf, userOf, onPay }) {
@@ -35,7 +37,7 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
             {transfers.length} {transfers.length === 1 ? 'transferência' : 'transferências'}
           </span>
         </div>
-        {transfers.length === 0 && <div className="am-empty">Tudo acertado neste grupo.</div>}
+        {transfers.length === 0 && <EmptyState icon={IconCheck} title="Tudo acertado neste grupo" subtitle="Ninguém deve nada a ninguém." />}
         {ordered.map((t) => {
           const iPay = t.from_user_id === myId;
           return (

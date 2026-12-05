@@ -3,6 +3,7 @@
 
 import { useMemo } from 'react';
 import { useAuth } from '../../../../shared/auth/AuthContext';
+import { IconClock } from '../../../../shared/components/icons/index';
 import FeedList from '../../../../shared/components/lists/FeedList';
 import { expenseFeedRow, settlementFeedRow } from '../../../../shared/utils/friends/feedRows';
 
@@ -17,5 +18,5 @@ export default function ActivityTab({ activity, onOpenItem }) {
     [activity, user, onOpenItem]
   );
 
-  return <FeedList rows={rows} empty="Nenhuma atividade ainda." />;
+  return <FeedList rows={rows} empty={{ icon: IconClock, title: 'Nenhuma atividade ainda', subtitle: 'Despesas e acertos com amigos e grupos aparecem aqui.' }} />;
 }

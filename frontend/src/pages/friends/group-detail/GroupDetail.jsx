@@ -13,6 +13,7 @@ import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditC
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
 import { fmt } from '../../../shared/utils/format';
+import { IconChevronDown } from '../../../shared/components/icons/index';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
 import NewGroupModal from '../../../shared/ui/modals/friends/shared/NewGroupModal';
@@ -20,6 +21,7 @@ import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteMo
 import AddGroupMemberModal from '../../../shared/ui/modals/friends/group-detail/AddGroupMemberModal';
 import { periodLabel } from '../../../shared/utils/friends/friendsUi';
 import GroupActivityTab from './components/GroupActivityTab';
+import { groupActivity } from './utils/groupActivity';
 import GroupBalancesTab from './components/GroupBalancesTab';
 import GroupStatsTab from './components/GroupStatsTab';
 import GroupSettingsTab from './components/GroupSettingsTab';
@@ -43,6 +45,7 @@ export default function GroupDetail() {
 
   const [group, setGroup] = useState(null);
   const [tab, setTab] = useState('atividade');
+  const [shownCycles, setShownCycles] = useState(0);
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
@@ -89,6 +92,11 @@ export default function GroupDetail() {
     setEditingExpense(e || null);
     setExpenseOpen(true);
   }, []);
+
+  const { current, cycles } = useMemo(
+    () => groupActivity({ expenses, settlements: group?.settlements, myId, money, onOpen: openExpense }),
+    [expenses, group, myId, money, openExpense]
+  );
 
   const startSettle = useCallback(() => {
     const t = myTransfers.find((x) => x.from_user_id === myId) || myTransfers[0];
@@ -165,9 +173,8 @@ export default function GroupDetail() {
     reloadAll();
   };
 
-  const activityCount = expenses.length + (group.settlements || []).filter((s) => s.status === 'confirmed' || s.status === 'pending').length;
   const tabs = [
-    ['atividade', 'Atividade', activityCount],
+    ['atividade', 'Atividade', current.length],
     ['saldos', 'Saldos', 0],
     ['stats', 'Estatísticas', 0],
     ['config', 'Configurações', 0],
@@ -218,7 +225,30 @@ export default function GroupDetail() {
       </div>
 
       {tab === 'atividade' && (
-        <GroupActivityTab expenses={expenses} settlements={group.settlements} myId={myId} money={money} onOpen={openExpense} />
+        <>
+          <GroupActivityTab current={current} cycles={cycles} shownCycles={shownCycles} />
+          {cycles.length > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 14 }}>
+              {shownCycles < cycles.length && (
+                <button
+                  type="button"
+                  className="am-chip"
+                  style={{ padding: '7px 14px', fontSize: 12.5 }}
+                  title="Mostra o período anterior, de antes do acerto que deixou o grupo quite"
+                  onClick={() => setShownCycles(shownCycles + 1)}
+                >
+                  Ver anteriores
+                  <IconChevronDown style={{ width: 12, height: 12 }} />
+                </button>
+              )}
+              {shownCycles > 0 && (
+                <button type="button" className="am-chip" style={{ padding: '7px 14px', fontSize: 12.5 }} onClick={() => setShownCycles(0)}>
+                  Ocultar anteriores
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
       {tab === 'saldos' && (
         <GroupBalancesTab

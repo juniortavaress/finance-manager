@@ -13,6 +13,8 @@ import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditC
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
 import { fmt } from '../../../shared/utils/format';
+import { IconClock, IconWallet } from '../../../shared/components/icons/index';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
 import FeedList from '../../../shared/components/lists/FeedList';
 import { expenseFeedRow, settlementFeedRow } from '../../../shared/utils/friends/feedRows';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
@@ -223,7 +225,7 @@ export default function FriendDetail() {
         ))}
       </div>
 
-      {tab === 'hist' && <FeedList rows={rows} empty="Nada por aqui ainda." />}
+      {tab === 'hist' && <FeedList rows={rows} empty={{ icon: IconClock, title: 'Nada por aqui ainda', subtitle: 'Despesas e acertos entre vocês aparecem aqui.' }} />}
 
       {tab === 'saldos' && (
         <div className="am-gcards">
@@ -260,7 +262,7 @@ export default function FriendDetail() {
             </button>
           ))}
           {standalone === 0 && standaloneCount === 0 && commonGroups.length === 0 && (
-            <div className="am-card" style={{ gridColumn: '1 / -1' }}><div className="am-empty">Nenhum saldo em comum.</div></div>
+            <div className="am-card" style={{ gridColumn: '1 / -1' }}><EmptyState icon={IconWallet} title="Nenhum saldo em comum" subtitle="Quando houver despesas entre vocês, o saldo aparece aqui." /></div>
           )}
         </div>
       )}

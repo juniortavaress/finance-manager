@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { groupsApi } from '../../../../../api/resources';
 import { useToast } from '../../../toast/ToastContext';
 import ModalBase from '../../ModalBase';
+import EmptyState from '../../../../components/feedback/EmptyState';
+import { IconUsers } from '../../../../components/icons/index';
 import ParticipantPicker from '../shared/ParticipantPicker';
 
 export default function AddGroupMemberModal({ open, onClose, onAdded, groupId, candidates }) {
@@ -47,7 +49,7 @@ export default function AddGroupMemberModal({ open, onClose, onAdded, groupId, c
       }
     >
       {candidates.length === 0 ? (
-        <div className="empty-hint">Todos os seus amigos já fazem parte deste grupo.</div>
+        <div className="empty-card"><EmptyState icon={IconUsers} title="Todos os seus amigos já estão no grupo" /></div>
       ) : (
         <div className="field">
           <label>Amigos</label>

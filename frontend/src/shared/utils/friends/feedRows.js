@@ -1,7 +1,7 @@
 // Monta as linhas das listas de despesas e acertos de Amigos (mesmo texto, valor e cor em todas).
 // Usado por:
 //   - pages/friends/friend-detail/FriendDetail.jsx
-//   - pages/friends/group-detail/components/GroupActivityTab.jsx
+//   - pages/friends/group-detail/utils/groupActivity.js
 //   - pages/friends/overview/components/ActivityTab.jsx
 
 import { fmt } from '../format';

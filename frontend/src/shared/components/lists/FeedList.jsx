@@ -7,16 +7,18 @@
 import { useState } from 'react';
 import { fmtDateShort } from '../../utils/format';
 import { IconCheck } from '../icons/index';
+import EmptyState from '../feedback/EmptyState';
 
 const STEP = 50;
 
 /** `rows` vem de `expenseFeedRow` / `settlementFeedRow` (shared/utils/friends/feedRows.js). */
 export default function FeedList({ rows, empty }) {
+  // `empty`: { icon, title, subtitle } mostrado quando nao ha linhas.
   const [limit, setLimit] = useState(STEP);
   const shown = rows.slice(0, limit);
 
   if (rows.length === 0) {
-    return <div className="am-card"><div className="am-empty">{empty}</div></div>;
+    return <div className="am-card"><EmptyState icon={empty.icon} title={empty.title} subtitle={empty.subtitle} /></div>;
   }
 
   return (

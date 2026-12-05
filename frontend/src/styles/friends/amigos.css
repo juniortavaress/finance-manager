@@ -234,3 +234,7 @@
   .am-row .acts:empty { display: none; }
   .am-row .acts.menu { flex-basis: auto; margin-left: auto; }
 }
+
+/* Estado vazio dentro de um card de Amigos: respiro em cima e sem o espaco reservado da acao. */
+.am-card .empty-block { height: auto; padding: 32px 16px 28px; }
+.am-card .empty-block-action { display: none; }

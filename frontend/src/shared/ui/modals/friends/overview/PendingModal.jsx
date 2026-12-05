@@ -2,7 +2,8 @@
 // Usado por: pages/friends/overview/FriendsOverview.jsx
 
 import ModalBase from '../../ModalBase';
-import { IconUser } from '../../../../components/icons/index';
+import { IconCheck, IconUser } from '../../../../components/icons/index';
+import EmptyState from '../../../../components/feedback/EmptyState';
 import { fmt } from '../../../../utils/format';
 
 /**
@@ -97,7 +98,7 @@ export default function PendingModal({
         );
       })}
       {children}
-      {empty && <div className="am-empty">Nada esperando por você.</div>}
+      {empty && <div className="empty-card"><EmptyState icon={IconCheck} title="Nada esperando por você" /></div>}
     </ModalBase>
   );
 }

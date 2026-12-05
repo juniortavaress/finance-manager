@@ -3,6 +3,8 @@
 
 import { CATEGORY_COLORS } from '../../../../shared/utils/friends/sharedCategories';
 import { fmtDateShort } from '../../../../shared/utils/format';
+import { IconChart } from '../../../../shared/components/icons/index';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
 import { Avatar } from './parts';
 
 export default function GroupStatsTab({ expenses, members, myId, money, nameOf, onOpen }) {
@@ -57,7 +59,7 @@ export default function GroupStatsTab({ expenses, members, myId, money, nameOf, 
             <h3>Gasto por categoria</h3>
           </div>
           <div className="am-pad">
-            {cats.length === 0 && <div className="am-empty">Sem despesas ainda.</div>}
+            {cats.length === 0 && <EmptyState icon={IconChart} title="Sem despesas ainda" subtitle="O gasto por categoria aparece quando houver despesas." />}
             {cats.map((c) => (
               <div className="am-bar" key={c.cat}>
                 <span>{c.cat}</span>
@@ -75,7 +77,7 @@ export default function GroupStatsTab({ expenses, members, myId, money, nameOf, 
         <div className="am-card-h">
           <h3>Maiores despesas</h3>
         </div>
-        {biggest.length === 0 && <div className="am-empty">Sem despesas ainda.</div>}
+        {biggest.length === 0 && <EmptyState icon={IconChart} title="Sem despesas ainda" subtitle="As maiores despesas do grupo aparecem aqui." />}
         {biggest.map((e) => (
           <div className="am-row" key={e.id} onClick={() => onOpen(e)}>
             <Avatar person={e.paid_by} />
