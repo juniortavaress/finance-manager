@@ -21,6 +21,7 @@ const Portfolio = lazy(() => import('../pages/investments/portfolio/Portfolio'))
 const AssetTrades = lazy(() => import('../pages/investments/trades/AssetTrades'));
 const Dividends = lazy(() => import('../pages/investments/dividends/Dividends'));
 const Reports = lazy(() => import('../pages/reports/Reports'));
+const ReportView = lazy(() => import('../pages/reports/ReportView'));
 const Quotes = lazy(() => import('../pages/investments/quotes/Quotes'));
 const Settings = lazy(() => import('../pages/settings/Settings'));
 const Invite = lazy(() => import('../pages/auth/accept-invite/Invite'));
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="investimentos/compras-vendas" element={<AssetTrades />} />
               <Route path="investimentos/dividendos" element={<Dividends />} />
               <Route path="relatorios" element={<Reports />} />
+              <Route path="relatorios/:id" element={<ReportView />} />
               <Route path="cotacoes" element={<Quotes />} />
               <Route path="configuracoes" element={<Settings />} />
             </Route>

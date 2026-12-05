@@ -25,7 +25,7 @@ export const NAV_GROUPS = [
     icon: IconDashboard,
     items: [
       { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
-      { to: '/relatorios', label: 'Relatórios', icon: IconChart, disabled: true },
+      { to: '/relatorios', label: 'Relatórios', icon: IconChart },
     ],
   },
   {

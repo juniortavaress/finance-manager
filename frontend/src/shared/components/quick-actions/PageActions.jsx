@@ -2,6 +2,7 @@
 // Usado por:
 //   - pages/accounts-and-banks/Accounts.jsx
 //   - pages/investments/dividends/Dividends.jsx
+//   - pages/reports/components/ReportShell.jsx
 //   - pages/settings/Settings.jsx
 //   - pages/settings/components/CategoriesSection.jsx
 //   - shared/components/layout/AppLayout.jsx

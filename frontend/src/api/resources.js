@@ -1,5 +1,5 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (53 no total)
+// Usado por: vários arquivos (57 no total)
 
 import { api, downloadFile } from './client';
 
@@ -136,6 +136,10 @@ export const dashboardApi = {
 
 export const reportsApi = {
   monthlyComparison: (months) => api.get('/reports/monthly-comparison', { months }),
+  overview: (start, end, signal) => api.get('/reports/overview', { start, end }, signal),
+  statement: (start, end, signal) => api.get('/reports/statement', { start, end }, signal),
+  portfolio: (start, end, signal) => api.get('/reports/portfolio', { start, end }, signal),
+  tax: (year, signal) => api.get('/reports/tax', { year }, signal),
 };
 
 export const quotesApi = {

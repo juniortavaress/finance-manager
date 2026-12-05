@@ -1,37 +1,79 @@
-// Página Relatórios (/relatorios), ainda em breve.
+// Página Relatórios (/relatorios): catálogo dos relatórios, cada um para abrir no app ou exportar em PDF.
 // Usado por: app/App.jsx
 
-import { reportsApi } from '../../api/resources';
-import { useFetch } from '../../shared/hooks/useFetch';
-import { monthLabel } from '../../shared/utils/format';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { IconDownload } from '../../shared/components/icons/index';
+import { AREAS, AREA_LABEL, REPORTS } from './utils/catalog';
+
+const PERIOD_TEXT = {
+  range: 'Você escolhe o período',
+  year: 'Você escolhe o ano-base',
+  none: 'Posição de hoje',
+};
 
 export default function Reports() {
-  const { data } = useFetch(() => reportsApi.monthlyComparison(6), []);
-  const months = data?.months || [];
-  const rdScale = 110 / Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
+  const [area, setArea] = useState('all');
+  const list = REPORTS.filter((r) => area === 'all' || r.area === area);
 
   return (
     <div className="screen active">
       <div className="topbar">
         <div>
           <h1>Relatórios</h1>
-          <p className="page-sub">Entenda para onde vai seu dinheiro.</p>
+          <p className="page-sub">Abra na tela ou exporte em PDF, com a identidade do Atmos.</p>
         </div>
-        <div className="period">período: últimos 6 meses</div>
       </div>
-      <div className="card">
-        <h3>Comparativo mensal</h3>
-        <div className="rd-chart">
-          {months.map((m) => (
-            <div className="rd-col" key={`${m.year}-${m.month}`}>
-              <div className="rd-bars">
-                <div className="rd-bar" style={{ height: `${m.income * rdScale}px`, background: '#0F5C5C' }} />
-                <div className="rd-bar" style={{ height: `${m.expense * rdScale}px`, background: '#A6432C' }} />
+
+      <div className="rp-tabs" role="tablist">
+        {AREAS.map((a) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={area === a.key}
+            key={a.key}
+            className={`rp-tab${area === a.key ? ' on' : ''}`}
+            onClick={() => setArea(a.key)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="rp-grid">
+        {list.map((r) => {
+          const Icon = r.icon;
+          return (
+            <div className="rp-card" key={r.id}>
+              <div className="rp-card-head">
+                <span className="rp-ic" style={{ background: r.color }}>
+                  <Icon />
+                </span>
+                <div>
+                  <h3>{r.title}</h3>
+                  <span className="rp-area">{AREA_LABEL[r.area]}</span>
+                </div>
               </div>
-              <div className="rd-month">{monthLabel(m.month)}</div>
+              <p className="rp-desc">{r.description}</p>
+              <ul className="rp-in">
+                {r.includes.map((i) => (
+                  <li key={i}>{i}</li>
+                ))}
+              </ul>
+              <div className="rp-foot">
+                <span className="rp-period-text">{PERIOD_TEXT[r.period]}</span>
+                <div className="rp-foot-actions">
+                  <Link to={`/relatorios/${r.id}?pdf=1`} className="rp-btn ghost" title="Abrir e exportar em PDF">
+                    <IconDownload /> PDF
+                  </Link>
+                  <Link to={`/relatorios/${r.id}`} className="rp-btn">
+                    Abrir
+                  </Link>
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ import '../styles/investments/portfolio.css';
 import '../styles/investments/trades.css';
 import '../styles/investments/dividends.css';
 import '../styles/settings/settings.css';
+import '../styles/reports/reports.css';
 import App from './App.jsx';
 import { registerPwa } from './pwa';
 import { applyTheme, watchSystemTheme } from '../shared/utils/theme';
