@@ -1,7 +1,6 @@
 // Peças pequenas da tela do grupo: avatar, seta e chevron.
 // Usado por:
 //   - pages/friends/group-detail/components/GroupBalancesTab.jsx
-//   - pages/friends/group-detail/components/GroupExpensesTab.jsx
 //   - pages/friends/group-detail/components/GroupSettingsTab.jsx
 //   - pages/friends/group-detail/components/GroupStatsTab.jsx
 

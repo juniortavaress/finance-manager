@@ -2,7 +2,7 @@
 // Usado por: app/App.jsx
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useToast } from '../../../shared/ui/toast/ToastContext';
 import { friendsApi, groupsApi } from '../../../api/resources';
@@ -12,22 +12,16 @@ import { useCategories } from '../../../shared/hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../shared/utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
-import { fmt, fmtDateShort } from '../../../shared/utils/format';
-import { IconCheck } from '../../../shared/components/icons/index';
+import { fmt } from '../../../shared/utils/format';
+import FeedList from '../../../shared/components/lists/FeedList';
+import { expenseFeedRow, settlementFeedRow } from '../../../shared/utils/friends/feedRows';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
 import ChargeModal from '../../../shared/ui/modals/friends/shared/ChargeModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
 import { avatarColors, initials, personBalances, periodLabel } from '../../../shared/utils/friends/friendsUi';
 
-const STEP = 50;
 const PIX_TYPES = { cpf: 'CPF', phone: 'telefone', email: 'e-mail', random: 'chave aleatória' };
-
-function myShareInExpense(expense, userId) {
-  const myPart = expense.participants.find((p) => String(p.user_id) === String(userId));
-  const mine = myPart ? myPart.share_amount : 0;
-  return String(expense.paid_by_id) === String(userId) ? expense.total_amount - mine : -mine;
-}
 
 function monthYear(iso) {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -58,7 +52,6 @@ export default function FriendDetail() {
   const friend = friends.find((f) => f.id === friendUserId);
 
   const [tab, setTab] = useState('hist');
-  const [limit, setLimit] = useState(STEP);
   const [history, setHistory] = useState([]);
   const [balance, setBalance] = useState({ total: 0, breakdown: [], balances: {} });
   const [groups, setGroups] = useState([]);
@@ -118,38 +111,25 @@ export default function FriendDetail() {
 
   const rows = useMemo(
     () =>
-      history.map((item) => {
-        const d = item.data;
-        const cur = currencyOf(d.group_id);
-        if (item.type === 'settlement') {
-          const iPaid = String(d.payer_id) === String(user?.id);
-          return {
-            key: `s-${d.id}`,
-            date: d.date,
-            acerto: true,
-            title: 'Acerto de contas',
-            line: `${iPaid ? `Você pagou ${d.receiver.name}` : `${d.payer.name} pagou você`} · ${d.group_name || 'Avulsa'}`,
-            value: fmt(d.amount, cur),
-            color: iPaid ? 'var(--ink-faint)' : 'var(--teal)',
-            label: iPaid ? 'você quitou' : 'você recebeu',
+      history
+        .map((item) => {
+          const d = item.data;
+          const opts = {
+            myId: user?.id,
+            format: (v) => fmt(v, currencyOf(d.group_id)),
+            tail: d.group_name || 'Avulsa',
           };
-        }
-        const ef = myShareInExpense(d, user?.id);
-        const first = (friend?.name || '').split(' ')[0];
-        return {
-          key: `e-${d.id}`,
-          date: d.date,
-          expense: d,
-          icon: d.group_icon || '🧾',
-          iconBg: d.group_color_hex ? `${d.group_color_hex}22` : 'var(--bg)',
-          title: d.description,
-          line: `${d.paid_by_id === user?.id ? 'Você' : d.paid_by.name} pagou ${fmt(d.total_amount, cur)} · ${d.group_name || 'Avulsa'}`,
-          value: ef === 0 ? '—' : fmt(Math.abs(ef), cur),
-          color: ef > 0 ? 'var(--teal)' : ef < 0 ? 'var(--brick)' : 'var(--ink-faint)',
-          label: ef > 0 ? `${first} te deve` : ef < 0 ? 'você deve' : '',
-        };
-      }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
-    [history, user, friend, currencyOf]
+          if (item.type === 'settlement') return settlementFeedRow(d, opts);
+          return expenseFeedRow(d, {
+            ...opts,
+            onClick: () => {
+              setEditingExpense(d);
+              setExpenseOpen(true);
+            },
+          });
+        })
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
+    [history, user, currencyOf]
   );
 
   const commonGroups = useMemo(
@@ -173,7 +153,6 @@ export default function FriendDetail() {
   const balances = personBalances({ balances: balance.balances });
   const standalone = (balance.breakdown || []).find((b) => !b.group_id)?.amount || 0;
   const standaloneCount = history.filter((i) => i.type === 'expense' && !i.data.group_id).length;
-  const shown = rows.slice(0, limit);
 
   async function toggleAutoRemind() {
     try {
@@ -199,6 +178,10 @@ export default function FriendDetail() {
 
   return (
     <div className="screen">
+      <Link to="/amigos?aba=pessoas" className="am-crumb">
+        Amigos
+      </Link>
+
       <div className="am-hero">
         <div className="am-hero-l">
           <span className="am-av" style={{ width: 56, height: 56, fontSize: 19, background: bg, color: fg }}>
@@ -240,37 +223,7 @@ export default function FriendDetail() {
         ))}
       </div>
 
-      {tab === 'hist' && (
-        <div className="am-card">
-          {rows.length === 0 && <div className="am-empty">Nada por aqui ainda.</div>}
-          {shown.map((r, i) => (
-            <div key={r.key}>
-              {(i === 0 || shown[i - 1].date !== r.date) && <div className="am-feed-d">{fmtDateShort(r.date)}</div>}
-              <div className={`am-row${r.expense ? '' : ' static'}`} onClick={() => r.expense && (setEditingExpense(r.expense), setExpenseOpen(true))}>
-                {r.acerto ? (
-                  <span className="am-ic ac"><IconCheck /></span>
-                ) : (
-                  <span className="am-ic" style={{ background: r.iconBg }}>{r.icon}</span>
-                )}
-                <div className="tx">
-                  <div className="t1">{r.title}</div>
-                  <div className="t2">{r.line}</div>
-                </div>
-                <div className="vl">
-                  <div className="v1" style={{ color: r.color }}>{r.value}</div>
-                  <div className="v2">{r.label}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-          {rows.length > limit && (
-            <div className="am-more">
-              <span className="am-mini">Mostrando {shown.length} de {rows.length}</span>
-              <button type="button" className="am-btn" onClick={() => setLimit(limit + STEP)}>Ver mais</button>
-            </div>
-          )}
-        </div>
-      )}
+      {tab === 'hist' && <FeedList rows={rows} empty="Nada por aqui ainda." />}
 
       {tab === 'saldos' && (
         <div className="am-gcards">

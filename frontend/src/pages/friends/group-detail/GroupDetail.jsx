@@ -2,7 +2,7 @@
 // Usado por: app/App.jsx
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { groupsApi } from '../../../api/resources';
 import { useToast } from '../../../shared/ui/toast/ToastContext';
@@ -174,6 +174,10 @@ export default function GroupDetail() {
 
   return (
     <div className="screen">
+      <Link to="/amigos?aba=grupos" className="am-crumb">
+        Grupos
+      </Link>
+
       <div className="am-hero">
         <div className="am-hero-l">
           <span className="am-g-ic" style={{ width: 56, height: 56, borderRadius: 12, background: group.color_hex, fontSize: 26 }}>
@@ -213,7 +217,7 @@ export default function GroupDetail() {
       </div>
 
       {tab === 'despesas' && (
-        <GroupExpensesTab expenses={expenses} myId={myId} money={money} nameOf={nameOf} onOpen={openExpense} />
+        <GroupExpensesTab expenses={expenses} myId={myId} money={money} onOpen={openExpense} />
       )}
       {tab === 'saldos' && (
         <GroupBalancesTab
