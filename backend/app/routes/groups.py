@@ -268,16 +268,19 @@ def preview_invite(token):
 def join_by_invite(token):
     group = _invite_group(token)
     if _get_member(group.id, g.current_user.id) is None:
-        db.session.add(GroupMember(group_id=group.id, user_id=g.current_user.id))
-        if not are_friends(g.current_user.id, group.created_by):
-            from app.routes.friends import find_friendship_between
-            from app.models import Friendship
+        from app.routes.friends import find_friendship_between
+        from app.models import Friendship
 
-            existing = find_friendship_between(g.current_user.id, group.created_by)
+        # Quem entra pelo link vira amigo de todo mundo do grupo (menos quem nao tem conta).
+        for member in list(group.members):
+            other = member.user
+            if other is None or other.is_placeholder or other.id == g.current_user.id:
+                continue
+            existing = find_friendship_between(g.current_user.id, other.id)
             if existing is None:
                 db.session.add(
                     Friendship(
-                        requester_id=group.created_by,
+                        requester_id=other.id,
                         addressee_id=g.current_user.id,
                         status="accepted",
                         responded_at=dt.datetime.now(dt.timezone.utc),
@@ -285,6 +288,8 @@ def join_by_invite(token):
                 )
             elif existing.status != "accepted":
                 existing.status = "accepted"
+                existing.responded_at = dt.datetime.now(dt.timezone.utc)
+        db.session.add(GroupMember(group_id=group.id, user_id=g.current_user.id))
         db.session.commit()
     return {"group": group.to_dict()}
 

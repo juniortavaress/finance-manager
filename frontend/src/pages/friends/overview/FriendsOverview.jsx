@@ -35,6 +35,9 @@ const PEOPLE_FILTERS = [
   ['quite', 'Quites'],
 ];
 
+// Os grupos sobrevivem a remontagem da tela (ex.: ao ocultar/mostrar valores), sem piscar a lista.
+let groupsCache = [];
+
 export default function FriendsOverview() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -59,7 +62,7 @@ export default function FriendsOverview() {
   const [pendingPayments, setPendingPayments] = useState([]);
   const [pendingReceipts, setPendingReceipts] = useState([]);
   const [requests, setRequests] = useState({ sent: [], received: [] });
-  const [allGroups, setAllGroups] = useState([]);
+  const [allGroups, setAllGroups] = useState(groupsCache);
   const [charges, setCharges] = useState({ received: [], reminders: [] });
   const [chargeTarget, setChargeTarget] = useState(null);
   const [pendingOpen, setPendingOpen] = useState(false);
@@ -83,6 +86,7 @@ export default function FriendsOverview() {
     setActivity(actRes.activity);
     setPendingPayments(payRes.shared_expenses);
     setPendingReceipts(recRes.settlements);
+    groupsCache = groupsRes.groups;
     setAllGroups(groupsRes.groups);
     setRequests(reqRes);
     setCharges(chargesRes);

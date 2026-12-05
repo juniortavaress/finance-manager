@@ -47,7 +47,7 @@ export default function PersonRow({ friend, size = 'm', full = false, onOpen, on
           </div>
         ))}
       </div>
-      <div className="acts" style={{ minWidth: 32 }}>
+      <div className="acts menu">
         {menu.length > 0 && <RowMenu items={menu} label={`Ações com ${friend.name}`} />}
       </div>
     </div>

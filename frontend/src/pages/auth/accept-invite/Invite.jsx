@@ -1,7 +1,7 @@
 // Página /convite/:kind/:token: aceitar convite de amizade ou de grupo.
 // Usado por: app/App.jsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { friendsApi, groupsApi } from '../../../api/resources';
 import { useAuth } from '../../../shared/auth/AuthContext';
@@ -28,6 +28,18 @@ export default function Invite() {
     request.then(setInfo).catch(() => setInvalid(true));
   }, [isGroup, token]);
 
+  // Quem veio do login/cadastro deste convite entra no grupo sozinho (sem o clique extra).
+  const autoKey = `atmos_auto_invite:${location.pathname}`;
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (loading || !isAuthenticated || !info || autoTried.current) return;
+    if (sessionStorage.getItem(autoKey) !== '1') return;
+    autoTried.current = true;
+    sessionStorage.removeItem(autoKey);
+    accept();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, isAuthenticated, info]);
+
   async function accept() {
     setWorking(true);
     try {
@@ -48,6 +60,7 @@ export default function Invite() {
   }
 
   const from = { from: { pathname: location.pathname } };
+  const markAuto = () => sessionStorage.setItem(autoKey, '1');
   const inviter = info?.inviter?.name;
 
   return (
@@ -87,11 +100,11 @@ export default function Invite() {
             )}
             {!loading && !isAuthenticated && (
               <>
-                <Link className="login-submit" to="/register" state={from} style={{ display: 'block', marginTop: 22, textDecoration: 'none' }}>
+                <Link className="login-submit" to="/register" state={from} onClick={markAuto} style={{ display: 'block', marginTop: 22, textDecoration: 'none' }}>
                   Criar conta e aceitar
                 </Link>
                 <div className="login-hint" style={{ marginTop: 14 }}>
-                  Já tem conta? <Link to="/login" state={from}>Entrar</Link>
+                  Já tem conta? <Link to="/login" state={from} onClick={markAuto}>Entrar</Link>
                 </div>
               </>
             )}
