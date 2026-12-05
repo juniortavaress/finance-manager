@@ -221,6 +221,7 @@ export default function GroupDetail() {
           myTransfers={myTransfers}
           members={members}
           expenses={expenses}
+          settlements={group.settlements}
           myId={myId}
           money={money}
           nameOf={nameOf}

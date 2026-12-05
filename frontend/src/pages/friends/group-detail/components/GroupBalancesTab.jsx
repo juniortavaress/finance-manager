@@ -3,12 +3,20 @@
 
 import { Arrow, Avatar } from './parts';
 
-export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, myId, money, nameOf, userOf, onPay }) {
+export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, settlements, myId, money, nameOf, userOf, onPay }) {
   const ordered = [...myTransfers, ...transfers.filter((t) => !myTransfers.includes(t))];
+  // A coluna do botao "Pagar" so existe se algum acerto for seu; senao sobraria um vazio ao lado do valor.
+  const hasPay = transfers.some((t) => t.from_user_id === myId);
+  // Mesma conta do saldo: o que adiantou (todos os pagadores da despesa) - o que consumiu
+  // + acertos ja confirmados (quem pagou um acerto entra positivo; quem recebeu, negativo).
+  const confirmed = (settlements || []).filter((s) => s.status === 'confirmed');
   const stats = members.map((m) => ({
     ...m,
-    paid: expenses.filter((e) => e.paid_by_id === m.user_id).reduce((s, e) => s + e.total_amount, 0),
+    paid: expenses.reduce((s, e) => s + (e.payers || []).filter((p) => p.user_id === m.user_id).reduce((a, p) => a + p.amount, 0), 0),
     consumed: expenses.reduce((s, e) => s + (e.participants.find((x) => x.user_id === m.user_id)?.share_amount || 0), 0),
+    settled:
+      confirmed.filter((s) => s.payer_id === m.user_id).reduce((a, s) => a + s.amount, 0) -
+      confirmed.filter((s) => s.receiver_id === m.user_id).reduce((a, s) => a + s.amount, 0),
   }));
 
   return (
@@ -42,13 +50,15 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
               >
                 {money(t.amount)}
               </span>
-              <span style={{ width: 76, display: 'flex', justifyContent: 'flex-end' }}>
-                {iPay && (
-                  <button type="button" className="am-btn r" onClick={() => onPay(t)}>
-                    Pagar
-                  </button>
-                )}
-              </span>
+              {hasPay && (
+                <span style={{ width: 76, display: 'flex', justifyContent: 'flex-end' }}>
+                  {iPay && (
+                    <button type="button" className="am-btn r" onClick={() => onPay(t)}>
+                      Pagar
+                    </button>
+                  )}
+                </span>
+              )}
             </div>
           );
         })}
@@ -67,6 +77,12 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
                 pagou {money(m.paid)}
                 <br />
                 consumiu {money(m.consumed)}
+                {Math.abs(m.settled) >= 0.005 && (
+                  <>
+                    <br />
+                    {m.settled > 0 ? 'acertou' : 'recebeu em acertos'} {money(Math.abs(m.settled))}
+                  </>
+                )}
               </div>
             </div>
             <div className="vl">
