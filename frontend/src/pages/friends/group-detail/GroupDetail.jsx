@@ -12,14 +12,13 @@ import { useCategories } from '../../../shared/hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../shared/utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
-import { fmt } from '../../../shared/utils/format';
+import { fmt, fmtDateFull } from '../../../shared/utils/format';
 import { IconChevronDown } from '../../../shared/components/icons/index';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
 import NewGroupModal from '../../../shared/ui/modals/friends/shared/NewGroupModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
 import AddGroupMemberModal from '../../../shared/ui/modals/friends/group-detail/AddGroupMemberModal';
-import { periodLabel } from '../../../shared/utils/friends/friendsUi';
 import GroupActivityTab from './components/GroupActivityTab';
 import { groupActivity } from './utils/groupActivity';
 import GroupBalancesTab from './components/GroupBalancesTab';
@@ -194,7 +193,7 @@ export default function GroupDetail() {
           <div style={{ minWidth: 0 }}>
             <h1>{group.name}</h1>
             <p>
-              {periodLabel(group.period_start, group.period_end)} · {cur} · {expenses.length}{' '}
+              criado em {fmtDateFull(group.created_at.slice(0, 10))} · {cur} · {expenses.length}{' '}
               {expenses.length === 1 ? 'despesa' : 'despesas'}
               {group.archived && (
                 <span className="am-tag" style={{ marginLeft: 8 }}>

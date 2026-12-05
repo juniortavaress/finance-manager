@@ -54,8 +54,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
   const [currency, setCurrency] = useState('BRL');
   const [kind, setKind] = useState('viagem');
   const [color, setColor] = useState(COLORS[0]);
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
   const [selected, setSelected] = useState([]);
   const [simplify, setSimplify] = useState(true);
   const [link, setLink] = useState(false);
@@ -74,8 +72,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setCurrency(group.currency || 'BRL');
       setKind(group.kind || 'outro');
       setColor(group.color_hex || COLORS[0]);
-      setStart(group.period_start || '');
-      setEnd(group.period_end || '');
       setSimplify(!!group.simplify_debts);
       setLink(!!group.invite_enabled);
     } else {
@@ -83,8 +79,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setCurrency('BRL');
       setKind('viagem');
       setColor(COLORS[0]);
-      setStart('');
-      setEnd('');
       setSelected([]);
       setSimplify(true);
       setLink(false);
@@ -123,8 +117,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       kind,
       color_hex: color,
       icon,
-      period_start: start || null,
-      period_end: end || null,
       simplify_debts: simplify,
     };
     setSubmitting(true);
@@ -195,21 +187,12 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
         </div>
       </div>
 
-      <div className="am-grid2 even">
-        <div className="field">
-          <label>Cor</label>
-          <div className="am-swatches">
-            {COLORS.map((c) => (
-              <i key={c} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />
-            ))}
-          </div>
-        </div>
-        <div className="field">
-          <label>Período (opcional)</label>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Início do período" />
-            <input type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} aria-label="Fim do período" />
-          </div>
+      <div className="field">
+        <label>Cor</label>
+        <div className="am-swatches">
+          {COLORS.map((c) => (
+            <i key={c} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />
+          ))}
         </div>
       </div>
 

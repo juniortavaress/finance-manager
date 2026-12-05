@@ -1,5 +1,5 @@
 // Auxiliares visuais da área de Amigos: iniciais, cores de avatar, saldos e períodos.
-// Usado por: vários arquivos (12 no total)
+// Usado por: vários arquivos (11 no total)
 
 // Pequenos helpers visuais da area de Amigos.
 const AVATAR_COLORS = [
@@ -48,22 +48,4 @@ export function personState(friend) {
   const list = personBalances(friend);
   if (list.length === 0) return 'quite';
   return list.some((b) => b.amount > 0) ? 'recebe' : 'deve';
-}
-
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-// "12 a 16 nov", "29 dez a 02 jan", "jan 2027"; sem periodo, "contínuo".
-export function periodLabel(start, end) {
-  if (!start && !end) return 'contínuo';
-  const parse = (iso) => {
-    const [y, m, d] = iso.split('-').map(Number);
-    return { y, m: m - 1, d };
-  };
-  const a = start ? parse(start) : null;
-  const b = end ? parse(end) : null;
-  const dd = (n) => String(n).padStart(2, '0');
-  if (a && !b) return `a partir de ${dd(a.d)} ${MONTHS[a.m]}`;
-  if (!a && b) return `até ${dd(b.d)} ${MONTHS[b.m]}`;
-  if (a.y === b.y && a.m === b.m) return a.d === b.d ? `${dd(a.d)} ${MONTHS[a.m]}` : `${dd(a.d)} a ${dd(b.d)} ${MONTHS[a.m]}`;
-  return `${dd(a.d)} ${MONTHS[a.m]} a ${dd(b.d)} ${MONTHS[b.m]}`;
 }

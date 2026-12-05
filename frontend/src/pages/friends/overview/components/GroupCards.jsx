@@ -1,8 +1,8 @@
 // Linha e card de um grupo na visão geral de Amigos.
 // Usado por: pages/friends/overview/FriendsOverview.jsx
 
-import { fmt } from '../../../../shared/utils/format';
-import { avatarColors, initials, periodLabel } from '../../../../shared/utils/friends/friendsUi';
+import { fmt, fmtDateFull } from '../../../../shared/utils/format';
+import { avatarColors, initials } from '../../../../shared/utils/friends/friendsUi';
 
 function balanceOf(v) {
   if (v > 0) return { color: 'var(--teal)', label: 'você tem a receber' };
@@ -51,7 +51,7 @@ export function GroupCard({ group, onOpen }) {
       </div>
       <h4>{group.name}</h4>
       <div className="am-mini">
-        {periodLabel(group.period_start, group.period_end)} · {group.currency} · {plural(group.expense_count, 'despesa', 'despesas')}
+        criado em {fmtDateFull(group.created_at.slice(0, 10))} · {group.currency} · {plural(group.expense_count, 'despesa', 'despesas')}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
         <div className="am-stack">

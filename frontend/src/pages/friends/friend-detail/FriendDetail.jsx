@@ -12,7 +12,7 @@ import { useCategories } from '../../../shared/hooks/resources/useCategories';
 import { checkingAccounts as filterChecking, creditCardAccounts as filterCreditCard } from '../../../shared/utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../../shared/utils/categories';
 import { onFriendsAction } from '../../../shared/utils/friendsActions';
-import { fmt } from '../../../shared/utils/format';
+import { fmt, fmtDateFull } from '../../../shared/utils/format';
 import { IconClock, IconWallet } from '../../../shared/components/icons/index';
 import EmptyState from '../../../shared/components/feedback/EmptyState';
 import FeedList from '../../../shared/components/lists/FeedList';
@@ -21,7 +21,7 @@ import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedE
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
 import ChargeModal from '../../../shared/ui/modals/friends/shared/ChargeModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
-import { avatarColors, initials, personBalances, periodLabel } from '../../../shared/utils/friends/friendsUi';
+import { avatarColors, initials, personBalances } from '../../../shared/utils/friends/friendsUi';
 
 const PIX_TYPES = { cpf: 'CPF', phone: 'telefone', email: 'e-mail', random: 'chave aleatória' };
 
@@ -252,7 +252,7 @@ export default function FriendDetail() {
                 <span className={`am-tag${g.simplify_debts ? ' v' : ''}`}>{g.simplify_debts ? 'dívidas simplificadas' : 'dívidas originais'}</span>
               </div>
               <h4>{g.name}</h4>
-              <div className="am-mini">{periodLabel(g.period_start, g.period_end)} · {g.currency} · {g.expense_count} {g.expense_count === 1 ? 'despesa' : 'despesas'}</div>
+              <div className="am-mini">criado em {fmtDateFull(g.created_at.slice(0, 10))} · {g.currency} · {g.expense_count} {g.expense_count === 1 ? 'despesa' : 'despesas'}</div>
               <div className="st">
                 <span className="am-mini">{g.theirBalance > 0 ? `${first} te deve` : g.theirBalance < 0 ? 'você deve' : 'quite'}</span>
                 <span className="am-mono" style={{ fontSize: 16, fontWeight: 600, color: g.theirBalance > 0 ? 'var(--teal)' : g.theirBalance < 0 ? 'var(--brick)' : 'var(--ink-faint)' }}>

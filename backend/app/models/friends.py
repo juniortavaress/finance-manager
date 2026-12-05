@@ -82,8 +82,7 @@ class Group(BaseModel):
             "color_hex": self.color_hex,
             "currency": self.currency,
             "kind": self.kind,
-            "period_start": self.period_start.isoformat() if self.period_start else None,
-            "period_end": self.period_end.isoformat() if self.period_end else None,
+            "created_at": self.created_at.isoformat(),
             "invite_enabled": self.invite_enabled,
             "invite_token": self.invite_token if self.invite_enabled else None,
         }
