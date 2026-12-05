@@ -49,7 +49,7 @@ const Check = () => (
 
 /**
  * Cria ou edita um grupo. Criar: nome, moeda, tipo, cor, periodo, quem participa
- * (amigos e pessoas sem conta), simplificar dividas e entrada por link.
+ * (amigos e pessoas sem conta), simplificar dividas e simplificar dividas.
  * Editar (`group`): o mesmo formulario sem a escolha de participantes (membros
  * ficam na aba Configuracoes do grupo).
  */
@@ -64,7 +64,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
   const [color, setColor] = useState(COLORS[0]);
   const [selected, setSelected] = useState([]);
   const [simplify, setSimplify] = useState(true);
-  const [link, setLink] = useState(false);
   const [extra, setExtra] = useState([]);
   const [newName, setNewName] = useState('');
   const [error, setError] = useState('');
@@ -82,7 +81,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setIcon(group.icon || KINDS.find(([k]) => k === group.kind)?.[2] || '👥');
       setColor(group.color_hex || COLORS[0]);
       setSimplify(!!group.simplify_debts);
-      setLink(!!group.invite_enabled);
     } else {
       setName('');
       setCurrency('BRL');
@@ -91,7 +89,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       setColor(COLORS[0]);
       setSelected([]);
       setSimplify(true);
-      setLink(false);
     }
   }, [open, group]);
 
@@ -131,10 +128,10 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
     setSubmitting(true);
     try {
       if (isEditing) {
-        await groupsApi.update(group.id, { ...body, invite_enabled: link });
+        await groupsApi.update(group.id, body);
         showSuccess('Grupo atualizado com sucesso.');
       } else {
-        await groupsApi.create({ ...body, member_ids: selected, invite_enabled: link });
+        await groupsApi.create({ ...body, member_ids: selected });
         showSuccess('Grupo criado com sucesso.');
       }
       onSaved?.();
@@ -261,7 +258,6 @@ export default function NewGroupModal({ open, onClose, onSaved, group, friends =
       )}
 
       <Toggle title="Simplificar dívidas" sub="reduz o número de transferências para zerar o grupo" on={simplify} onChange={setSimplify} />
-      <Toggle title="Permitir entrada por link" sub="quem tiver o link entra sem precisar de convite" on={link} onChange={setLink} />
       {error && <p style={{ marginTop: 12, fontSize: 12.5, color: 'var(--brick)' }}>{error}</p>}
     </ModalBase>
   );

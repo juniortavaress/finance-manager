@@ -98,9 +98,9 @@ def create_group():
             raise ApiError("Só é possível adicionar amigos aceitos ao grupo", 400)
 
     group = Group(name=name, created_by=g.current_user.id, icon=icon, color_hex=color_hex, **settings)
-    if data.get("invite_enabled"):
-        group.invite_enabled = True
-        group.invite_token = secrets.token_urlsafe(9)
+    # O link de convite sempre existe e vale; so' muda se a pessoa gerar outro.
+    group.invite_enabled = True
+    group.invite_token = secrets.token_urlsafe(9)
     if "simplify_debts" in data:
         group.simplify_debts = bool(data["simplify_debts"])
     db.session.add(group)

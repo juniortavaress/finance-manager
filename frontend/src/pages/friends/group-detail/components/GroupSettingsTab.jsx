@@ -108,12 +108,6 @@ export default function GroupSettingsTab({
                         label: 'Gerar novo link',
                         onSelect: () => onPatch({ regenerate_invite: true }, 'Novo link gerado.'),
                       },
-                      {
-                        key: 'off',
-                        label: 'Desativar link',
-                        danger: true,
-                        onSelect: () => onPatch({ invite_enabled: false }, 'Link desativado.'),
-                      },
                     ]}
                   />
                 </div>
