@@ -6,19 +6,114 @@
 .login-shell {
   min-height: 100vh;
   display: flex;
+  background: var(--bg);
+}
+
+.auth-side {
+  width: 44%;
+  max-width: 560px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 56px;
+  background: var(--dark);
+  color: #eef2f0;
+}
+.auth-side .login-brand {
+  margin-bottom: 0;
+}
+.auth-side .login-brand .wordmark {
+  color: #fff;
+}
+.auth-side .login-brand .sub {
+  color: rgba(238, 242, 240, 0.6);
+}
+.auth-pitch h2 {
+  margin: 0 0 26px;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 44px;
+  color: #fff;
+  text-wrap: balance;
+}
+.auth-pitch ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-pitch li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: rgba(238, 242, 240, 0.82);
+}
+.auth-pitch li span {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dark);
-  padding: 20px;
+  border-radius: 8px;
+  background: rgba(238, 242, 240, 0.08);
+  color: var(--gold);
+}
+.auth-pitch li svg {
+  width: 16px;
+  height: 16px;
+}
+.auth-foot {
+  font-size: 12px;
+  color: rgba(238, 242, 240, 0.55);
+}
+
+.auth-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
-  padding: 36px 32px 32px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 32px 30px;
+}
+
+.login-brand.auth-brand-m {
+  display: none;
+}
+
+/* Celular: some o painel; o formulario ocupa a tela, com a marca no topo. */
+@media (max-width: 860px) {
+  .auth-side {
+    display: none;
+  }
+  .auth-main {
+    align-items: flex-start;
+    padding: 28px 16px 40px;
+  }
+  .login-card {
+    max-width: none;
+    padding: 24px 20px;
+    border: 0;
+    background: transparent;
+  }
+  .login-brand.auth-brand-m {
+    display: flex;
+  }
 }
 
 .login-brand {
@@ -136,4 +231,56 @@
 .login-hint b {
   color: var(--ink-soft);
   font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Convite: os dois passos e o botao "Ja tenho conta". */
+.invite-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 19px;
+}
+.invite-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.invite-steps b {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+.login-ghost {
+  display: block;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+.login-ghost:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.login-hint a {
+  color: var(--teal);
+  font-weight: 600;
 }

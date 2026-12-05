@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { friendsApi, groupsApi } from '../../../api/resources';
+import AuthShell from '../../../shared/components/layout/AuthShell';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useToast } from '../../../shared/ui/toast/ToastContext';
 
@@ -64,53 +65,80 @@ export default function Invite() {
   const inviter = info?.inviter?.name;
 
   return (
-    <div className="login-shell">
-      <div className="login-card" style={{ textAlign: 'center' }}>
-        {invalid && (
-          <>
-            <div className="login-title">Convite indisponível</div>
-            <div className="login-subtitle">Este link expirou ou foi desligado. Peça um novo para quem te convidou.</div>
-            <Link className="login-submit" to="/" style={{ display: 'block', marginTop: 20, textDecoration: 'none' }}>
-              Ir para o Atmos
-            </Link>
-          </>
-        )}
-        {info && !invalid && (
-          <>
-            {isGroup && (
-              <div
-                style={{
-                  width: 56, height: 56, margin: '0 auto 14px', borderRadius: 12, fontSize: 26,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', background: info.group.color_hex,
-                }}
-              >
-                {info.group.icon}
-              </div>
-            )}
-            <div className="login-title">{isGroup ? info.group.name : `${inviter} quer ser seu amigo`}</div>
-            <div className="login-subtitle">
-              {isGroup
-                ? `${inviter} convidou você para dividir as contas deste grupo (${info.group.member_count} ${info.group.member_count === 1 ? 'pessoa' : 'pessoas'}).`
-                : 'Aceite para dividir despesas e acertar contas pelo Atmos.'}
+    <AuthShell center>
+      {invalid && (
+        <>
+          <div className="login-title">Convite indisponível</div>
+          <div className="login-subtitle">Este link expirou ou foi desligado. Peça um novo para quem te convidou.</div>
+          <Link className="login-submit" to="/" style={{ display: 'block', marginTop: 20, textDecoration: 'none' }}>
+            Ir para o Atmos
+          </Link>
+        </>
+      )}
+      {info && !invalid && (
+        <>
+          {isGroup && (
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                margin: '0 auto 14px',
+                borderRadius: 12,
+                fontSize: 26,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: info.group.color_hex,
+              }}
+            >
+              {info.group.icon}
             </div>
-            {!loading && isAuthenticated && (
-              <button type="button" className="login-submit" style={{ marginTop: 22 }} onClick={accept} disabled={working}>
-                {working ? 'Entrando...' : isGroup ? 'Entrar no grupo' : 'Aceitar convite'}
-              </button>
-            )}
-            {!loading && !isAuthenticated && (
-              <>
-                <Link className="login-submit" to="/register" state={from} onClick={markAuto} style={{ display: 'block', marginTop: 22, textDecoration: 'none' }}>
-                  Criar conta e aceitar
-                </Link>
-                <div className="login-hint" style={{ marginTop: 14 }}>
-                  Já tem conta? <Link to="/login" state={from} onClick={markAuto}>Entrar</Link>
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+          )}
+          <div className="login-title">{isGroup ? info.group.name : `${inviter} quer ser seu amigo`}</div>
+          <div className="login-subtitle">
+            {isGroup
+              ? `${inviter} convidou você para dividir as contas deste grupo (${info.group.member_count} ${info.group.member_count === 1 ? 'pessoa' : 'pessoas'}).`
+              : 'Aceite para dividir despesas e acertar contas pelo Atmos.'}
+          </div>
+          {!loading && isAuthenticated && (
+            <button
+              type="button"
+              className="login-submit"
+              style={{ marginTop: 22 }}
+              onClick={accept}
+              disabled={working}
+            >
+              {working ? 'Entrando...' : isGroup ? 'Entrar no grupo' : 'Aceitar convite'}
+            </button>
+          )}
+          {!loading && !isAuthenticated && (
+            <>
+              {isGroup && (
+                <ol className="invite-steps">
+                  <li>
+                    <b>1</b>Crie sua conta, ou entre se já tiver uma.
+                  </li>
+                  <li>
+                    <b>2</b>Você entra no grupo sozinho e vira amigo de todo mundo que está nele.
+                  </li>
+                </ol>
+              )}
+              <Link
+                className="login-submit"
+                to="/register"
+                state={from}
+                onClick={markAuto}
+                style={{ display: 'block', marginTop: 22, textDecoration: 'none' }}
+              >
+                {isGroup ? 'Criar conta e entrar no grupo' : 'Criar conta e aceitar'}
+              </Link>
+              <Link className="login-ghost" to="/login" state={from} onClick={markAuto}>
+                Já tenho conta
+              </Link>
+            </>
+          )}
+        </>
+      )}
+    </AuthShell>
   );
 }
