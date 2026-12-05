@@ -19,7 +19,7 @@ import NewGroupModal from '../../../shared/ui/modals/friends/shared/NewGroupModa
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
 import AddGroupMemberModal from '../../../shared/ui/modals/friends/group-detail/AddGroupMemberModal';
 import { periodLabel } from '../../../shared/utils/friends/friendsUi';
-import GroupExpensesTab from './components/GroupExpensesTab';
+import GroupActivityTab from './components/GroupActivityTab';
 import GroupBalancesTab from './components/GroupBalancesTab';
 import GroupStatsTab from './components/GroupStatsTab';
 import GroupSettingsTab from './components/GroupSettingsTab';
@@ -42,7 +42,7 @@ export default function GroupDetail() {
   const { showSuccess, showError } = useToast();
 
   const [group, setGroup] = useState(null);
-  const [tab, setTab] = useState('despesas');
+  const [tab, setTab] = useState('atividade');
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
@@ -165,8 +165,9 @@ export default function GroupDetail() {
     reloadAll();
   };
 
+  const activityCount = expenses.length + (group.settlements || []).filter((s) => s.status === 'confirmed' || s.status === 'pending').length;
   const tabs = [
-    ['despesas', 'Despesas', expenses.length],
+    ['atividade', 'Atividade', activityCount],
     ['saldos', 'Saldos', 0],
     ['stats', 'Estatísticas', 0],
     ['config', 'Configurações', 0],
@@ -216,8 +217,8 @@ export default function GroupDetail() {
         ))}
       </div>
 
-      {tab === 'despesas' && (
-        <GroupExpensesTab expenses={expenses} myId={myId} money={money} onOpen={openExpense} />
+      {tab === 'atividade' && (
+        <GroupActivityTab expenses={expenses} settlements={group.settlements} myId={myId} money={money} onOpen={openExpense} />
       )}
       {tab === 'saldos' && (
         <GroupBalancesTab

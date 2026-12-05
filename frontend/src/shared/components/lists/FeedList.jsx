@@ -1,7 +1,7 @@
 // Lista de despesas e acertos agrupada por dia, com "Ver mais" (Atividade, Despesas do grupo e Histórico da pessoa).
 // Usado por:
 //   - pages/friends/friend-detail/FriendDetail.jsx
-//   - pages/friends/group-detail/components/GroupExpensesTab.jsx
+//   - pages/friends/group-detail/components/GroupActivityTab.jsx
 //   - pages/friends/overview/components/ActivityTab.jsx
 
 import { useState } from 'react';
