@@ -1,7 +1,7 @@
 // Aba de transações da conta corrente de um banco, com filtros e "ver mais".
 // Usado por: pages/accounts-and-banks/Accounts.jsx
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { recurringApi, transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -25,15 +25,10 @@ const TYPE_OPTIONS = [
   { value: 'expense', label: 'Só despesas' },
 ];
 
-function signedAmount(tx) {
-  return tx.type === 'income' ? tx.amount : -tx.amount;
-}
-
 export default function BankTransactionsTab({
   account,
   categories,
   month,
-  isCurrentMonth,
   toolsSlot,
   search,
   onSearch,
@@ -91,8 +86,6 @@ export default function BankTransactionsTab({
         pending: [...scheduled.transactions, ...upcoming].sort((a, b) => b.date.localeCompare(a.date)),
         searching,
         filtering,
-        // O saldo corrido so e conhecido a partir de hoje; meses passados nao tem como calcular.
-        showBalance: !filtering && isCurrentMonth,
       };
     },
     [account.id, month, debouncedSearch, categoryFilter, typeFilter, refreshKey],
@@ -101,14 +94,7 @@ export default function BankTransactionsTab({
 
   const [visible, showMore] = useShowMore(view?.key, PAGE_SIZE);
 
-  const rows = useMemo(() => {
-    let running = account.balance;
-    return (view?.confirmed.transactions || []).map((tx) => {
-      const row = { tx, balanceAfter: view.showBalance ? running : undefined };
-      running -= signedAmount(tx);
-      return row;
-    });
-  }, [view, account.balance]);
+  const rows = view?.confirmed.transactions || [];
 
   const categoryOptions = [
     { value: '', label: 'Todas as categorias' },
@@ -169,12 +155,11 @@ export default function BankTransactionsTab({
               onPay={tx.payable ? () => setPaying(tx) : undefined}
             />
           ))}
-          {rows.slice(0, visible).map(({ tx, balanceAfter }) => (
+          {rows.slice(0, visible).map((tx) => (
             <TransactionRow
               key={tx.id}
               transaction={tx}
               currency={account.currency}
-              balanceAfter={balanceAfter}
               showYear={view.searching}
               onEdit={() => onEdit(tx)}
             />

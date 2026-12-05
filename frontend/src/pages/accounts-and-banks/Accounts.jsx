@@ -417,7 +417,6 @@ export default function Accounts() {
                     account={checking}
                     categories={categories}
                     month={accountMonth}
-                    isCurrentMonth={accountMonth === currentMonth}
                     {...tabProps('extrato')}
                     onPaid={refreshAll}
                   />

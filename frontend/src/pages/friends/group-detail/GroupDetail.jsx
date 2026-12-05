@@ -24,12 +24,6 @@ import GroupBalancesTab from './components/GroupBalancesTab';
 import GroupStatsTab from './components/GroupStatsTab';
 import GroupSettingsTab from './components/GroupSettingsTab';
 
-const ArrowBack = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 6l-6 6 6 6" />
-  </svg>
-);
-
 export default function GroupDetail() {
   const { groupId } = useParams();
   const navigate = useNavigate();
@@ -124,12 +118,16 @@ export default function GroupDetail() {
   const quite = members.every((m) => Math.abs(m.balance) < 0.005);
   const candidates = friends.filter((f) => !members.some((m) => m.user_id === f.id));
 
+  // Atualiza a tela na hora (o toggle nao espera o servidor) e desfaz se falhar.
   async function patch(data, okMsg) {
+    const before = group;
+    setGroup((g) => ({ ...g, ...data }));
     try {
       await groupsApi.update(groupId, data);
       if (okMsg) showSuccess(okMsg);
-      await load();
+      load();
     } catch (err) {
+      setGroup(before);
       showError(err.message || 'Não foi possível salvar.');
     }
   }
@@ -176,10 +174,6 @@ export default function GroupDetail() {
 
   return (
     <div className="screen">
-      <button type="button" className="am-back" onClick={() => navigate('/amigos?aba=grupos')}>
-        <ArrowBack /> Grupos
-      </button>
-
       <div className="am-hero">
         <div className="am-hero-l">
           <span className="am-g-ic" style={{ width: 56, height: 56, borderRadius: 12, background: group.color_hex, fontSize: 26 }}>

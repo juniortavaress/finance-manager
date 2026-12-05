@@ -33,17 +33,6 @@ function monthYear(iso) {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 }
 
-const ArrowBack = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 6l-6 6 6 6" />
-  </svg>
-);
-const Chevron = () => (
-  <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
-
 export default function FriendDetail() {
   const { friendUserId } = useParams();
   const navigate = useNavigate();
@@ -204,10 +193,6 @@ export default function FriendDetail() {
 
   return (
     <div className="screen">
-      <button type="button" className="am-back" onClick={() => navigate('/amigos?aba=pessoas')}>
-        <ArrowBack /> Amigos
-      </button>
-
       <div className="am-hero">
         <div className="am-hero-l">
           <span className="am-av" style={{ width: 56, height: 56, fontSize: 19, background: bg, color: fg }}>

@@ -10,7 +10,7 @@ import { fmt, fmtDateFull, fmtDateShort } from '../../../../shared/utils/format'
 
 // Sem `onEdit` a linha e' so' de consulta (sem lapis nem clique). `showYear` e'
 // para listas que misturam anos, como o resultado de uma busca.
-export default function TransactionRow({ transaction, currency, balanceAfter, detail, icon, faded, showYear, bank, onEdit, onPay }) {
+export default function TransactionRow({ transaction, currency, detail, icon, faded, showYear, bank, onEdit, onPay }) {
   const isIncome = transaction.type === 'income';
   const isTransfer = transaction.is_transfer;
   const category = transaction.category;
@@ -53,11 +53,6 @@ export default function TransactionRow({ transaction, currency, balanceAfter, de
         <div className={`tx-val num ${isTransfer ? '' : isIncome ? 'pos' : 'neg'}`}>
           {fmt(isIncome ? transaction.amount : -transaction.amount, currency)}
         </div>
-        {balanceAfter !== undefined && (
-          <div className="tx-meta num" title="Saldo após este lançamento">
-            saldo {fmt(balanceAfter, currency)}
-          </div>
-        )}
       </div>
     </div>
   );
