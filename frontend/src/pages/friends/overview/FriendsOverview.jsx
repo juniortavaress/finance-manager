@@ -344,7 +344,7 @@ export default function FriendsOverview() {
 
       {tab === 'pessoas' && (
         <div className="am-card">
-          <div className="am-card-h"><h3>Suas pessoas</h3></div>
+          <div className="am-card-h"><h3>Seus amigos</h3></div>
           {people.length === 0 && <div className="am-empty">Nenhuma pessoa por aqui.</div>}
           {people.map((f) => personRow(f, 'l', true))}
         </div>
