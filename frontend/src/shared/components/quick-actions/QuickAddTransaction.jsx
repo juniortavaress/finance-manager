@@ -2,7 +2,7 @@
 // Usado por: shared/components/layout/AppLayout.jsx
 
 import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAccounts } from '../../hooks/resources/useAccounts';
 import { useCategories } from '../../hooks/resources/useCategories';
@@ -13,7 +13,8 @@ import {
 } from '../../utils/accounts';
 import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../utils/categories';
 import { notifyDataChanged } from '../../utils/dataChanged';
-import { IconArrowDown, IconArrowUp, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from '../icons/index';
+import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../utils/privacy';
+import { IconArrowDown, IconArrowUp, IconEye, IconEyeOff, IconInstallments, IconPencil, IconPlus, IconRepeat, IconSwap, IconUser, IconUsers } from '../icons/index';
 import { emitFriendsAction } from '../../utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
 import { usePageActionsList } from './PageActions';
@@ -28,6 +29,7 @@ function isTypingTarget(element) {
 export default function QuickAddTransaction() {
   const [menuOpen, setMenuOpen] = useState(false);
   useExclusivePopup(menuOpen, () => setMenuOpen(false));
+  const hidden = useSyncExternalStore(subscribePrivacy, valuesHidden);
   const [modal, setModal] = useState(null);
   const [tradeKind, setTradeKind] = useState(null);
   const { pathname, search } = useLocation();
@@ -128,6 +130,18 @@ export default function QuickAddTransaction() {
       {menuOpen && <div className="quick-add-scrim" onClick={() => setMenuOpen(false)} />}
       <div className={`quick-add${menuOpen ? ' open' : ''}`}>
         <div className="quick-add-menu">
+          {/* so no celular: no desktop o olho fica na barra lateral */}
+          <button
+            type="button"
+            className="quick-add-privacy"
+            onClick={() => {
+              setMenuOpen(false);
+              setValuesHidden(!hidden);
+            }}
+          >
+            <span className="quick-add-label">{hidden ? 'Mostrar valores' : 'Ocultar valores'}</span>
+            <span className="quick-add-dot">{hidden ? <IconEye strokeLinecap="round" strokeLinejoin="round" /> : <IconEyeOff strokeLinecap="round" strokeLinejoin="round" />}</span>
+          </button>
           {pageActions.map((action) => (
             <button
               type="button"

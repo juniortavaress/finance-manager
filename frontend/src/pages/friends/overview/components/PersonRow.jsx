@@ -1,21 +1,25 @@
 // Linha de uma pessoa (amigo) com o saldo na visão geral de Amigos.
 // Usado por: pages/friends/overview/FriendsOverview.jsx
 
+import RowMenu from '../../../../shared/components/lists/RowMenu';
 import { fmt } from '../../../../shared/utils/format';
 import { avatarColors, initials, personState, personBalances } from '../../../../shared/utils/friends/friendsUi';
 
 /**
  * Linha de uma pessoa: avatar, grupos em comum, um saldo por moeda e as acoes.
- * `full` (aba Pessoas) mostra Cobrar + Acertar; na visao geral so a acao principal.
+ * As acoes (Cobrar/Acertar ou Pagar) ficam no menu de tres pontinhos.
  */
 export default function PersonRow({ friend, size = 'm', full = false, onOpen, onPay, onReceive, onCharge }) {
   const state = personState(friend);
   const balances = personBalances(friend);
   const [bg, fg] = avatarColors(friend.id);
-  const stop = (fn) => (e) => {
-    e.stopPropagation();
-    fn(friend);
-  };
+  const menu = [];
+  if (state === 'recebe') {
+    menu.push({ key: 'charge', label: 'Cobrar', onSelect: () => onCharge(friend) });
+    menu.push({ key: 'receive', label: 'Acertar', onSelect: () => onReceive(friend) });
+  } else if (state === 'deve') {
+    menu.push({ key: 'pay', label: 'Pagar', onSelect: () => onPay(friend) });
+  }
   const sub = friend.shared_groups?.length ? friend.shared_groups.join(' · ') : 'Só despesas avulsas';
 
   return (
@@ -43,22 +47,8 @@ export default function PersonRow({ friend, size = 'm', full = false, onOpen, on
           </div>
         ))}
       </div>
-      <div className="acts" style={{ minWidth: full ? 170 : 76 }}>
-        {state === 'recebe' && (
-          <button type="button" className="am-btn g" onClick={stop(onCharge)}>
-            Cobrar
-          </button>
-        )}
-        {state === 'deve' && (
-          <button type="button" className="am-btn r" onClick={stop(onPay)}>
-            Pagar
-          </button>
-        )}
-        {full && state === 'recebe' && (
-          <button type="button" className="am-btn" onClick={stop(onReceive)}>
-            Acertar
-          </button>
-        )}
+      <div className="acts" style={{ minWidth: 32 }}>
+        {menu.length > 0 && <RowMenu items={menu} label={`Ações com ${friend.name}`} />}
       </div>
     </div>
   );

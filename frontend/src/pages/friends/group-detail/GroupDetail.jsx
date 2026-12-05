@@ -15,7 +15,6 @@ import { onFriendsAction } from '../../../shared/utils/friendsActions';
 import { fmt } from '../../../shared/utils/format';
 import SharedExpenseModal from '../../../shared/ui/modals/friends/shared/SharedExpenseModal';
 import SettleModal from '../../../shared/ui/modals/friends/shared/SettleModal';
-import ChargeModal from '../../../shared/ui/modals/friends/shared/ChargeModal';
 import NewGroupModal from '../../../shared/ui/modals/friends/shared/NewGroupModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
 import AddGroupMemberModal from '../../../shared/ui/modals/friends/group-detail/AddGroupMemberModal';
@@ -53,7 +52,6 @@ export default function GroupDetail() {
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [settleTarget, setSettleTarget] = useState(null);
-  const [chargeTarget, setChargeTarget] = useState(null);
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -164,17 +162,6 @@ export default function GroupDetail() {
     if (archiving) navigate('/amigos?aba=grupos');
   }
 
-  function chargeMember(t) {
-    const u = userOf(t.from_user_id);
-    setChargeTarget({
-      id: t.from_user_id,
-      name: u?.name || '',
-      email: u?.email,
-      balance: t.amount,
-      balance_breakdown: [{ group_id: groupId, group_name: group.name, amount: t.amount, currency: cur }],
-    });
-  }
-
   const done = () => {
     load();
     reloadAll();
@@ -245,7 +232,6 @@ export default function GroupDetail() {
           nameOf={nameOf}
           userOf={userOf}
           onPay={(t) => setSettleTarget({ friend: userOf(t.to_user_id), direction: 'pago', amount: -t.amount })}
-          onCharge={chargeMember}
         />
       )}
       {tab === 'stats' && (
@@ -305,14 +291,6 @@ export default function GroupDetail() {
           setSettleTarget(null);
           done();
         }}
-      />
-
-      <ChargeModal
-        open={!!chargeTarget}
-        onClose={() => setChargeTarget(null)}
-        friend={chargeTarget}
-        currency={cur}
-        onDone={() => setChargeTarget(null)}
       />
 
       <AddGroupMemberModal

@@ -1075,3 +1075,14 @@
     white-space: nowrap;
   }
 }
+
+/* Menu de tres pontinhos de uma linha (RowMenu) */
+.row-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--ink-soft); cursor: pointer; }
+.row-menu-btn:hover { background: var(--teal-soft); color: var(--teal); }
+.row-menu-btn svg { width: 18px; height: 18px; }
+.row-menu-scrim { position: fixed; inset: 0; z-index: 900; }
+.row-menu { position: fixed; z-index: 901; min-width: 150px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px rgba(28, 43, 41, 0.14); }
+.row-menu button { display: block; width: 100%; padding: 9px 12px; border: none; border-radius: 7px; background: none; color: var(--ink); font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.row-menu button:hover { background: var(--teal-soft); color: var(--teal); }
+.row-menu button.danger { color: var(--brick); }
+.row-menu button.danger:hover { background: var(--brick-soft); color: var(--brick); }

@@ -3,7 +3,7 @@
 
 import { Arrow, Avatar } from './parts';
 
-export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, myId, money, nameOf, userOf, onPay, onCharge }) {
+export default function GroupBalancesTab({ transfers, myTransfers, members, expenses, myId, money, nameOf, userOf, onPay }) {
   const ordered = [...myTransfers, ...transfers.filter((t) => !myTransfers.includes(t))];
   const stats = members.map((m) => ({
     ...m,
@@ -23,7 +23,6 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
         {transfers.length === 0 && <div className="am-empty">Tudo acertado neste grupo.</div>}
         {ordered.map((t) => {
           const iPay = t.from_user_id === myId;
-          const iReceive = t.to_user_id === myId;
           return (
             <div className="am-row static" key={`${t.from_user_id}-${t.to_user_id}`}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
@@ -39,7 +38,7 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
               </div>
               <span
                 className="am-mono"
-                style={{ fontWeight: 600, fontSize: 14, color: iPay ? 'var(--brick)' : iReceive ? 'var(--teal)' : 'var(--ink-soft)' }}
+                style={{ fontWeight: 600, fontSize: 14, color: iPay ? 'var(--brick)' : t.to_user_id === myId ? 'var(--teal)' : 'var(--ink-soft)' }}
               >
                 {money(t.amount)}
               </span>
@@ -47,11 +46,6 @@ export default function GroupBalancesTab({ transfers, myTransfers, members, expe
                 {iPay && (
                   <button type="button" className="am-btn r" onClick={() => onPay(t)}>
                     Pagar
-                  </button>
-                )}
-                {iReceive && (
-                  <button type="button" className="am-btn g" onClick={() => onCharge(t)}>
-                    Cobrar
                   </button>
                 )}
               </span>

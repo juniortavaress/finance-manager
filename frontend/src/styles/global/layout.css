@@ -530,3 +530,8 @@ body {
     bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
+
+/* "Ocultar/Mostrar valores" no menu do + so aparece no celular (no desktop o olho fica na barra lateral) */
+@media (min-width: 721px) {
+  .quick-add-menu .quick-add-privacy { display: none; }
+}

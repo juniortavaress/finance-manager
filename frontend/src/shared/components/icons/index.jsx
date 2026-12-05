@@ -1,5 +1,5 @@
 // Ícones do app (Lucide) com os nomes IconX; ponto único para trocar ou adicionar ícones.
-// Usado por: vários arquivos (46 no total)
+// Usado por: vários arquivos (47 no total)
 
 /*
  * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.
@@ -30,6 +30,7 @@ import {
   LogOut,
   Menu,
   Monitor,
+  EllipsisVertical,
   Pencil,
   Plus,
   Repeat,
@@ -90,4 +91,5 @@ export const IconUsers = icon(Users);
 export const IconClose = icon(X);
 export const IconDownload = icon(Download);
 export const IconExpand = icon(Maximize2, { size: 11 });
-export const IconPlus = icon(Plus, { strokeWidth: 2 });
+export const IconMore = icon(EllipsisVertical);
+export const IconPlus =icon(Plus, { strokeWidth: 2 });

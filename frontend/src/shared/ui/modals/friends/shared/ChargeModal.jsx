@@ -1,7 +1,6 @@
 // Modal para cobrar um amigo: canal de envio, mensagem e chave Pix opcional.
 // Usado por:
 //   - pages/friends/friend-detail/FriendDetail.jsx
-//   - pages/friends/group-detail/GroupDetail.jsx
 //   - pages/friends/overview/FriendsOverview.jsx
 
 import { useEffect, useMemo, useState } from 'react';

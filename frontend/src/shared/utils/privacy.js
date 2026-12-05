@@ -4,6 +4,7 @@
 //   - pages/settings/components/PreferencesSection.jsx
 //   - shared/components/layout/AppLayout.jsx
 //   - shared/components/layout/Sidebar.jsx
+//   - shared/components/quick-actions/QuickAddTransaction.jsx
 //   - shared/utils/format.js
 
 const PRIVACY_KEY = 'atmos_hide_values';
