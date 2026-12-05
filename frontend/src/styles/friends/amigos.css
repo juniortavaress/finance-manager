@@ -91,6 +91,22 @@
 .am-pr .tx { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
 .am-pr .tx small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-soft); }
 
+/* Pendencia de pagamento (modal de Pendencias): texto + valor, duas listas lado a lado e o botao embaixo. */
+.pending-payment-card { padding: 14px 0; border-top: 1px solid var(--line); }
+.pending-payment-card:first-child { border-top: 0; padding-top: 0; }
+.pending-payment-label { font-size: 13.5px; line-height: 1.35; }
+.pending-payment-amount { margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.pending-payment-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pending-payment-actions .dd-trigger { padding: 9px 12px; font-size: 13px; min-width: 0; }
+.pending-payment-actions .btn { grid-column: 1 / -1; width: 100%; justify-content: center; }
+@media (max-width: 560px) {
+  .pending-payment-actions { grid-template-columns: 1fr; }
+  /* Pedidos e cobrancas: o texto ocupa a linha e os botoes descem, dividindo a largura. */
+  .am-pr { flex-wrap: wrap; gap: 10px; }
+  .am-pr .tx { flex: 1 1 calc(100% - 50px); }
+  .am-pr .am-btn { flex: 1; padding: 9px 11px; }
+}
+
 @media (max-width: 900px) {
   .am-gcards { grid-template-columns: 1fr; }
   .am-grid { grid-template-columns: 1fr; }
