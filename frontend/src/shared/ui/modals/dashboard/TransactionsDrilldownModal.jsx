@@ -6,7 +6,7 @@ import { useFetch } from '../../../hooks/useFetch';
 import { fmt, fmtDateShort } from '../../../utils/format';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';
-import { toLocalIso } from '../../../utils/date';
+import { localIsoDate, toLocalIso } from '../../../utils/date';
 
 function lastDayIso(year, month) {
   return toLocalIso(new Date(year, month, 0));
@@ -50,6 +50,7 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
 
   let items;
   if (isMonthlyExpenseCard) {
+    const today = localIsoDate();
     const txItems = (data?.transactions || []).map((t) => {
       const category = categoryById(t.category_id) || t.category;
       return {
@@ -67,7 +68,7 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
       date: inv.closing_date,
       icon: '💳',
       desc: `${inv.bank_name} · cartão`,
-      meta: `fechou ${fmtDateShort(inv.closing_date)}`,
+      meta: `${inv.closing_date > today ? 'fecha' : 'fechou'} ${fmtDateShort(inv.closing_date)}`,
       ...toItemAmounts(inv.total_amount, inv.currency, inv.amount_brl),
       scheduled: false,
     }));
@@ -80,7 +81,14 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
       ...toItemAmounts(s.amount, s.currency, s.amount_brl),
       scheduled: true,
     }));
-    items = [...txItems, ...invoiceItems, ...scheduledItems].sort((a, b) => (a.date < b.date ? 1 : -1));
+    // Faturas (o maior bloco) no topo, depois os gastos do mais recente ao mais
+    // antigo e, por ultimo, os programados a partir do que vence primeiro.
+    const newestFirst = (a, b) => (a.date < b.date ? 1 : -1);
+    items = [
+      ...invoiceItems.sort(newestFirst),
+      ...txItems.sort(newestFirst),
+      ...scheduledItems.sort((a, b) => (a.date < b.date ? -1 : 1)),
+    ];
   } else {
     items = (data?.transactions || []).map((t) => {
       const category = categoryById(t.category_id) || t.category;
