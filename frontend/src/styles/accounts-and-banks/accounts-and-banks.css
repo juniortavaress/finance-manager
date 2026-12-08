@@ -411,6 +411,25 @@
   font-size: 11px;
 }
 
+/* totais na direita do cabecalho da lista (entradas e saidas do mes) */
+.bank-head-totals {
+  display: flex;
+  gap: 18px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+}
+.bank-head-totals .num {
+  margin-left: 4px;
+  font-weight: 600;
+}
+.bank-head-totals .pos {
+  color: var(--teal);
+}
+.bank-head-totals .neg {
+  color: var(--brick);
+}
+
 .bank-switch {
   display: none;
 }

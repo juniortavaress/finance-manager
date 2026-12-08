@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { creditCardsApi, recurringApi, transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { fmt } from '../../../../shared/utils/format';
 import { localIsoDate } from '../../../../shared/utils/date';
 import { upcomingCardOccurrences } from '../../utils/upcoming';
 import { useShowMore } from '../../hooks/useShowMore';
@@ -54,7 +53,7 @@ export default function BankCardTab({
       };
 
       // Recorrentes no cartao so' viram lancamento quando a data chega: os que
-      // ainda vao cair nesta fatura entram apagados, fora do total (como na conta).
+      // ainda vao cair nesta fatura entram apagados (como na conta).
       const today = localIsoDate();
       const term = debouncedSearch.toLowerCase();
       const loadPending = async () => {
@@ -88,7 +87,7 @@ export default function BankCardTab({
           ),
           loadPending(),
         ]);
-        return { ...base, pending, items: result.transactions, total: result.sum_expense - result.sum_income };
+        return { ...base, pending, items: result.transactions };
       }
 
       // Sem a lista de faturas ainda nao da' para dizer que esta' vazia.
@@ -106,8 +105,7 @@ export default function BankCardTab({
             (!planFilter || (planFilter === 'installment') === !!t.installment_plan_id)
         )
         .sort((a, b) => b.date.localeCompare(a.date));
-      const total = items.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : -t.amount), 0);
-      return { ...base, pending, items, total };
+      return { ...base, pending, items };
     },
     [accountId, cardId, invoice?.id, month, closingDay, invoicesPending, debouncedSearch, categoryFilter, planFilter, refreshKey],
     { cacheKey: 'bank.card' }
@@ -147,11 +145,6 @@ export default function BankCardTab({
         <div className="card">
           <h3>
             {view.items.length} compras
-            <span className="bank-head-extra">
-              {' '}
-              {view.searching ? 'em todas as faturas' : 'na fatura'} · <span style={{ color: 'var(--brick)' }}>{fmt(view.total, currency)}</span>
-            </span>
-            {view.pending.length > 0 && <span>{view.pending.length} a vencer</span>}
           </h3>
           {view.pending.map((tx) => (
             // Previsto ainda nao e' um lancamento: nao ha o que editar aqui.
