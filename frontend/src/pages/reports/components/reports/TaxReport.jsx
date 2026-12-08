@@ -3,17 +3,18 @@
 
 import { reportsApi } from '../../../../api/resources';
 import { useFetch } from '../../../../shared/hooks/useFetch';
-import { fmt, monthLabel } from '../../../../shared/utils/format';
+import { fmt, fmtDateFull, monthLabel } from '../../../../shared/utils/format';
 import { DataTable, Kpis, Note, Section } from '../ReportParts';
 import ReportShell from '../ReportShell';
 import ReportState from '../ReportState';
 
 const CLASS_LABEL = { acoes: 'Ações', fii: 'FIIs', etf: 'ETFs', cripto: 'Cripto' };
+const POOL_LABEL = { comum: 'Ações e ETFs', fii: 'FIIs' };
 const qty = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 6 });
 const Tag = ({ conf }) => (conf === 'confirmado' ? null : <span className="rv-tag">conferir código</span>);
 
 export default function TaxReport({ report, year, controls, autoPrint, onAutoPrinted }) {
-  const { data, initialLoading, error } = useFetch(() => reportsApi.tax(year), [year]);
+  const { data, loading, initialLoading, error } = useFetch((signal) => reportsApi.tax(year, signal), [year]);
   const isento = (data?.income_items || []).filter((i) => i.sheet === 'isento');
   const exclusiva = (data?.income_items || []).filter((i) => i.sheet === 'exclusiva');
   const outros = (data?.income_items || []).filter((i) => i.sheet === 'outro');
@@ -21,6 +22,10 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
   const brAssets = (data?.assets || []).filter((a) => !a.foreign && (a.qty_end > 0 || a.qty_prev > 0));
   const foreign = (data?.assets || []).filter((a) => a.foreign && (a.qty_end > 0 || a.qty_prev > 0));
   const varRows = (data?.variable || []).flatMap((m) => m.classes.map((c) => ({ ...c, month: m.month })));
+  const poolRows = (data?.variable || []).flatMap((m) =>
+    m.pools.map((p) => ({ ...p, month: m.month, darf: m.darf_6015, carried: m.darf_carried })),
+  );
+  const problems = (data?.checks || []).filter((c) => !c.ok);
 
   return (
     <ReportShell
@@ -28,6 +33,7 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
       periodLabel={`Ano-base ${year} · declaração ${year + 1}`}
       controls={controls}
       ready={!!data}
+      refreshing={loading && !!data}
       autoPrint={autoPrint}
       onAutoPrinted={onAutoPrinted}
     >
@@ -142,13 +148,14 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
                 columns={[
                   { key: 'name', label: 'Conta', align: 'left' },
                   { key: 'balance', label: `Saldo em 31/12/${year}`, render: (b) => fmt(b.balance, b.currency) },
+                  { key: 'req', label: 'Declarar', render: (b) => (b.required ? 'sim' : 'dispensado') },
                 ]}
                 rows={data.bank_accounts}
                 empty="Nenhuma conta corrente."
               />
               <Note>
-                Saldos pequenos costumam ser dispensados (em geral, abaixo de R$ 140). Confira o limite do ano no
-                programa.
+                Contas com saldo de até R$ 140 em 31/12 são dispensadas. Contas em moeda estrangeira vão com o valor em
+                reais pela cotação de 31/12 e a localização do país.
               </Note>
             </Section>
 
@@ -218,26 +225,96 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
               )}
             </Section>
 
-            <Section n={6} title="Renda variável, mês a mês" aside="ações, FIIs, ETFs e cripto">
+            <Section n={6} title="Renda variável, mês a mês" aside="ações, FIIs, ETFs e cripto no Brasil">
               <DataTable
                 columns={[
                   { key: 'month', label: 'Mês', align: 'left', render: (r) => monthLabel(r.month) },
                   { key: 'class', label: 'Classe', align: 'left', render: (r) => CLASS_LABEL[r.class] },
                   { key: 'sold', label: 'Vendas', render: (r) => fmt(r.sold) },
                   { key: 'profit', label: 'Resultado', render: (r) => fmt(r.profit) },
-                  { key: 'taxable', label: 'Base de cálculo', render: (r) => fmt(r.taxable) },
-                  { key: 'tax', label: 'Imposto', render: (r) => (r.exempt ? 'isento' : fmt(r.tax)) },
+                  { key: 'note', label: 'Observação', align: 'left', render: (r) => (r.exempt ? 'isento' : r.note || '') },
                 ]}
                 rows={varRows}
-                total={{ month: 'Total', tax: fmt(data.variable_tax_total) }}
                 empty="Nenhuma venda em bolsa nem de cripto no ano."
               />
+              {poolRows.length > 0 && (
+                <>
+                  <h4 className="rv-sub">Apuração do imposto (ficha Renda Variável)</h4>
+                  <DataTable
+                    columns={[
+                      { key: 'month', label: 'Mês', align: 'left', render: (r) => monthLabel(r.month) },
+                      { key: 'pool', label: 'Caixa', align: 'left', render: (r) => POOL_LABEL[r.pool] },
+                      { key: 'result', label: 'Resultado', render: (r) => fmt(r.result) },
+                      { key: 'used', label: 'Prejuízo usado', render: (r) => fmt(r.used_loss) },
+                      { key: 'taxable', label: 'Base', render: (r) => fmt(r.taxable) },
+                      { key: 'tax', label: 'Imposto', render: (r) => `${fmt(r.tax)} (${r.rate_pct}%)` },
+                      { key: 'loss', label: 'Prejuízo a compensar', render: (r) => fmt(r.loss_after) },
+                    ]}
+                    rows={poolRows}
+                  />
+                </>
+              )}
+              <DataTable
+                columns={[
+                  { key: 'k', label: 'Prejuízo a compensar', align: 'left' },
+                  { key: 'start', label: `31/12/${year - 1}`, render: (r) => fmt(r.start) },
+                  { key: 'end', label: `31/12/${year}`, render: (r) => fmt(r.end) },
+                ]}
+                rows={[
+                  { k: 'Ações e ETFs (operações comuns)', start: data.loss_start.comum, end: data.loss_end.comum },
+                  { k: 'FIIs', start: data.loss_start.fii, end: data.loss_end.fii },
+                ]}
+              />
+              {data.darfs.length > 0 && (
+                <>
+                  <h4 className="rv-sub">DARFs do ano</h4>
+                  <DataTable
+                    columns={[
+                      { key: 'month', label: 'Apuração', align: 'left', render: (d) => `${monthLabel(d.month)}/${year}` },
+                      { key: 'code', label: 'Código', align: 'left' },
+                      { key: 'label', label: 'Tipo', align: 'left' },
+                      { key: 'due', label: 'Vencimento', render: (d) => fmtDateFull(d.due) },
+                      { key: 'amount', label: 'Valor', render: (d) => fmt(d.amount) },
+                    ]}
+                    rows={data.darfs}
+                    total={{ month: 'Total', amount: fmt(data.variable_tax_total) }}
+                  />
+                </>
+              )}
               <Note>
-                Alíquotas usadas: ações e ETFs 15%, FIIs 20%, cripto 15%. Ações até R$ 20 mil vendidos no mês e cripto
-                até R$ 35 mil no mês têm o lucro isento. Prejuízos são compensados só dentro do ano. O DARF (código 6015
-                para ações) vence no último dia útil do mês seguinte.
+                Ações e ETFs pagam 15% e compensam prejuízo entre si; FIIs pagam 20% e só compensam com FIIs. Ações com
+                até R$ 20 mil vendidos no mês têm lucro isento (ETFs não). Cripto: ganho isento até R$ 35 mil vendidos no
+                mês; acima disso, 15% via GCAP, sem compensar prejuízo. Prejuízo não prescreve e vem dos anos anteriores
+                lançados no app. DARF abaixo de R$ 10 soma no mês seguinte; vence no último dia útil do mês seguinte.
               </Note>
             </Section>
+
+            {data.foreign.length > 0 && (
+              <Section n="6b" title="Investimentos no exterior" aside="Lei 14.754/2023 · moeda original">
+                <DataTable
+                  columns={[
+                    { key: 'asset', label: 'Ativo', align: 'left', render: (f) => <b>{f.asset}</b> },
+                    { key: 'code', label: 'Grupo/Código', align: 'left', render: (f) => `${f.grupo}-${f.codigo}` },
+                    { key: 'prev', label: `Custo 31/12/${year - 1}`, render: (f) => fmt(f.cost_prev, f.currency) },
+                    { key: 'end', label: `Custo 31/12/${year}`, render: (f) => fmt(f.cost_end, f.currency) },
+                    { key: 'gain', label: 'Lucro realizado', render: (f) => fmt(f.gain, f.currency) },
+                    { key: 'div', label: 'Proventos', render: (f) => fmt(f.dividends, f.currency) },
+                    {
+                      key: 'tax',
+                      label: '15% estimado',
+                      render: (f) => fmt(Math.max(f.gain + f.dividends, 0) * 0.15, f.currency),
+                    },
+                  ]}
+                  rows={data.foreign}
+                />
+                <Note>
+                  Cada ativo vai em Bens e Direitos com a localização do país, o custo em reais e os campos de lucro e
+                  rendimentos. Converta pela cotação do dólar do dia de cada compra, venda ou recebimento. O programa
+                  calcula os 15% sobre lucros e proventos do ano (perdas do mesmo ano abatem ganhos) e desconta o imposto
+                  retido lá fora (nos EUA, em geral 30% dos dividendos, o que costuma zerar o devido sobre eles).
+                </Note>
+              </Section>
+            )}
 
             <Section n={7} title="Possíveis deduções" aside="exigem comprovante">
               <DataTable
@@ -284,7 +361,46 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
               </Note>
             </Section>
 
-            <Section n={9} title="Avisos e fontes">
+            <Section n={9} title="Simulação do preenchimento" aside="na ordem das fichas do programa">
+              {data.filing.length ? (
+                <ol className="rv-steps">
+                  {data.filing.map((f, i) => (
+                    <li key={i}>
+                      <div className="rv-step-h">
+                        <b>{f.sheet}</b> · {f.where}
+                      </div>
+                      <dl>
+                        {f.fields.map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {f.note && <small>{f.note}</small>}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="rv-empty">Nada a preencher com os dados do app para este ano.</p>
+              )}
+            </Section>
+
+            <Section n={10} title="Verificações" aside={problems.length ? `${problems.length} ponto(s) para conferir` : 'tudo certo'}>
+              <ul className="rv-check">
+                {data.checks.map((c) => (
+                  <li key={c.text} className={c.ok ? 'no' : 'hit'}>
+                    <b>{c.ok ? 'OK' : 'Conferir'}</b>
+                    <span>
+                      {c.area}
+                      <small>{c.text}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <Section n={11} title="Avisos e fontes">
               <ul className="rv-list">
                 {data.warnings.map((w) => (
                   <li key={w}>{w}</li>

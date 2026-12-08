@@ -9,7 +9,7 @@ import { AREAS, AREA_LABEL, REPORTS } from './utils/catalog';
 const PERIOD_TEXT = {
   range: 'Você escolhe o período',
   year: 'Você escolhe o ano-base',
-  none: 'Posição de hoje',
+  none: 'Você escolhe o grupo',
 };
 
 export default function Reports() {

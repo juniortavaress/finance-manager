@@ -250,6 +250,44 @@
   font-size: 12.5px;
 }
 
+/* Dados novos a caminho: o papel fica esmaecido até chegarem. */
+.rv-paper.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.rv-paper .neg {
+  color: var(--p-brick);
+}
+.rv-paper .pos {
+  color: var(--p-teal);
+}
+
+/* Grupo dentro de uma seção (ex.: corretora ou banco), com a cor dele. */
+.rv-group {
+  margin-top: 18px;
+}
+.rv-group:first-of-type {
+  margin-top: 4px;
+}
+.rv-group-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--g, var(--p-teal));
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-ink);
+}
+.rv-group-h span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--p-soft);
+}
+
 /* ---------- DOCUMENTO (papel) ----------
    O papel mantém cores próprias (claras) mesmo no tema escuro: é um documento. */
 .rv-paper {
@@ -732,4 +770,42 @@
     color: var(--p-ink);
     text-decoration: underline;
   }
+}
+
+/* Roteiro do preenchimento do IR: um passo por item, com os campos e valores. */
+.rv-steps {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 12.5px;
+}
+.rv-steps li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--p-hair);
+  break-inside: avoid;
+}
+.rv-step-h {
+  margin-bottom: 4px;
+  color: var(--p-ink);
+}
+.rv-steps dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.rv-steps dl div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 10px;
+}
+.rv-steps dt {
+  color: var(--p-soft);
+}
+.rv-steps dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rv-steps small {
+  display: block;
+  margin-top: 4px;
+  color: var(--p-soft);
 }

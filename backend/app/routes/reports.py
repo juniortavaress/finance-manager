@@ -98,6 +98,48 @@ def _totals(start, end):
     return totals
 
 
+DIVIDEND_LABEL = "Proventos de investimentos"
+
+
+def _dividend_category_ids():
+    """Categoria interna dos proventos (nome "Investimentos"): no relatorio aparece como proventos."""
+    from app.routes.dividends import DIVIDEND_CATEGORY_NAME
+
+    return {
+        c.id
+        for c in Category.query.filter_by(user_id=g.current_user.id, name=DIVIDEND_CATEGORY_NAME, archived=True).all()
+    }
+
+
+def _investment_flow(start, end):
+    """Aportes (conta -> investimento) e resgates (investimento -> conta) no periodo, pelo lado da conta comum."""
+    from sqlalchemy.orm import aliased
+
+    pair = aliased(Transaction)
+    pair_account = aliased(Account)
+    rows = (
+        db.session.query(Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
+        .join(Account, Account.id == Transaction.account_id)
+        .join(pair, pair.id == Transaction.transfer_pair_id)
+        .join(pair_account, pair_account.id == pair.account_id)
+        .filter(
+            Transaction.user_id == g.current_user.id,
+            Transaction.date >= start,
+            Transaction.date <= end,
+            Transaction.status == "confirmed",
+            Transaction.is_transfer.is_(True),
+            Account.type != "investment",
+            pair_account.type == "investment",
+        )
+        .group_by(Transaction.type)
+        .all()
+    )
+    flow = {"income": Decimal("0"), "expense": Decimal("0")}
+    for t, v in rows:
+        flow[t] = v
+    return {"invested": flow["expense"], "redeemed": flow["income"]}
+
+
 @reports_bp.get("/overview")
 @login_required
 def overview():
@@ -108,10 +150,14 @@ def overview():
     prev_end = start - dt.timedelta(days=1)
     prev_start = prev_end - dt.timedelta(days=span - 1)
     prev = _totals(prev_start, prev_end)
+    flow = _investment_flow(start, end)
+    dividend_cats = _dividend_category_ids()
 
     def by_category(kind):
         rows = (
-            db.session.query(Category.name, Category.icon, Category.color_hex, db.func.sum(Transaction.amount), db.func.count())
+            db.session.query(
+                Category.id, Category.name, Category.icon, Category.color_hex, db.func.sum(Transaction.amount), db.func.count()
+            )
             .join(Category, Category.id == Transaction.category_id)
             .filter(*_period_filters(start, end), Transaction.type == kind)
             .group_by(Category.id, Category.name, Category.icon, Category.color_hex)
@@ -119,7 +165,15 @@ def overview():
             .all()
         )
         return [
-            {"name": n, "icon": i, "color": c, "total": float(v), "count": cnt} for n, i, c, v, cnt in rows
+            {
+                "name": DIVIDEND_LABEL if cid in dividend_cats else n,
+                "icon": i,
+                "color": c,
+                "total": float(v),
+                "count": cnt,
+                "dividends": cid in dividend_cats,
+            }
+            for cid, n, i, c, v, cnt in rows
         ]
 
     series = []
@@ -128,6 +182,7 @@ def overview():
         m_start = max(cursor, start)
         m_end = min(dt.date(cursor.year, cursor.month, monthrange(cursor.year, cursor.month)[1]), end)
         t = _totals(m_start, m_end)
+        f = _investment_flow(m_start, m_end)
         series.append(
             {
                 "year": cursor.year,
@@ -135,6 +190,9 @@ def overview():
                 "income": float(t["income"]),
                 "expense": float(t["expense"]),
                 "balance": float(t["income"] - t["expense"]),
+                "invested": float(f["invested"]),
+                "redeemed": float(f["redeemed"]),
+                "net_invested": float(f["invested"] - f["redeemed"]),
             }
         )
         cursor = add_months(cursor, 1)
@@ -157,6 +215,9 @@ def overview():
         "income": float(totals["income"]),
         "expense": float(totals["expense"]),
         "balance": float(totals["income"] - totals["expense"]),
+        "invested": float(flow["invested"]),
+        "redeemed": float(flow["redeemed"]),
+        "net_invested": float(flow["invested"] - flow["redeemed"]),
         "previous": {
             "start": prev_start.isoformat(),
             "end": prev_end.isoformat(),
@@ -195,24 +256,44 @@ def statement():
     """Extrato do periodo: lancamentos, movimento por conta e faturas de cartao."""
     start, end = _parse_range()
     account_id = request.args.get("account_id")
-    query = Transaction.query.filter(
+    # Contas de investimento ficam de fora: o extrato e' do dia a dia (contas e cartoes).
+    query = Transaction.query.join(Account, Account.id == Transaction.account_id).filter(
         Transaction.user_id == g.current_user.id,
         Transaction.date >= start,
         Transaction.date <= end,
         Transaction.status == "confirmed",
+        Account.type != "investment",
     )
     if account_id:
         query = query.filter(Transaction.account_id == account_id)
     txs = query.order_by(Transaction.date, Transaction.created_at).limit(5000).all()
+    banks = {b.id: b for b in Bank.query.filter(Bank.user_id == g.current_user.id).all()}
+    dividend_cats = _dividend_category_ids()
+
+    def bank_of(account):
+        bank = banks.get(account.bank_id) if account else None
+        return (bank.name if bank else "Sem banco"), (bank.color_hex if bank else "#5C6D6A")
 
     per_account = {}
     for t in txs:
+        bank_name, bank_color = bank_of(t.account)
+        row = per_account.setdefault(
+            str(t.account_id),
+            {
+                "name": t.account.name if t.account else "",
+                "type": t.account.type if t.account else None,
+                "bank": bank_name,
+                "bank_color": bank_color,
+                "income": Decimal("0"),
+                "expense": Decimal("0"),
+                "dividends": Decimal("0"),
+            },
+        )
         if t.is_transfer or t.is_invoice_payment:
             continue
-        row = per_account.setdefault(
-            str(t.account_id), {"name": t.account.name if t.account else "", "income": Decimal("0"), "expense": Decimal("0")}
-        )
         row[t.type] += t.amount
+        if t.type == "income" and t.category_id in dividend_cats:
+            row["dividends"] += t.amount
 
     invoices = (
         CreditCardInvoice.query.join(CreditCard, CreditCard.id == CreditCardInvoice.credit_card_id)
@@ -237,8 +318,12 @@ def statement():
                 "description": t.description,
                 "amount": float(t.amount),
                 "type": t.type,
-                "category": t.category.name if t.category else None,
+                "category": DIVIDEND_LABEL if t.category_id in dividend_cats else (t.category.name if t.category else None),
                 "account": t.account.name if t.account else None,
+                "account_id": str(t.account_id),
+                "account_type": t.account.type if t.account else None,
+                "bank": bank_of(t.account)[0],
+                "bank_color": bank_of(t.account)[1],
                 "payment_method": t.payment_method,
                 "is_transfer": t.is_transfer,
                 "is_invoice_payment": t.is_invoice_payment,
@@ -246,9 +331,22 @@ def statement():
             }
             for t in txs
         ],
-        "per_account": [
-            {"name": v["name"], "income": float(v["income"]), "expense": float(v["expense"])} for v in per_account.values()
-        ],
+        "per_account": sorted(
+            (
+                {
+                    "id": k,
+                    "name": v["name"],
+                    "type": v["type"],
+                    "bank": v["bank"],
+                    "bank_color": v["bank_color"],
+                    "income": float(v["income"]),
+                    "expense": float(v["expense"]),
+                    "dividends": float(v["dividends"]),
+                }
+                for k, v in per_account.items()
+            ),
+            key=lambda r: (r["bank"].lower(), r["name"].lower()),
+        ),
         "invoices": [
             {
                 **i.to_dict(),
@@ -296,9 +394,13 @@ def portfolio():
     from app.services.quotes_service import convert_to_brl, get_brl_rates
 
     start, end = _parse_range()
+    today = dt.date.today()
+    as_of = min(end, today)
+    historical = as_of < today
     inv._settle_all_matured_fixed_income(g.current_user.id)
     inv_accounts = inv._owned_investment_accounts()
     accounts = {a.id: a for a in Account.query.filter(Account.id.in_([ia.account_id for ia in inv_accounts])).all()}
+    banks = {b.id: b for b in Bank.query.filter(Bank.user_id == g.current_user.id).all()}
     ia_by_id = {ia.id: ia for ia in inv_accounts}
     assets = (
         Asset.query.filter(Asset.investment_account_id.in_(list(ia_by_id)))
@@ -316,12 +418,66 @@ def portfolio():
     def brl(value, currency):
         return float(convert_to_brl(Decimal(str(value)), currency, rates)) if value is not None else None
 
+    def broker_of(ia):
+        acc = accounts.get(ia.account_id)
+        bank = banks.get(acc.bank_id) if acc else None
+        name = ia.broker_name or (bank.name if bank else None) or (acc.name if acc else "Corretora")
+        return name, (bank.color_hex if bank else "#0F5C5C")
+
+    def position_as_of(asset, currency):
+        """Posicao no fim do periodo: quantidade e custo ate a data e o valor pela cotacao daquele dia."""
+        if not historical:
+            pos = inv._asset_position(asset, splits, merges, cutoffs)
+            return pos, False
+        quantity = cost = avg = Decimal("0")
+        txs = inv._effective_transactions(asset, splits, merges, cutoffs)
+        for tx in txs:
+            if tx.date > as_of:
+                break
+            if tx.type == "buy":
+                cost += tx.quantity * tx.unit_price + tx.fee_amount
+                quantity += tx.quantity
+                avg = (cost / quantity) if quantity > 0 else Decimal("0")
+            else:
+                cost -= tx.quantity * avg
+                quantity -= tx.quantity
+        value, estimated = None, False
+        if quantity > 0:
+            if asset.type == "renda_fixa" and asset.fixed_income_type in ("pre_fixado", "pos_fixado"):
+                fn = inv._pre_fixado_projected_value if asset.fixed_income_type == "pre_fixado" else inv._pos_fixado_projected_value
+                try:
+                    value = fn(asset, as_of)
+                except Exception:  # noqa: BLE001 - sem projecao, fica o custo
+                    value = None
+            else:
+                price = inv._price_on_or_before(asset, currency, as_of)
+                if price is not None:
+                    value = quantity * Decimal(str(price))
+            if value is None:
+                value, estimated = cost, True
+        divs = sum(
+            (amt for d, amt in inv._effective_dividends(asset, merges, cutoffs) if d <= as_of), Decimal("0")
+        )
+        ret = float(((Decimal(str(value)) + divs) / cost - 1) * 100) if quantity > 0 and cost > 0 else None
+        return (
+            {
+                "quantity": float(quantity),
+                "avg_unit_price": float(avg),
+                "invested_amount": float(cost.quantize(Decimal("0.01"))),
+                "current_amount": float(value) if value is not None else None,
+                "dividends_total": float(divs),
+                "total_return_pct": ret,
+            },
+            estimated,
+        )
+
     positions, allocation = [], {}
     trades, dividends_list, div_by_asset, div_by_month = [], [], {}, {}
     for asset in assets:
         ia = ia_by_id[asset.investment_account_id]
         currency = currency_by_ia[ia.id]
-        pos = inv._asset_position(asset, splits, merges, cutoffs)
+        broker, broker_color = broker_of(ia)
+        pos, estimated = position_as_of(asset, currency)
         if pos["quantity"] > 0:
             value = pos["current_amount"] if pos["current_amount"] is not None else pos["invested_amount"]
             positions.append(
@@ -329,7 +485,8 @@ def portfolio():
                     "name": asset.name,
                     "code": asset.code,
                     "type": asset.type,
-                    "broker": ia.broker_name,
+                    "broker": broker,
+                    "broker_color": broker_color,
                     "currency": currency,
                     "quantity": pos["quantity"],
                     "avg_unit_price": pos["avg_unit_price"],
@@ -339,6 +496,7 @@ def portfolio():
                     "return_pct": pos["total_return_pct"],
                     "value_brl": brl(value, currency),
                     "invested_brl": brl(pos["invested_amount"], currency),
+                    "estimated": estimated,
                 }
             )
             allocation[asset.type] = allocation.get(asset.type, 0) + brl(value, currency)
@@ -350,11 +508,15 @@ def portfolio():
                         "type": tx.type,
                         "name": asset.name,
                         "code": asset.code,
+                        "asset_type": asset.type,
+                        "broker": broker,
+                        "broker_color": broker_color,
                         "quantity": float(tx.quantity),
                         "unit_price": float(tx.unit_price),
                         "total": float(tx.total_amount),
                         "fee": float(tx.fee_amount),
                         "currency": currency,
+                        "total_brl": brl(tx.total_amount, currency),
                     }
                 )
         for d in asset.dividends:
@@ -365,6 +527,9 @@ def portfolio():
                         "date": d.date.isoformat(),
                         "name": asset.name,
                         "code": asset.code,
+                        "asset_type": asset.type,
+                        "broker": broker,
+                        "broker_color": broker_color,
                         "kind": d.kind,
                         "amount": float(d.amount),
                         "amount_brl": amount_brl,
@@ -372,27 +537,48 @@ def portfolio():
                     }
                 )
                 label = asset.code or asset.name
-                div_by_asset[label] = div_by_asset.get(label, 0) + amount_brl
+                entry = div_by_asset.setdefault(
+                    (broker, label), {"name": label, "broker": broker, "color": broker_color, "total": 0}
+                )
+                entry["total"] += amount_brl
                 key = d.date.strftime("%Y-%m")
                 div_by_month[key] = div_by_month.get(key, 0) + amount_brl
     commit_if_dirty()
 
     value_total = sum(p["value_brl"] or 0 for p in positions)
     invested_total = sum(p["invested_brl"] or 0 for p in positions)
-    positions.sort(key=lambda p: -(p["value_brl"] or 0))
-    trades.sort(key=lambda t: t["date"])
-    dividends_list.sort(key=lambda d: d["date"])
+    type_order = {t: i for i, t in enumerate(("renda_fixa", "acoes", "fii", "etf", "fundos", "cripto", "outro"))}
+
+    def by_broker_type_name(item, type_key):
+        return (item["broker"].lower(), type_order.get(item[type_key], 99), (item["code"] or item["name"]).lower())
+
+    positions.sort(key=lambda p: by_broker_type_name(p, "type"))
+    trades.sort(key=lambda t: (t["broker"].lower(), t["date"], type_order.get(t["asset_type"], 99), (t["code"] or t["name"]).lower()))
+    dividends_list.sort(
+        key=lambda d: (d["broker"].lower(), d["date"], type_order.get(d["asset_type"], 99), (d["code"] or d["name"]).lower())
+    )
+    by_broker = {}
+    for p in positions:
+        b = by_broker.setdefault(p["broker"], {"broker": p["broker"], "color": p["broker_color"], "value": 0, "invested": 0, "dividends": 0})
+        b["value"] += p["value_brl"] or 0
+        b["invested"] += p["invested_brl"] or 0
+    for d in dividends_list:
+        b = by_broker.setdefault(d["broker"], {"broker": d["broker"], "color": d["broker_color"], "value": 0, "invested": 0, "dividends": 0})
+        b["dividends"] += d["amount_brl"] or 0
     return {
         "start": start.isoformat(),
         "end": end.isoformat(),
+        "as_of": as_of.isoformat(),
+        "historical": historical,
         "value_total": value_total,
         "invested_total": invested_total,
         "result_total": value_total - invested_total,
         "dividends_total": sum(div_by_month.values()),
         "positions": positions,
         "allocation": [{"type": k, "value": v} for k, v in sorted(allocation.items(), key=lambda kv: -kv[1])],
+        "brokers": sorted(by_broker.values(), key=lambda b: b["broker"].lower()),
         "trades": trades,
         "dividends": dividends_list,
-        "dividends_by_asset": [{"name": k, "total": v} for k, v in sorted(div_by_asset.items(), key=lambda kv: -kv[1])],
+        "dividends_by_asset": sorted(div_by_asset.values(), key=lambda a: -a["total"]),
         "dividends_by_month": [{"month": k, "total": v} for k, v in sorted(div_by_month.items())],
     }

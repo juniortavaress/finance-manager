@@ -173,14 +173,14 @@ export const friendsApi = {
 };
 
 export const groupsApi = {
-  list: () => api.get('/groups/'),
+  list: (signal) => api.get('/groups/', undefined, signal),
   create: (data) => api.post('/groups/', data),
-  get: (id) => api.get(`/groups/${id}`),
+  get: (id, signal) => api.get(`/groups/${id}`, undefined, signal),
   update: (id, data) => api.patch(`/groups/${id}`, data),
   addMember: (id, userId) => api.post(`/groups/${id}/members`, { user_id: userId }),
   removeMember: (id, userId) => api.delete(`/groups/${id}/members/${userId}`),
   remove: (id) => api.delete(`/groups/${id}`),
-  simplify: (id) => api.get(`/groups/${id}/simplify`),
+  simplify: (id, signal) => api.get(`/groups/${id}/simplify`, undefined, signal),
   leave: (id) => api.post(`/groups/${id}/leave`),
   previewInvite: (token) => api.get(`/groups/invite/${token}`),
   joinByInvite: (token) => api.post(`/groups/invite/${token}/join`),

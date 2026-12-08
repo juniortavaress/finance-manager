@@ -18,7 +18,29 @@ const delta = (cur, prev) => {
 };
 
 export default function OverviewReport({ report, start, end, controls, autoPrint, onAutoPrinted }) {
-  const { data, initialLoading, error } = useFetch(() => reportsApi.overview(start, end), [start, end]);
+  const { data, loading, initialLoading, error } = useFetch(
+    (signal) => reportsApi.overview(start, end, signal),
+    [start, end],
+  );
+  const netInvested = data?.net_invested || 0;
+  const hasInvest = !!data && (data.invested > 0 || data.redeemed > 0);
+  // Destino do dinheiro: categorias de gasto e, se houve aporte líquido, os investimentos.
+  const destinations = data
+    ? [
+        ...data.expense_by_category.map((c) => ({ label: `${c.icon || ''} ${c.name}`.trim(), value: c.total, color: c.color })),
+        ...(netInvested > 0 ? [{ label: '📈 Investimentos (aportes)', value: netInvested, color: '#C0912F' }] : []),
+      ].sort((a, b) => b.value - a.value)
+    : [];
+  const destTotal = destinations.reduce((s, d) => s + d.value, 0);
+  const sources = data
+    ? [
+        ...data.income_by_category,
+        ...(netInvested < 0
+          ? [{ name: 'Resgates de investimentos', icon: '📈', count: null, total: -netInvested, resgate: true }]
+          : []),
+      ]
+    : [];
+  const sourceTotal = sources.reduce((s, c) => s + c.total, 0);
   const label = periodText(start, end);
 
   return (
@@ -27,6 +49,7 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
       periodLabel={label}
       controls={controls}
       ready={!!data}
+      refreshing={loading && !!data}
       autoPrint={autoPrint}
       onAutoPrinted={onAutoPrinted}
     >
@@ -54,9 +77,11 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                   color: '#C0912F',
                 },
                 {
-                  label: 'Taxa de poupança',
-                  value: data.income > 0 ? pct(Math.max(data.balance, 0), data.income) : '—',
-                  note: 'saldo ÷ entradas',
+                  label: 'Investido no período',
+                  value: fmt(netInvested),
+                  note: hasInvest
+                    ? `aportes ${fmt(data.invested)} · resgates ${fmt(data.redeemed)}`
+                    : 'nenhum aporte ou resgate',
                   color: '#1C2B29',
                 },
               ]}
@@ -65,7 +90,13 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
             <Section n={1} title="Evolução mês a mês">
               {data.months.length > 1 && (
                 <PairChart
-                  months={data.months.map((m) => ({ label: monthLabel(m.month), a: m.income, b: m.expense }))}
+                  months={data.months.map((m) => ({
+                    label: monthLabel(m.month),
+                    a: m.income,
+                    b: m.expense,
+                    c: m.net_invested,
+                  }))}
+                  cLabel={hasInvest ? 'Investido' : undefined}
                 />
               )}
               <DataTable
@@ -74,21 +105,35 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                   { key: 'income', label: 'Entradas', render: (m) => fmt(m.income) },
                   { key: 'expense', label: 'Saídas', render: (m) => fmt(m.expense) },
                   { key: 'balance', label: 'Saldo', render: (m) => fmt(m.balance) },
+                  ...(hasInvest
+                    ? [
+                        { key: 'net_invested', label: 'Investido', render: (m) => fmt(m.net_invested) },
+                        { key: 'free', label: 'Ficou em conta', render: (m) => fmt(m.balance - m.net_invested) },
+                      ]
+                    : []),
                 ]}
                 rows={data.months}
-                total={{ m: 'Total', income: fmt(data.income), expense: fmt(data.expense), balance: fmt(data.balance) }}
+                total={{
+                  m: 'Total',
+                  income: fmt(data.income),
+                  expense: fmt(data.expense),
+                  balance: fmt(data.balance),
+                  net_invested: fmt(netInvested),
+                  free: fmt(data.balance - netInvested),
+                }}
               />
+              {hasInvest && (
+                <Note>
+                  Investido = dinheiro que saiu das contas para as corretoras menos o que voltou delas. Comprar e vender
+                  ativos dentro da corretora não muda esse valor.
+                </Note>
+              )}
             </Section>
 
-            <Section n={2} title="Para onde foi o dinheiro" aside="saídas por categoria">
-              {data.expense_by_category.length ? (
+            <Section n={2} title="Para onde foi o dinheiro" aside="gastos por categoria e investimentos">
+              {destinations.length ? (
                 <BarList
-                  items={data.expense_by_category.map((c) => ({
-                    label: `${c.icon || ''} ${c.name}`.trim(),
-                    value: c.total,
-                    color: c.color,
-                    text: `${fmt(c.total)} · ${pct(c.total, data.expense)}`,
-                  }))}
+                  items={destinations.map((d) => ({ ...d, text: `${fmt(d.value)} · ${pct(d.value, destTotal)}` }))}
                 />
               ) : (
                 <p className="rv-empty">Nenhuma saída no período.</p>
@@ -99,13 +144,19 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
               <DataTable
                 columns={[
                   { key: 'name', label: 'Categoria', align: 'left', render: (c) => `${c.icon || ''} ${c.name}`.trim() },
-                  { key: 'count', label: 'Lançamentos' },
+                  { key: 'count', label: 'Lançamentos', render: (c) => c.count ?? '—' },
                   { key: 'total', label: 'Total', render: (c) => fmt(c.total) },
-                  { key: 'pct', label: '%', render: (c) => pct(c.total, data.income) },
+                  { key: 'pct', label: '%', render: (c) => pct(c.total, sourceTotal) },
                 ]}
-                rows={data.income_by_category}
+                rows={sources}
                 empty="Nenhuma entrada no período."
               />
+              {sources.some((c) => c.dividends) && (
+                <Note>
+                  Proventos de investimentos são os dividendos, rendimentos e JCP que caíram na corretora. Vendas de
+                  ativos não aparecem aqui: o dinheiro continua na corretora.
+                </Note>
+              )}
             </Section>
 
             <Section n={4} title="Maiores despesas">

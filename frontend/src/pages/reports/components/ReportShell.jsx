@@ -15,13 +15,35 @@ import { useToast } from '../../../shared/ui/toast/ToastContext';
 import { subscribePrivacy, valuesHidden } from '../../../shared/utils/privacy';
 import { downloadReportPdf } from '../utils/exportPdf';
 
-export default function ReportShell({ report, periodLabel, controls, ready, autoPrint, onAutoPrinted, children }) {
+export default function ReportShell({
+  report,
+  periodLabel,
+  controls,
+  ready,
+  refreshing,
+  autoPrint,
+  onAutoPrinted,
+  children,
+}) {
   const hidden = useSyncExternalStore(subscribePrivacy, valuesHidden);
   const fileTitle = `Atmos - ${report.title} - ${periodLabel}`;
 
   const paperRef = useRef(null);
   const [busy, setBusy] = useState(false);
-  const { showError } = useToast();
+  const { showError, showProgress } = useToast();
+
+  // Trocou o periodo/grupo e os dados antigos ainda estao na tela: avisa que esta atualizando.
+  useEffect(() => {
+    if (!refreshing) return;
+    let close = null;
+    const t = setTimeout(() => {
+      close = showProgress('Atualizando o relatório…');
+    }, 150);
+    return () => {
+      clearTimeout(t);
+      close?.();
+    };
+  }, [refreshing, showProgress]);
 
   async function exportPdf() {
     if (busy || !paperRef.current) return;
@@ -70,7 +92,7 @@ export default function ReportShell({ report, periodLabel, controls, ready, auto
         </div>
       )}
 
-      <article className="rv-paper" ref={paperRef}>
+      <article className={`rv-paper${refreshing ? ' is-refreshing' : ''}`} ref={paperRef} aria-busy={!!refreshing}>
         <header className="rv-head">
           <div className="rv-brand">
             <BrandLogo size={34} />

@@ -18,15 +18,16 @@ export function ToastProvider({ children }) {
   }, []);
 
   const push = useCallback(
-    (type, message) => {
+    (type, message, { persist = false } = {}) => {
       // Mensagem igual em sequencia (ex.: erro mostrado por dois caminhos) aparece uma vez so.
       const now = Date.now();
       const key = `${type}:${message}`;
-      if (now - (lastShown.current[key] || 0) < 1000) return;
+      if (!persist && now - (lastShown.current[key] || 0) < 1000) return;
       lastShown.current[key] = now;
       const id = nextId.current++;
       setToasts((prev) => [...prev, { id, type, message }]);
-      setTimeout(() => dismiss(id), AUTO_DISMISS_MS);
+      if (!persist) setTimeout(() => dismiss(id), AUTO_DISMISS_MS);
+      return id;
     },
     [dismiss]
   );
@@ -34,11 +35,19 @@ export function ToastProvider({ children }) {
   const showSuccess = useCallback((message) => push('success', message), [push]);
   const showError = useCallback((message) => push('error', message), [push]);
   const showInfo = useCallback((message) => push('info', message), [push]);
+  // Aviso que fica ate a tarefa acabar (ex.: carregando dados novos); devolve a funcao que fecha.
+  const showProgress = useCallback(
+    (message) => {
+      const id = push('info', message, { persist: true });
+      return () => dismiss(id);
+    },
+    [push, dismiss]
+  );
 
   const icons = { success: <IconCheck />, error: <IconAlert />, info: <IconClock /> };
 
   return (
-    <ToastContext.Provider value={{ showSuccess, showError, showInfo }}>
+    <ToastContext.Provider value={{ showSuccess, showError, showInfo, showProgress }}>
       {children}
       <div className="toast-stack">
         {toasts.map((t) => (
