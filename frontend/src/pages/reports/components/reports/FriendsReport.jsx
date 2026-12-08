@@ -81,28 +81,26 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
   const ready = !!group && !!payments.data;
   const noGroups = groups.data && !list.length;
 
-  const controls = list.length > 0 && (
-    <div className="rp-bar no-print">
-      <span className="rp-lab">Grupo</span>
-      <Dropdown
-        value={groupId || ''}
-        onChange={(e) => setParams((p) => ({ ...Object.fromEntries(p), grupo: e.target.value }), { replace: true })}
-        aria-label="Grupo"
-      >
-        {list.map((g) => (
-          <option key={g.id} value={g.id}>
-            {`${g.icon || ''} ${g.name}${g.archived ? ' (arquivado)' : ''}`.trim()}
-          </option>
-        ))}
-      </Dropdown>
-    </div>
+  const groupPicker = list.length > 0 && (
+    <Dropdown
+      className="rp-title-select"
+      value={groupId || ''}
+      onChange={(e) => setParams((p) => ({ ...Object.fromEntries(p), grupo: e.target.value }), { replace: true })}
+      aria-label="Grupo"
+    >
+      {list.map((g) => (
+        <option key={g.id} value={g.id}>
+          {`${g.icon || ''} ${g.name}${g.archived ? ' (arquivado)' : ''}`.trim()}
+        </option>
+      ))}
+    </Dropdown>
   );
 
   return (
     <ReportShell
       report={report}
       periodLabel={group ? `${group.name} · ${span || 'sem despesas'}` : 'Grupo'}
-      controls={controls}
+      titleAside={groupPicker}
       ready={ready}
       refreshing={(detail.loading || payments.loading) && !!group}
       autoPrint={autoPrint}
@@ -152,7 +150,6 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
                   rows={transfers}
                   empty="Ninguém deve nada: o grupo está acertado."
                 />
-                <Note>Com o menor número de pagamentos possível, já descontando os acertos confirmados.</Note>
               </Section>
 
               <Section n={2} title="Resumo por pessoa">
@@ -161,8 +158,8 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
                     { key: 'name', label: 'Pessoa', align: 'left', render: (p) => <b>{who(p.id)}</b> },
                     { key: 'paid', label: 'Pagou', render: (p) => fmt(p.paid, cur) },
                     { key: 'share', label: 'Consumiu', render: (p) => fmt(p.share, cur) },
-                    { key: 'sent', label: 'Acertos pagos', render: (p) => fmt(p.sent, cur) },
-                    { key: 'received', label: 'Acertos recebidos', render: (p) => fmt(p.received, cur) },
+                    { key: 'sent', label: 'Já repassou', render: (p) => fmt(p.sent, cur) },
+                    { key: 'received', label: 'Já recebeu', render: (p) => fmt(p.received, cur) },
                     {
                       key: 'balance',
                       label: 'Saldo',
@@ -176,7 +173,6 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
                     share: fmt(people.reduce((s, p) => s + p.share, 0), cur),
                   }}
                 />
-                <Note>Saldo = pagou − consumiu + acertos pagos − acertos recebidos. Positivo: tem a receber.</Note>
               </Section>
 
               {byCategory.length > 1 && (
@@ -200,7 +196,7 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
                     { key: 'category', label: 'Categoria', align: 'left', render: (e) => e.category || '—' },
                     {
                       key: 'payer',
-                      label: 'Pagou',
+                      label: 'Quem pagou',
                       align: 'left',
                       render: (e) =>
                         (e.payers?.length > 1 ? e.payers : [{ user_id: e.paid_by_id }])
@@ -216,7 +212,7 @@ export default function FriendsReport({ report, autoPrint, onAutoPrinted }) {
                     { key: 'total_amount', label: 'Valor', render: (e) => fmt(e.total_amount, cur) },
                   ]}
                   rows={expenses}
-                  total={{ date: 'Total', total_amount: fmt(total, cur) }}
+                  total={{ total_amount: fmt(total, cur) }}
                   empty="Nenhuma despesa no grupo."
                 />
               </Section>

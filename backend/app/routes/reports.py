@@ -10,7 +10,7 @@ from app.extensions import commit_if_dirty, db
 from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.routes import investments as inv
 from app.services.finance_service import add_months
-from app.services.tax_report_service import build_tax_report
+from app.services.tax_report_service import _balance_as_of, build_tax_report
 
 reports_bp = Blueprint("reports", __name__)
 
@@ -243,7 +243,7 @@ def overview():
                 "bank": banks[a.bank_id].name if a.bank_id in banks else None,
                 "type": a.type,
                 "currency": a.currency,
-                "balance": float(a.balance),
+                "balance": float(a.balance if end >= dt.date.today() else _balance_as_of(a, end)),
             }
             for a in accounts
         ],

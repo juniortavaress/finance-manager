@@ -244,6 +244,7 @@ div.ui-control.search {
   border-radius: 8px;
   color: var(--ink);
   font-size: 13.5px;
+  white-space: nowrap;
   cursor: pointer;
 }
 .dd-option.active {

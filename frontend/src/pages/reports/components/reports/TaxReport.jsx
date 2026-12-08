@@ -31,7 +31,7 @@ export default function TaxReport({ report, year, controls, autoPrint, onAutoPri
     <ReportShell
       report={report}
       periodLabel={`Ano-base ${year} · declaração ${year + 1}`}
-      controls={controls}
+      titleAside={controls}
       ready={!!data}
       refreshing={loading && !!data}
       autoPrint={autoPrint}

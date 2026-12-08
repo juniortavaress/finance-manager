@@ -19,6 +19,7 @@ export default function ReportShell({
   report,
   periodLabel,
   controls,
+  titleAside,
   ready,
   refreshing,
   autoPrint,
@@ -80,7 +81,10 @@ export default function ReportShell({
         <Link to="/relatorios" className="rp-crumb">
           Relatórios
         </Link>
-        <h1>{report.title}</h1>
+        <div className="rp-title-row">
+          <h1>{report.title}</h1>
+          {titleAside}
+        </div>
         <p className="page-sub">{report.description}</p>
       </div>
 
@@ -110,7 +114,9 @@ export default function ReportShell({
         {children}
         <footer className="rv-foot">
           <span>Atmos · {report.title}</span>
-          <span>Documento gerado pelo app; não substitui comprovantes oficiais.</span>
+          {report.id === 'imposto-de-renda' && (
+            <span>Documento gerado pelo app; não substitui comprovantes oficiais.</span>
+          )}
         </footer>
       </article>
     </div>

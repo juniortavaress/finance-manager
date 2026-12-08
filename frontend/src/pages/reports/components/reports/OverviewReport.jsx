@@ -7,7 +7,7 @@ import { fmt, monthLabel } from '../../../../shared/utils/format';
 import { fmtDateFull } from '../../../../shared/utils/format';
 import { BarList, DataTable, Kpis, Note, PairChart, Section } from '../ReportParts';
 import ReportShell from '../ReportShell';
-import { periodText } from '../../utils/periods';
+import { iso, periodText } from '../../utils/periods';
 import ReportState from '../ReportState';
 
 const pct = (a, b) => (b > 0 ? `${((a / b) * 100).toFixed(1).replace('.', ',')}%` : '—');
@@ -24,6 +24,7 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
   );
   const netInvested = data?.net_invested || 0;
   const hasInvest = !!data && (data.invested > 0 || data.redeemed > 0);
+  const hasRedeem = !!data && data.redeemed > 0;
   // Destino do dinheiro: categorias de gasto e, se houve aporte líquido, os investimentos.
   const destinations = data
     ? [
@@ -94,9 +95,9 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                     label: monthLabel(m.month),
                     a: m.income,
                     b: m.expense,
-                    c: m.net_invested,
+                    c: m.invested,
                   }))}
-                  cLabel={hasInvest ? 'Investido' : undefined}
+                  cLabel="Enviado p/ investimentos"
                 />
               )}
               <DataTable
@@ -105,12 +106,9 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                   { key: 'income', label: 'Entradas', render: (m) => fmt(m.income) },
                   { key: 'expense', label: 'Saídas', render: (m) => fmt(m.expense) },
                   { key: 'balance', label: 'Saldo', render: (m) => fmt(m.balance) },
-                  ...(hasInvest
-                    ? [
-                        { key: 'net_invested', label: 'Investido', render: (m) => fmt(m.net_invested) },
-                        { key: 'free', label: 'Ficou em conta', render: (m) => fmt(m.balance - m.net_invested) },
-                      ]
-                    : []),
+                  { key: 'invested', label: 'Enviado p/ investimentos', render: (m) => fmt(m.invested) },
+                  ...(hasRedeem ? [{ key: 'redeemed', label: 'Resgates', render: (m) => fmt(m.redeemed) }] : []),
+                  { key: 'free', label: 'Ficou em conta', render: (m) => fmt(m.balance - m.net_invested) },
                 ]}
                 rows={data.months}
                 total={{
@@ -118,16 +116,15 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                   income: fmt(data.income),
                   expense: fmt(data.expense),
                   balance: fmt(data.balance),
-                  net_invested: fmt(netInvested),
+                  invested: fmt(data.invested),
+                  redeemed: fmt(data.redeemed),
                   free: fmt(data.balance - netInvested),
                 }}
               />
-              {hasInvest && (
-                <Note>
-                  Investido = dinheiro que saiu das contas para as corretoras menos o que voltou delas. Comprar e vender
-                  ativos dentro da corretora não muda esse valor.
-                </Note>
-              )}
+              <Note>
+                Enviado p/ investimentos = transferências das contas para as contas de investimento. Ficou em conta =
+                saldo do mês menos o que foi investido{hasRedeem ? ' (somando os resgates)' : ''}.
+              </Note>
             </Section>
 
             <Section n={2} title="Para onde foi o dinheiro" aside="gastos por categoria e investimentos">
@@ -151,12 +148,6 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                 rows={sources}
                 empty="Nenhuma entrada no período."
               />
-              {sources.some((c) => c.dividends) && (
-                <Note>
-                  Proventos de investimentos são os dividendos, rendimentos e JCP que caíram na corretora. Vendas de
-                  ativos não aparecem aqui: o dinheiro continua na corretora.
-                </Note>
-              )}
             </Section>
 
             <Section n={4} title="Maiores despesas">
@@ -172,7 +163,7 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
               />
             </Section>
 
-            <Section n={5} title="Saldo das contas" aside="posição de hoje">
+            <Section n={5} title="Saldo das contas" aside={end >= iso(new Date()) ? 'hoje' : `em ${fmtDateFull(end)}`}>
               <DataTable
                 columns={[
                   { key: 'name', label: 'Conta', align: 'left' },
@@ -182,10 +173,6 @@ export default function OverviewReport({ report, start, end, controls, autoPrint
                 rows={data.accounts}
                 empty="Nenhuma conta cadastrada."
               />
-              <Note>
-                Não entram transferências entre contas nem pagamentos de fatura, para não contar o mesmo dinheiro duas
-                vezes.
-              </Note>
             </Section>
           </>
         )}

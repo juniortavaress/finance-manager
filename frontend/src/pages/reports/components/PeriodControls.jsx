@@ -14,16 +14,18 @@ export default function PeriodControls({ mode, start, end, year, onRange, onYear
   if (mode === 'year') {
     const now = new Date().getFullYear();
     return (
-      <div className="rp-bar no-print">
-        <span className="rp-lab">Ano-base</span>
-        <Dropdown value={String(year)} onChange={(e) => onYear(Number(e.target.value))} aria-label="Ano-base">
-          {Array.from({ length: 6 }, (_, i) => now - i).map((y) => (
-            <option key={y} value={String(y)}>
-              {y} (declaração {y + 1})
-            </option>
-          ))}
-        </Dropdown>
-      </div>
+      <Dropdown
+        className="rp-title-select no-print"
+        value={String(year)}
+        onChange={(e) => onYear(Number(e.target.value))}
+        aria-label="Ano-base"
+      >
+        {Array.from({ length: 6 }, (_, i) => now - i).map((y) => (
+          <option key={y} value={String(y)}>
+            {`Ano-base ${y} (declaração ${y + 1})`}
+          </option>
+        ))}
+      </Dropdown>
     );
   }
 

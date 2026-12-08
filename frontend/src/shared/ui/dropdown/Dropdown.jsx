@@ -121,8 +121,12 @@ export default function Dropdown({ value, onChange, children, id, disabled = fal
   const spaceBelow = rect ? window.innerHeight - rect.bottom - bottomReserve : 0;
   const openUp = rect && spaceBelow < Math.min(MENU_MAX_HEIGHT, items.length * 40) && rect.top > spaceBelow;
   const menuStyle = rect && {
-    left: rect.left,
-    width: rect.width,
+    // Pelo menos a largura do campo; cresce para o texto caber sem quebrar. Campo na metade
+    // direita da tela: o menu abre alinhado pela direita, para não sair da tela.
+    ...(rect.left > window.innerWidth / 2
+      ? { right: window.innerWidth - rect.right, maxWidth: rect.right - 8 }
+      : { left: rect.left, maxWidth: window.innerWidth - rect.left - 8 }),
+    minWidth: rect.width,
     ...(openUp ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
     maxHeight: Math.max(120, Math.min(MENU_MAX_HEIGHT, (openUp ? rect.top : spaceBelow) - 12)),
   };
