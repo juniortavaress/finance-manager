@@ -13,17 +13,19 @@ import {
   IconWallet,
   IconCoin,
   IconChart,
-  IconGear,
   IconUsers,
 } from '../icons/index';
-import { SETTINGS_SECTIONS } from './settingsSections';
 
-// `icon` da seção e' o do menu de baixo (celular). `install: true` e' o "Baixar app" (so' na barra lateral).
+// `icon` da seção e' o do menu de baixo (celular).
+// Configurações, Baixar app e Sair ficam no menu do perfil (cartão do usuário no desktop, aba Perfil no celular).
 export const NAV_GROUPS = [
   {
     label: 'Início',
     icon: IconDashboard,
-    items: [{ to: '/', label: 'Dashboard', icon: IconDashboard, end: true }],
+    items: [
+      { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
+      { to: '/relatorios', label: 'Relatórios', icon: IconChart },
+    ],
   },
   {
     label: 'Dia a dia',
@@ -45,16 +47,5 @@ export const NAV_GROUPS = [
       { to: '/investimentos/dividendos', label: 'Dividendos', icon: IconCoin },
       { to: '/cotacoes', label: 'Cotações', icon: IconChart },
     ],
-  },
-  {
-    label: 'Ajustes',
-    icon: IconGear,
-    items: [
-      { install: true },
-      { to: '/relatorios', label: 'Relatórios', icon: IconChart },
-      { to: '/configuracoes', label: 'Configurações', icon: IconGear },
-    ],
-    // No celular, o menu de Ajustes abre um popup com Relatórios e as seções de Configurações.
-    mobileSettings: SETTINGS_SECTIONS,
   },
 ];

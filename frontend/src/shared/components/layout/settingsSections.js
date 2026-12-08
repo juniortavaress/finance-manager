@@ -1,7 +1,7 @@
 // Seções da tela de Configurações (abas no desktop, popup do menu de baixo no celular).
 // Usado por:
 //   - pages/settings/Settings.jsx
-//   - shared/components/layout/navigation.js
+//   - shared/components/layout/MobileNav.jsx
 
 import { IconBank, IconGrid, IconDownload, IconLock, IconSliders, IconUser, IconTrendUp } from '../icons/index';
 

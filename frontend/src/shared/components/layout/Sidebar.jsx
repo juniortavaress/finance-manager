@@ -1,14 +1,15 @@
-// Menu lateral com os grupos de navegação, privacidade dos valores e instalação do app.
+// Menu lateral com os grupos de navegação, privacidade dos valores e o menu do perfil (Configurações, Baixar app, Sair).
 // Usado por: shared/components/layout/AppLayout.jsx
 
-import { Fragment, useState, useSyncExternalStore } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useToast } from '../../ui/toast/ToastContext';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../utils/privacy';
 import { useInstallApp } from '../../hooks/useInstallApp';
 import { NAV_GROUPS } from './navigation';
-import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff } from '../icons/index';
+import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
+import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff, IconGear } from '../icons/index';
 
 function initials(name) {
   if (!name) return '?';
@@ -27,8 +28,31 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const { showInfo } = useToast();
   const { canShow: canInstallApp, install: handleInstall } = useInstallApp();
+  const { pathname } = useLocation();
+  const footRef = useRef(null);
+
+  useExclusivePopup(menuOpen, () => setMenuOpen(false));
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  // Fecha o menu do perfil ao clicar fora dele ou apertar ESC.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    function onPointerDown(e) {
+      if (footRef.current && !footRef.current.contains(e.target)) setMenuOpen(false);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   function handleLogout() {
+    setMenuOpen(false);
     logout();
     navigate('/login', { replace: true });
   }
@@ -53,15 +77,8 @@ export default function Sidebar() {
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             <div className="navgroup-label">{group.label}</div>
-            {group.items.map(({ to, label, icon: Icon, end, disabled, install }) =>
-              install ? (
-                canInstallApp && (
-                  <button key="install" type="button" className="navitem navitem-button" onClick={handleInstall}>
-                    <IconDownload />
-                    Baixar app
-                  </button>
-                )
-              ) : disabled ? (
+            {group.items.map(({ to, label, icon: Icon, end, disabled }) =>
+              disabled ? (
                 <div
                   key={to}
                   className="navitem disabled"
@@ -115,8 +132,8 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="sidebar-foot">
-        <button className="user-card" onClick={() => setMenuOpen((v) => !v)}>
+      <div className="sidebar-foot" ref={footRef}>
+        <button className="user-card" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
           <div className="user-avatar">{initials(user?.name)}</div>
           <div className="user-info">
             <div className="user-name">{user?.name}</div>
@@ -124,8 +141,31 @@ export default function Sidebar() {
           </div>
           <IconChevronDown className="chev" />
         </button>
-        <div className={`user-menu${menuOpen ? ' open' : ''}`}>
-          <button className="user-menu-item" onClick={handleLogout}>
+        <div className={`user-menu${menuOpen ? ' open' : ''}`} role="menu">
+          <NavLink
+            to="/configuracoes"
+            role="menuitem"
+            className={({ isActive }) => `user-menu-item${isActive ? ' active' : ''}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <IconGear />
+            Configurações
+          </NavLink>
+          {canInstallApp && (
+            <button
+              type="button"
+              role="menuitem"
+              className="user-menu-item"
+              onClick={() => {
+                setMenuOpen(false);
+                handleInstall();
+              }}
+            >
+              <IconDownload />
+              Baixar app
+            </button>
+          )}
+          <button type="button" role="menuitem" className="user-menu-item" onClick={handleLogout}>
             <IconLogout />
             Sair
           </button>

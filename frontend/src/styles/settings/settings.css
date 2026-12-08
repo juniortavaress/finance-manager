@@ -554,7 +554,7 @@
   .cat-tile-info {
     min-width: 0;
   }
-  /* no celular as secoes ficam no popup do menu de baixo (Ajustes) */
+  /* no celular as secoes ficam no popup do menu de baixo (Perfil) */
   .set-nav {
     display: none;
   }

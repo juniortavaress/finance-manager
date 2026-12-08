@@ -255,6 +255,11 @@
   background: transparent;
   width: 100%;
   text-align: left;
+  font-family: inherit;
+  text-decoration: none;
+}
+.user-menu-item.active {
+  color: #fff;
 }
 .user-menu-item:hover {
   background: rgba(238, 242, 240, 0.08);
@@ -401,14 +406,6 @@ body {
     padding-left: calc(20px + env(safe-area-inset-left, 0px));
     padding-right: calc(20px + env(safe-area-inset-right, 0px));
   }
-}
-
-.navitem-button {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  text-align: left;
 }
 
 .quick-add-scrim {

@@ -40,7 +40,7 @@ Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de 
 
 ## Navegação (desktop e celular)
 
-O menu é definido uma vez em `shared/components/layout/navigation.js` (seções e itens). No desktop vira a barra lateral (`Sidebar`); no celular, o menu de baixo (`MobileNav`): uma aba por seção, seção com um item vai direto, com vários abre um popup, e a seção atual fica em destaque. Item novo de menu entra só em `navigation.js`. No celular "Baixar app" e "Sair" ficam em Configurações.
+O menu é definido uma vez em `shared/components/layout/navigation.js` (seções e itens). No desktop vira a barra lateral (`Sidebar`); no celular, o menu de baixo (`MobileNav`): uma aba por seção, seção com um item vai direto, com vários abre um popup, e a seção atual fica em destaque. Item novo de menu entra só em `navigation.js`. Configurações, "Baixar app" e "Sair" ficam no menu do perfil: clique no cartão do usuário no desktop, aba "Perfil" no celular.
 
 ## Estilos
 

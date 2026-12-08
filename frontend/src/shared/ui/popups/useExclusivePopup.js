@@ -3,6 +3,7 @@
 //   - pages/accounts-and-banks/components/BankStrip.jsx
 //   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
 //   - shared/components/layout/MobileNav.jsx
+//   - shared/components/layout/Sidebar.jsx
 //   - shared/components/lists/RowMenu.jsx
 //   - shared/components/period/MonthSelector.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx
