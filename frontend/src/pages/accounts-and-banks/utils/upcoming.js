@@ -1,5 +1,7 @@
 // Calcula as próximas ocorrências dos recorrentes de uma conta, que o servidor ainda não criou.
-// Usado por: pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
+// Usado por:
+//   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
+//   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
 
 // Ocorrencias futuras dos recorrentes de uma conta. O servidor so' cria o
 // lancamento quando a data chega (e o manual, quando e' marcado como pago),
@@ -53,6 +55,35 @@ function manualDates(recurring, month, today) {
   if (month === due.slice(0, 7)) return recurring.paid_at ? [] : [due];
   const [year, monthNumber] = month.split('-').map(Number);
   return [toIso(year, monthNumber, Math.min(recurring.day_of_month, lastDay(year, monthNumber)))];
+}
+
+// Mesma regra do servidor: compra depois do fechamento cai na fatura seguinte.
+function invoiceMonthOf(date, closingDay) {
+  return Number(date.slice(8, 10)) > closingDay ? addMonths(`${date.slice(0, 7)}-01`, 1).slice(0, 7) : date.slice(0, 7);
+}
+
+/** Recorrentes no cartao que ainda vao cair na fatura de `invoiceMonth` ('AAAA-MM'). */
+export function upcomingCardOccurrences(recurrings, { accountId, invoiceMonth, closingDay, today }) {
+  return recurrings
+    .filter((r) => r.active && r.account_id === accountId && r.payment_method === 'credit' && NEXT[r.frequency])
+    .flatMap((r) => {
+      const dates = [];
+      for (let date = r.start_date; date.slice(0, 7) <= invoiceMonth; date = NEXT[r.frequency](date)) {
+        if (r.end_date && date > r.end_date) break;
+        if (date > today && invoiceMonthOf(date, closingDay) === invoiceMonth) dates.push(date);
+      }
+      return dates.map((date) => ({
+        id: `previsto-${r.id}-${date}`,
+        description: r.description,
+        amount: r.amount,
+        type: r.type,
+        date,
+        category: r.category,
+        category_id: r.category_id,
+        note: 'recorrente',
+        recurringId: r.id,
+      }));
+    });
 }
 
 /** Linhas previstas ('AAAA-MM') no formato de uma transacao. */

@@ -430,6 +430,8 @@ export default function Accounts() {
                     accountId={creditCard.id}
                     invoice={invoice}
                     invoicesPending={invoicesLoading && invoices.length === 0}
+                    month={shownMonth}
+                    closingDay={creditCard.credit_card?.closing_day}
                     currency={creditCard.currency}
                     categories={categories}
                     {...tabProps('cartao')}

@@ -7,7 +7,7 @@ from flask import Blueprint, g, request
 from app.extensions import db
 from app.auth_decorator import login_required
 from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, RecurringTransaction, Transaction
-from app.services.finance_service import add_months
+from app.services.finance_service import add_months, invoice_month_for_date
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 
 INVESTMENT_ACCOUNT_TYPE = "investment"
@@ -53,6 +53,38 @@ def _scheduled_recurring_expenses(user_id, start, end):
         .order_by(RecurringTransaction.current_due_date.asc())
         .all()
     )
+
+
+def _upcoming_credit_recurring_expenses(user_id, start, end):
+    """Recorrentes no cartao que ainda vao acontecer (depois de hoje) e caem numa
+    fatura que fecha no periodo. So' viram lancamento quando a data chega, entao
+    ainda nao estao no total da fatura. Lista de (recorrente, data)."""
+    today = dt.date.today()
+    step = {
+        "monthly": lambda d: add_months(d, 1),
+        "weekly": lambda d: d + dt.timedelta(days=7),
+        "yearly": lambda d: add_months(d, 12),
+    }
+    recurrings = RecurringTransaction.query.filter(
+        RecurringTransaction.user_id == user_id,
+        RecurringTransaction.type == "expense",
+        RecurringTransaction.active.is_(True),
+        RecurringTransaction.payment_method == "credit",
+    ).all()
+    result = []
+    for r in recurrings:
+        card = r.account.credit_card
+        nxt = step.get(r.frequency)
+        if card is None or nxt is None:
+            continue
+        current = r.start_date
+        while current <= end:
+            if r.end_date and current > r.end_date:
+                break
+            if current > today and start <= invoice_month_for_date(card, current) <= end:
+                result.append((r, current))
+            current = nxt(current)
+    return sorted(result, key=lambda item: item[1])
 
 
 @dashboard_bp.get("/summary")
@@ -122,6 +154,12 @@ def summary():
         (
             convert_to_brl(r.amount, r.account.currency, fx_rates)
             for r in _scheduled_recurring_expenses(g.current_user.id, start, end)
+        ),
+        Decimal("0"),
+    ) + sum(
+        (
+            convert_to_brl(r.amount, r.account.currency, fx_rates)
+            for r, _ in _upcoming_credit_recurring_expenses(g.current_user.id, start, end)
         ),
         Decimal("0"),
     )
@@ -196,7 +234,8 @@ def spending_by_category():
 @login_required
 def expense_breakdown():
     """Composicao de 'Despesas do mes': debito/pix item a item, faturas de cartao agregadas
-    (fecham no periodo) e gastos programados (recorrentes manuais ainda nao pagos no periodo)."""
+    (fecham no periodo) e gastos programados (recorrentes manuais ainda nao pagos no periodo
+    e recorrentes no cartao que ainda vao cair numa fatura que fecha no periodo)."""
     today = dt.date.today()
     year = int(request.args.get("year", today.year))
     month = int(request.args.get("month", today.month))
@@ -262,6 +301,17 @@ def expense_breakdown():
             "category": r.category.to_dict() if r.category else None,
         }
         for r in scheduled
+    ] + [
+        {
+            "id": f"{r.id}-{date.isoformat()}",
+            "description": r.description,
+            "amount": float(r.amount),
+            "currency": r.account.currency,
+            "amount_brl": float(convert_to_brl(r.amount, r.account.currency, fx_rates)),
+            "due_date": date.isoformat(),
+            "category": r.category.to_dict() if r.category else None,
+        }
+        for r, date in _upcoming_credit_recurring_expenses(g.current_user.id, start, end)
     ]
 
     transaction_items = []
