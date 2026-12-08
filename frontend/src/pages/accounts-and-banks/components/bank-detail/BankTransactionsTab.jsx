@@ -137,10 +137,10 @@ export default function BankTransactionsTab({
             {view.confirmed.total} transações
             <span className="bank-head-extra bank-head-totals">
               <span>
-                Entradas <span className="num pos">{fmt(view.confirmed.sum_income, account.currency)}</span>
+                entradas <span className="pos">{fmt(view.confirmed.sum_income, account.currency)}</span>
               </span>
               <span>
-                Saídas <span className="num neg">{fmt(view.confirmed.sum_expense, account.currency)}</span>
+                saídas <span className="neg">{fmt(view.confirmed.sum_expense, account.currency)}</span>
               </span>
             </span>
           </h3>
