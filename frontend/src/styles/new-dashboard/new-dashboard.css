@@ -25,119 +25,44 @@
   color: var(--brick);
 }
 
-/* ---------- resumo: entrou, saiu, sobra ---------- */
+/* ---------- resumo: saldo, entrou, saiu, sobra (cards .stat-card do app) ---------- */
 
 .nd-sum {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0 0 20px;
+  margin-bottom: 20px;
 }
 
-.nd-sum-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 22px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.nd-sum-col:first-child {
-  padding-left: 0;
-}
-
-.nd-sum-col + .nd-sum-col {
-  border-left: 1px solid var(--line);
-}
-
-button.nd-sum-col:hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-}
-
-.nd-sum-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-}
-
-.nd-sum-arrow {
-  width: 13px;
-  height: 13px;
-  transform: rotate(-90deg);
-  opacity: 0.55;
-}
-
-.nd-sum-value {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  white-space: nowrap;
-}
-
-.nd-sum-detail {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.nd-sum-detail b {
-  font-weight: 600;
-}
-
-.nd-sum-detail > b:first-child {
-  color: var(--ink);
-}
-
+/* barra fina dentro do card: cheio = ja aconteceu; a mesma cor mais fraca = previsto */
 .nd-sum-bar {
   position: relative;
   display: block;
-  width: 100%;
-  height: 6px;
-  margin: 8px 0 4px;
+  height: 5px;
+  margin: 10px 32px 0 0;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  overflow: hidden;
 }
 
 .nd-sum-bar > span {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 3px;
 }
 
-.nd-sum-bar-spent {
+.nd-sum-bar-done {
   left: 0;
-  background: var(--brick);
+  background: var(--tone);
 }
 
-.nd-sum-bar-scheduled {
-  background: repeating-linear-gradient(135deg, var(--brick) 0 3px, var(--brick-soft) 3px 6px);
+.nd-sum-bar-planned {
+  background: color-mix(in srgb, var(--tone) 35%, transparent);
 }
 
 .nd-sum-bar-in {
-  left: 0;
-  background: var(--teal);
+  --tone: var(--teal);
 }
 
-.nd-sum-bar-in-scheduled {
-  background: repeating-linear-gradient(135deg, var(--teal) 0 3px, var(--teal-soft) 3px 6px);
-}
-
-.nd-sum-bar > .nd-sum-bar-marker {
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--ink);
+.nd-sum-bar-out {
+  --tone: var(--brick);
 }
 
 /* ---------- linhas de cards ---------- */
@@ -700,20 +625,6 @@ button.nd-cal-day:hover {
 /* ---------- celular ---------- */
 
 @media (max-width: 860px) {
-  .nd-sum {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .nd-sum-col,
-  .nd-sum-col:first-child {
-    padding: 12px 0 8px;
-  }
-  .nd-sum-col + .nd-sum-col {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .nd-sum-value {
-    font-size: 24px;
-  }
   .nd-row,
   .nd-row-alt {
     grid-template-columns: minmax(0, 1fr);
@@ -759,10 +670,3 @@ button.nd-cal-day:hover {
   }
 }
 
-/* sem a sidebar o cabecalho nao tem linha: ela volta para cima do resumo */
-@media (max-width: 720px) {
-  .nd-sum {
-    margin-top: 12px;
-    border-top: 1px solid var(--line);
-  }
-}

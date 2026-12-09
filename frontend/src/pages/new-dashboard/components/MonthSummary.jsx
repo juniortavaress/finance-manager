@@ -1,4 +1,4 @@
-// Resumo do topo do Novo dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista; cada um abre o detalhe.
+// Resumo do topo do Novo dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista, nos cards de número do app; cada um abre o detalhe.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt } from '../../../shared/utils/format';
@@ -9,120 +9,97 @@ function pctText(value) {
   return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value))}%`;
 }
 
-function Column({ label, onClick, children }) {
+function StatCard({ label, stripe, onOpen, loading, children }) {
   return (
-    <button type="button" className="nd-sum-col" onClick={onClick}>
-      <span className="nd-sum-label">
-        {label}
-        <IconChevronDown aria-hidden="true" className="nd-sum-arrow" />
-      </span>
-      {children}
-    </button>
+    <div className="card stat-card nd-stat-card" style={{ '--stripe': stripe }}>
+      <div className="label">{label}</div>
+      {loading ? (
+        <>
+          <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
+          <Skeleton width={80} height={12} />
+        </>
+      ) : (
+        children
+      )}
+      <button type="button" className="stat-card-expand" aria-label={`Ver ${label.toLowerCase()}`} onClick={onOpen}>
+        <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
+      </button>
+    </div>
+  );
+}
+
+/** Barra fina: cheio = o que já aconteceu; mais fraco = o que ainda está previsto. */
+function Bar({ done, planned, scale, tone }) {
+  const doneW = Math.min(done / scale, 1) * 100;
+  const plannedW = Math.min(planned / scale, 1 - doneW / 100) * 100;
+  return (
+    <span className={`nd-sum-bar nd-sum-bar-${tone}`} aria-hidden="true">
+      <span className="nd-sum-bar-done" style={{ width: `${doneW}%` }} />
+      {planned > 0 && <span className="nd-sum-bar-planned" style={{ left: `${doneW}%`, width: `${plannedW}%` }} />}
+    </span>
   );
 }
 
 export default function MonthSummary({ insights, loading, balance, balanceLoading, onOpen }) {
-  if (loading || !insights) {
-    return (
-      <div className="nd-sum">
-        {[0, 1, 2, 3].map((i) => (
-          <div className="nd-sum-col" key={i}>
-            <Skeleton width={70} height={12} style={{ marginBottom: 10 }} />
-            <Skeleton width={160} height={26} />
-          </div>
-        ))}
-      </div>
-    );
+  const ready = !loading && insights;
+  const closed = ready ? !insights.period.is_current : false;
+
+  let income = 0;
+  let spent = 0;
+  let scale = 1;
+  let incomeChange = null;
+  let sobra = 0;
+  if (ready) {
+    income = insights.income;
+    spent = insights.spent;
+    // As barras medem contra a renda prevista; se o gasto passar dela, contra o gasto.
+    scale = Math.max(insights.projected_income, insights.projected_spent, 1);
+    incomeChange = insights.income_previous ? ((income - insights.income_previous) / insights.income_previous) * 100 : null;
+    sobra = closed ? income - spent : insights.leftover.previous_pace;
   }
+  const currentPace = ready ? insights.leftover.current_pace : 0;
 
-  const {
-    period,
-    income,
-    income_previous: incomePrev,
-    income_scheduled_total: incomeScheduled,
-    projected_income: projectedIncome,
-    spent,
-    scheduled_total: scheduledTotal,
-    projected_spent: projected,
-    leftover,
-  } = insights;
-  const closed = !period.is_current;
-  // A barra mede contra a renda; se o gasto passar dela, contra o gasto.
-  const scale = Math.max(projectedIncome, projected, 1);
-  const prevMarker = insights.spent_previous_same_day / scale;
-  const incomeChange = incomePrev ? ((income - incomePrev) / incomePrev) * 100 : null;
-  const sobra = closed ? income - spent : leftover.previous_pace;
   return (
-    <div className="nd-sum">
-      <Column label="Saldo atual" onClick={() => onOpen('balance')}>
-        {balanceLoading ? (
-          <Skeleton width={140} height={26} />
-        ) : (
-          <span className={`nd-sum-value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance ?? 0)}</span>
-        )}
-        <span className="nd-sum-detail">nas contas correntes</span>
-      </Column>
+    <div className="grid grid-4 nd-sum">
+      <StatCard label="Saldo atual" stripe="var(--ink-soft)" loading={balanceLoading} onOpen={() => onOpen('balance')}>
+        <div className={`value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance ?? 0)}</div>
+        <div className="delta">nas contas correntes</div>
+      </StatCard>
 
-      <Column label="Entrou" onClick={() => onOpen('income')}>
-        <span className="nd-sum-value num pos">{fmt(income)}</span>
+      <StatCard label="Entrou" stripe="var(--teal)" loading={!ready} onOpen={() => onOpen('income')}>
+        <div className="value num pos">{fmt(income)}</div>
         {closed ? (
-          <span className="nd-sum-detail">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</span>
+          <div className="delta">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</div>
         ) : (
           <>
-            <span className="nd-sum-bar">
-              <span className="nd-sum-bar-in" style={{ width: `${Math.min(income / scale, 1) * 100}%` }} />
-              {incomeScheduled > 0 && (
-                <span
-                  className="nd-sum-bar-in-scheduled"
-                  style={{ left: `${Math.min(income / scale, 1) * 100}%`, width: `${Math.min(incomeScheduled / scale, 1) * 100}%` }}
-                />
-              )}
-            </span>
-            <span className="nd-sum-detail">
-              <b>{fmt(projectedIncome)} previsto no mês</b>
-            </span>
+            <Bar done={income} planned={insights.income_scheduled_total} scale={scale} tone="in" />
+            <div className="delta">{fmt(insights.projected_income)} previsto no mês</div>
           </>
         )}
-      </Column>
+      </StatCard>
 
-      <Column label={closed ? 'Saiu' : 'Saiu até hoje'} onClick={() => onOpen('expense')}>
-        <span className="nd-sum-value num neg">{fmt(spent)}</span>
-        <span className="nd-sum-bar">
-          <span className="nd-sum-bar-spent" style={{ width: `${Math.min(spent / scale, 1) * 100}%` }} />
-          {scheduledTotal > 0 && (
-            <span
-              className="nd-sum-bar-scheduled"
-              style={{ left: `${Math.min(spent / scale, 1) * 100}%`, width: `${Math.min(scheduledTotal / scale, 1) * 100}%` }}
-            />
-          )}
-          {!closed && prevMarker > 0 && <span className="nd-sum-bar-marker" style={{ left: `${Math.min(prevMarker, 1) * 100}%` }} />}
-        </span>
-        <span className="nd-sum-detail">
-          {closed ? (
-            income > 0 ? `${Math.round((spent / income) * 100)}% da renda` : 'despesas do mês'
-          ) : (
-            <>
-              <b>{fmt(projected)} previsto no mês</b>
-            </>
-          )}
-        </span>
-      </Column>
+      <StatCard label={closed ? 'Saiu' : 'Saiu até hoje'} stripe="var(--brick)" loading={!ready} onOpen={() => onOpen('expense')}>
+        <div className="value num neg">{fmt(spent)}</div>
+        {closed ? (
+          <div className="delta">{income > 0 ? `${Math.round((spent / income) * 100)}% da renda` : 'despesas do mês'}</div>
+        ) : (
+          <>
+            <Bar done={spent} planned={insights.scheduled_total} scale={scale} tone="out" />
+            <div className="delta">{fmt(insights.projected_spent)} previsto no mês</div>
+          </>
+        )}
+      </StatCard>
 
-      <Column label={closed ? 'Sobrou' : 'Sobra prevista'} onClick={() => onOpen('leftover')}>
-        <span className={`nd-sum-value num ${sobra < 0 ? 'neg' : ''}`}>{fmt(sobra)}</span>
-        <span className="nd-sum-detail">
-          {closed ? (
-            income > 0 ? `${Math.round((sobra / income) * 100)}% da renda` : 'no mês'
-          ) : (
-            <>
-              se o dia a dia voltar ao ritmo do mês passado ·{' '}
-              <b className={leftover.current_pace < 0 ? 'neg' : 'pos'}>
-                no ritmo atual, {leftover.current_pace < 0 ? `faltam ${fmt(-leftover.current_pace)}` : `sobram ${fmt(leftover.current_pace)}`}
-              </b>
-            </>
-          )}
-        </span>
-      </Column>
+      <StatCard label={closed ? 'Sobrou' : 'Sobra prevista'} stripe="var(--gold)" loading={!ready} onOpen={() => onOpen('leftover')}>
+        <div className={`value num ${sobra < 0 ? 'neg' : ''}`}>{fmt(sobra)}</div>
+        <div className="delta">
+          {closed
+            ? income > 0
+              ? `${Math.round((sobra / income) * 100)}% da renda`
+              : 'no mês'
+            : `no ritmo atual, ${currentPace < 0 ? `faltam ${fmt(-currentPace)}` : `sobram ${fmt(currentPace)}`}`}
+        </div>
+      </StatCard>
     </div>
   );
 }
