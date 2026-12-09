@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categoriesOverAverage, headline, joinNames, savingsRate } from './insights.js';
+import { headline, savingsRate } from './insights.js';
 
 const period = { days_in_month: 31, elapsed_days: 9, is_current: true };
 
@@ -18,9 +18,7 @@ test('manchete de mes fechado fala da sobra', () => {
   assert.equal(h.tone, 'good');
 });
 
-test('sobra, categorias acima da media e nomes', () => {
+test('sobra sobre a renda', () => {
   assert.equal(savingsRate(1000, 790), 21);
   assert.equal(savingsRate(0, 10), null);
-  assert.deepEqual(categoriesOverAverage([{ name: 'Lazer', total: 380, average: 340 }, { name: 'Mercado', total: 10, average: 50 }]), ['Lazer']);
-  assert.equal(joinNames(['A', 'B', 'C']), 'A, B e C');
 });

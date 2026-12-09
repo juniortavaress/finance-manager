@@ -1,7 +1,6 @@
 // Contas do Novo dashboard em cima da resposta de /dashboard/insights: manchete, sobra e categorias.
 // Usado por:
 //   - pages/new-dashboard/NewDashboard.jsx
-//   - pages/new-dashboard/components/CategoriesCard.jsx
 //   - pages/new-dashboard/components/LeftoverHistoryCard.jsx
 
 /** % da renda que sobrou (null sem renda). */
@@ -31,15 +30,4 @@ export function headline({ period, spent_change_pct: change, income, projected_s
   return change > 0
     ? { lead: 'Você gastou', highlight: `${pct}% a mais`, tail: 'que no mês passado até o mesmo dia.', tone: 'bad' }
     : { lead: 'Você gastou', highlight: `${pct}% a menos`, tail: 'que no mês passado até o mesmo dia.', tone: 'good' };
-}
-
-/** Categorias que já passaram da média do mês inteiro. */
-export function categoriesOverAverage(categories) {
-  return categories.filter((c) => c.average > 0 && c.total > c.average).map((c) => c.name);
-}
-
-/** "a, b e c" */
-export function joinNames(names) {
-  if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 }

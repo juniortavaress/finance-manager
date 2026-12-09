@@ -5,11 +5,9 @@ import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 import EmptyState from '../../../shared/components/feedback/EmptyState';
 import { IconGrid } from '../../../shared/components/icons/index';
-import { categoriesOverAverage, joinNames } from '../utils/insights';
 
-export default function CategoriesCard({ categories, loading, isCurrent, onOpen }) {
+export default function CategoriesCard({ categories, loading, onOpen }) {
   const max = Math.max(1, ...categories.map((c) => Math.max(c.total, c.average)));
-  const over = categoriesOverAverage(categories);
 
   return (
     <section className="card dv-card nd-card">
@@ -74,12 +72,6 @@ export default function CategoriesCard({ categories, loading, isCurrent, onOpen 
                 média mensal (3 meses)
               </span>
             </div>
-            {over.length > 0 && (
-              <p className="nd-note">
-                <b className="neg">{joinNames(over)}</b> {over.length === 1 ? 'já passou' : 'já passaram'} da média do mês inteiro
-                {isCurrent ? ' e o mês ainda não acabou' : ''}.
-              </p>
-            )}
           </div>
         </>
       )}

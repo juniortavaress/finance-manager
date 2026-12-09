@@ -8,6 +8,13 @@
   min-height: 100vh;
 }
 
+/* Altura do cabecalho no desktop: o bloco da marca na sidebar e o primeiro
+   cabecalho de cada pagina usam a mesma, para as duas linhas de baixo ficarem
+   na mesma altura (ver "cabecalho alinhado com a sidebar" mais abaixo). */
+:root {
+  --header-h: 104px;
+}
+
 /* ---------- SIDEBAR ---------- */
 .sidebar {
   width: 252px;
@@ -269,6 +276,27 @@
   width: 14px;
   height: 14px;
   opacity: 0.8;
+}
+
+/* ---------- CABECALHO ALINHADO COM A SIDEBAR (desktop) ---------- */
+@media (min-width: 721px) {
+  .sidebar {
+    padding-top: 0;
+  }
+  .brand {
+    height: var(--header-h);
+    padding: 0 24px;
+  }
+  /* o primeiro cabecalho da pagina sobe ate o topo (anula o padding do main) e
+     fecha com uma linha na mesma altura da linha da marca */
+  .screen > :is(.topbar, .acct-topbar, .am-top):first-child {
+    min-height: var(--header-h);
+    margin-top: -32px;
+    margin-bottom: 24px;
+    padding: 12px 0;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
 }
 
 /* ---------- MAIN ---------- */

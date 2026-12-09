@@ -6,8 +6,17 @@
 /* ---------- topo e manchete ---------- */
 
 .nd-topbar {
-  align-items: flex-end;
-  margin-bottom: 2px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.nd-topbar-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.nd-topbar .page-sub {
+  margin: 0 0 2px;
 }
 
 .nd-headline {
@@ -47,8 +56,7 @@
 .nd-sum {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 14px 0 20px;
-  border-top: 1px solid var(--line);
+  margin: 0 0 20px;
 }
 
 .nd-sum-col {
@@ -723,8 +731,14 @@ button.nd-cal-day:hover {
 /* ---------- celular ---------- */
 
 @media (max-width: 860px) {
+  .nd-topbar {
+    flex-wrap: wrap;
+  }
+  .nd-topbar-text {
+    flex-basis: 100%;
+  }
   .nd-headline {
-    font-size: 24px;
+    font-size: 22px;
   }
   .nd-sum {
     grid-template-columns: minmax(0, 1fr);
@@ -781,6 +795,14 @@ button.nd-cal-day:hover {
     border-left: 0;
   }
   .nd-invest-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* sem a sidebar o cabecalho nao tem linha: ela volta para cima do resumo */
+@media (max-width: 720px) {
+  .nd-sum {
+    margin-top: 12px;
     border-top: 1px solid var(--line);
   }
 }

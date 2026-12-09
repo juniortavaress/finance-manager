@@ -82,11 +82,12 @@ export default function NewDashboard() {
   return (
     <div className="screen active nd-page">
       <div className="topbar nd-topbar">
-        <p className="page-sub">{greetingLine(user?.name)}</p>
+        <div className="nd-topbar-text">
+          <p className="page-sub">{greetingLine(user?.name)}</p>
+          {ready ? <Headline insights={insights} /> : <Skeleton width="70%" height={30} />}
+        </div>
         <MonthSelector month={monthKey(period)} max={monthKey(todayPeriod())} onChange={selectMonth} />
       </div>
-
-      {ready ? <Headline insights={insights} /> : <Skeleton width="70%" height={30} style={{ marginBottom: 8 }} />}
 
       <MonthSummary
         insights={insights}
@@ -100,7 +101,6 @@ export default function NewDashboard() {
         <CategoriesCard
           categories={insights?.categories || EMPTY}
           loading={!ready}
-          isCurrent={!!insights?.period.is_current}
           onOpen={(c) => setDetail({ kind: 'category', id: c.id, name: c.name })}
         />
         <PaceCard insights={insights} loading={!ready} />
