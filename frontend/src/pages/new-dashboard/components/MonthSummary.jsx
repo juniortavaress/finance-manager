@@ -9,9 +9,9 @@ function pctText(value) {
   return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value))}%`;
 }
 
-function Column({ label, title, onClick, children }) {
+function Column({ label, onClick, children }) {
   return (
-    <button type="button" className="nd-sum-col" onClick={onClick} title={title}>
+    <button type="button" className="nd-sum-col" onClick={onClick}>
       <span className="nd-sum-label">
         {label}
         <IconChevronDown aria-hidden="true" className="nd-sum-arrow" />
@@ -52,23 +52,9 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
   const prevMarker = insights.spent_previous_same_day / scale;
   const incomeChange = incomePrev ? ((income - incomePrev) / incomePrev) * 100 : null;
   const sobra = closed ? income - spent : leftover.previous_pace;
-  const incomeTip = [
-    'Cheio: já entrou',
-    incomeScheduled > 0 && `Listrado: ${fmt(incomeScheduled)} de receitas recorrentes que ainda entram`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-  const barTip = [
-    'Cheio: já saiu',
-    scheduledTotal > 0 && `Listrado: ${fmt(scheduledTotal)} de recorrentes, parcelas e faturas que ainda caem`,
-    !closed && prevMarker > 0 && 'Traço: o mês passado no mesmo dia',
-  ]
-    .filter(Boolean)
-    .join('\n');
-
   return (
     <div className="nd-sum">
-      <Column label="Saldo atual" title="Ver o saldo por banco" onClick={() => onOpen('balance')}>
+      <Column label="Saldo atual" onClick={() => onOpen('balance')}>
         {balanceLoading ? (
           <Skeleton width={140} height={26} />
         ) : (
@@ -77,13 +63,13 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
         <span className="nd-sum-detail">nas contas correntes</span>
       </Column>
 
-      <Column label="Entrou" title="Ver as receitas do mês" onClick={() => onOpen('income')}>
+      <Column label="Entrou" onClick={() => onOpen('income')}>
         <span className="nd-sum-value num pos">{fmt(income)}</span>
         {closed ? (
           <span className="nd-sum-detail">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</span>
         ) : (
           <>
-            <span className="nd-sum-bar" title={incomeTip}>
+            <span className="nd-sum-bar">
               <span className="nd-sum-bar-in" style={{ width: `${Math.min(income / scale, 1) * 100}%` }} />
               {incomeScheduled > 0 && (
                 <span
@@ -99,12 +85,9 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
         )}
       </Column>
 
-      <Column label={closed ? 'Saiu' : 'Saiu até hoje'} title="Ver as despesas do mês, com o que ainda vai cair" onClick={() => onOpen('expense')}>
+      <Column label={closed ? 'Saiu' : 'Saiu até hoje'} onClick={() => onOpen('expense')}>
         <span className="nd-sum-value num neg">{fmt(spent)}</span>
-        <span
-          className="nd-sum-bar"
-          title={barTip}
-        >
+        <span className="nd-sum-bar">
           <span className="nd-sum-bar-spent" style={{ width: `${Math.min(spent / scale, 1) * 100}%` }} />
           {scheduledTotal > 0 && (
             <span
@@ -125,7 +108,7 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
         </span>
       </Column>
 
-      <Column label={closed ? 'Sobrou' : 'Sobra prevista'} title="Ver como a sobra foi calculada" onClick={() => onOpen('leftover')}>
+      <Column label={closed ? 'Sobrou' : 'Sobra prevista'} onClick={() => onOpen('leftover')}>
         <span className={`nd-sum-value num ${sobra < 0 ? 'neg' : ''}`}>{fmt(sobra)}</span>
         <span className="nd-sum-detail">
           {closed ? (

@@ -297,6 +297,10 @@
     align-items: center;
     border-bottom: 1px solid var(--line);
   }
+  /* o lado direito (bancos em cima, mes embaixo) usa a altura toda do cabecalho */
+  .screen > .acct-topbar:first-child {
+    align-items: stretch;
+  }
 }
 
 /* ---------- MAIN ---------- */

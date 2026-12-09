@@ -37,7 +37,6 @@ export default function CategoriesCard({ categories, loading, onOpen }) {
                   key={c.id}
                   className="nd-cat"
                   onClick={() => onOpen(c)}
-                  title={`${c.name}: ${fmt(c.total)}${c.average > 0 ? ` · média mensal ${fmt(c.average)}` : ''}. Clique para ver as compras`}
                 >
                   <span className="nd-cat-name">{c.name}</span>
                   <span className="nd-cat-track" aria-hidden="true" style={{ '--cat': c.color_hex || 'var(--ink-faint)' }}>

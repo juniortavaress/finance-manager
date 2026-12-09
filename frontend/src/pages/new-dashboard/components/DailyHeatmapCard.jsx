@@ -2,7 +2,6 @@
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { valuesHidden } from '../../../shared/utils/privacy';
-import { fmt } from '../../../shared/utils/format';
 import { localIsoDate } from '../../../shared/utils/date';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 
@@ -43,7 +42,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 const label = String(day);
                 if (d.amount == null) {
                   return (
-                    <span key={d.date} className="nd-cal-day nd-cal-future" title={`${day}/${date.getMonth() + 1}: ainda não chegou`}>
+                    <span key={d.date} className="nd-cal-day nd-cal-future">
                       <b>{label}</b>
                     </span>
                   );
@@ -55,7 +54,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                     key={d.date}
                     className={`nd-cal-day${d.date === today ? ' nd-cal-today' : ''}${strength > 0.55 ? ' nd-cal-strong' : ''}`}
                     style={{ '--heat': `${Math.round(strength * 100)}%` }}
-                    title={`${day}/${date.getMonth() + 1}: ${fmt(d.amount)}. Clique para ver as compras`}
+                    aria-label={`Compras do dia ${day}`}
                     onClick={() => onOpenDay(d.date)}
                   >
                     <b>{label}</b>
