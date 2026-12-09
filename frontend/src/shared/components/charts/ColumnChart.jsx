@@ -53,7 +53,6 @@ export default function ColumnChart({
   const longest = Math.max(0, ...periods.map((p) => String(totalLabel(p) || '').length));
   const column = Math.max(minColumn, Math.ceil(longest * CHAR_WIDTH) + 12);
   const width = Math.max(periods.length * column, MIN_WIDTH);
-
   return (
     <ChartScrollContainer width={width} height={272}>
       <div className="cc-bars">

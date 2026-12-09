@@ -427,11 +427,13 @@ export default function Portfolio() {
 
       <div className="card iv-table-card">
         {!assetsLoading && rows.length === 0 ? (
-          <EmptyState
-            icon={allRows.length ? IconSearch : IconWallet}
-            title={showArchived ? 'Nenhum ativo vendido' : allRows.length ? 'Nenhum ativo encontrado' : 'Nenhum ativo na carteira'}
-            subtitle={allRows.length ? 'Troque o tipo ou a busca.' : 'Registre uma compra pelo botão +.'}
-          />
+          <div className="empty-card">
+            <EmptyState
+              icon={allRows.length ? IconSearch : IconWallet}
+              title={showArchived ? 'Nenhum ativo vendido' : allRows.length ? 'Nenhum ativo encontrado' : 'Nenhum ativo na carteira'}
+              subtitle={allRows.length ? 'Troque o tipo ou a busca.' : 'Registre uma compra pelo botão +.'}
+            />
+          </div>
         ) : (
           <AssetsTable
             rows={rows}

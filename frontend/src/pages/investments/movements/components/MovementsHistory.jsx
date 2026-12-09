@@ -51,7 +51,11 @@ export default function MovementsHistory({ items, loading, onEdit, onDelete }) {
     );
   }
   if (items.length === 0) {
-    return <EmptyState icon={IconSwap} title="Nenhuma movimentação encontrada" subtitle="Troque o período, o tipo ou a busca." />;
+    return (
+      <div className="empty-card">
+        <EmptyState icon={IconSwap} title="Nenhuma movimentação encontrada" subtitle="Troque o período, o tipo ou a busca." />
+      </div>
+    );
   }
 
   const visible = expanded ? items : items.slice(0, PAGE);

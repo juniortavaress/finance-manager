@@ -17,7 +17,7 @@ import Dropdown from '../../../../shared/ui/dropdown/Dropdown';
 import { EVOLUTION_PERIODS, equityOf, returnsSeries } from '../utils/portfolioReturns';
 
 const CONTRIBUTED_COLOR = '#9FB3AE';
-const LOSS_COLOR = '#D9A496';
+const LOSS_COLOR = '#C46A55';
 const LINE_COL_WIDTH = 56;
 
 function signedPct(value) {
@@ -91,8 +91,9 @@ export default function EvolutionCard({ evolution, loading }) {
     const point = evolution[i];
     const equity = equityOf(point);
     const profit = equity - point.contributed;
-    // Com lucro, a coluna e' o patrimonio (aportado + lucro). Com prejuizo, vai
-    // ate o que foi aportado e a parte que se perdeu fica avermelhada no topo.
+    // Com lucro, o lucro soma no topo da coluna (aportado + lucro). Com
+    // prejuizo, a coluna fica na altura do aportado e o prejuizo "come" o topo
+    // dela: a parte de cima, em vermelho, e' o que se perdeu.
     const name = `${monthLabel(point.month)} ${point.year}`;
     return {
       key: `${point.year}-${point.month}`,
