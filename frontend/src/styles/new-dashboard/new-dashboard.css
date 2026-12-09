@@ -6,8 +6,8 @@
 /* ---------- topo e manchete ---------- */
 
 .nd-topbar {
-  align-items: center;
-  margin-bottom: 8px;
+  align-items: flex-end;
+  margin-bottom: 2px;
 }
 
 .nd-headline {

@@ -29,8 +29,8 @@ export function headline({ period, spent_change_pct: change, income, projected_s
     return { lead: 'Você está gastando no mesmo ritmo do mês passado.', highlight: null, tail: '', tone: 'neutral' };
   }
   return change > 0
-    ? { lead: 'Este mês está saindo mais caro: você gastou', highlight: `${pct}% a mais`, tail: 'que no mês passado até o mesmo dia.', tone: 'bad' }
-    : { lead: 'Este mês está saindo mais barato: você gastou', highlight: `${pct}% a menos`, tail: 'que no mês passado até o mesmo dia.', tone: 'good' };
+    ? { lead: 'Você gastou', highlight: `${pct}% a mais`, tail: 'que no mês passado até o mesmo dia.', tone: 'bad' }
+    : { lead: 'Você gastou', highlight: `${pct}% a menos`, tail: 'que no mês passado até o mesmo dia.', tone: 'good' };
 }
 
 /** Categorias que já passaram da média do mês inteiro. */
