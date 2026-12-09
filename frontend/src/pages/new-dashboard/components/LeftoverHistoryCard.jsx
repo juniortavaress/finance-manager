@@ -12,9 +12,10 @@ export default function LeftoverHistoryCard({ history, loading }) {
     const forecast = m.expense_forecast != null;
     const expense = forecast ? m.expense_forecast : m.expense;
     const income = m.income_forecast ?? m.income;
-    return { ...m, income, forecast, expenseShown: expense, rate: savingsRate(income, expense) };
+    // invested e' o aporte liquido: negativo quando resgatou mais do que aportou (barra zerada).
+    return { ...m, income, forecast, expenseShown: expense, invested: Math.max(m.invested || 0, 0), invested_raw: m.invested, rate: savingsRate(income, expense) };
   });
-  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown, m.invested || 0)));
+  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown, m.invested)));
   const withIncome = months.filter((m) => m.income > 0);
   const totalIncome = withIncome.reduce((s, m) => s + m.income, 0);
   const totalExpense = withIncome.reduce((s, m) => s + m.expenseShown, 0);
@@ -46,12 +47,12 @@ export default function LeftoverHistoryCard({ history, loading }) {
                 <div
                   key={`${m.year}-${m.month}`}
                   className="nd-hist-col"
-                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}\nInvestiu ${fmt(m.invested || 0)}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
+                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${(m.invested_raw ?? 0) < 0 ? `\nResgatou ${fmt(-m.invested_raw)}` : `\nInvestiu ${fmt(m.invested)}`}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
                 >
                   <div className="nd-hist-bars">
                     <span className="nd-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
                     <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * 100}%` }} />
-                    <span className="nd-hist-inv" style={{ height: `${((m.invested || 0) / max) * 100}%` }} />
+                    <span className="nd-hist-inv" style={{ height: `${(m.invested / max) * 100}%` }} />
                   </div>
                   <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
                   <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>

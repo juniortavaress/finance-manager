@@ -6,9 +6,9 @@ const period = { days_in_month: 31, elapsed_days: 9, is_current: true };
 
 test('manchete compara com o mesmo dia do mes passado', () => {
   const h = headline({ period, spent_change_pct: 63.2, income: 9850, projected_spent: 5952 });
-  assert.equal(h.highlight, '63% mais rápido');
+  assert.equal(h.highlight, '63% a mais');
   assert.equal(h.tone, 'bad');
-  assert.equal(headline({ period, spent_change_pct: -20, income: 1, projected_spent: 0 }).highlight, '20% mais devagar');
+  assert.equal(headline({ period, spent_change_pct: -20, income: 1, projected_spent: 0 }).highlight, '20% a menos');
   assert.equal(headline({ period, spent_change_pct: 2, income: 1, projected_spent: 0 }).highlight, null);
 });
 

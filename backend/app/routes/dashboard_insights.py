@@ -104,30 +104,34 @@ def _load_invoices(user_id, start, end, fx_rates):
 
 
 def _invested_by_month(user_id, start, end, fx_rates):
-    """{(ano, mes): quanto foi transferido para contas de investimento}, a mesma
-    regra da barra "Investimento" do Dashboard atual (lado que sai da transferencia)."""
-    Pair = db.aliased(Transaction)
-    PairAccount = db.aliased(Account)
+    """{(ano, mes): aportes liquidos} nas contas de investimento, a mesma regra do
+    "aportado" da Carteira (routes/investments.py): toda transferencia que entra
+    (aporte) ou sai (resgate) de uma conta de investimento, fora as de compra,
+    venda e provento. Nao depende do par da transferencia estar ligado."""
     rows = (
-        db.session.query(Transaction.date, Transaction.amount, Account.currency)
+        db.session.query(Transaction.date, Transaction.type, Transaction.amount, Transaction.exchange_rate, Account.currency)
         .join(Account, Account.id == Transaction.account_id)
-        .join(Pair, Pair.id == Transaction.transfer_pair_id)
-        .join(PairAccount, PairAccount.id == Pair.account_id)
         .filter(
             Transaction.user_id == user_id,
-            Transaction.type == "expense",
             Transaction.is_transfer.is_(True),
             Transaction.status == "confirmed",
             Transaction.date >= start,
             Transaction.date <= end,
-            PairAccount.type == "investment",
+            Account.type == "investment",
+            ~Transaction.description.startswith("Compra "),
+            ~Transaction.description.startswith("Venda "),
+            ~Transaction.description.startswith("Provento "),
         )
         .all()
     )
     totals = {}
-    for date, amount, currency in rows:
+    for date, tx_type, amount, exchange_rate, currency in rows:
+        signed = amount if tx_type == "income" else -amount
+        if currency != "BRL":
+            # exchange_rate = unidades da moeda por 1 BRL (custo real); sem ele, cambio atual.
+            signed = signed / exchange_rate if exchange_rate else convert_to_brl(signed, currency, fx_rates)
         key = (date.year, date.month)
-        totals[key] = totals.get(key, Decimal("0")) + convert_to_brl(amount, currency, fx_rates)
+        totals[key] = totals.get(key, Decimal("0")) + signed
     return totals
 
 
