@@ -1,4 +1,4 @@
-// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual é previsão.
+// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual vai até hoje.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt, monthLabel } from '../../../shared/utils/format';
@@ -8,19 +8,21 @@ import { IconChart } from '../../../shared/components/icons/index';
 import { savingsRate } from '../utils/insights';
 
 export default function LeftoverHistoryCard({ history, loading }) {
-  const months = history.map((m) => {
-    const forecast = m.expense_forecast != null;
-    const expense = forecast ? m.expense_forecast : m.expense;
-    const income = m.income_forecast ?? m.income;
+  // Tudo real: no mes atual, o que entrou e saiu ate hoje (sem previsao).
+  const months = history.map((m) => ({
+    ...m,
+    expenseShown: m.expense,
     // invested e' o aporte liquido: negativo quando resgatou mais do que aportou (barra zerada).
-    return { ...m, income, forecast, expenseShown: expense, invested: Math.max(m.invested || 0, 0), invested_raw: m.invested, rate: savingsRate(income, expense) };
-  });
+    invested: Math.max(m.invested || 0, 0),
+    invested_raw: m.invested,
+    rate: savingsRate(m.income, m.expense),
+  }));
   const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown, m.invested)));
   const withIncome = months.filter((m) => m.income > 0);
   const totalIncome = withIncome.reduce((s, m) => s + m.income, 0);
   const totalExpense = withIncome.reduce((s, m) => s + m.expenseShown, 0);
   const overall = savingsRate(totalIncome, totalExpense);
-  const best = withIncome.filter((m) => !m.forecast).sort((a, b) => b.rate - a.rate)[0];
+  const best = [...withIncome].sort((a, b) => b.rate - a.rate)[0];
 
   return (
     <section className="card dv-card nd-card">
@@ -47,16 +49,16 @@ export default function LeftoverHistoryCard({ history, loading }) {
                 <div
                   key={`${m.year}-${m.month}`}
                   className="nd-hist-col"
-                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${(m.invested_raw ?? 0) < 0 ? `\nResgatou ${fmt(-m.invested_raw)}` : `\nInvestiu ${fmt(m.invested)}`}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
+                  title={`${monthLabel(m.month)} ${m.year}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${(m.invested_raw ?? 0) < 0 ? `\nResgatou ${fmt(-m.invested_raw)}` : `\nInvestiu ${fmt(m.invested)}`}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
                 >
                   <div className="nd-hist-bars">
                     <span className="nd-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
-                    <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * 100}%` }} />
+                    <span className="nd-hist-out" style={{ height: `${(m.expenseShown / max) * 100}%` }} />
                     <span className="nd-hist-inv" style={{ height: `${(m.invested / max) * 100}%` }} />
                   </div>
                   <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
                   <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
-                    {m.rate == null ? '—' : `${Math.round(m.rate)}%${m.forecast ? '*' : ''}`}
+                    {m.rate == null ? '—' : `${Math.round(m.rate)}%`}
                   </span>
                 </div>
               ))}

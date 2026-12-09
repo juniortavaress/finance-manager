@@ -614,10 +614,6 @@ button.nd-cal-day:hover {
   background: var(--gold);
 }
 
-.nd-key.nd-hist-forecast,
-.nd-hist-out.nd-hist-forecast {
-  background: repeating-linear-gradient(135deg, var(--brick) 0 3px, var(--brick-soft) 3px 6px);
-}
 
 .nd-hist-month {
   font-size: 10.5px;

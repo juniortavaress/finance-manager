@@ -301,10 +301,6 @@ def insights():
                 "invested": _money(invested.get((y, m), 0)),
             }
         )
-    if is_current:
-        history[-1]["income_forecast"] = _money(projected_income)
-        # O que ja saiu mais o que ainda vai cair (o "previsto no mes" do topo), sem estimar o dia a dia.
-        history[-1]["expense_forecast"] = _money(spent + scheduled_total)
 
     return {
         "period": {
