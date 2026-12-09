@@ -44,12 +44,21 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
   const ready = !loading && insights;
   const closed = ready ? !insights.period.is_current : false;
 
+  // O conteudo dos cards e' montado mesmo carregando: tudo sai daqui, com zero ate os dados chegarem.
   let income = 0;
   let spent = 0;
   let scale = 1;
   let incomeChange = null;
   let sobra = 0;
+  let incomeScheduled = 0;
+  let projectedIncome = 0;
+  let scheduled = 0;
+  let projectedSpent = 0;
   if (ready) {
+    incomeScheduled = insights.income_scheduled_total;
+    projectedIncome = insights.projected_income;
+    scheduled = insights.scheduled_total;
+    projectedSpent = insights.projected_spent;
     income = insights.income;
     spent = insights.spent;
     // As barras medem contra a renda prevista; se o gasto passar dela, contra o gasto.
@@ -72,8 +81,8 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
           <div className="delta">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</div>
         ) : (
           <>
-            <Bar done={income} planned={insights.income_scheduled_total} scale={scale} tone="in" />
-            <div className="delta">{fmt(insights.projected_income)} previsto no mês</div>
+            <Bar done={income} planned={incomeScheduled} scale={scale} tone="in" />
+            <div className="delta">{fmt(projectedIncome)} previsto no mês</div>
           </>
         )}
       </StatCard>
@@ -84,8 +93,8 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
           <div className="delta">{income > 0 ? `${Math.round((spent / income) * 100)}% da renda` : 'despesas do mês'}</div>
         ) : (
           <>
-            <Bar done={spent} planned={insights.scheduled_total} scale={scale} tone="out" />
-            <div className="delta">{fmt(insights.projected_spent)} previsto no mês</div>
+            <Bar done={spent} planned={scheduled} scale={scale} tone="out" />
+            <div className="delta">{fmt(projectedSpent)} previsto no mês</div>
           </>
         )}
       </StatCard>
