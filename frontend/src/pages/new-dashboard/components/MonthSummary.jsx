@@ -1,4 +1,4 @@
-// Resumo do topo do Novo dashboard: entrou, saiu até hoje (com o previsto no mês) e sobra prevista; cada um abre o detalhe.
+// Resumo do topo do Novo dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista; cada um abre o detalhe.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt } from '../../../shared/utils/format';
@@ -21,11 +21,11 @@ function Column({ label, title, onClick, children }) {
   );
 }
 
-export default function MonthSummary({ insights, loading, onOpen }) {
+export default function MonthSummary({ insights, loading, balance, balanceLoading, onOpen }) {
   if (loading || !insights) {
     return (
       <div className="nd-sum">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <div className="nd-sum-col" key={i}>
             <Skeleton width={70} height={12} style={{ marginBottom: 10 }} />
             <Skeleton width={160} height={26} />
@@ -68,6 +68,15 @@ export default function MonthSummary({ insights, loading, onOpen }) {
 
   return (
     <div className="nd-sum">
+      <Column label="Saldo atual" title="Ver o saldo por banco" onClick={() => onOpen('balance')}>
+        {balanceLoading ? (
+          <Skeleton width={140} height={26} />
+        ) : (
+          <span className={`nd-sum-value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance ?? 0)}</span>
+        )}
+        <span className="nd-sum-detail">nas contas correntes</span>
+      </Column>
+
       <Column label="Entrou" title="Ver as receitas do mês" onClick={() => onOpen('income')}>
         <span className="nd-sum-value num pos">{fmt(income)}</span>
         {closed ? (

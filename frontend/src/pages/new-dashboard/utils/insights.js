@@ -1,8 +1,7 @@
-// Contas do Novo dashboard em cima da resposta de /dashboard/insights: manchete, dia que mais gastou, sobra e categorias.
+// Contas do Novo dashboard em cima da resposta de /dashboard/insights: manchete, sobra e categorias.
 // Usado por:
 //   - pages/new-dashboard/NewDashboard.jsx
 //   - pages/new-dashboard/components/CategoriesCard.jsx
-//   - pages/new-dashboard/components/DailyHeatmapCard.jsx
 //   - pages/new-dashboard/components/LeftoverHistoryCard.jsx
 
 /** % da renda que sobrou (null sem renda). */
@@ -32,11 +31,6 @@ export function headline({ period, spent_change_pct: change, income, projected_s
   return change > 0
     ? { lead: 'Este mês está saindo mais caro: você gastou', highlight: `${pct}% mais rápido`, tail: 'que no mês passado.', tone: 'bad' }
     : { lead: 'Este mês está saindo mais barato: você gastou', highlight: `${pct}% mais devagar`, tail: 'que no mês passado.', tone: 'good' };
-}
-
-/** O dia do mês com mais gasto (null se nenhum dia teve gasto); ignora os dias que ainda não chegaram. */
-export function topDay(heatmap) {
-  return heatmap.reduce((best, d) => (d.amount > 0 && (!best || d.amount > best.amount) ? d : best), null);
 }
 
 /** Categorias que já passaram da média do mês inteiro. */

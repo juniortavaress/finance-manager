@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categoriesOverAverage, headline, joinNames, savingsRate, topDay } from './insights.js';
+import { categoriesOverAverage, headline, joinNames, savingsRate } from './insights.js';
 
 const period = { days_in_month: 31, elapsed_days: 9, is_current: true };
 
@@ -16,16 +16,6 @@ test('manchete de mes fechado fala da sobra', () => {
   const h = headline({ period: { ...period, is_current: false }, spent_change_pct: 10, income: 1000, projected_spent: 800 });
   assert.equal(h.value, 200);
   assert.equal(h.tone, 'good');
-});
-
-test('dia que mais gastou ignora dias que ainda nao chegaram', () => {
-  const day = topDay([
-    { date: '2026-12-05', amount: 50 },
-    { date: '2026-12-07', amount: 150 },
-    { date: '2026-12-13', amount: null },
-  ]);
-  assert.equal(day.date, '2026-12-07');
-  assert.equal(topDay([{ date: '2026-12-01', amount: 0 }]), null);
 });
 
 test('sobra, categorias acima da media e nomes', () => {

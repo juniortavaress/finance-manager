@@ -1,6 +1,8 @@
-// Card "Ritmo do mês" do Novo dashboard: gasto acumulado do mês contra o mês passado.
+// Card "Ritmo do mês" do Novo dashboard: gasto acumulado do mês contra o mês passado; passar o mouse mostra os valores do dia.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
+import { useState } from 'react';
+import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 const W = 400;
@@ -18,6 +20,8 @@ function pathOf(values, firstDay, days, top) {
 }
 
 export default function PaceCard({ insights, loading }) {
+  const [hoverDay, setHoverDay] = useState(null);
+
   if (loading || !insights) {
     return (
       <section className="card dv-card nd-card">
@@ -36,6 +40,26 @@ export default function PaceCard({ insights, loading }) {
   const actual = cumulative.current;
   const previous = cumulative.previous;
   const top = Math.max(...actual, ...previous, 1) * 1.08;
+  const yPct = (v) => `${(1 - v / top) * 100}%`;
+
+  // O mes passado e' esticado na largura do grafico: no dia X deste mes, a linha
+  // dele esta' no dia proporcional (meses com tamanhos diferentes).
+  const prevIndex = (day) => Math.min(previous.length, Math.max(1, Math.round((day / days) * previous.length)));
+  function onMove(e) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const frac = (e.clientX - box.left) / box.width;
+    setHoverDay(Math.min(days, Math.max(1, Math.round(frac * days))));
+  }
+  const hover =
+    hoverDay == null
+      ? null
+      : {
+          day: hoverDay,
+          left: `${(hoverDay / days) * 100}%`,
+          current: hoverDay <= actual.length ? actual[hoverDay - 1] : null,
+          previous: previous.length ? previous[prevIndex(hoverDay) - 1] : null,
+          previousDay: previous.length ? prevIndex(hoverDay) : null,
+        };
 
   return (
     <section className="card dv-card nd-card">
@@ -50,13 +74,35 @@ export default function PaceCard({ insights, loading }) {
             que o mês passado no mesmo dia
           </div>
         )}
-        <div className="nd-pace-chart">
+        <div className="nd-pace-chart" onMouseMove={onMove} onMouseLeave={() => setHoverDay(null)}>
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
             <path d={`M0 ${H} H${W}`} className="nd-pace-axis" />
             {/* mes passado esticado na largura do grafico (meses com tamanhos diferentes) */}
             <path d={pathOf([0, ...previous], 0, Math.max(previous.length, 1), top)} className="nd-pace-prev" />
             <path d={pathOf([0, ...actual], 0, days, top)} className="nd-pace-actual" />
           </svg>
+          {hover && (
+            <>
+              <span className="nd-pace-cursor" style={{ left: hover.left }} aria-hidden="true" />
+              {hover.previous != null && (
+                <span className="nd-pace-dot nd-pace-dot-prev" style={{ left: hover.left, top: yPct(hover.previous) }} aria-hidden="true" />
+              )}
+              {hover.current != null && (
+                <span className="nd-pace-dot nd-pace-dot-actual" style={{ left: hover.left, top: yPct(hover.current) }} aria-hidden="true" />
+              )}
+              <div className={`nd-pace-tip${hover.day > days / 2 ? ' nd-pace-tip-left' : ''}`} style={{ left: hover.left }}>
+                <b>Dia {hover.day}</b>
+                <span>
+                  Este mês <b className="num">{hover.current != null ? fmt(hover.current) : 'ainda não chegou'}</b>
+                </span>
+                {hover.previous != null && (
+                  <span>
+                    Mês passado{hover.previousDay !== hover.day ? ` (dia ${hover.previousDay})` : ''} <b className="num">{fmt(hover.previous)}</b>
+                  </span>
+                )}
+              </div>
+            </>
+          )}
         </div>
         <div className="nd-pace-days num">
           <span>dia 1</span>

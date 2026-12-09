@@ -12,6 +12,7 @@ import Skeleton from '../../shared/components/feedback/Skeleton';
 import TransactionsDrilldownModal from '../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
 import DayExpensesModal from '../../shared/ui/modals/dashboard/DayExpensesModal';
 import LeftoverBreakdownModal from '../../shared/ui/modals/dashboard/LeftoverBreakdownModal';
+import BalanceByBankModal from '../../shared/ui/modals/dashboard/BalanceByBankModal';
 import MonthSummary from './components/MonthSummary';
 import CategoriesCard from './components/CategoriesCard';
 import PaceCard from './components/PaceCard';
@@ -65,6 +66,12 @@ export default function NewDashboard() {
     { cacheKey: 'dash.insights' }
   );
   const ready = !initialLoading && insights;
+  // Saldo das contas correntes: mesma chamada e cache do Dashboard atual.
+  const { data: summary, initialLoading: summaryLoading } = useFetch(
+    () => dashboardApi.summary(period.year, period.month),
+    [period.year, period.month],
+    { cacheKey: 'dash.summary' }
+  );
 
   function selectMonth(ym) {
     setPeriod({ year: Number(ym.slice(0, 4)), month: Number(ym.slice(5, 7)) });
@@ -81,7 +88,13 @@ export default function NewDashboard() {
 
       {ready ? <Headline insights={insights} /> : <Skeleton width="70%" height={30} style={{ marginBottom: 8 }} />}
 
-      <MonthSummary insights={insights} loading={!ready} onOpen={(kind) => setDetail({ kind })} />
+      <MonthSummary
+        insights={insights}
+        loading={!ready}
+        balance={summary?.saldo_total}
+        balanceLoading={summaryLoading}
+        onOpen={(kind) => setDetail({ kind })}
+      />
 
       <div className="nd-row">
         <CategoriesCard
@@ -119,6 +132,7 @@ export default function NewDashboard() {
         />
       )}
       {detail?.kind === 'day' && <DayExpensesModal open onClose={close} date={detail.date} categoryById={categoryById} />}
+      {detail?.kind === 'balance' && <BalanceByBankModal open onClose={close} />}
       {detail?.kind === 'leftover' && <LeftoverBreakdownModal open onClose={close} insights={insights} />}
     </div>
   );

@@ -5,17 +5,13 @@ import { valuesHidden } from '../../../shared/utils/privacy';
 import { fmt } from '../../../shared/utils/format';
 import { localIsoDate } from '../../../shared/utils/date';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
-import { topDay } from '../utils/insights';
 
 const WEEKDAYS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-const WEEKDAY_OF = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
   const today = localIsoDate();
   const max = Math.max(1, ...heatmap.map((d) => d.amount || 0));
-  const top = topDay(heatmap);
-  const topDate = top ? new Date(`${top.date}T00:00:00`) : null;
   const hidden = valuesHidden();
   const first = heatmap.length ? new Date(`${heatmap[0].date}T00:00:00`) : null;
   // Casas vazias antes do dia 1, para o mês começar na coluna do dia da semana certo.
@@ -78,11 +74,6 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
               mais
               <span className="nd-cal-scale-note">valores em R$</span>
             </div>
-            {top && (
-              <p className="nd-note">
-                Dia que mais gastou: <b>{topDate.getDate()}</b> ({WEEKDAY_OF[topDate.getDay()]}), <b className="neg">{fmt(top.amount)}</b>.
-              </p>
-            )}
           </>
         )}
       </div>

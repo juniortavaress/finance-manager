@@ -46,7 +46,7 @@
 
 .nd-sum {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 20px 0 24px;
   border-top: 1px solid var(--line);
 }
@@ -266,6 +266,10 @@ button.nd-sum-col:hover {
   background: var(--teal);
 }
 
+.nd-key-inv {
+  background: var(--gold);
+}
+
 .nd-key-out {
   background: var(--brick);
 }
@@ -384,6 +388,64 @@ button.nd-sum-col:hover {
   stroke: var(--brick);
   stroke-width: 2.8;
   stroke-linejoin: round;
+}
+
+.nd-pace-chart {
+  cursor: crosshair;
+}
+
+.nd-pace-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--ink-faint);
+  pointer-events: none;
+}
+
+.nd-pace-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.nd-pace-dot-actual {
+  background: var(--brick);
+}
+
+.nd-pace-dot-prev {
+  background: var(--ink-faint);
+}
+
+.nd-pace-tip {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 8%);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nd-pace-tip b {
+  color: var(--ink);
+}
+
+.nd-pace-tip-left {
+  margin-left: 0;
+  transform: translateX(calc(-100% - 10px));
 }
 
 .nd-pace-days {
@@ -538,6 +600,10 @@ button.nd-cal-day:hover {
 
 .nd-hist-out {
   background: var(--brick);
+}
+
+.nd-hist-inv {
+  background: var(--gold);
 }
 
 .nd-key.nd-hist-forecast,

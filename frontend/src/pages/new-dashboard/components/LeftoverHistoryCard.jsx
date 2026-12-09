@@ -1,4 +1,4 @@
-// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu nos últimos 12 meses e a % da renda guardada; o mês atual é previsão.
+// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual é previsão.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt, monthLabel } from '../../../shared/utils/format';
@@ -14,7 +14,7 @@ export default function LeftoverHistoryCard({ history, loading }) {
     const income = m.income_forecast ?? m.income;
     return { ...m, income, forecast, expenseShown: expense, rate: savingsRate(income, expense) };
   });
-  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown)));
+  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown, m.invested || 0)));
   const withIncome = months.filter((m) => m.income > 0);
   const totalIncome = withIncome.reduce((s, m) => s + m.income, 0);
   const totalExpense = withIncome.reduce((s, m) => s + m.expenseShown, 0);
@@ -46,11 +46,12 @@ export default function LeftoverHistoryCard({ history, loading }) {
                 <div
                   key={`${m.year}-${m.month}`}
                   className="nd-hist-col"
-                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
+                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}\nInvestiu ${fmt(m.invested || 0)}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
                 >
                   <div className="nd-hist-bars">
                     <span className="nd-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
                     <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * 100}%` }} />
+                    <span className="nd-hist-inv" style={{ height: `${((m.invested || 0) / max) * 100}%` }} />
                   </div>
                   <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
                   <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
@@ -68,12 +69,10 @@ export default function LeftoverHistoryCard({ history, loading }) {
                 <i className="nd-key nd-key-out" />
                 Saiu
               </span>
-              {months.some((m) => m.forecast) && (
-                <span>
-                  <i className="nd-key nd-key-out nd-hist-forecast" />
-                  Mês atual previsto (já saiu + o que ainda vai cair)
-                </span>
-              )}
+              <span>
+                <i className="nd-key nd-key-inv" />
+                Investiu
+              </span>
             </div>
           </>
         )}
