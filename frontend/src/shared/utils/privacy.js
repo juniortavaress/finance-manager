@@ -2,6 +2,7 @@
 // Usado por:
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
+//   - pages/new-dashboard/components/DailyHeatmapCard.jsx
 //   - pages/reports/components/ReportShell.jsx
 //   - pages/settings/components/PreferencesSection.jsx
 //   - shared/components/charts/ColumnChart.jsx

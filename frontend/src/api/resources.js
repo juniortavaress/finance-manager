@@ -1,5 +1,5 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (55 no total)
+// Usado por: vários arquivos (58 no total)
 
 import { api, downloadFile } from './client';
 
@@ -134,6 +134,7 @@ export const dashboardApi = {
   recentTransactions: (limit) => api.get('/dashboard/recent-transactions', { limit }),
   periodInvoices: () => api.get('/dashboard/period-invoices'),
   expenseBreakdown: (year, month) => api.get('/dashboard/expense-breakdown', { year, month }),
+  insights: (year, month, signal) => api.get('/dashboard/insights', { year, month }, signal),
 };
 
 export const reportsApi = {

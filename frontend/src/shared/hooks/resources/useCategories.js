@@ -6,6 +6,7 @@
 //   - pages/friends/group-detail/GroupDetail.jsx
 //   - pages/friends/overview/FriendsOverview.jsx
 //   - pages/installment-purchases/Installments.jsx
+//   - pages/new-dashboard/NewDashboard.jsx
 //   - pages/recurring-transactions/RecurringTransactions.jsx
 //   - pages/settings/components/CategoriesSection.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx

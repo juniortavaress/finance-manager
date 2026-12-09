@@ -1,0 +1,274 @@
+"""Dashboard novo (/dashboard-novo no app): tudo o que a tela precisa num GET so'.
+
+GET /api/dashboard/insights?year=&month=
+
+As contas ficam em services/dashboard_insights_service.py; aqui so' se busca
+no banco, converte para reais e monta a resposta. Os detalhes (modais) usam os
+endpoints que ja existem: /dashboard/expense-breakdown e /transactions.
+"""
+
+import datetime as dt
+from decimal import Decimal
+
+from flask import Blueprint, g, request
+
+from app.auth_decorator import login_required
+from app.extensions import db
+from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
+from app.routes.dashboard import _scheduled_recurring_expenses, _upcoming_credit_recurring_expenses
+from app.services import dashboard_insights_service as svc
+from app.services.quotes_service import convert_to_brl, get_brl_rates
+
+dashboard_insights_bp = Blueprint("dashboard_insights", __name__)
+
+HISTORY_MONTHS = 12  # grafico "quanto sobra por mes"
+CATEGORY_AVG_MONTHS = 3  # media das categorias
+
+
+def _money(value):
+    return round(float(value), 2)
+
+
+def _load_movements(user_id, start, end, fx_rates):
+    rows = (
+        db.session.query(
+            Transaction.date,
+            Transaction.type,
+            Transaction.amount,
+            Transaction.payment_method,
+            Transaction.category_id,
+            Transaction.recurring_transaction_id,
+            Transaction.installment_plan_id,
+            Account.type,
+            Account.currency,
+        )
+        .join(Account, Account.id == Transaction.account_id)
+        .filter(
+            Transaction.user_id == user_id,
+            Transaction.date >= start,
+            Transaction.date <= end,
+            Transaction.status == "confirmed",
+            Transaction.is_invoice_payment.is_(False),
+            Transaction.is_transfer.is_(False),
+            Account.type != "investment",
+        )
+        .all()
+    )
+    return [
+        svc.Movement(
+            date=date,
+            type=tx_type,
+            amount=convert_to_brl(amount, currency, fx_rates),
+            category_id=str(category_id) if category_id else None,
+            counts_in_checking=account_type == "checking" and method != "credit",
+            is_variable=tx_type == "expense" and recurring_id is None and plan_id is None,
+        )
+        for date, tx_type, amount, method, category_id, recurring_id, plan_id, account_type, currency in rows
+    ]
+
+
+def _load_invoices(user_id, start, end, fx_rates):
+    """Total de cada fatura que fecha no periodo. Como no card "Despesas do mes"
+    do Dashboard atual, sem filtro de status: o total inclui parcelas agendadas."""
+    rows = (
+        db.session.query(
+            CreditCardInvoice.id,
+            CreditCardInvoice.closing_date,
+            Bank.name,
+            Account.currency,
+            db.func.coalesce(db.func.sum(Transaction.amount), 0),
+        )
+        .join(Transaction, Transaction.credit_card_invoice_id == CreditCardInvoice.id)
+        .join(CreditCard, CreditCard.id == CreditCardInvoice.credit_card_id)
+        .join(Account, Account.id == CreditCard.account_id)
+        .join(Bank, Bank.id == Account.bank_id)
+        .filter(
+            Transaction.user_id == user_id,
+            Transaction.type == "expense",
+            Transaction.payment_method == "credit",
+            CreditCardInvoice.closing_date >= start,
+            CreditCardInvoice.closing_date <= end,
+        )
+        .group_by(CreditCardInvoice.id, CreditCardInvoice.closing_date, Bank.name, Account.currency)
+        .all()
+    )
+    return [
+        {
+            "id": str(invoice_id),
+            "closing_date": closing_date,
+            "bank_name": bank_name,
+            "amount": convert_to_brl(total, currency, fx_rates),
+        }
+        for invoice_id, closing_date, bank_name, currency, total in rows
+    ]
+
+
+def _scheduled_items(user_id, start, end, today, invoices, fx_rates):
+    """O que ainda vai sair no mes: recorrentes nao pagas, recorrentes no cartao
+    que ainda vao cair numa fatura do mes e faturas que fecham depois de hoje."""
+    items = [
+        {
+            "kind": "recurring",
+            "description": r.description,
+            "date": r.current_due_date.isoformat(),
+            "amount": _money(convert_to_brl(r.amount, r.account.currency, fx_rates)),
+            "category": r.category.to_dict() if r.category else None,
+        }
+        for r in _scheduled_recurring_expenses(user_id, start, end)
+    ]
+    items += [
+        {
+            "kind": "recurring",
+            "description": r.description,
+            "date": date.isoformat(),
+            "amount": _money(convert_to_brl(r.amount, r.account.currency, fx_rates)),
+            "category": r.category.to_dict() if r.category else None,
+        }
+        for r, date in _upcoming_credit_recurring_expenses(user_id, start, end)
+    ]
+    items += [
+        {
+            "kind": "invoice",
+            "description": f"Fatura {inv['bank_name']}",
+            "date": inv["closing_date"].isoformat(),
+            "amount": _money(inv["amount"]),
+            "category": None,
+        }
+        for inv in invoices
+        if today < inv["closing_date"] <= end and inv["amount"] > 0
+    ]
+    return sorted(items, key=lambda i: i["date"])
+
+
+@dashboard_insights_bp.get("")
+@login_required
+def insights():
+    user_id = g.current_user.id
+    today = dt.date.today()
+    year = int(request.args.get("year", today.year))
+    month = int(request.args.get("month", today.month))
+
+    start, end = svc.month_bounds(year, month)
+    prev_start, prev_end = svc.month_bounds(*svc.shift_month(year, month, -1))
+    days_in_month = end.day
+    elapsed = svc.elapsed_days(year, month, today)
+    is_current = start <= today <= end
+    # Ultimo dia que ja aconteceu dentro do mes escolhido.
+    last_day = start + dt.timedelta(days=max(elapsed, 1) - 1)
+
+    history_start = svc.month_bounds(*svc.shift_month(year, month, -(HISTORY_MONTHS - 1)))[0]
+    heat_start, heat_end = svc.heatmap_window(last_day)
+    window_start = min(history_start, heat_start, svc.month_bounds(*svc.shift_month(year, month, -CATEGORY_AVG_MONTHS))[0])
+    window_end = max(end, heat_end)
+
+    fx_rates, _ = get_brl_rates()
+    movements = _load_movements(user_id, window_start, window_end, fx_rates)
+    invoices = _load_invoices(user_id, window_start, window_end, fx_rates)
+    invoice_totals = [svc.InvoiceTotal(i["closing_date"], i["amount"]) for i in invoices]
+
+    # ---------- o mes: entrou, saiu ate hoje, programado e ritmo
+    income = svc.income_total(movements, start, end)
+    spent_daily = svc.spent_by_day(movements, invoice_totals, start, last_day if elapsed else start - dt.timedelta(days=1))
+    spent_curve = svc.cumulative(spent_daily, start, elapsed)
+    spent = spent_curve[-1] if spent_curve else Decimal("0")
+
+    prev_spent_curve = svc.cumulative(
+        svc.spent_by_day(movements, invoice_totals, prev_start, prev_end), prev_start, prev_end.day
+    )
+    prev_same_day = prev_spent_curve[min(elapsed, prev_end.day) - 1] if elapsed else Decimal("0")
+
+    month_invoices = [i for i in invoices if start <= i["closing_date"] <= end]
+    scheduled = (
+        _scheduled_items(user_id, start, end, today, month_invoices, fx_rates) if is_current else []
+    )
+    scheduled_total = sum((Decimal(str(s["amount"])) for s in scheduled), Decimal("0"))
+
+    variable_now = svc.variable_by_day(movements, start, last_day) if elapsed else {}
+    variable_prev = svc.variable_by_day(movements, prev_start, prev_end)
+    pace_now = svc.daily_pace(variable_now, elapsed)
+    pace_prev = svc.daily_pace(variable_prev, prev_end.day)
+    remaining = days_in_month - elapsed
+
+    # ---------- categorias: o mes contra a media dos 3 anteriores
+    cat_totals = svc.category_totals(movements, start, end)
+    cat_avgs = svc.category_averages(movements, year, month, CATEGORY_AVG_MONTHS)
+    cat_ids = [cid for cid, total in cat_totals.items() if total > 0]
+    cats_by_id = {str(c.id): c for c in Category.query.filter(Category.id.in_(cat_ids)).all()} if cat_ids else {}
+    categories = sorted(
+        (
+            {
+                **cats_by_id[cid].to_dict(),
+                "total": _money(cat_totals[cid]),
+                "average": _money(cat_avgs.get(cid, 0)),
+            }
+            for cid in cat_ids
+            if cid in cats_by_id
+        ),
+        key=lambda c: c["total"],
+        reverse=True,
+    )
+
+    # ---------- gasto por dia (dia a dia), 5 semanas de segunda a domingo
+    heat_values = svc.variable_by_day(movements, heat_start, heat_end)
+    heatmap = []
+    day = heat_start
+    while day <= heat_end:
+        heatmap.append(
+            {"date": day.isoformat(), "amount": None if day > today else _money(heat_values.get(day, 0))}
+        )
+        day += dt.timedelta(days=1)
+
+    # ---------- quanto sobra por mes (12 meses ate o escolhido)
+    history = []
+    for back in range(HISTORY_MONTHS - 1, -1, -1):
+        y, m = svc.shift_month(year, month, -back)
+        m_start, m_end = svc.month_bounds(y, m)
+        upto = min(m_end, today)
+        history.append(
+            {
+                "year": y,
+                "month": m,
+                "income": _money(svc.income_total(movements, m_start, m_end)),
+                "expense": _money(
+                    sum(svc.spent_by_day(movements, invoice_totals, m_start, upto).values(), Decimal("0"))
+                    if upto >= m_start
+                    else 0
+                ),
+            }
+        )
+    if is_current:
+        history[-1]["expense_forecast"] = _money(spent + scheduled_total + pace_prev * remaining)
+
+    return {
+        "period": {
+            "year": year,
+            "month": month,
+            "days_in_month": days_in_month,
+            "elapsed_days": elapsed,
+            "is_current": is_current,
+        },
+        "income": _money(income),
+        "income_previous": _money(svc.income_total(movements, prev_start, prev_end)),
+        "spent": _money(spent),
+        "spent_previous_same_day": _money(prev_same_day),
+        "spent_change_pct": svc.pct_change(spent, prev_same_day),
+        "scheduled": scheduled,
+        "scheduled_total": _money(scheduled_total),
+        "projected_spent": _money(spent + scheduled_total),
+        "pace": {
+            "current": _money(pace_now),
+            "previous": _money(pace_prev),
+            "remaining_days": remaining,
+        },
+        "leftover": {
+            "previous_pace": _money(svc.forecast_leftover(income, spent, scheduled_total, pace_prev, remaining)),
+            "current_pace": _money(svc.forecast_leftover(income, spent, scheduled_total, pace_now, remaining)),
+        },
+        "cumulative": {
+            "current": [_money(v) for v in spent_curve],
+            "previous": [_money(v) for v in prev_spent_curve],
+        },
+        "categories": categories,
+        "heatmap": heatmap,
+        "history": history,
+    }

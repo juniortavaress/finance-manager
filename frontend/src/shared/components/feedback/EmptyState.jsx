@@ -1,5 +1,5 @@
 // Estado vazio de um card: ícone, título, subtítulo e ação opcional.
-// Usado por: vários arquivos (22 no total)
+// Usado por: vários arquivos (25 no total)
 
 /** Estado vazio de um card: icone, titulo, subtitulo e acao opcionais, no centro. */
 export default function EmptyState({ icon: Icon, title, subtitle, actionLabel, onAction }) {

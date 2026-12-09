@@ -101,6 +101,7 @@ def create_app():
     from app.routes.dividends import dividends_bp
     from app.routes.market_data import market_data_bp
     from app.routes.dashboard import dashboard_bp
+    from app.routes.dashboard_insights import dashboard_insights_bp
     from app.routes.reports import reports_bp
     from app.routes.quotes import quotes_bp
     from app.routes.friends import friends_bp
@@ -121,6 +122,7 @@ def create_app():
     app.register_blueprint(dividends_bp, url_prefix="/api/dividends")
     app.register_blueprint(market_data_bp, url_prefix="/api")
     app.register_blueprint(dashboard_bp, url_prefix="/api/dashboard")
+    app.register_blueprint(dashboard_insights_bp, url_prefix="/api/dashboard/insights")
     app.register_blueprint(reports_bp, url_prefix="/api/reports")
     app.register_blueprint(quotes_bp, url_prefix="/api/quotes")
     app.register_blueprint(friends_bp, url_prefix="/api/friends")

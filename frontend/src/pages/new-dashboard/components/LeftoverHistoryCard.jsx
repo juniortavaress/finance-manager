@@ -1,0 +1,84 @@
+// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu nos últimos 12 meses e a % da renda guardada; o mês atual é previsão.
+// Usado por: pages/new-dashboard/NewDashboard.jsx
+
+import { fmt, monthLabel } from '../../../shared/utils/format';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
+import { IconChart } from '../../../shared/components/icons/index';
+import { savingsRate } from '../utils/insights';
+
+const BAR_HEIGHT = 170;
+
+export default function LeftoverHistoryCard({ history, loading }) {
+  const months = history.map((m) => {
+    const forecast = m.expense_forecast != null;
+    const expense = forecast ? m.expense_forecast : m.expense;
+    return { ...m, forecast, expenseShown: expense, rate: savingsRate(m.income, expense) };
+  });
+  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown)));
+  const withIncome = months.filter((m) => m.income > 0);
+  const totalIncome = withIncome.reduce((s, m) => s + m.income, 0);
+  const totalExpense = withIncome.reduce((s, m) => s + m.expenseShown, 0);
+  const overall = savingsRate(totalIncome, totalExpense);
+  const best = withIncome.filter((m) => !m.forecast).sort((a, b) => b.rate - a.rate)[0];
+
+  return (
+    <section className="card dv-card nd-card">
+      <div className="dv-head">
+        <h2 className="dv-title">Quanto sobra por mês</h2>
+        <span className="nd-head-note">% da renda guardada</span>
+      </div>
+      <div className="nd-body">
+        {loading ? (
+          <Skeleton height={250} />
+        ) : withIncome.length === 0 ? (
+          <div className="empty-card">
+            <EmptyState icon={IconChart} title="Nenhuma receita nos últimos 12 meses" subtitle="Registre suas receitas para ver quanto sobra." />
+          </div>
+        ) : (
+          <>
+            <div className="nd-stat">
+              <b className={`num ${overall >= 0 ? 'pos' : 'neg'}`}>{Math.round(overall)}%</b>
+              da renda guardada em 12 meses
+              {best ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
+            </div>
+            <div className="nd-hist">
+              {months.map((m) => (
+                <div
+                  key={`${m.year}-${m.month}`}
+                  className="nd-hist-col"
+                  title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
+                >
+                  <div className="nd-hist-bars">
+                    <span className="nd-hist-in" style={{ height: `${(m.income / max) * BAR_HEIGHT}px` }} />
+                    <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * BAR_HEIGHT}px` }} />
+                  </div>
+                  <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
+                  <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
+                    {m.rate == null ? '—' : `${Math.round(m.rate)}%${m.forecast ? '*' : ''}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="nd-legend">
+              <span>
+                <i className="nd-key nd-key-in" />
+                Entrou
+              </span>
+              <span>
+                <i className="nd-key nd-key-out" />
+                Saiu
+              </span>
+              {months.some((m) => m.forecast) && (
+                <span>
+                  <i className="nd-key nd-key-out nd-hist-forecast" />
+                  Mês atual previsto (ritmo do mês passado)
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

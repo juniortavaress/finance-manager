@@ -1,0 +1,733 @@
+/*
+ * Estilos do Novo dashboard (manchete, resumo do mês, cards de gráfico) e dos seus modais.
+ * Usado por: app/main.jsx
+ */
+
+/* ---------- topo e manchete ---------- */
+
+.nd-topbar {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.nd-headline {
+  max-width: 760px;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.nd-headline em {
+  font-style: normal;
+}
+
+.nd-tone-bad em {
+  color: var(--brick);
+}
+
+.nd-tone-good em {
+  color: var(--teal);
+}
+
+/* cores de ganho e perda so' dentro da tela e dos seus modais (nao mexe nas outras telas) */
+.nd-page .pos,
+.nd-modal-foot .pos {
+  color: var(--teal);
+}
+
+.nd-page .neg,
+.nd-modal-foot .neg {
+  color: var(--brick);
+}
+
+/* ---------- resumo: entrou, saiu, sobra ---------- */
+
+.nd-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 24px;
+  border-top: 1px solid var(--line);
+}
+
+.nd-sum-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 22px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.nd-sum-col:first-child {
+  padding-left: 0;
+}
+
+.nd-sum-col + .nd-sum-col {
+  border-left: 1px solid var(--line);
+}
+
+button.nd-sum-col:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.nd-sum-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.nd-sum-arrow {
+  width: 13px;
+  height: 13px;
+  transform: rotate(-90deg);
+  opacity: 0.55;
+}
+
+.nd-sum-value {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.nd-sum-detail {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.nd-sum-detail b {
+  font-weight: 600;
+}
+
+.nd-sum-detail > b:first-child {
+  color: var(--ink);
+}
+
+.nd-sum-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 8px 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.nd-sum-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+.nd-sum-bar-spent {
+  left: 0;
+  background: var(--brick);
+}
+
+.nd-sum-bar-scheduled {
+  background: repeating-linear-gradient(135deg, var(--brick) 0 3px, var(--brick-soft) 3px 6px);
+}
+
+.nd-sum-bar > .nd-sum-bar-marker {
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+/* ---------- linhas de cards ---------- */
+
+.nd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.nd-row-alt {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+
+.nd-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.nd-head-note {
+  font-size: 12px;
+  color: var(--ink-faint);
+  padding-right: 10px;
+}
+
+.nd-body {
+  padding: 16px 22px;
+}
+
+.nd-foot {
+  padding: 4px 22px 16px;
+}
+
+.nd-stat {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.nd-stat b {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.nd-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.nd-note b {
+  font-weight: 600;
+}
+
+.nd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.nd-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nd-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.nd-key-fill {
+  background: #3d7a8c;
+}
+
+.nd-key-avg {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.nd-key-line {
+  width: 14px;
+  height: 3px;
+}
+
+.nd-key-actual {
+  background: var(--brick);
+}
+
+.nd-key-prev {
+  background: var(--ink-faint);
+}
+
+.nd-key-dash {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed;
+}
+
+.nd-key-now {
+  border-color: var(--brick);
+}
+
+.nd-key-back {
+  border-color: var(--teal);
+}
+
+.nd-key-in {
+  background: var(--teal);
+}
+
+.nd-key-out {
+  background: var(--brick);
+}
+
+.nd-only-mobile {
+  display: none;
+}
+
+/* ---------- categorias ---------- */
+
+.nd-cats {
+  padding: 8px 0 4px;
+}
+
+.nd-cat {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto 48px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 9px 22px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nd-cat:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.nd-cat-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nd-cat-track {
+  position: relative;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.nd-cat-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+}
+
+.nd-cat-avg {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.nd-cat-value {
+  font-size: 12.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nd-cat-pct {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+/* ---------- ritmo do mes ---------- */
+
+.nd-pace-chart {
+  position: relative;
+  height: 220px;
+  margin-top: 14px;
+}
+
+.nd-pace-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nd-pace-chart path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.nd-pace-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.nd-pace-income {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.nd-pace-prev {
+  stroke: var(--ink-faint);
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+
+.nd-pace-proj {
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.nd-pace-proj-now {
+  stroke: var(--brick);
+}
+
+.nd-pace-proj-prev {
+  stroke: var(--teal);
+}
+
+.nd-pace-actual {
+  stroke: var(--brick);
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+
+.nd-pace-label {
+  position: absolute;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface);
+}
+
+.nd-pace-days {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+/* ---------- gastos por dia ---------- */
+
+.nd-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.nd-cal-head {
+  margin-bottom: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.nd-cal-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  height: 46px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--brick) var(--heat, 0%), color-mix(in srgb, var(--ink) 5%, transparent));
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.nd-cal-day {
+  cursor: pointer;
+}
+
+button.nd-cal-day:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.nd-cal-day b {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nd-cal-day .num {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+.nd-cal-strong {
+  color: #fff;
+}
+
+.nd-cal-today {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.nd-cal-future {
+  background: transparent;
+  border: 1.5px dashed var(--line);
+  color: var(--ink-faint);
+}
+
+.nd-cal-scale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.nd-cal-scale > span[aria-hidden] {
+  display: flex;
+  gap: 3px;
+}
+
+.nd-cal-scale i {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brick) var(--heat), transparent);
+}
+
+.nd-cal-scale-note {
+  margin-left: auto;
+}
+
+/* ---------- quanto sobra por mes ---------- */
+
+.nd-hist {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.nd-hist-col {
+  display: flex;
+  flex: 1 0 26px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nd-hist-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 172px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nd-hist-bars span {
+  flex: 0 1 11px;
+  border-radius: 2px 2px 0 0;
+}
+
+.nd-hist-in {
+  background: var(--teal);
+}
+
+.nd-hist-out {
+  background: var(--brick);
+}
+
+.nd-key.nd-hist-forecast,
+.nd-hist-out.nd-hist-forecast {
+  background: repeating-linear-gradient(135deg, var(--brick) 0 3px, var(--brick-soft) 3px 6px);
+}
+
+.nd-hist-month {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.nd-hist-rate {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+/* ---------- investimentos ---------- */
+
+.nd-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.nd-link-icon {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+
+.nd-invest-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nd-invest-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 22px;
+}
+
+.nd-invest-item + .nd-invest-item {
+  border-left: 1px solid var(--line);
+}
+
+.nd-invest-label {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.nd-invest-value {
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nd-invest-value.gold {
+  color: var(--gold);
+}
+
+.nd-invest-detail {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+/* ---------- modais do Novo dashboard ---------- */
+
+.nd-modal-group {
+  margin: 14px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.nd-modal-foot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nd-modal-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.tx-icon.nd-step {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nd-step-in {
+  background: var(--teal) !important;
+}
+
+.nd-step-out {
+  background: var(--brick) !important;
+}
+
+.nd-step-pace {
+  background: var(--gold) !important;
+}
+
+/* ---------- celular ---------- */
+
+@media (max-width: 860px) {
+  .nd-headline {
+    font-size: 24px;
+  }
+  .nd-sum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nd-sum-col,
+  .nd-sum-col:first-child {
+    padding: 12px 0 8px;
+  }
+  .nd-sum-col + .nd-sum-col {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .nd-sum-value {
+    font-size: 24px;
+  }
+  .nd-row,
+  .nd-row-alt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nd-body {
+    padding: 14px 16px;
+  }
+  .nd-foot {
+    padding: 4px 16px 14px;
+  }
+  .nd-cat {
+    grid-template-columns: 92px minmax(0, 1fr) 44px;
+    padding: 9px 16px;
+  }
+  .nd-cat-value {
+    display: none;
+  }
+  .nd-pace-label {
+    display: none;
+  }
+  .nd-only-mobile {
+    display: block;
+  }
+  .nd-cal-day {
+    height: 42px;
+    padding: 4px;
+  }
+  .nd-cal-scale-note {
+    margin-left: 0;
+  }
+  .nd-invest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nd-invest-item {
+    padding: 14px 16px;
+  }
+  .nd-invest-item:nth-child(3) {
+    border-left: 0;
+  }
+  .nd-invest-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
