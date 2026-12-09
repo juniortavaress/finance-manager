@@ -63,7 +63,7 @@ export default function QuickAddTransaction() {
     !!investment &&
     (new URLSearchParams(search).get('tab') === 'inv' ||
       ![...checkingAccounts, ...creditCardAccounts].some((a) => a.bank_id === bankId));
-  const onInvestmentPages = pathname.startsWith('/investimentos') || pathname === '/cotacoes';
+  const onInvestmentPages = pathname.startsWith('/investimentos');
   const onInvestments = onBankInvestments || (onInvestmentPages && investmentAccounts.length > 0);
 
   const defaultAccountRef = useMemo(() => {

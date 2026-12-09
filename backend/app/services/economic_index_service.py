@@ -117,6 +117,27 @@ def get_daily_rates(indexer, start_date, end_date):
     return dict(zip(dates[lo:hi], rates[lo:hi]))
 
 
+def monthly_returns_pct(indexer, months, today):
+    """Rendimento acumulado de `indexer` em cada mes de `months` (datas do dia
+    1), em percentual: produto de (1 + taxa diaria) nos dias uteis do mes, ate
+    `today` no mes corrente. Le so' o cache (ver get_daily_rates); um mes sem
+    nenhuma taxa cacheada vira None, para nao ser confundido com rendimento
+    zero."""
+    result = []
+    for month_start in months:
+        next_month = (month_start.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+        end = min(next_month - dt.timedelta(days=1), today)
+        rates = get_daily_rates(indexer, month_start - dt.timedelta(days=1), end)
+        if not rates:
+            result.append(None)
+            continue
+        factor = Decimal("1")
+        for rate in rates.values():
+            factor *= Decimal("1") + rate / Decimal("100")
+        result.append(float((factor - Decimal("1")) * Decimal("100")))
+    return result
+
+
 # Serie inteira de cada indexador em memoria (~1000 linhas por indexador): a
 # serie so' cresce no fim e nunca e' reescrita, entao ler uma vez e fatiar por
 # bisect poupa uma ida ao banco por ativo pos-fixado em cada requisicao.

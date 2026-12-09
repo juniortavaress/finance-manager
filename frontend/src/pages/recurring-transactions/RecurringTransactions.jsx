@@ -22,7 +22,7 @@ import RecurringModal from '../../shared/ui/modals/recurring/RecurringModal';
 import ConfirmDeleteModal from '../../shared/ui/modals/shared/ConfirmDeleteModal';
 import EmptyState from '../../shared/components/feedback/EmptyState';
 import Skeleton from '../../shared/components/feedback/Skeleton';
-import BankStrip from '../accounts-and-banks/components/BankStrip';
+import BankStrip from '../../shared/components/banks/BankStrip';
 import FilterBar from '../accounts-and-banks/components/bank-detail/FilterBar';
 import { localIsoDate } from '../../shared/utils/date';
 

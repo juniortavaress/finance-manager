@@ -1,5 +1,5 @@
 // Recorta o resumo "todas as corretoras" para uma corretora específica, sem nova chamada.
-// Usado por: pages/investments/overview/Investments.jsx
+// Usado por: pages/investments/portfolio/Portfolio.jsx
 
 /**
  * Recorta o resumo "todas as corretoras" (GET /investments/summary) para uma

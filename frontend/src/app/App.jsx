@@ -16,13 +16,11 @@ const Accounts = lazy(() => import('../pages/accounts-and-banks/Accounts'));
 const BankRedirect = lazy(() => import('../pages/accounts-and-banks/BankRedirect'));
 const RecurringTransactions = lazy(() => import('../pages/recurring-transactions/RecurringTransactions'));
 const Installments = lazy(() => import('../pages/installment-purchases/Installments'));
-const Investments = lazy(() => import('../pages/investments/overview/Investments'));
 const Portfolio = lazy(() => import('../pages/investments/portfolio/Portfolio'));
-const AssetTrades = lazy(() => import('../pages/investments/trades/AssetTrades'));
+const Movements = lazy(() => import('../pages/investments/movements/Movements'));
 const Dividends = lazy(() => import('../pages/investments/dividends/Dividends'));
 const Reports = lazy(() => import('../pages/reports/Reports'));
 const ReportView = lazy(() => import('../pages/reports/ReportView'));
-const Quotes = lazy(() => import('../pages/investments/quotes/Quotes'));
 const Settings = lazy(() => import('../pages/settings/Settings'));
 const Invite = lazy(() => import('../pages/auth/accept-invite/Invite'));
 const FriendsOverview = lazy(() => import('../pages/friends/overview/FriendsOverview'));
@@ -60,13 +58,14 @@ export default function App() {
               <Route path="amigos/grupos" element={<Navigate to="/amigos?aba=grupos" replace />} />
               <Route path="amigos/grupos/:groupId" element={<GroupDetail />} />
               <Route path="amigos/:friendUserId" element={<FriendDetail />} />
-              <Route path="investimentos" element={<Investments />} />
-              <Route path="investimentos/carteira" element={<Portfolio />} />
-              <Route path="investimentos/compras-vendas" element={<AssetTrades />} />
+              <Route path="investimentos" element={<Portfolio />} />
+              <Route path="investimentos/carteira" element={<Navigate to="/investimentos" replace />} />
+              <Route path="investimentos/movimentacoes" element={<Movements />} />
+              <Route path="investimentos/compras-vendas" element={<Navigate to="/investimentos/movimentacoes" replace />} />
               <Route path="investimentos/dividendos" element={<Dividends />} />
               <Route path="relatorios" element={<Reports />} />
               <Route path="relatorios/:id" element={<ReportView />} />
-              <Route path="cotacoes" element={<Quotes />} />
+              <Route path="cotacoes" element={<Navigate to="/investimentos" replace />} />
               <Route path="configuracoes" element={<Settings />} />
             </Route>
           </Routes>

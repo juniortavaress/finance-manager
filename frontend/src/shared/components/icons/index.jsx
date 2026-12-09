@@ -1,5 +1,5 @@
 // Ícones do app (Lucide) com os nomes IconX; ponto único para trocar ou adicionar ícones.
-// Usado por: vários arquivos (59 no total)
+// Usado por: vários arquivos (60 no total)
 
 /*
  * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.
@@ -12,6 +12,7 @@ import {
   ArrowUp,
   Archive,
   Bell,
+  Calendar,
   Camera,
   Check,
   Copy,
@@ -99,3 +100,4 @@ export const IconCopy = icon(Copy);
 export const IconSend = icon(Send);
 export const IconMore = icon(EllipsisVertical);
 export const IconPlus =icon(Plus, { strokeWidth: 2 });
+export const IconCalendar = icon(Calendar);

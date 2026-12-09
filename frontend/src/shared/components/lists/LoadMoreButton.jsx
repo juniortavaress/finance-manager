@@ -3,7 +3,6 @@
 //   - pages/accounts-and-banks/components/AllBanksTabs.jsx
 //   - pages/accounts-and-banks/components/bank-detail/BankCardTab.jsx
 //   - pages/accounts-and-banks/components/bank-detail/BankTransactionsTab.jsx
-//   - pages/investments/trades/AssetTrades.jsx
 
 import { IconChevronDown } from '../icons/index';
 

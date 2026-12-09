@@ -1,9 +1,10 @@
 // Rótulos, nomes de ativo e valores exibidos dos dividendos.
 // Usado por:
 //   - pages/investments/dividends/Dividends.jsx
-//   - pages/investments/dividends/components/DividendsHistoryChart.jsx
 //   - pages/investments/dividends/components/RecurringCard.jsx
 //   - pages/investments/dividends/components/TopPayersCard.jsx
+//   - pages/investments/portfolio/Portfolio.jsx
+//   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/ui/modals/dividends/AssetSearch.jsx
 //   - shared/ui/modals/dividends/DividendModal.jsx
 //   - shared/ui/modals/dividends/DividendPeriodDetailModal.jsx

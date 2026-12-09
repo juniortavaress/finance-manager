@@ -1,8 +1,10 @@
 // Modo "ocultar valores": estado salvo e assinatura de quem precisa reagir.
 // Usado por:
-//   - pages/investments/dividends/components/DividendsHistoryChart.jsx
+//   - pages/investments/movements/Movements.jsx
+//   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - pages/reports/components/ReportShell.jsx
 //   - pages/settings/components/PreferencesSection.jsx
+//   - shared/components/charts/ColumnChart.jsx
 //   - shared/components/layout/AppLayout.jsx
 //   - shared/components/layout/Sidebar.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx

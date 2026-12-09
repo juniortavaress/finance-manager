@@ -1,8 +1,10 @@
 // Logo de um banco (imagem do serviço de favicons, com fallback para a cor).
 // Usado por:
 //   - pages/accounts-and-banks/Accounts.jsx
-//   - pages/accounts-and-banks/components/BankStrip.jsx
+//   - pages/investments/movements/Movements.jsx
+//   - pages/investments/portfolio/Portfolio.jsx
 //   - pages/settings/components/BanksSection.jsx
+//   - shared/components/banks/BankStrip.jsx
 
 import { useEffect, useState } from 'react';
 import { bankLogoOverride, bankLogoUrl } from '../../utils/bankLogo';

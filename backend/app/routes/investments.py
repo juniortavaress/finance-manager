@@ -30,7 +30,7 @@ from app.services.crypto_service import (
     resolve_symbol,
 )
 from app.services.computed_cache_service import fingerprint_of, get_or_compute
-from app.services.economic_index_service import INDEXER_SGS_CODES, get_daily_rates
+from app.services.economic_index_service import INDEXER_SGS_CODES, get_daily_rates, monthly_returns_pct
 from app.services.fixed_income_service import (
     FixedIncomeEvent,
     make_value_fn,
@@ -799,6 +799,41 @@ def _fixed_income_realized(asset):
     }
 
 
+def _units_realized(asset, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id):
+    """{id da operacao de venda: lucro realizado} de um ativo negociado por
+    quantidade (acoes, FIIs, cripto, IPCA+...), pelo custo medio - o mesmo
+    criterio da apuracao do IR. Usa o historico efetivo (desdobramentos e
+    fusoes aplicados), entao uma venda depois de um split compara com o custo
+    certo. Compras de um dia entram antes das vendas do mesmo dia."""
+    txs = sorted(
+        _effective_transactions(asset, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id),
+        key=lambda tx: (tx.date, 0 if tx.type == "buy" else 1),
+    )
+    quantity = Decimal("0")
+    cost = Decimal("0")
+    result = {}
+    for tx in txs:
+        if tx.type == "buy":
+            cost += tx.quantity * tx.unit_price + tx.fee_amount
+            quantity += tx.quantity
+            continue
+        avg_price = cost / quantity if quantity > 0 else Decimal("0")
+        sold_cost = min(tx.quantity, max(quantity, Decimal("0"))) * avg_price
+        proceeds = tx.quantity * tx.unit_price
+        cost -= sold_cost
+        quantity -= tx.quantity
+        if quantity <= 0:
+            quantity, cost = Decimal("0"), Decimal("0")
+        if tx.source_tx_id is not None:
+            result[tx.source_tx_id] = {
+                "principal": _money_float(sold_cost),
+                "gross_profit": _money_float(proceeds - sold_cost),
+                "net_profit": _money_float(proceeds - tx.fee_amount - sold_cost),
+                "full": quantity <= 0,
+            }
+    return result
+
+
 def _settle_matured_fixed_income(asset: Asset):
     """Resgate automatico: quando um titulo pre-fixado ou pos-fixado passa do
     vencimento e ainda tem posicao em aberto, gera a venda pelo valor
@@ -1176,13 +1211,23 @@ def list_asset_transactions():
         return combined
 
     realized_by_asset_id = {}
+    market_events = []
 
     def _realized_for(tx):
+        """Lucro realizado de uma venda: por valor (renda fixa CDI/Selic/pre) ou
+        pelo custo medio (o resto). Calculado uma vez por ativo, so' quando a
+        lista tem alguma venda dele."""
         asset = assets_by_id[tx.asset_id]
-        if tx.type != "sell" or not _is_value_based(asset):
+        if tx.type != "sell":
             return None
         if asset.id not in realized_by_asset_id:
-            realized_by_asset_id[asset.id] = _fixed_income_realized(asset)
+            if _is_value_based(asset):
+                realized_by_asset_id[asset.id] = _fixed_income_realized(asset)
+            else:
+                if not market_events:
+                    market_events.append(_resolve_market_events_for_assets(owned_assets))
+                    commit_if_dirty()
+                realized_by_asset_id[asset.id] = _units_realized(asset, *market_events[0])
         return realized_by_asset_id[asset.id].get(tx.id)
 
     legacy_limit = request.args.get("limit")
@@ -1775,10 +1820,17 @@ def investments_profit_evolution():
     _compute_asset_evolution, que ja bate em stock_prices/crypto_prices e
     projeta renda fixa) e' bem mais pesado que o resto do summary, que so'
     olha o estado de hoje - isolado aqui pra nao atrasar o carregamento do
-    resto da pagina de investimentos."""
+    resto da pagina de investimentos.
+
+    Com `bank_id`, a serie e' so' das contas dessa corretora (sempre em BRL).
+    Cada mes traz tambem `cdi`: o rendimento do CDI no mes (%), referencia para
+    a rentabilidade da carteira pelo metodo de cotas, feita na tela."""
     _settle_all_matured_fixed_income(g.current_user.id)
 
+    bank_filter = request.args.get("bank_id")
     inv_accounts = _owned_investment_accounts()
+    if bank_filter:
+        inv_accounts = [ia for ia in inv_accounts if str(ia.account.bank_id) == bank_filter]
     if not inv_accounts:
         return {"evolution": []}
 
@@ -1788,13 +1840,13 @@ def investments_profit_evolution():
     fingerprint = _profit_evolution_fingerprint(inv_accounts)
     return get_or_compute(
         g.current_user.id,
-        "investments.profit_evolution",
+        "investments.profit_evolution" + (f":{bank_filter}" if bank_filter else ""),
         fingerprint,
         lambda: _build_profit_evolution(inv_accounts),
     )
 
 
-PROFIT_EVOLUTION_CACHE_VERSION = "v2"
+PROFIT_EVOLUTION_CACHE_VERSION = "v3"
 
 
 def _profit_evolution_fingerprint(inv_accounts):
@@ -1976,6 +2028,8 @@ def _build_profit_evolution(inv_accounts):
         cash_by_month.append(month_cash_total)
         contributed_by_month.append(month_contributed_total)
 
+    cdi_by_month = monthly_returns_pct("CDI", months, today)
+
     evolution = []
     for i, month_start in enumerate(months):
         current = Decimal(str(asset_evolution[i]["current"]))
@@ -1989,6 +2043,7 @@ def _build_profit_evolution(inv_accounts):
                 "cash": float(cash),
                 "contributed": float(contributed),
                 "profit": float(current + cash - contributed),
+                "cdi": cdi_by_month[i],
             }
         )
 

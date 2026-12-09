@@ -1,7 +1,7 @@
 // Garante um popup/dropdown aberto por vez: ao abrir um, os outros fecham.
 // Usado por:
-//   - pages/accounts-and-banks/components/BankStrip.jsx
 //   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
+//   - shared/components/banks/BankStrip.jsx
 //   - shared/components/layout/MobileNav.jsx
 //   - shared/components/layout/Sidebar.jsx
 //   - shared/components/lists/RowMenu.jsx

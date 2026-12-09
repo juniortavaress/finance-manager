@@ -28,7 +28,7 @@ import {
 import DividendScheduleModal from '../../../shared/ui/modals/dividends/DividendScheduleModal';
 import DividendModal from '../../../shared/ui/modals/dividends/DividendModal';
 import DividendPeriodDetailModal from '../../../shared/ui/modals/dividends/DividendPeriodDetailModal';
-import DividendsHistoryChart from './components/DividendsHistoryChart';
+import ColumnChart from '../../../shared/components/charts/ColumnChart';
 import RecurringCard from './components/RecurringCard';
 import TopPayersCard from './components/TopPayersCard';
 import { IconCoin, IconExpand, IconRepeat } from '../../../shared/components/icons';
@@ -151,16 +151,17 @@ export default function Dividends() {
           part.value += displayValue(d);
           byBank.set(id, part);
         });
+        const total = sumValues(items);
         return {
           key,
           label: periodShortLabel(key),
-          fullLabel: periodTitle(key),
-          total: sumValues(items),
+          title: `${periodTitle(key)}: ${fmt(total, currency)}`,
+          total,
           // De cima para baixo na barra, em ordem alfabetica inversa.
           parts: [...byBank.values()].sort((a, b) => b.name.localeCompare(a.name, 'pt-BR')),
         };
       }),
-    [dividends, granularity, bankOf]
+    [dividends, granularity, bankOf, currency]
   );
 
   const today = localIsoDate();
@@ -313,12 +314,7 @@ export default function Dividends() {
           ) : chartPeriods.length === 0 ? (
             <div className="empty-state">Nenhum recebimento registrado ainda.</div>
           ) : (
-            <DividendsHistoryChart
-              key={granularity}
-              periods={chartPeriods}
-              currency={currency}
-              onBarClick={setPeriodKey}
-            />
+            <ColumnChart key={granularity} periods={chartPeriods} onBarClick={setPeriodKey} />
           )}
         </div>
       </section>

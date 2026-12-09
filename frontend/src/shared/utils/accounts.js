@@ -1,5 +1,5 @@
 // Ordena bancos e filtra contas por tipo (corrente, cartão, investimento).
-// Usado por: vários arquivos (14 no total)
+// Usado por: vários arquivos (13 no total)
 
 // Ordem alfabetica pelo nome do banco.
 export function sortBanks(banks) {

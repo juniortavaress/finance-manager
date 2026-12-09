@@ -1,20 +1,23 @@
-// Faixa de chips para escolher o banco (ou "todos") na página Contas & Bancos.
+// Faixa de chips para escolher o banco (ou "todos") no topo das telas; no celular vira um botão com a lista.
 // Usado por:
 //   - pages/accounts-and-banks/Accounts.jsx
 //   - pages/installment-purchases/Installments.jsx
+//   - pages/investments/movements/Movements.jsx
+//   - pages/investments/portfolio/Portfolio.jsx
 //   - pages/recurring-transactions/RecurringTransactions.jsx
 
 import { useState } from 'react';
-import BankLogo from '../../../shared/components/banks/BankLogo';
-import { IconBank, IconCheck, IconChevronDown } from '../../../shared/components/icons/index';
-import { closeOnEscape } from '../../../shared/ui/dropdown/closeOnEscape';
-import { useExclusivePopup } from '../../../shared/ui/popups/useExclusivePopup';
+import BankLogo from './BankLogo';
+import { IconBank, IconCheck, IconChevronDown } from '../icons/index';
+import { closeOnEscape } from '../../ui/dropdown/closeOnEscape';
+import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 
 /**
  * Faixa de icones de banco acima do seletor de mes: "Todos" e um icone por banco.
  * Clicar filtra a pagina por aquele banco (o cadastro de um novo banco fica no "+" flutuante).
+ * `allLabel`/`AllIcon` mudam o "todos" (ex.: "Todas as corretoras" com o icone da tela).
  */
-export default function BankStrip({ banks, selectedId, onSelect }) {
+export default function BankStrip({ banks, selectedId, onSelect, allLabel = 'Todos os bancos', AllIcon = IconBank }) {
   const [open, setOpen] = useState(false);
   useExclusivePopup(open, () => setOpen(false));
   const selected = banks.find((b) => b.id === selectedId);
@@ -39,7 +42,7 @@ export default function BankStrip({ banks, selectedId, onSelect }) {
           <BankLogo bank={selected} size={26} className="acct-logo acct-chip-logo" />
         ) : (
           <span className="acct-chip-all">
-            <IconBank />
+            <AllIcon />
           </span>
         )}
         <IconChevronDown />
@@ -50,9 +53,9 @@ export default function BankStrip({ banks, selectedId, onSelect }) {
           <div className="bank-switch-pop" role="listbox" aria-label="Banco">
             <button type="button" role="option" aria-selected={!selectedId} className={`bank-switch-opt${!selectedId ? ' active' : ''}`} onClick={() => pick(null)}>
               <span className="acct-chip-all">
-                <IconBank />
+                <AllIcon />
               </span>
-              Todos os bancos
+              {allLabel}
               {!selectedId && <IconCheck />}
             </button>
             {banks.map((bank) => (
@@ -78,12 +81,12 @@ export default function BankStrip({ banks, selectedId, onSelect }) {
         type="button"
         className={`acct-chip${!selectedId ? ' active' : ''}`}
         aria-pressed={!selectedId}
-        aria-label="Todos os bancos"
-        title="Todos os bancos"
+        aria-label={allLabel}
+        title={allLabel}
         onClick={() => onSelect(null)}
       >
         <span className="acct-chip-all">
-          <IconBank />
+          <AllIcon />
         </span>
       </button>
       {banks.map((bank) => (

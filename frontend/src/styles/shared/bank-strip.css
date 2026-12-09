@@ -1,0 +1,181 @@
+/*
+ * Faixa de bancos do topo das telas (Contas & Bancos, Parcelas, Recorrentes, Investimentos)
+ * e, no celular, o botao que abre a lista de bancos.
+ * Usado por: app/main.jsx
+ */
+
+.acct-strip {
+  position: absolute;
+  /* a folga deixa o anel e a subida do hover aparecerem sem o corte da rolagem; a margem negativa mantem os icones no lugar */
+  top: -6px;
+  right: -6px;
+  max-width: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.acct-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.acct-chip {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.acct-chip > * {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  transition: transform 0.12s ease;
+}
+
+.acct-chip:hover > * {
+  transform: translateY(-1px);
+}
+
+.acct-chip.active > * {
+  box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--teal);
+}
+
+.acct-strip.has-selection .acct-chip:not(.active) {
+  opacity: 0.55;
+}
+
+.acct-strip.has-selection .acct-chip:not(.active):hover {
+  opacity: 1;
+}
+
+.acct-chip:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.acct-chip-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.acct-chip-all svg {
+  width: 14px;
+  height: 14px;
+}
+
+.acct-chip-logo {
+  font-size: 11px;
+}
+
+.bank-switch {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* bancos: a fileira de icones vira um botao no topo direito que abre a lista */
+  .acct-strip {
+    position: static;
+    display: none;
+  }
+  .bank-switch {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 21;
+  }
+  .bank-switch-btn {
+    position: relative;
+    z-index: 20; /* acima do fundo que fecha o popup */
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .bank-switch-btn.open {
+    border-color: var(--teal);
+  }
+  .bank-switch-btn > :first-child {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50%;
+  }
+  .bank-switch-btn svg:last-child {
+    transition: transform 0.15s ease;
+  }
+  .bank-switch-btn.open svg:last-child {
+    transform: rotate(180deg);
+  }
+  .bank-switch-pop {
+    z-index: 20;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 240px;
+    max-height: 60vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 30px rgba(28, 43, 41, 0.14);
+  }
+  .bank-switch-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .bank-switch-opt > :first-child {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .bank-switch-opt svg:last-child:not(:first-child) {
+    margin-left: auto;
+    width: 16px;
+    height: 16px;
+    color: var(--teal);
+  }
+  .bank-switch-opt.active {
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 700;
+  }
+}
+
+/* sem seletor de mes (ex.: Parcelas), a faixa de bancos desce para a base do bloco do titulo */
+
+.acct-side-end .acct-strip {
+  top: auto;
+  bottom: -6px;
+}

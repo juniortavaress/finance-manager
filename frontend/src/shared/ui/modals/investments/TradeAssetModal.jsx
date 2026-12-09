@@ -1,6 +1,7 @@
 // Modal para registrar ou editar uma compra ou venda de ativo.
 // Usado por:
-//   - pages/investments/trades/AssetTrades.jsx
+//   - pages/investments/movements/Movements.jsx
+//   - pages/investments/portfolio/Portfolio.jsx
 //   - shared/components/quick-actions/AssetTradeFlow.jsx
 
 import { useEffect, useState } from 'react';

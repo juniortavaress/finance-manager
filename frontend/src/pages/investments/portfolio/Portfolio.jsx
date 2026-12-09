@@ -1,232 +1,277 @@
-// Página Carteira (/investimentos/carteira): tabela de ativos, filtros e detalhe do ativo.
+// Página Carteira (/investimentos): patrimônio, lucro, evolução x CDI, onde está o dinheiro e a tabela de ativos.
 // Usado por: app/App.jsx
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { investmentsApi } from '../../../api/resources';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { investmentsApi, quotesApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';
 import { useBanks } from '../../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
 import { investmentAccounts as filterInvestment } from '../../../shared/utils/accounts';
-import { useToast } from '../../../shared/ui/toast/ToastContext';
-import { fmt, fmtDateFull } from '../../../shared/utils/format';
+import { fmt, fmtDateFull, monthLabelFull } from '../../../shared/utils/format';
 import { maskToNumber, numberToMasked } from '../../../shared/utils/currency';
 import { isValueBasedFixedIncome } from '../../../shared/utils/fixedIncome';
-import { IconSearch, IconPencil, IconInfo } from '../../../shared/components/icons/index';
-import CurrencyInput from '../../../shared/components/forms/CurrencyInput';
+import { formatPercent } from '../../../shared/utils/dividends';
+import { assetTypeLabel, portfolioGroup } from '../../../shared/utils/investments/assetTypes';
+import { useToast } from '../../../shared/ui/toast/ToastContext';
+import { IconSearch, IconWallet } from '../../../shared/components/icons/index';
+import BankLogo from '../../../shared/components/banks/BankLogo';
+import BankStrip from '../../../shared/components/banks/BankStrip';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
-import NewAssetModal from '../../../shared/ui/modals/investments/NewAssetModal';
 import AssetDetailModal from '../../../shared/ui/modals/investments/AssetDetailModal';
-import Dropdown from '../../../shared/ui/dropdown/Dropdown';
+import NewAssetModal from '../../../shared/ui/modals/investments/NewAssetModal';
+import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetModal';
+import EvolutionCard from './components/EvolutionCard';
+import AllocationCard from './components/AllocationCard';
+import AssetsTable from './components/AssetsTable';
+import { deriveBankSummary } from './utils/investmentSummary';
+import { EVOLUTION_PERIODS, equityOf, returnsSeries } from './utils/portfolioReturns';
 
-const TYPE_LABELS = {
-  renda_fixa: 'Renda fixa',
-  acoes: 'Ações',
-  fii: 'FII',
-  fundos: 'Fundos',
-  etf: 'ETF',
-  cripto: 'Cripto',
-  outro: 'Outro',
-};
-const TYPE_COLORS = {
-  renda_fixa: '#0F5C5C',
-  acoes: '#C0912F',
-  fii: '#3D7A8C',
-  fundos: '#7A4FE0',
-  etf: '#2E7D5B',
-  cripto: '#A6432C',
-  outro: '#8B9A97',
-};
+const EMPTY = [];
 
-const FIXED_INCOME_TYPE_LABELS = {
-  pos_fixado: 'Pós-fixado',
-  pre_fixado: 'Pré-fixado',
-  ipca: 'IPCA+',
-};
+const FIXED_INCOME_TYPE_LABELS = { pos_fixado: 'Pós-fixado', pre_fixado: 'Pré-fixado', ipca: 'IPCA+' };
 
-// Indexadores pos-fixados com calculo automatico no backend (CDI/Selic via
-// API do Banco Central) - ver economic_index_service.py.
-const AUTO_POS_FIXADO_INDEXERS = ['CDI', 'SELIC'];
-
-function autoPriceTooltip(asset, isAutoFixed) {
-  if (isAutoFixed) return 'Calculado automaticamente pela taxa de renda fixa';
-  if (asset.type === 'acoes' || asset.type === 'fii') return 'Atualizado automaticamente pela cotação do Yahoo Finance';
-  return 'Atualizado automaticamente pela cotação da Binance';
-}
-
-function isAutoFixedIncome(asset) {
-  if (asset.type !== 'renda_fixa') return false;
-  if (asset.fixed_income_type === 'pre_fixado') return true;
-  if (asset.fixed_income_type === 'pos_fixado') {
-    return AUTO_POS_FIXADO_INDEXERS.includes((asset.fixed_income_indexer || '').toUpperCase());
+// Linha de baixo de um ativo: corretora e quantidade, ou o titulo de renda fixa.
+function assetSubtitle(asset, bankName) {
+  const parts = [bankName];
+  if (asset.type === 'renda_fixa') {
+    if (asset.fixed_income_type) parts.push(FIXED_INCOME_TYPE_LABELS[asset.fixed_income_type] || asset.fixed_income_type);
+    if (asset.fixed_income_rate_pct != null) parts.push(`${asset.fixed_income_rate_pct}%${asset.fixed_income_indexer ? ` ${asset.fixed_income_indexer}` : ''}`);
+    if (asset.maturity_date) parts.push(`vence ${fmtDateFull(asset.maturity_date)}`);
+    if (!isValueBasedFixedIncome(asset) && asset.position.quantity > 0) parts.push(`${asset.position.quantity.toLocaleString('pt-BR')} un.`);
+  } else if (asset.position.quantity > 0) {
+    const unit = asset.type === 'fii' ? 'cotas' : asset.type === 'acoes' ? 'ações' : asset.type === 'cripto' ? asset.code : 'un.';
+    parts.push(`${asset.position.quantity.toLocaleString('pt-BR')} ${unit}`);
   }
-  return false;
+  return parts.filter(Boolean).join(' · ');
 }
 
-const IPCA_INFO_TEXT =
-  'Títulos indexados ao IPCA (Tesouro IPCA+, CDBs IPCA+ etc.) oscilam por marcação a mercado — o preço de negociação muda com a taxa de juros de longo prazo, podendo ficar abaixo do valor investido mesmo com IPCA positivo. Não é possível calcular esse valor automaticamente; insira manualmente o valor atual mostrado na sua corretora.';
-
-function IpcaInfoIcon() {
-  return (
-    <span title={IPCA_INFO_TEXT} style={{ display: 'inline-flex', color: 'var(--ink-faint)', cursor: 'help', flexShrink: 0 }}>
-      <IconInfo style={{ width: 13, height: 13 }} />
-    </span>
-  );
+function autoPriceTip(asset) {
+  if (isValueBasedFixedIncome(asset)) return 'Calculado automaticamente pela taxa';
+  if (asset.type === 'acoes' || asset.type === 'fii') return 'Atualizado pela cotação do Yahoo Finance';
+  return 'Atualizado pela cotação de mercado';
 }
 
-function fixedIncomeSubLabel(asset) {
-  const parts = [];
-  if (asset.fixed_income_type) parts.push(FIXED_INCOME_TYPE_LABELS[asset.fixed_income_type] || asset.fixed_income_type);
-  if (asset.fixed_income_rate_pct != null) {
-    const indexer = asset.fixed_income_indexer ? ` ${asset.fixed_income_indexer}` : '';
-    parts.push(`${asset.fixed_income_rate_pct}%${indexer}`);
-  }
-  if (asset.maturity_date) parts.push(fmtDateFull(asset.maturity_date));
-  return parts.join(' · ') || asset.name;
-}
-
-const COLUMNS = [
-  { key: 'name', label: 'Ativo' },
-  { key: 'type', label: 'Tipo' },
-  { key: 'bank', label: 'Corretora' },
-  { key: 'quantity', label: 'Qtd.' },
-  { key: 'invested_amount', label: 'Investido' },
-  { key: 'current_amount', label: 'Atual' },
-  { key: 'dividends_total', label: 'Dividendos' },
-  { key: 'profit_amount', label: 'Lucro' },
-  { key: 'rent', label: 'Rent.' },
-];
-
-function profitAmount(a) {
-  const current = a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount;
-  return current + (a.position.dividends_total || 0) - a.position.invested_amount;
-}
+const SORT_VALUE = {
+  name: (r) => r.code.toLowerCase(),
+  avg: (r) => (r.avgPrice == null ? -Infinity : r.avgPriceBrl),
+  invested: (r) => r.investedBrl,
+  current: (r) => r.currentBrl,
+  dividends: (r) => r.dividendsBrl,
+  profit: (r) => r.profitBrl,
+  pct: (r) => (r.pct == null ? -Infinity : r.pct),
+};
 
 export default function Portfolio() {
-  const [showArchived, setShowArchived] = useState(false);
-  const { data: assetsData, setData: setAssetsData, loading: assetsLoading, reload: reloadAssets } = useFetch((signal) => investmentsApi.listAssets(false, signal), [], {
-    cacheKey: 'investments.assets',
-  });
   const { banks, reload: reloadBanks } = useBanks();
   const { accounts, reload: reloadAccounts } = useAccounts();
-  const bankById = useCallback((id) => banks.find((b) => b.id === id), [banks]);
-  const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
   const { showSuccess, showError } = useToast();
+  const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
+  const [bankId, setBankId] = useState(null);
 
+  const { data: summaryAll, loading: summaryLoading } = useFetch(
+    (signal) => investmentsApi.summary(undefined, signal),
+    [],
+    { cacheKey: 'investments.summary' }
+  );
+  const { data: assetsData, setData: setAssetsData, initialLoading: assetsLoading, reload: reloadAssets } = useFetch(
+    (signal) => investmentsApi.listAssets(false, signal),
+    [],
+    { cacheKey: 'investments.assets' }
+  );
+  const { data: evolutionData, initialLoading: evolutionLoading } = useFetch(
+    (signal) => investmentsApi.profitEvolution(bankId, signal),
+    [bankId],
+    { cacheKey: 'investments.profit' }
+  );
+  const { data: quotesData } = useFetch(() => quotesApi.list(), [], { cacheKey: 'quotes' });
+
+  // Corretoras com conta de investimento (a faixa do topo).
+  const brokers = useMemo(() => {
+    const ids = new Set(investmentAccounts.map((a) => a.bank_id));
+    return banks.filter((b) => ids.has(b.id));
+  }, [banks, investmentAccounts]);
+  const broker = brokers.find((b) => b.id === bankId) || null;
+  const selectBank = useCallback((id) => setBankId(id), []);
+
+  // Com uma corretora, os valores ficam na moeda dela; no consolidado, tudo em reais.
+  const currency = broker ? investmentAccounts.find((a) => a.bank_id === broker.id)?.currency || 'BRL' : 'BRL';
+  const money = (value) => fmt(value, currency);
+  const summary = useMemo(() => deriveBankSummary(summaryAll, broker?.id), [summaryAll, broker]);
+  const rateOf = useMemo(
+    () => Object.fromEntries((quotesData?.quotes || []).map((q) => [q.currency, q.brl_rate])),
+    [quotesData]
+  );
+  const toBrl = useCallback((value, cur) => (cur === 'BRL' || !rateOf[cur] ? value : value * rateOf[cur]), [rateOf]);
+
+  // ---------- cartoes
+  const activeSummaryAssets = (summary?.assets || EMPTY).filter((a) => a.position.quantity > 0);
+  const totalCurrent = activeSummaryAssets.reduce(
+    (s, a) => s + (a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount),
+    0
+  );
+  const cash = summary?.total_unallocated || 0;
+  const equity = totalCurrent + cash;
+  const contributed = summary?.total_invested || 0;
+  const profit = equity - contributed;
+  const brokersWithCash = (summary?.unallocated_by_bank || EMPTY).filter((b) => b.balance > 0).length;
+
+  // A serie mensal vem de outra chamada (e de um cache no servidor); o mes
+  // atual e' refeito com os numeros dos cartoes para os dois nao divergirem.
+  const evolution = useMemo(() => {
+    const raw = evolutionData?.evolution || EMPTY;
+    if (broker || !summaryAll || raw.length === 0) return raw;
+    const last = raw[raw.length - 1];
+    const now = new Date();
+    if (last.year !== now.getFullYear() || last.month !== now.getMonth() + 1) return raw;
+    return [...raw.slice(0, -1), { ...last, current: totalCurrent, cash, contributed }];
+  }, [evolutionData, broker, summaryAll, totalCurrent, cash, contributed]);
+
+  // Detalhes que dependem da serie mensal (em reais): so' quando a tela esta em reais.
+  const now = new Date();
+  const monthName = monthLabelFull(now.getMonth() + 1).toLowerCase();
+  const inBrl = currency === 'BRL' && evolution.length >= 2;
+  const lastPoint = evolution[evolution.length - 1];
+  const prevPoint = evolution[evolution.length - 2];
+  const yearPeriod = EVOLUTION_PERIODS.find((p) => p.key === 'year');
+  const yearSeries = inBrl ? returnsSeries(evolution, yearPeriod.months(evolution, now)) : [];
+  const yearReturn = yearSeries[yearSeries.length - 1];
+  const signedPct = (v) => `${v >= 0 ? '+' : '−'}${formatPercent(Math.abs(v))}`;
+
+  const cards = [
+    {
+      label: 'Patrimônio',
+      value: money(equity),
+      stripe: '#0F5C5C',
+      ...(inBrl && {
+        detail: `${equityOf(lastPoint) >= equityOf(prevPoint) ? '▲' : '▼'} ${fmt(Math.abs(equityOf(lastPoint) - equityOf(prevPoint)))} em ${monthName}`,
+        detailClass: equityOf(lastPoint) >= equityOf(prevPoint) ? 'up' : 'down',
+      }),
+    },
+    {
+      label: 'Lucro',
+      value: `${profit >= 0 ? '+' : '−'}${money(Math.abs(profit))}`,
+      stripe: '#C0912F',
+      detail: yearReturn
+        ? `${signedPct(yearReturn.portfolio)} em ${now.getFullYear()}${yearReturn.cdi != null ? ` · CDI ${signedPct(yearReturn.cdi)}` : ''}`
+        : 'patrimônio menos o que você aportou',
+      detailClass: yearReturn ? (yearReturn.cdi == null || yearReturn.portfolio >= yearReturn.cdi ? 'up' : 'down') : '',
+    },
+    {
+      label: 'Total aportado',
+      value: money(contributed),
+      stripe: '#3D7A8C',
+      detail: inBrl ? `${lastPoint.contributed >= prevPoint.contributed ? '+' : '−'}${fmt(Math.abs(lastPoint.contributed - prevPoint.contributed))} em ${monthName}` : 'o que saiu do banco para investir',
+    },
+    {
+      label: 'Caixa para investir',
+      value: money(cash),
+      stripe: '#8B9A97',
+      detail: brokersWithCash ? `parado em ${brokersWithCash} ${brokersWithCash === 1 ? 'corretora' : 'corretoras'}` : 'nada parado',
+    },
+  ];
+
+  // ---------- onde esta o dinheiro
+  const allocation = useMemo(() => {
+    const map = new Map();
+    activeSummaryAssets.forEach((a) => {
+      const key = broker ? a.type : portfolioGroup(a);
+      const value = a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount;
+      map.set(key, (map.get(key) || 0) + value);
+    });
+    return [...map.entries()].map(([key, total]) => ({ key, total })).sort((a, b) => b.total - a.total);
+  }, [activeSummaryAssets, broker]);
+
+  // ---------- tabela
+  const [group, setGroup] = useState('');
   const [search, setSearch] = useState('');
-  const [bankFilter, setBankFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [sort, setSort] = useState({ key: 'current_amount', dir: 'desc' });
+  const [sort, setSort] = useState({ key: 'current', dir: 'desc' });
+  const [showArchived, setShowArchived] = useState(false);
 
-  const [editingAsset, setEditingAsset] = useState(null);
-  const [detailAsset, setDetailAsset] = useState(null);
-  const [editingPriceId, setEditingPriceId] = useState(null);
-  const [editingPriceValue, setEditingPriceValue] = useState('');
-  const [savingPrice, setSavingPrice] = useState(false);
-  const editSettledRef = useRef(false);
+  const bankOfAsset = useCallback(
+    (asset) => {
+      const account = investmentAccounts.find((a) => a.investment_account?.id === asset.investment_account_id);
+      return account ? { bank: banks.find((b) => b.id === account.bank_id), account } : { bank: null, account: null };
+    },
+    [investmentAccounts, banks]
+  );
 
-  const assets = showArchived ? assetsData?.archived_assets || [] : assetsData?.assets || [];
-  const hasArchived = (assetsData?.archived_assets || []).length > 0;
+  const allRows = useMemo(() => {
+    const list = showArchived ? assetsData?.archived_assets || EMPTY : assetsData?.assets || EMPTY;
+    return list
+      .map((asset) => {
+        const { bank, account } = bankOfAsset(asset);
+        const cur = account?.currency || asset.currency || 'BRL';
+        const pos = asset.position;
+        const current = pos.current_amount != null ? pos.current_amount : pos.invested_amount;
+        const dividends = pos.dividends_total || 0;
+        const profitValue = current + dividends - pos.invested_amount;
+        const valueBased = isValueBasedFixedIncome(asset);
+        return {
+          id: asset.id,
+          asset: { ...asset, currency: cur },
+          bankId: bank?.id,
+          type: asset.type,
+          group: broker ? asset.type : portfolioGroup({ ...asset, currency: cur }),
+          code: asset.code || asset.name,
+          name: asset.code ? asset.name : '',
+          sub: assetSubtitle(asset, bank?.name),
+          bankColor: bank?.color_hex || '#8B9A97',
+          bankName: bank?.name || '',
+          currency: cur,
+          avgPrice: valueBased || !pos.quantity ? null : pos.avg_unit_price,
+          invested: pos.invested_amount,
+          current,
+          dividends,
+          profit: profitValue,
+          pct: pos.total_return_pct,
+          manualPrice: !asset.price_auto_updated && !valueBased && !showArchived,
+          autoPriceTip: autoPriceTip(asset),
+          avgPriceBrl: toBrl(pos.avg_unit_price || 0, cur),
+          investedBrl: toBrl(pos.invested_amount, cur),
+          currentBrl: toBrl(current, cur),
+          dividendsBrl: toBrl(dividends, cur),
+          profitBrl: toBrl(profitValue, cur),
+        };
+      })
+      .filter((r) => !broker || r.bankId === broker.id);
+  }, [assetsData, showArchived, bankOfAsset, broker, toBrl]);
 
-  useEffect(() => {
-    setSearch('');
-    setBankFilter('');
-    setTypeFilter('');
-  }, [showArchived]);
+  const groupTabs = useMemo(() => {
+    const counts = new Map();
+    allRows.forEach((r) => counts.set(r.group, (counts.get(r.group) || 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [allRows]);
+  const activeGroup = groupTabs.some(([key]) => key === group) ? group : '';
 
-  useEffect(() => {
-    if (!hasArchived && showArchived) setShowArchived(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasArchived]);
-
-  function reload() {
-    reloadAssets();
-    reloadBanks();
-    reloadAccounts();
-  }
-
-  function accountFor(asset) {
-    return investmentAccounts.find((a) => a.investment_account?.id === asset.investment_account_id) || null;
-  }
-
-  function bankFor(asset) {
-    const account = accountFor(asset);
-    return account ? bankById(account.bank_id) : null;
-  }
-
-  const enriched = useMemo(() => {
-    return assets.map((a) => {
-      const bank = bankFor(a);
-      const account = accountFor(a);
-      return {
-        ...a,
-        bankName: bank?.name || '',
-        bankColor: bank?.color_hex || '#8B9A97',
-        currency: account?.currency || 'BRL',
-        rent: a.position.total_return_pct,
-      };
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assets, investmentAccounts, banks]);
-
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return enriched.filter((a) => {
-      if (term && !(a.code || '').toLowerCase().includes(term) && !a.name.toLowerCase().includes(term)) return false;
-      if (bankFilter && a.bankName !== bankFilter) return false;
-      if (typeFilter && a.type !== typeFilter) return false;
-      return true;
-    });
-  }, [enriched, search, bankFilter, typeFilter]);
-
-  const sorted = useMemo(() => {
-    const sortValue = {
-      name: (a) => (a.code || a.name).toLowerCase(),
-      type: (a) => a.type,
-      bank: (a) => a.bankName.toLowerCase(),
-      quantity: (a) => a.position.quantity,
-      invested_amount: (a) => a.position.invested_amount,
-      current_amount: (a) => a.position.current_amount ?? a.position.invested_amount,
-      dividends_total: (a) => a.position.dividends_total,
-      profit_amount: (a) => profitAmount(a),
-      rent: (a) => (a.rent != null ? a.rent : -Infinity),
-    }[sort.key];
-
-    return [...filtered].sort((x, y) => {
-      const vx = sortValue(x);
-      const vy = sortValue(y);
-      if (vx < vy) return sort.dir === 'asc' ? -1 : 1;
-      if (vx > vy) return sort.dir === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }, [filtered, sort]);
+    const pick = SORT_VALUE[sort.key];
+    const dir = sort.dir === 'asc' ? 1 : -1;
+    return allRows
+      .filter((r) => (!activeGroup || r.group === activeGroup) && (!term || `${r.code} ${r.name}`.toLowerCase().includes(term)))
+      .sort((a, b) => {
+        const va = pick(a);
+        const vb = pick(b);
+        return va < vb ? -dir : va > vb ? dir : 0;
+      });
+  }, [allRows, activeGroup, search, sort]);
 
   function toggleSort(key) {
-    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }));
+    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }));
   }
 
-  const bankOptions = useMemo(() => [...new Set(enriched.map((a) => a.bankName).filter(Boolean))], [enriched]);
-  const typeOptions = useMemo(() => [...new Set(enriched.map((a) => a.type))], [enriched]);
+  // ---------- valor manual (ex.: IPCA+): editado direto na tabela
+  const [editingId, setEditingId] = useState(null);
+  const [editingValue, setEditingValue] = useState('');
+  const [savingPrice, setSavingPrice] = useState(false);
+  const settledRef = useRef(false);
 
-  function startEditTotal(asset) {
-    const currentAmount = asset.position.current_amount != null ? asset.position.current_amount : asset.position.invested_amount;
-    editSettledRef.current = false;
-    setEditingPriceId(asset.id);
-    setEditingPriceValue(currentAmount != null ? numberToMasked(currentAmount) : '');
-  }
-
-  function cancelEditPrice() {
-    editSettledRef.current = true;
-    setEditingPriceId(null);
-    setEditingPriceValue('');
-  }
-
-  // Aplica o novo valor atual direto na lista em memória (mesma conta do
-  // backend em _asset_position para ativos de preço manual), sem refazer o
-  // GET /assets - evita o skeleton piscando depois de editar um valor.
-  function applyCurrentPriceLocally(assetId, unitPrice) {
+  // Aplica o novo valor na lista em memoria (mesma conta do backend para
+  // ativos de preco manual), sem refazer o GET - evita a tabela piscar.
+  function applyPriceLocally(assetId, unitPrice) {
     const patch = (a) => {
       if (a.id !== assetId) return a;
-      const { quantity, invested_amount: invested, dividends_total: dividends } = a.position;
+      const { quantity, invested_amount: invested, dividends_total: divs } = a.position;
       const currentAmount = unitPrice != null ? quantity * unitPrice : null;
       const base = currentAmount != null ? currentAmount : invested;
       return {
@@ -235,383 +280,185 @@ export default function Portfolio() {
         position: {
           ...a.position,
           current_amount: currentAmount,
-          total_return_pct: invested > 0 ? ((base + (dividends || 0)) / invested - 1) * 100 : null,
+          total_return_pct: invested > 0 ? ((base + (divs || 0)) / invested - 1) * 100 : null,
         },
       };
     };
-    setAssetsData((prev) =>
-      prev ? { ...prev, assets: prev.assets?.map(patch), archived_assets: prev.archived_assets?.map(patch) } : prev
-    );
+    setAssetsData((prev) => (prev ? { ...prev, assets: prev.assets?.map(patch), archived_assets: prev.archived_assets?.map(patch) } : prev));
   }
 
-  async function saveEditTotal(asset) {
-    if (editSettledRef.current) return;
-    editSettledRef.current = true;
-    const total = maskToNumber(editingPriceValue);
-    const quantity = asset.position.quantity || 0;
-    const unitPrice = quantity > 0 && total > 0 ? total / quantity : null;
-    setSavingPrice(true);
-    try {
-      await investmentsApi.updateAsset(asset.id, { current_unit_price: unitPrice });
-      applyCurrentPriceLocally(asset.id, unitPrice);
-      showSuccess('Valor atualizado com sucesso.');
-      setEditingPriceId(null);
-      setEditingPriceValue('');
-    } catch (err) {
-      showError(err.message || 'Não foi possível atualizar o valor.');
-    } finally {
-      setSavingPrice(false);
-    }
+  const priceEdit = {
+    editingId,
+    value: editingValue,
+    saving: savingPrice,
+    onChange: setEditingValue,
+    onStart: (row) => {
+      settledRef.current = false;
+      setEditingId(row.id);
+      setEditingValue(numberToMasked(row.current));
+    },
+    onCancel: () => {
+      settledRef.current = true;
+      setEditingId(null);
+    },
+    onSave: async (row) => {
+      if (settledRef.current) return;
+      settledRef.current = true;
+      const total = maskToNumber(editingValue);
+      const quantity = row.asset.position.quantity || 0;
+      const unitPrice = quantity > 0 && total > 0 ? total / quantity : null;
+      setSavingPrice(true);
+      try {
+        await investmentsApi.updateAsset(row.id, { current_unit_price: unitPrice });
+        applyPriceLocally(row.id, unitPrice);
+        showSuccess('Valor atualizado com sucesso.');
+        setEditingId(null);
+      } catch (err) {
+        showError(err.message || 'Não foi possível atualizar o valor.');
+      } finally {
+        setSavingPrice(false);
+      }
+    },
+  };
+
+  // ---------- modais
+  const [detailAsset, setDetailAsset] = useState(null);
+  const [editingAsset, setEditingAsset] = useState(null);
+  const [trade, setTrade] = useState(null);
+
+  function reload() {
+    reloadAssets();
+    reloadBanks();
+    reloadAccounts();
   }
+
+  const detailBank = detailAsset ? bankOfAsset(detailAsset) : null;
+  const tradeAccount = trade ? bankOfAsset(trade.asset).account : null;
+
+  // Cotacao das moedas das corretoras de fora (ex.: US$ 1 = R$ 5,42), embaixo dos bancos.
+  const foreignCurrencies = [...new Set(investmentAccounts.map((a) => a.currency).filter((c) => c && c !== 'BRL'))];
+  const quoteLine = foreignCurrencies
+    .filter((c) => rateOf[c])
+    .map((c) => `${fmt(1, c).replace(/,00$/, '')} = ${fmt(rateOf[c])}`)
+    .join(' · ');
 
   return (
     <div className="screen active">
-      <div className="topbar">
-        <div>
-          <h1>Carteira</h1>
-          <p className="page-sub">Seus ativos sempre à vista.</p>
-        </div>
-        {hasArchived && (
-          <div className="seg" style={{ maxWidth: 280 }}>
-            <div className={`seg-opt${!showArchived ? ' active' : ''}`} onClick={() => setShowArchived(false)}>
-              Ativos
+      <div className="acct-topbar">
+        <div className="bank-title">
+          {broker ? (
+            <BankLogo bank={broker} size={56} />
+          ) : (
+            <div className="bank-logo acct-all-logo" style={{ width: 56, height: 56 }}>
+              <IconWallet />
             </div>
-            <div className={`seg-opt${showArchived ? ' active' : ''}`} onClick={() => setShowArchived(true)}>
-              Arquivados
-            </div>
+          )}
+          <div>
+            <h1>{broker ? broker.name : 'Carteira'}</h1>
+            {broker ? (
+              <div className="bank-sub">
+                Patrimônio<span className="bank-sub-extra"> nesta corretora</span>{' '}
+                <b className="num">{summaryLoading && !summaryAll ? '—' : money(equity)}</b>
+              </div>
+            ) : (
+              <p className="page-sub">Todos os seus investimentos.</p>
+            )}
           </div>
+        </div>
+        <div className="acct-side">
+          {brokers.length > 1 && (
+            <BankStrip banks={brokers} selectedId={broker?.id} onSelect={selectBank} allLabel="Todas as corretoras" AllIcon={IconWallet} />
+          )}
+          {quoteLine && (
+            <div className="iv-quote num" title={quotesData?.updated_at ? `Cotação de ${new Date(quotesData.updated_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : undefined}>
+              {quoteLine}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-4" style={{ marginBottom: 20 }}>
+        {cards.map((c) => (
+          <div className="card stat-card" key={c.label} style={{ '--stripe': c.stripe }}>
+            <div className="label">{c.label}</div>
+            {summaryLoading && !summaryAll ? (
+              <Skeleton width={120} height={24} />
+            ) : (
+              <>
+                <div className="value num">{c.value}</div>
+                {c.detail && <div className={`delta ${c.detailClass || ''}`}>{c.detail}</div>}
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="iv-columns">
+        <EvolutionCard evolution={evolution} loading={evolutionLoading} />
+        <AllocationCard
+          groups={allocation}
+          money={money}
+          loading={summaryLoading && !summaryAll}
+          selected={activeGroup}
+          onSelect={(key) => {
+            setShowArchived(false);
+            setGroup(key);
+          }}
+        />
+      </div>
+
+      <div className="bank-tabs iv-tabs">
+        {[['', 'Todos', allRows.length], ...groupTabs.map(([key, count]) => [key, assetTypeLabel(key), count])].map(([key, label, count]) => (
+          <button type="button" key={key || 'all'} className={`bank-tab${activeGroup === key ? ' active' : ''}`} onClick={() => setGroup(key)}>
+            {label}
+            <span className="bank-tab-count num">{count}</span>
+          </button>
+        ))}
+        <div className="bank-tools">
+          <div className="bank-search">
+            <label>
+              <IconSearch aria-hidden="true" />
+              <input type="text" placeholder="Buscar ativo" aria-label="Buscar ativo" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div className="card iv-table-card">
+        {!assetsLoading && rows.length === 0 ? (
+          <div className="empty-state" style={{ padding: 28 }}>
+            {showArchived ? 'Nenhum ativo vendido.' : allRows.length ? 'Nenhum ativo com esses filtros.' : 'Nenhum ativo na carteira ainda.'}
+          </div>
+        ) : (
+          <AssetsTable
+            rows={rows}
+            loading={assetsLoading}
+            sort={sort}
+            onSort={toggleSort}
+            onOpen={setDetailAsset}
+            priceEdit={priceEdit}
+          />
         )}
       </div>
 
-      <div className="card" style={{ marginBottom: 16, padding: 6 }}>
-        <div className="filter-bar">
-          <div className="filter-search">
-            <IconSearch />
-            <input
-              type="text"
-              placeholder="Buscar ativo ou ticker..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <div className="filter-select">
-            <Dropdown value={bankFilter} onChange={(e) => setBankFilter(e.target.value)}>
-              <option value="">Todas as corretoras</option>
-              {bankOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </Dropdown>
-          </div>
-          <div className="filter-select">
-            <Dropdown value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-              <option value="">Todos os tipos</option>
-              {typeOptions.map((type) => (
-                <option key={type} value={type}>
-                  {TYPE_LABELS[type] || type}
-                </option>
-              ))}
-            </Dropdown>
-          </div>
+      {(showArchived || (assetsData?.archived_assets || EMPTY).length > 0) && (
+        <div className="iv-archived">
+          <button type="button" onClick={() => setShowArchived((v) => !v)}>
+            {showArchived
+              ? 'Voltar para a carteira'
+              : `Ver ${assetsData.archived_assets.length} ${assetsData.archived_assets.length === 1 ? 'ativo vendido' : 'ativos vendidos'} (arquivados)`}
+          </button>
         </div>
-      </div>
+      )}
 
-      <div className="card asset-list-card">
-        <div className="asset-table-wrap">
-          <div className="asset-row asset-head">
-            {COLUMNS.map((c) => (
-              <div
-                key={c.key}
-                className={`a-sortable${sort.key === c.key ? ' sorted' : ''}`}
-                onClick={() => toggleSort(c.key)}
-              >
-                {c.label}
-                <span className="arrow">{sort.key === c.key && sort.dir === 'asc' ? '▴' : '▾'}</span>
-              </div>
-            ))}
-          </div>
-
-          {assetsLoading &&
-            [0, 1, 2, 3, 4].map((i) => (
-              <div className="asset-row" key={i}>
-                <div>
-                  <Skeleton width={80} height={13} style={{ marginBottom: 5 }} />
-                  <Skeleton width={120} height={11} />
-                </div>
-                <Skeleton width={60} height={18} radius={20} />
-                <Skeleton width={90} height={13} />
-                <Skeleton width={40} height={13} />
-                <Skeleton width={70} height={13} />
-                <Skeleton width={70} height={13} />
-                <Skeleton width={70} height={13} />
-                <Skeleton width={70} height={13} />
-                <Skeleton width={50} height={13} />
-              </div>
-            ))}
-
-          {!assetsLoading && sorted.length === 0 && (
-            <div style={{ padding: '20px 4px', fontSize: 12.5, color: 'var(--ink-faint)' }}>
-              {showArchived ? 'Nenhum ativo arquivado.' : 'Nenhum ativo encontrado com esses filtros.'}
-            </div>
-          )}
-
-          {!assetsLoading && sorted.map((a) => {
-            const color = TYPE_COLORS[a.type] || '#8B9A97';
-            const currentAmount = a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount;
-            const isAutoFixed = isAutoFixedIncome(a);
-            const isAutoPrice = isAutoFixed || a.price_auto_updated;
-            const profit = profitAmount(a);
-            return (
-              <div className="asset-row clickable" key={a.id} onClick={() => setDetailAsset(a)}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <div className="a-name">{a.code || a.name}</div>
-                    <button
-                      type="button"
-                      title="Editar ativo"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingAsset(a);
-                      }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 20,
-                        height: 20,
-                        borderRadius: 6,
-                        border: 'none',
-                        background: 'transparent',
-                        color: 'var(--ink-faint)',
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = 'var(--teal)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = 'var(--ink-faint)';
-                      }}
-                    >
-                      <IconPencil style={{ width: 11, height: 11 }} />
-                    </button>
-                    {a.fixed_income_type === 'ipca' && <IpcaInfoIcon />}
-                  </div>
-                  <div className="a-sub">{a.type === 'renda_fixa' ? fixedIncomeSubLabel(a) : a.name}</div>
-                </div>
-                <div>
-                  <span className="tipo-tag" style={{ background: `${color}22`, color }}>
-                    <span className="dot" style={{ background: color }} />
-                    {TYPE_LABELS[a.type] || a.type}
-                  </span>
-                </div>
-                <div className="bank-chip-mini">
-                  <span className="dot" style={{ background: a.bankColor }} />
-                  {a.bankName}
-                </div>
-                <div className="a-num">{isValueBasedFixedIncome(a) ? '—' : a.position.quantity}</div>
-                <div className="a-num">{fmt(a.position.invested_amount, a.currency)}</div>
-                {isAutoPrice ? (
-                  <div
-                    className="a-num"
-                    title={autoPriceTooltip(a, isAutoFixed)}
-                  >
-                    {currentAmount != null ? fmt(currentAmount, a.currency) : '—'}
-                  </div>
-                ) : editingPriceId === a.id ? (
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <CurrencyInput
-                      autoFocus
-                      value={editingPriceValue}
-                      onChange={setEditingPriceValue}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') saveEditTotal(a);
-                        if (e.key === 'Escape') cancelEditPrice();
-                      }}
-                      onBlur={() => saveEditTotal(a)}
-                      disabled={savingPrice}
-                      style={{ width: '100%', padding: '4px 6px', fontSize: 12.5 }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="a-num"
-                    title="Clique para editar"
-                    style={{ cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      startEditTotal(a);
-                    }}
-                  >
-                    {fmt(currentAmount, a.currency)}
-                  </div>
-                )}
-                <div className="a-num" style={{ color: a.position.dividends_total > 0 ? 'var(--gold)' : undefined }}>
-                  {fmt(a.position.dividends_total, a.currency)}
-                </div>
-                <div className="a-num" style={{ color: profit >= 0 ? 'var(--teal)' : 'var(--brick)' }}>
-                  {profit >= 0 ? '+' : ''}
-                  {fmt(profit, a.currency)}
-                </div>
-                <div className={`a-rent ${a.rent == null ? '' : a.rent >= 0 ? 'up' : 'down'}`}>
-                  {a.rent == null ? '—' : `${a.rent >= 0 ? '+' : ''}${a.rent.toFixed(1)}%`}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="asset-card-list">
-          {assetsLoading &&
-            [0, 1, 2].map((i) => (
-              <div className="asset-card" key={i}>
-                <div className="asset-card-head">
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <Skeleton width={90} height={13} style={{ marginBottom: 5 }} />
-                    <Skeleton width={130} height={11} />
-                  </div>
-                  <Skeleton width={60} height={18} radius={20} />
-                </div>
-                <Skeleton width={100} height={12} style={{ marginBottom: 10 }} />
-                <div className="asset-card-grid">
-                  {[0, 1, 2, 3].map((j) => (
-                    <div key={j}>
-                      <Skeleton width={50} height={10} style={{ marginBottom: 5 }} />
-                      <Skeleton width={70} height={13} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          {!assetsLoading && sorted.length === 0 && (
-            <div style={{ padding: '20px 4px', fontSize: 12.5, color: 'var(--ink-faint)' }}>
-              {showArchived ? 'Nenhum ativo arquivado.' : 'Nenhum ativo encontrado com esses filtros.'}
-            </div>
-          )}
-          {!assetsLoading && sorted.map((a) => {
-            const color = TYPE_COLORS[a.type] || '#8B9A97';
-            const currentAmount = a.position.current_amount != null ? a.position.current_amount : a.position.invested_amount;
-            const isAutoFixed = isAutoFixedIncome(a);
-            const isAutoPrice = isAutoFixed || a.price_auto_updated;
-            const profit = profitAmount(a);
-            return (
-              <div className="asset-card clickable" key={a.id} onClick={() => setDetailAsset(a)}>
-                <div className="asset-card-head">
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <div className="a-name">{a.code || a.name}</div>
-                      <button
-                        type="button"
-                        title="Editar ativo"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditingAsset(a);
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: 22,
-                          height: 22,
-                          borderRadius: 6,
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--ink-faint)',
-                          cursor: 'pointer',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <IconPencil style={{ width: 11, height: 11 }} />
-                      </button>
-                      {a.fixed_income_type === 'ipca' && <IpcaInfoIcon />}
-                    </div>
-                    <div className="a-sub">{a.type === 'renda_fixa' ? fixedIncomeSubLabel(a) : a.name}</div>
-                  </div>
-                  <span className="tipo-tag" style={{ background: `${color}22`, color, flexShrink: 0 }}>
-                    <span className="dot" style={{ background: color }} />
-                    {TYPE_LABELS[a.type] || a.type}
-                  </span>
-                </div>
-
-                <div className="bank-chip-mini" style={{ marginBottom: 10 }}>
-                  <span className="dot" style={{ background: a.bankColor }} />
-                  {a.bankName}
-                </div>
-
-                <div className="asset-card-grid">
-                  <div>
-                    <div className="asset-card-label">Qtd.</div>
-                    <div className="a-num">{isValueBasedFixedIncome(a) ? '—' : a.position.quantity}</div>
-                  </div>
-                  <div>
-                    <div className="asset-card-label">Investido</div>
-                    <div className="a-num">{fmt(a.position.invested_amount, a.currency)}</div>
-                  </div>
-                  <div>
-                    <div className="asset-card-label">Atual</div>
-                    {isAutoPrice ? (
-                      <div
-                        className="a-num"
-                        title={autoPriceTooltip(a, isAutoFixed)}
-                      >
-                        {currentAmount != null ? fmt(currentAmount, a.currency) : '—'}
-                      </div>
-                    ) : editingPriceId === a.id ? (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <CurrencyInput
-                          autoFocus
-                          value={editingPriceValue}
-                          onChange={setEditingPriceValue}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') saveEditTotal(a);
-                            if (e.key === 'Escape') cancelEditPrice();
-                          }}
-                          onBlur={() => saveEditTotal(a)}
-                          disabled={savingPrice}
-                          style={{ width: '100%', padding: '4px 6px', fontSize: 12.5 }}
-                        />
-                      </div>
-                    ) : (
-                      <div
-                        className="a-num"
-                        title="Clique para editar"
-                        style={{ cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          startEditTotal(a);
-                        }}
-                      >
-                        {fmt(currentAmount, a.currency)}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="asset-card-label">Dividendos</div>
-                    <div className="a-num" style={{ color: a.position.dividends_total > 0 ? 'var(--gold)' : undefined }}>
-                      {fmt(a.position.dividends_total, a.currency)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="asset-card-label">Lucro</div>
-                    <div className="a-num" style={{ color: profit >= 0 ? 'var(--teal)' : 'var(--brick)' }}>
-                      {profit >= 0 ? '+' : ''}
-                      {fmt(profit, a.currency)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="asset-card-foot">
-                  <span className="asset-card-label">Rentabilidade</span>
-                  <span className={`a-rent ${a.rent == null ? '' : a.rent >= 0 ? 'up' : 'down'}`}>
-                    {a.rent == null ? '—' : `${a.rent >= 0 ? '+' : ''}${a.rent.toFixed(1)}%`}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <AssetDetailModal
+        open={!!detailAsset && !editingAsset && !trade}
+        asset={detailAsset}
+        bankName={detailBank?.bank?.name}
+        onClose={() => setDetailAsset(null)}
+        onEdit={(asset) => setEditingAsset(asset)}
+        onTrade={(kind, asset) => setTrade({ kind, asset })}
+      />
 
       <NewAssetModal
         open={!!editingAsset}
@@ -621,11 +468,24 @@ export default function Portfolio() {
         onClose={() => setEditingAsset(null)}
         onSaved={() => {
           setEditingAsset(null);
+          setDetailAsset(null);
           reload();
         }}
       />
 
-      <AssetDetailModal open={!!detailAsset} asset={detailAsset} onClose={() => setDetailAsset(null)} />
+      <TradeAssetModal
+        open={!!trade}
+        asset={trade?.asset}
+        kind={trade?.kind}
+        accountBalance={tradeAccount?.balance ?? null}
+        accountCurrency={tradeAccount?.currency || 'BRL'}
+        onClose={() => setTrade(null)}
+        onSaved={() => {
+          setTrade(null);
+          setDetailAsset(null);
+          reload();
+        }}
+      />
     </div>
   );
 }

@@ -1,39 +1,42 @@
-// Modal com o detalhe de um ativo: posição, evolução, dividendos e operações.
+// Modal com o detalhe de um ativo: valor, lucro, custo, dividendos, gráfico "quanto vale x quanto pagou" e as operações.
 // Usado por: pages/investments/portfolio/Portfolio.jsx
 
-import { useEffect, useMemo, useState } from 'react';
 import { dividendsApi, investmentsApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
-import { fmt, fmtDateFull } from '../../../utils/format';
+import { fmt, fmtDateShort, monthLabel } from '../../../utils/format';
 import { fixedIncomeRateLabel, isValueBasedFixedIncome } from '../../../utils/fixedIncome';
+import { assetTypeLabel } from '../../../utils/investments/assetTypes';
+import { IconPencil } from '../../../components/icons/index';
 import InvestmentEvolutionChart from './InvestmentEvolutionChart';
-import UpcomingDividendsChart from './UpcomingDividendsChart';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';
 
-const TYPE_LABELS = {
-  renda_fixa: 'Renda fixa',
-  acoes: 'Ações',
-  fii: 'FII',
-  fundos: 'Fundos',
-  etf: 'ETF',
-  cripto: 'Cripto',
-  outro: 'Outro',
-};
+function signed(value, currency) {
+  return `${value >= 0 ? '+' : '−'}${fmt(Math.abs(value), currency)}`;
+}
+
+function tradeTitle(tx, valueBased) {
+  if (!valueBased) return tx.type === 'buy' ? 'Compra' : 'Venda';
+  if (tx.type === 'buy') return 'Aporte';
+  return tx.realized?.full ? 'Resgate total' : 'Resgate';
+}
+
+function tradeMeta(tx, asset, valueBased, currency) {
+  if (valueBased) {
+    if (tx.type === 'buy') return tx.fixed_income_rate_pct != null ? fixedIncomeRateLabel(asset, tx.fixed_income_rate_pct) : 'aplicação';
+    return tx.fee_amount > 0 ? `imposto ${fmt(tx.fee_amount, currency)}` : 'resgate';
+  }
+  return `${tx.quantity.toLocaleString('pt-BR')} × ${fmt(tx.unit_price, currency)}`;
+}
 
 /**
- * Detalhe de um ativo individual: evolucao mensal (investido vs. atual) e
- * historico de compras/vendas. Aberto a partir de um botao na linha/card do
- * ativo, tanto no desktop quanto no mobile.
+ * Detalhe de um ativo da carteira. `asset` vem da lista de ativos (com
+ * `position` e `currency`); `bankName` so' completa o subtitulo. Os botoes do
+ * rodape devolvem a acao para a tela (editar, comprar mais, vender).
  */
-export default function AssetDetailModal({ open, onClose, asset }) {
+export default function AssetDetailModal({ open, onClose, asset, bankName, onEdit, onTrade }) {
   const assetId = asset?.id || null;
   const currency = asset?.currency;
-  const [chartView, setChartView] = useState('evolution');
-
-  useEffect(() => {
-    setChartView('evolution');
-  }, [assetId]);
 
   const { data: evoData, initialLoading: evoLoading } = useFetch(
     (signal) => (assetId ? investmentsApi.assetEvolution(assetId, signal) : Promise.resolve({ evolution: [] })),
@@ -46,208 +49,134 @@ export default function AssetDetailModal({ open, onClose, asset }) {
         : Promise.resolve({ asset_transactions: [] }),
     [assetId, open]
   );
-  const { data: divData, initialLoading: divLoading } = useFetch(
-    (signal) =>
-      assetId ? dividendsApi.list({ asset_id: assetId, limit: 1000 }, signal) : Promise.resolve({ dividends: [] }),
-    [assetId, open]
-  );
+  const { data: schedulesData } = useFetch(() => dividendsApi.listSchedules(), [], { cacheKey: 'dividends.schedules' });
 
-  const dividendsByMonth = useMemo(() => {
-    const dividends = divData?.dividends || [];
-    const map = new Map();
-    dividends.forEach((d) => {
-      const [year, month] = d.date.split('-').map(Number);
-      const key = `${year}-${month}`;
-      const prev = map.get(key) || { year, month, total: 0 };
-      prev.total += d.amount_brl ?? d.amount;
-      map.set(key, prev);
-    });
-    return [...map.values()].sort((a, b) => (a.year - b.year) || (a.month - b.month));
-  }, [divData]);
-
-  if (!open) return null;
+  if (!open || !asset) return null;
 
   const evolution = evoData?.evolution || [];
   const transactions = txData?.asset_transactions || [];
-
-  const isFixedIncome = asset?.type === 'renda_fixa';
-  // Pre/pos-fixado CDI-Selic: lancado so' por valor, sem quantidade nem preco unitario.
   const valueBased = isValueBasedFixedIncome(asset);
-  const position = asset?.position;
-  const realizedProfit = valueBased ? position?.realized_profit : null;
-  const currentAmount = position ? (position.current_amount != null ? position.current_amount : position.invested_amount) : null;
-  const profit = position != null ? currentAmount + (position.dividends_total || 0) - position.invested_amount : null;
-  const rent = position?.total_return_pct;
+  const position = asset.position || {};
+  const current = position.current_amount != null ? position.current_amount : position.invested_amount;
+  const dividends = position.dividends_total || 0;
+  const profit = current + dividends - position.invested_amount;
+  const pct = position.total_return_pct;
+  // Sem cotacao automatica nem calculo pela taxa: o valor de hoje e' o que o usuario informa.
+  const manualPrice = !asset.price_auto_updated && !valueBased;
 
-  const metrics = [
-    !isFixedIncome && { label: 'Qtd.', value: position?.quantity },
-    !isFixedIncome && { label: 'Preço médio', value: position ? fmt(position.avg_unit_price, currency) : null },
-    !isFixedIncome && {
-      label: 'Preço atual',
-      value: asset?.current_unit_price != null ? fmt(asset.current_unit_price, currency) : '—',
+  const nextSchedule = (schedulesData?.dividend_schedules || [])
+    .filter((s) => s.active && s.asset_id === asset.id)
+    .sort((a, b) => a.next_due_date.localeCompare(b.next_due_date))[0];
+  const paysDividends = ['acoes', 'fii', 'fundos', 'etf'].includes(asset.type);
+  const dividendNote = nextSchedule
+    ? `próximo: ${fmtDateShort(nextSchedule.next_due_date)}${nextSchedule.expected_amount ? ` · ${fmt(nextSchedule.expected_amount, currency)}` : ''}`
+    : paysDividends
+      ? 'nenhum previsto'
+      : 'não paga proventos';
+
+  const subtitle = [asset.code ? asset.name : null, assetTypeLabel(asset.type), bankName]
+    .filter(Boolean)
+    .join(' · ');
+
+  const stats = [
+    {
+      label: 'Valor hoje',
+      value: fmt(current, currency),
+      note: valueBased
+        ? 'calculado pela taxa, todo dia'
+        : manualPrice
+          ? 'você informa o valor (marcação a mercado)'
+          : asset.current_unit_price != null
+            ? `${position.quantity.toLocaleString('pt-BR')} × ${fmt(asset.current_unit_price, currency)}`
+            : `${position.quantity.toLocaleString('pt-BR')} un.`,
     },
-    isFixedIncome && !valueBased && { label: 'Qtd.', value: position?.quantity },
-    { label: 'Investido', value: position ? fmt(position.invested_amount, currency) : null },
-    { label: 'Atual', value: currentAmount != null ? fmt(currentAmount, currency) : '—' },
-    { label: 'Dividendos', value: position ? fmt(position.dividends_total, currency) : null },
     {
       label: 'Lucro',
-      value: profit != null ? `${profit >= 0 ? '+' : ''}${fmt(profit, currency)}` : null,
-      color: profit != null ? (profit >= 0 ? 'var(--teal)' : 'var(--brick)') : undefined,
-    },
-    realizedProfit != null && {
-      label: 'Lucro realizado',
-      value: `${realizedProfit >= 0 ? '+' : ''}${fmt(realizedProfit, currency)}`,
-      color: realizedProfit >= 0 ? 'var(--teal)' : 'var(--brick)',
+      value: signed(profit, currency),
+      tone: profit >= 0 ? 'up' : 'down',
+      note: pct != null ? `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1).replace('.', ',')}% · já conta os dividendos` : 'já conta os dividendos',
     },
     {
-      label: 'Rentabilidade',
-      value: rent != null ? `${rent >= 0 ? '+' : ''}${rent.toFixed(1)}%` : '—',
-      color: rent != null ? (rent >= 0 ? 'var(--teal)' : 'var(--brick)') : undefined,
+      label: 'Você pagou',
+      value: fmt(position.invested_amount, currency),
+      note: valueBased ? fixedIncomeRateLabel(asset, asset.fixed_income_avg_rate_pct ?? asset.fixed_income_rate_pct) : `preço médio ${fmt(position.avg_unit_price, currency)}`,
     },
-  ].filter(Boolean);
-
-  function valueBasedLabel(tx) {
-    if (tx.type === 'buy') return 'Aporte';
-    return tx.realized?.full ? 'Resgate total' : 'Resgate';
-  }
-
-  function valueBasedMeta(tx) {
-    const parts = [fmtDateFull(tx.date)];
-    if (tx.type === 'buy' && tx.fixed_income_rate_pct != null) parts.push(fixedIncomeRateLabel(asset, tx.fixed_income_rate_pct));
-    if (tx.type === 'sell' && tx.realized) {
-      const profit = tx.realized.gross_profit;
-      parts.push(`rendimento ${profit >= 0 ? '+' : ''}${fmt(profit, currency)}`);
-    }
-    if (tx.type === 'sell' && tx.fee_amount > 0) parts.push(`imposto ${fmt(tx.fee_amount, currency)}`);
-    return parts.join(' · ');
-  }
+    { label: 'Dividendos recebidos', value: fmt(dividends, currency), tone: 'gold', note: dividendNote },
+  ];
 
   return (
     <ModalBase
       open={open}
       onClose={onClose}
-      title={asset?.code || asset?.name}
-      size="lg"
+      title={asset.code || asset.name}
+      size="md"
       scroll
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost iv-detail-edit" onClick={() => onEdit(asset)}>
+            <IconPencil />
+            Editar ativo
+          </button>
+          <span style={{ flex: 1 }} />
+          {position.quantity > 0 && (
+            <button type="button" className="btn btn-ghost" onClick={() => onTrade('sell', asset)}>
+              {valueBased ? 'Resgatar' : 'Vender'}
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" onClick={() => onTrade('buy', asset)}>
+            {valueBased ? 'Aplicar mais' : 'Comprar mais'}
+          </button>
+        </>
+      }
     >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <h3 style={{ fontSize: 13, margin: 0 }}>{chartView === 'evolution' ? 'Evolução' : 'Dividendos'}</h3>
-            {!divLoading && dividendsByMonth.length > 0 && (
-              <div className="seg" style={{ maxWidth: 148, padding: 2 }}>
-                <div
-                  className={`seg-opt${chartView === 'evolution' ? ' active' : ''}`}
-                  onClick={() => setChartView('evolution')}
-                  style={{ padding: '4px 8px', fontSize: 11.5, fontWeight: 500 }}
-                >
-                  Evolução
-                </div>
-                <div
-                  className={`seg-opt${chartView === 'dividends' ? ' active' : ''}`}
-                  onClick={() => setChartView('dividends')}
-                  style={{ padding: '4px 8px', fontSize: 11.5, fontWeight: 500 }}
-                >
-                  Dividendos
-                </div>
-              </div>
-            )}
-          </div>
-          {chartView === 'evolution' ? (
-            <>
-              {evoLoading && <Skeleton width="100%" height={180} radius={8} />}
-              {!evoLoading && evolution.length < 2 && (
-                <p style={{ fontSize: 13, color: 'var(--ink-faint)' }}>Histórico insuficiente para exibir o gráfico.</p>
-              )}
-              {!evoLoading && evolution.length >= 2 && <InvestmentEvolutionChart periods={evolution} />}
-            </>
-          ) : (
-            <>
-              {divLoading && <Skeleton width="100%" height={180} radius={8} />}
-              {!divLoading && dividendsByMonth.length === 0 && (
-                <p style={{ fontSize: 13, color: 'var(--ink-faint)' }}>Nenhum dividendo recebido ainda.</p>
-              )}
-              {!divLoading && dividendsByMonth.length > 0 && <UpcomingDividendsChart periods={dividendsByMonth} />}
-            </>
-          )}
+      <p className="iv-detail-sub">{subtitle}</p>
 
-          <h3 style={{ fontSize: 13, marginTop: 36, marginBottom: 10 }}>Dados</h3>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
-              gap: 12,
-              marginBottom: 20,
-              padding: '12px 14px',
-              background: 'var(--bg-soft, rgba(0,0,0,0.02))',
-              borderRadius: 8,
-            }}
-          >
-            {metrics.map((m) => (
-              <div key={m.label}>
-                <div className="asset-card-label">{m.label}</div>
-                <div className="a-num" style={{ color: m.color }}>
-                  {m.value != null ? m.value : '—'}
-                </div>
-              </div>
-            ))}
+      <div className="iv-detail-stats">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <div className="iv-detail-label">{s.label}</div>
+            <div className={`iv-detail-value num ${s.tone || ''}`}>{s.value}</div>
+            <div className="iv-detail-note">{s.note}</div>
           </div>
+        ))}
+      </div>
 
-          <h3 style={{ fontSize: 13, marginTop: 36, marginBottom: 10 }}>Histórico de transações</h3>
-          {txLoading &&
-            [0, 1, 2].map((i) => (
-              <div className="tx-row" key={i}>
-                <div className="tx-left">
-                  <div>
-                    <Skeleton width={140} height={13} style={{ marginBottom: 6 }} />
-                    <Skeleton width={90} height={11} />
-                  </div>
-                </div>
-                <Skeleton width={70} height={14} />
-              </div>
-            ))}
-          {!txLoading && transactions.length === 0 && (
-            <p style={{ fontSize: 13, color: 'var(--ink-faint)' }}>Nenhuma transação registrada.</p>
-          )}
-          {!txLoading &&
-            transactions.map((tx, i) => (
-              <div className="tx-row" key={tx.id || `inherited-${i}`}>
-                <div className="tx-left">
-                  <div>
-                    <div className="tx-desc">
-                      {valueBased ? valueBasedLabel(tx) : `${tx.type === 'buy' ? 'Compra' : 'Venda'} · ${tx.quantity} un.`}
-                      {tx.inherited_from && (
-                        <span
-                          style={{
-                            marginLeft: 8,
-                            fontSize: 11,
-                            fontWeight: 500,
-                            color: 'var(--ink-faint)',
-                            border: '1px solid var(--border)',
-                            borderRadius: 6,
-                            padding: '1px 6px',
-                          }}
-                        >
-                          via fusão com {tx.inherited_from}
-                        </span>
-                      )}
-                    </div>
-                    <div className="tx-meta">
-                      {valueBased ? (
-                        valueBasedMeta(tx)
-                      ) : (
-                        <>
-                          {fmtDateFull(tx.date)} · preço unit. {fmt(tx.unit_price, currency)}
-                          {tx.fixed_income_rate_pct != null ? ` · ${tx.fixed_income_rate_pct}%` : ''}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className={`tx-val num ${tx.type === 'buy' ? 'neg' : 'pos'}`}>
-                  {fmt(tx.total_amount, currency)}
-                </div>
-              </div>
-            ))}
+      <h3 className="iv-detail-title">Quanto vale x quanto você pagou</h3>
+      {evoLoading && <Skeleton width="100%" height={180} radius={8} />}
+      {!evoLoading && evolution.length < 2 && <p className="iv-detail-empty">Histórico insuficiente para o gráfico.</p>}
+      {!evoLoading && evolution.length >= 2 && <InvestmentEvolutionChart periods={evolution} />}
+
+      <h3 className="iv-detail-title">{valueBased ? 'Aplicações e resgates' : 'Compras e vendas'}</h3>
+      {txLoading && <Skeleton width="100%" height={90} radius={8} />}
+      {!txLoading && transactions.length === 0 && <p className="iv-detail-empty">Nenhuma operação registrada.</p>}
+      {!txLoading &&
+        transactions.map((tx, i) => {
+          const [, m, d] = tx.date.split('-');
+          const profitOfSale = tx.type === 'sell' ? tx.realized?.gross_profit : null;
+          return (
+            <div className="iv-op" key={tx.id || `inherited-${i}`}>
+              <span className="iv-date">
+                <b>{d}</b>
+                <small>{monthLabel(Number(m))}</small>
+              </span>
+              <span className="iv-op-main">
+                <span className="iv-op-title">
+                  {tradeTitle(tx, valueBased)}
+                  {tx.inherited_from && <span className="iv-tag">via fusão com {tx.inherited_from}</span>}
+                </span>
+                <span className="iv-op-meta">
+                  {tradeMeta(tx, asset, valueBased, currency)} · {tx.date.slice(0, 4)}
+                </span>
+              </span>
+              <span className="iv-op-val num">
+                {fmt(tx.total_amount, currency)}
+                {profitOfSale != null && (
+                  <small className={profitOfSale >= 0 ? 'up' : 'down'}>lucro {signed(profitOfSale, currency)}</small>
+                )}
+              </span>
+            </div>
+          );
+        })}
     </ModalBase>
   );
 }

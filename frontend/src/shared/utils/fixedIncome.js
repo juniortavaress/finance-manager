@@ -1,8 +1,8 @@
 // Regras e rótulos de renda fixa (pós-fixado por valor, taxa contratada).
 // Usado por:
-//   - pages/investments/overview/Investments.jsx
+//   - pages/investments/movements/Movements.jsx
+//   - pages/investments/movements/components/MovementsHistory.jsx
 //   - pages/investments/portfolio/Portfolio.jsx
-//   - pages/investments/trades/AssetTrades.jsx
 //   - shared/ui/modals/investments/AssetDetailModal.jsx
 //   - shared/ui/modals/investments/TradeAssetModal.jsx
 

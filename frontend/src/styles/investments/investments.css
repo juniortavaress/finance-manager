@@ -1,28 +1,748 @@
 /*
- * Estilos da visão geral de Investimentos.
+ * Estilos da Carteira e de Movimentações (cards, gráficos, tabela de ativos, histórico)
+ * e do detalhe do ativo.
  * Usado por: app/main.jsx
  */
 
-/* filter bar — transações */
+/* ---------- topo: cotacao e periodo embaixo da faixa de corretoras ---------- */
 
-.filter-bar {
+.acct-side .iv-quote {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.acct-side .iv-period {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.iv-period {
+  display: flex;
+  align-items: center;
+}
+
+.iv-period > svg {
+  position: absolute;
+  left: 11px;
+  width: 14px;
+  height: 14px;
+  color: var(--ink-soft);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.iv-period .dd-trigger.iv-period-select {
+  padding-left: 32px;
+}
+
+.dd-trigger.iv-period-select {
+  width: auto;
+  height: 30px;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ---------- cards com grafico ---------- */
+
+.iv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.iv-head-tools {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.iv-legend {
+  display: flex;
   flex-wrap: wrap;
-  padding: 12px 14px;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
 }
 
-.filter-select {
-  position: relative;
+.iv-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.iv-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
 
+.iv-legend i.line {
+  width: 14px;
+  height: 3px;
+}
 
-.asset-card-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+.iv-legend i.dashed {
+  height: 0;
+  border-top: 2px dashed var(--ink-faint);
+}
+
+.iv-legend .iv-legend-note {
+  margin-left: auto;
   color: var(--ink-faint);
-  margin-bottom: 2px;
+}
+
+.iv-legend-head {
+  margin-top: 0;
+}
+
+.iv-returns-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.iv-returns-summary b {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.iv-returns-gap {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.iv-returns-gap.up {
+  color: var(--teal);
+}
+
+.iv-returns-gap.down {
+  color: var(--brick);
+}
+
+/* onde esta o dinheiro */
+
+.iv-allocation-body {
+  padding: 18px 12px 12px;
+}
+
+.iv-allocation-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 0 10px 10px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.iv-allocation-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.iv-allocation-row:hover,
+.iv-allocation-row.active {
+  background: var(--bg);
+}
+
+.iv-allocation-row i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.iv-allocation-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.iv-allocation-pct {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.iv-allocation-value {
+  min-width: 104px;
+  text-align: right;
+  font-size: 13px;
+}
+
+/* ---------- abas acima da tabela/lista ---------- */
+
+.iv-tabs .bank-tools {
+  margin-bottom: 4px;
+}
+
+.iv-chip {
+  margin-left: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.card.iv-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- tabela de ativos ---------- */
+
+.iv-tr {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) 1.05fr 1fr 1fr 0.95fr 1fr 0.75fr;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.iv-th {
+  min-height: 52px;
+  border-top: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.iv-th + .iv-tr {
+  border-top: none;
+}
+
+.iv-thc {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.iv-thc.start {
+  justify-content: flex-start;
+}
+
+.iv-thc:hover,
+.iv-thc.sorted {
+  color: var(--teal);
+}
+
+.iv-arrow {
+  width: 8px;
+  font-size: 9px;
+}
+
+.iv-row {
+  cursor: pointer;
+}
+
+.iv-row:hover {
+  background: var(--bg);
+}
+
+.iv-tr .num {
+  font-size: 12.5px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-tr .num.faint {
+  color: var(--ink-faint);
+}
+
+.iv-strong {
+  font-weight: 500;
+}
+
+.iv-manual {
+  font-weight: 500;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.iv-pct {
+  font-weight: 600;
+}
+
+.iv-pct.up {
+  color: var(--teal);
+}
+
+.iv-pct.down {
+  color: var(--brick);
+}
+
+.iv-asset {
+  min-width: 0;
+}
+
+.iv-asset-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-asset-name span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-asset-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-asset-sub i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* no celular a tabela vira lista */
+
+.iv-mobile {
+  display: none;
+}
+
+.iv-mrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.iv-mrow:first-child {
+  border-top: none;
+}
+
+.iv-tile {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.iv-mrow-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.iv-mrow-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 13.5px;
+}
+
+.iv-mrow-val .iv-pct {
+  font-size: 11.5px;
+}
+
+.iv-archived {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.iv-archived button {
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.iv-archived button:hover {
+  color: var(--teal);
+}
+
+/* ---------- operacoes (historico e detalhe do ativo) ---------- */
+
+.iv-month + .iv-month {
+  border-top: 1px solid var(--line);
+}
+
+.iv-month-title {
+  padding: 14px 22px 6px;
+  font-size: 10.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.iv-op {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.iv-op-row {
+  padding: 11px 22px;
+}
+
+.iv-month-title + .iv-op {
+  border-top: none;
+}
+
+.iv-op-row:hover {
+  background: var(--bg);
+}
+
+.iv-date {
+  width: 32px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.iv-date b {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.iv-date small {
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.iv-bank-bar {
+  width: 3px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.iv-op-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.iv-op-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.iv-op-meta {
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.iv-tag.buy {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.iv-tag.sell {
+  background: var(--brick-soft);
+  color: var(--brick);
+}
+
+.iv-op-val {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.iv-op-val small {
+  font-size: 11.5px;
+}
+
+.iv-op-val small.up {
+  color: var(--teal);
+}
+
+.iv-op-val small.down {
+  color: var(--brick);
+}
+
+.iv-op-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.iv-op-row:hover .iv-op-actions,
+.iv-op-row:focus-within .iv-op-actions {
+  opacity: 1;
+}
+
+.iv-ghost {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.iv-ghost svg {
+  width: 14px;
+  height: 14px;
+}
+
+.iv-ghost:hover {
+  background: var(--surface);
+  color: var(--teal);
+}
+
+.iv-ghost.danger:hover {
+  color: var(--brick);
+}
+
+.iv-more {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--teal);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.iv-more:hover {
+  background: var(--bg);
+}
+
+/* ---------- detalhe do ativo (modal) ---------- */
+
+.iv-detail-sub {
+  margin: -6px 0 16px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.iv-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.iv-detail-stats > div {
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.iv-detail-label {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.iv-detail-value {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.iv-detail-value.up {
+  color: var(--teal);
+}
+
+.iv-detail-value.down {
+  color: var(--brick);
+}
+
+.iv-detail-value.gold {
+  color: var(--gold);
+}
+
+.iv-detail-note {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.iv-detail-title {
+  margin: 18px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.iv-detail-empty {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.iv-detail-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iv-detail-edit svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 860px) {
+  .iv-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  /* cotacao e periodo descem para baixo do titulo */
+  .acct-side .iv-quote,
+  .acct-side .iv-period {
+    position: static;
+  }
+  .acct-side .iv-quote {
+    align-self: flex-start;
+  }
+  .dd-trigger.iv-period-select {
+    width: 100%;
+    height: 34px;
+  }
+  .iv-period {
+    position: relative;
+  }
+  .iv-desktop {
+    display: none;
+  }
+  .iv-mobile {
+    display: block;
+  }
+  .iv-head-tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .iv-op-row {
+    padding: 11px 16px;
+    gap: 12px;
+  }
+  .iv-op-actions {
+    display: none;
+  }
+  .iv-month-title {
+    padding: 14px 16px 6px;
+  }
+  .iv-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .iv-tabs .bank-tools {
+    display: none;
+  }
 }

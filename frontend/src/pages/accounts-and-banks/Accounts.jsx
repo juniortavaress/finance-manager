@@ -32,7 +32,7 @@ import PayInvoiceModal from '../../shared/ui/modals/invoices/PayInvoiceModal';
 import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
 import Skeleton from '../../shared/components/feedback/Skeleton';
 import BankConfigModal from '../../shared/ui/modals/accounts/BankConfigModal';
-import BankStrip from './components/BankStrip';
+import BankStrip from '../../shared/components/banks/BankStrip';
 import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
 
 const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };

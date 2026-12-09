@@ -1,0 +1,98 @@
+/*
+ * Grafico de colunas por periodo (ColumnChart): colunas empilhadas ou lado a lado.
+ * Usado por: app/main.jsx
+ */
+
+.cc-bars,
+.cc-bar-labels {
+  display: flex;
+  gap: 6px;
+}
+
+.cc-bars {
+  height: 250px;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
+}
+
+.cc-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* So' onde ha mouse: no toque o :hover fica "grudado" na barra tocada. */
+
+@media (hover: hover) {
+  .cc-bar:not(.static):not(.active):hover {
+    background: var(--bg);
+  }
+}
+
+.cc-bar-total {
+  padding-bottom: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.cc-bar-part {
+  width: 100%;
+  max-width: 34px;
+  flex-shrink: 0;
+}
+
+.cc-bar-part.top {
+  border-radius: 4px 4px 0 0;
+}
+
+.cc-bar-labels {
+  margin-top: 6px;
+}
+
+.cc-bar-labels span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.cc-bar.active {
+  background: var(--teal-soft);
+}
+
+.cc-bar.static {
+  cursor: default;
+}
+
+.cc-bar-labels span.active {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* colunas lado a lado (ex.: compras e vendas do mes) */
+
+.cc-group {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.cc-group-part {
+  width: 40%;
+  max-width: 16px;
+  border-radius: 3px 3px 0 0;
+}

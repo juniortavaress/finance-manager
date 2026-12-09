@@ -20,7 +20,7 @@ import { localIsoDate } from '../../shared/utils/date';
 import { fmt, fmtDateShort, monthLabel, monthLabelFull } from '../../shared/utils/format';
 import { IconChevronDown, IconInstallments, IconSearch } from '../../shared/components/icons/index';
 import EmptyState from '../../shared/components/feedback/EmptyState';
-import BankStrip from '../accounts-and-banks/components/BankStrip';
+import BankStrip from '../../shared/components/banks/BankStrip';
 import FilterBar from '../accounts-and-banks/components/bank-detail/FilterBar';
 import AdvanceInstallmentModal from '../../shared/ui/modals/installments/AdvanceInstallmentModal';
 import CancelInstallmentModal from '../../shared/ui/modals/installments/CancelInstallmentModal';

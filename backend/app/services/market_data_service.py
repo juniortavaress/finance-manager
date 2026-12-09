@@ -71,8 +71,14 @@ def _refresh_market_data_for_user(user_id):
     if stock_earliest:
         refresh_stock_prices((symbol, currency, earliest) for (symbol, currency), earliest in stock_earliest.items())
 
+    today = dt.date.today()
+    # CDI desde a primeira operacao: referencia da rentabilidade da carteira
+    # (grafico "Rentabilidade x CDI"), mesmo para quem nao tem titulo pos-fixado.
+    first_dates = [tx.date for asset in assets for tx in asset.asset_transactions]
+    if first_dates:
+        refresh_daily_rates("CDI", min(first_dates), today)
+
     if indexers:
-        today = dt.date.today()
         earliest_by_indexer = {}
         for asset in assets:
             if asset.type != "renda_fixa" or asset.fixed_income_type != "pos_fixado":

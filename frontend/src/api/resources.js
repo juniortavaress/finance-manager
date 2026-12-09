@@ -1,5 +1,5 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (57 no total)
+// Usado por: vários arquivos (55 no total)
 
 import { api, downloadFile } from './client';
 
@@ -102,7 +102,7 @@ export const investmentsApi = {
   redemptionPreview: (assetId, params, signal) =>
     api.get(`/investments/assets/${assetId}/redemption-preview`, params, signal),
   assetEvolution: (assetId, signal) => api.get(`/investments/assets/${assetId}/evolution`, {}, signal),
-  profitEvolution: (signal) => api.get('/investments/profit-evolution', {}, signal),
+  profitEvolution: (bankId, signal) => api.get('/investments/profit-evolution', { bank_id: bankId || undefined }, signal),
   refreshMarketData: () => api.post('/investments/refresh-market-data', {}),
 };
 

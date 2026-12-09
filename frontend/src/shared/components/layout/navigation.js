@@ -41,11 +41,9 @@ export const NAV_GROUPS = [
     label: 'Investimentos',
     icon: IconTrendUp,
     items: [
-      { to: '/investimentos', label: 'Visão geral', icon: IconTrendUp, end: true },
-      { to: '/investimentos/carteira', label: 'Carteira', icon: IconWallet },
-      { to: '/investimentos/compras-vendas', label: 'Compras e vendas', icon: IconSwap },
+      { to: '/investimentos', label: 'Carteira', icon: IconWallet, end: true },
+      { to: '/investimentos/movimentacoes', label: 'Movimentações', icon: IconSwap },
       { to: '/investimentos/dividendos', label: 'Dividendos', icon: IconCoin },
-      { to: '/cotacoes', label: 'Cotações', icon: IconChart },
     ],
   },
 ];
