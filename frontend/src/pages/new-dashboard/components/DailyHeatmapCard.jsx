@@ -1,4 +1,4 @@
-// Card "Gastos por dia" do Novo dashboard: calendário de 5 semanas (segunda a domingo) com o dia a dia; clicar abre as compras do dia.
+// Card "Gastos por dia" do Novo dashboard: calendário do mês (semanas de segunda a domingo) com o dia a dia; clicar abre as compras do dia.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { valuesHidden } from '../../../shared/utils/privacy';
@@ -8,19 +8,22 @@ import Skeleton from '../../../shared/components/feedback/Skeleton';
 import { weekendShare } from '../utils/insights';
 
 const WEEKDAYS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
   const today = localIsoDate();
   const max = Math.max(1, ...heatmap.map((d) => d.amount || 0));
   const share = weekendShare(heatmap);
   const hidden = valuesHidden();
+  const first = heatmap.length ? new Date(`${heatmap[0].date}T00:00:00`) : null;
+  // Casas vazias antes do dia 1, para o mês começar na coluna do dia da semana certo.
+  const blanks = first ? (first.getDay() + 6) % 7 : 0;
 
   return (
     <section className="card dv-card nd-card">
       <div className="dv-head">
         <h2 className="dv-title">Gastos por dia</h2>
-        <span className="nd-head-note">últimas 5 semanas</span>
+        <span className="nd-head-note">{first ? MONTHS[first.getMonth()] : ''}</span>
       </div>
       <div className="nd-body">
         {loading ? (
@@ -33,11 +36,13 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
               ))}
             </div>
             <div className="nd-cal">
-              {heatmap.map((d, i) => {
+              {Array.from({ length: blanks }, (_, i) => (
+                <span key={`blank-${i}`} className="nd-cal-blank" aria-hidden="true" />
+              ))}
+              {heatmap.map((d) => {
                 const date = new Date(`${d.date}T00:00:00`);
                 const day = date.getDate();
-                const showMonth = i === 0 || day === 1;
-                const label = `${day}${showMonth ? ` ${MONTHS[date.getMonth()]}` : ''}`;
+                const label = String(day);
                 if (d.amount == null) {
                   return (
                     <span key={d.date} className="nd-cal-day nd-cal-future" title={`${day}/${date.getMonth() + 1}: ainda não chegou`}>

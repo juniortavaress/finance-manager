@@ -23,7 +23,7 @@ function Step({ sign, label, detail, value, tone }) {
 
 export default function LeftoverBreakdownModal({ open, onClose, insights }) {
   if (!insights) return null;
-  const { period, income, spent, scheduled, scheduled_total: scheduledTotal, pace, leftover } = insights;
+  const { period, income, income_scheduled: incomeScheduled, income_scheduled_total: incomeScheduledTotal, spent, scheduled, scheduled_total: scheduledTotal, pace, leftover } = insights;
   const remaining = pace.remaining_days;
   const future = pace.previous * remaining;
   const closed = !period.is_current;
@@ -53,6 +53,15 @@ export default function LeftoverBreakdownModal({ open, onClose, insights }) {
     >
       <div className="nd-modal-group">{closed ? 'O mês' : `Do dia 1 ao dia ${period.days_in_month}`}</div>
       <Step sign="+" tone="in" label="Entrou" detail="receitas do mês" value={income} />
+      {!closed && incomeScheduledTotal > 0 && (
+        <Step
+          sign="+"
+          tone="in"
+          label="Receitas que ainda entram"
+          detail={incomeScheduled.map((s) => `${s.description} ${fmtDateShort(s.date)}`).join(' · ')}
+          value={incomeScheduledTotal}
+        />
+      )}
       <Step sign="−" tone="out" label={closed ? 'Saiu' : 'Já saiu'} detail="gastos em conta e faturas de cartão que já fecharam" value={spent} />
       {!closed && (
         <>

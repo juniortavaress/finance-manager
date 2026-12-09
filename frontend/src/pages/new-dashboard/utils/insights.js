@@ -38,9 +38,10 @@ export function headline({ period, spent_change_pct: change, income, projected_s
 /**
  * Curvas do "Ritmo do mês": o acumulado até hoje e duas projeções até o fim do
  * mês (no ritmo atual e no do mês passado), com o que está programado caindo
- * no dia em que vence. `crossDay` é o dia em que a projeção atual passa da renda.
+ * no dia em que vence. `crossDay` é o dia em que a projeção atual passa da renda prevista.
  */
-export function projectionCurves({ period, cumulative, scheduled, pace, income }) {
+export function projectionCurves({ period, cumulative, scheduled, pace, income: received, projected_income: projectedIncome }) {
+  const income = projectedIncome ?? received;
   const days = period.days_in_month;
   const elapsed = period.elapsed_days;
   const actual = cumulative.current;

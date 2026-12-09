@@ -13,7 +13,8 @@ export default function LeftoverHistoryCard({ history, loading }) {
   const months = history.map((m) => {
     const forecast = m.expense_forecast != null;
     const expense = forecast ? m.expense_forecast : m.expense;
-    return { ...m, forecast, expenseShown: expense, rate: savingsRate(m.income, expense) };
+    const income = m.income_forecast ?? m.income;
+    return { ...m, income, forecast, expenseShown: expense, rate: savingsRate(income, expense) };
   });
   const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown)));
   const withIncome = months.filter((m) => m.income > 0);

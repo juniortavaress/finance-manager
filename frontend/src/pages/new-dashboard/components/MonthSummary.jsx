@@ -35,24 +35,67 @@ export default function MonthSummary({ insights, loading, onOpen }) {
     );
   }
 
-  const { period, income, income_previous: incomePrev, spent, scheduled_total: scheduledTotal, projected_spent: projected, leftover } = insights;
+  const {
+    period,
+    income,
+    income_previous: incomePrev,
+    income_scheduled_total: incomeScheduled,
+    projected_income: projectedIncome,
+    spent,
+    scheduled_total: scheduledTotal,
+    projected_spent: projected,
+    leftover,
+  } = insights;
   const closed = !period.is_current;
   // A barra mede contra a renda; se o gasto passar dela, contra o gasto.
-  const scale = Math.max(income, projected, 1);
+  const scale = Math.max(projectedIncome, projected, 1);
   const prevMarker = insights.spent_previous_same_day / scale;
   const incomeChange = incomePrev ? ((income - incomePrev) / incomePrev) * 100 : null;
   const sobra = closed ? income - spent : leftover.previous_pace;
+  const incomeTip = [
+    'Cheio: já entrou',
+    incomeScheduled > 0 && `Listrado: ${fmt(incomeScheduled)} de receitas recorrentes que ainda entram`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const barTip = [
+    'Cheio: já saiu',
+    scheduledTotal > 0 && `Listrado: ${fmt(scheduledTotal)} de recorrentes, parcelas e faturas que ainda caem`,
+    !closed && prevMarker > 0 && 'Traço: o mês passado no mesmo dia',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return (
     <div className="nd-sum">
       <Column label="Entrou" title="Ver as receitas do mês" onClick={() => onOpen('income')}>
         <span className="nd-sum-value num pos">{fmt(income)}</span>
-        <span className="nd-sum-detail">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</span>
+        {closed ? (
+          <span className="nd-sum-detail">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</span>
+        ) : (
+          <>
+            <span className="nd-sum-bar" title={incomeTip}>
+              <span className="nd-sum-bar-in" style={{ width: `${Math.min(income / scale, 1) * 100}%` }} />
+              {incomeScheduled > 0 && (
+                <span
+                  className="nd-sum-bar-in-scheduled"
+                  style={{ left: `${Math.min(income / scale, 1) * 100}%`, width: `${Math.min(incomeScheduled / scale, 1) * 100}%` }}
+                />
+              )}
+            </span>
+            <span className="nd-sum-detail">
+              <b>{fmt(projectedIncome)} previsto no mês</b>
+            </span>
+          </>
+        )}
       </Column>
 
       <Column label={closed ? 'Saiu' : 'Saiu até hoje'} title="Ver as despesas do mês, com o que ainda vai cair" onClick={() => onOpen('expense')}>
         <span className="nd-sum-value num neg">{fmt(spent)}</span>
-        <span className="nd-sum-bar" aria-hidden="true">
+        <span
+          className="nd-sum-bar"
+          title={barTip}
+        >
           <span className="nd-sum-bar-spent" style={{ width: `${Math.min(spent / scale, 1) * 100}%` }} />
           {scheduledTotal > 0 && (
             <span
@@ -68,8 +111,6 @@ export default function MonthSummary({ insights, loading, onOpen }) {
           ) : (
             <>
               <b>{fmt(projected)} previsto no mês</b>
-              {scheduledTotal > 0 ? `, com ${fmt(scheduledTotal)} de recorrentes, parcelas e faturas que ainda caem` : ', nada mais programado'}
-              {prevMarker > 0 ? ' · o traço é o mês passado no mesmo dia' : ''}
             </>
           )}
         </span>

@@ -141,6 +141,15 @@ button.nd-sum-col:hover {
   background: repeating-linear-gradient(135deg, var(--brick) 0 3px, var(--brick-soft) 3px 6px);
 }
 
+.nd-sum-bar-in {
+  left: 0;
+  background: var(--teal);
+}
+
+.nd-sum-bar-in-scheduled {
+  background: repeating-linear-gradient(135deg, var(--teal) 0 3px, var(--teal-soft) 3px 6px);
+}
+
 .nd-sum-bar > .nd-sum-bar-marker {
   top: -4px;
   bottom: -4px;
@@ -233,10 +242,11 @@ button.nd-sum-col:hover {
 }
 
 .nd-key-avg {
-  width: 2px;
-  height: 12px;
-  border-radius: 1px;
-  background: var(--ink);
+  background: color-mix(in srgb, #3d7a8c 24%, transparent);
+}
+
+.nd-key-over {
+  background: repeating-linear-gradient(135deg, #3d7a8c 0 2px, color-mix(in srgb, #3d7a8c 35%, transparent) 2px 4px);
 }
 
 .nd-key-line {
@@ -273,10 +283,6 @@ button.nd-sum-col:hover {
 
 .nd-key-out {
   background: var(--brick);
-}
-
-.nd-only-mobile {
-  display: none;
 }
 
 /* ---------- categorias ---------- */
@@ -319,20 +325,30 @@ button.nd-sum-col:hover {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
-.nd-cat-fill {
+.nd-cat-fill,
+.nd-cat-avg,
+.nd-cat-over {
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
   border-radius: 3px;
 }
 
+.nd-cat-fill {
+  left: 0;
+  background: var(--cat);
+}
+
+/* a media fica como uma barra clara atras do gasto */
 .nd-cat-avg {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--ink);
+  left: 0;
+  background: color-mix(in srgb, var(--cat) 24%, transparent);
+}
+
+/* o que passou da media: listrado na cor da categoria */
+.nd-cat-over {
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(135deg, var(--cat) 0 3px, color-mix(in srgb, var(--cat) 35%, transparent) 3px 6px);
 }
 
 .nd-cat-value {
@@ -480,6 +496,10 @@ button.nd-cal-day:hover {
 
 .nd-cal-today {
   box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.nd-cal-blank {
+  height: 46px;
 }
 
 .nd-cal-future {
@@ -708,8 +728,8 @@ button.nd-cal-day:hover {
   .nd-pace-label {
     display: none;
   }
-  .nd-only-mobile {
-    display: block;
+  .nd-cal-blank {
+    height: 42px;
   }
   .nd-cal-day {
     height: 42px;

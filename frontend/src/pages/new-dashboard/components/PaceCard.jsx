@@ -33,7 +33,9 @@ export default function PaceCard({ insights, loading }) {
     );
   }
 
-  const { period, income, spent_change_pct: change, leftover } = insights;
+  const { period, spent_change_pct: change, leftover } = insights;
+  // A linha da renda e' a renda prevista do mes: o que entrou e o que ainda entra.
+  const income = insights.projected_income ?? insights.income;
   const days = period.days_in_month;
   const curves = projectionCurves(insights);
   const top =
@@ -72,7 +74,7 @@ export default function PaceCard({ insights, loading }) {
           </svg>
           {income > 0 && (
             <span className="nd-pace-label" style={{ left: 0, top: `calc(${yPct(income)} - 18px)` }}>
-              renda do mês {fmt(income)}
+              renda prevista {fmt(income)}
             </span>
           )}
           {period.is_current && (
@@ -113,14 +115,6 @@ export default function PaceCard({ insights, loading }) {
             </>
           )}
         </div>
-        {period.is_current && (
-          <p className="nd-note nd-only-mobile">
-            <b className="neg">
-              {curves.crossDay ? `Se continuar assim, passa da renda no dia ${curves.crossDay}.` : `Se continuar assim, o mês fecha em ${fmt(lastCurrent)}.`}
-            </b>{' '}
-            No ritmo do mês passado, {leftover.previous_pace >= 0 ? `sobram ${fmt(leftover.previous_pace)}` : `faltam ${fmt(-leftover.previous_pace)}`}.
-          </p>
-        )}
       </div>
     </section>
   );

@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
 
+from app.services.finance_service import add_months
+
 ZERO = Decimal("0")
 
 
@@ -113,17 +115,10 @@ def pct_change(current: Decimal, previous: Decimal):
 
 
 def forecast_leftover(income: Decimal, spent: Decimal, scheduled: Decimal, pace: Decimal, remaining_days: int) -> Decimal:
-    """Sobra no fim do mes: o que entrou, menos o que ja saiu, o que esta
-    programado e o dia a dia dos dias que faltam no ritmo dado."""
+    """Sobra no fim do mes: a renda prevista (o que entrou e o que ainda entra),
+    menos o que ja saiu, o que esta programado e o dia a dia dos dias que faltam
+    no ritmo dado."""
     return income - spent - scheduled - pace * remaining_days
-
-
-def heatmap_window(reference: dt.date, weeks: int = 5):
-    """Janela do calendario de gastos: `weeks` semanas de segunda a domingo,
-    terminando no domingo da semana de `reference`."""
-    end = reference + dt.timedelta(days=6 - reference.weekday())
-    start = end - dt.timedelta(days=weeks * 7 - 1)
-    return start, end
 
 
 def category_totals(movements, start: dt.date, end: dt.date):
@@ -143,3 +138,25 @@ def category_averages(movements, year: int, month: int, months: int = 3):
         for cat, total in category_totals(movements, start, end).items():
             sums[cat] = sums.get(cat, ZERO) + total
     return {cat: total / months for cat, total in sums.items()}
+
+
+def occurrences_between(first_date: dt.date, frequency: str, last_date, after: dt.date, until: dt.date):
+    """Datas de um recorrente depois de `after` e ate `until` (inclusive), com a
+    mesma regra de passo de routes/recurring.py (_generate_occurrences): parte da
+    data de inicio e anda de mes em mes, de semana em semana ou de ano em ano."""
+    steps = {
+        "monthly": lambda d: add_months(d, 1),
+        "weekly": lambda d: d + dt.timedelta(days=7),
+        "yearly": lambda d: add_months(d, 12),
+    }
+    step = steps.get(frequency)
+    if step is None:
+        return []
+    stop = min(until, last_date) if last_date else until
+    dates = []
+    current = first_date
+    while current <= stop:
+        if current > after:
+            dates.append(current)
+        current = step(current)
+    return dates

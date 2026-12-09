@@ -42,9 +42,16 @@ export default function CategoriesCard({ categories, loading, isCurrent, onOpen 
                   title={`${c.name}: ${fmt(c.total)}${c.average > 0 ? ` · média mensal ${fmt(c.average)}` : ''}. Clique para ver as compras`}
                 >
                   <span className="nd-cat-name">{c.name}</span>
-                  <span className="nd-cat-track" aria-hidden="true">
-                    <span className="nd-cat-fill" style={{ width: `${(c.total / max) * 100}%`, background: c.color_hex || 'var(--ink-faint)' }} />
-                    {c.average > 0 && <span className="nd-cat-avg" style={{ left: `${(c.average / max) * 100}%` }} />}
+                  <span className="nd-cat-track" aria-hidden="true" style={{ '--cat': c.color_hex || 'var(--ink-faint)' }}>
+                    {/* claro: a media; cheio: o gasto ate a media; listrado: o que passou dela */}
+                    {c.average > 0 && <span className="nd-cat-avg" style={{ width: `${(c.average / max) * 100}%` }} />}
+                    <span className="nd-cat-fill" style={{ width: `${(Math.min(c.total, c.average || c.total) / max) * 100}%` }} />
+                    {c.average > 0 && c.total > c.average && (
+                      <span
+                        className="nd-cat-over"
+                        style={{ left: `${(c.average / max) * 100}%`, width: `${((c.total - c.average) / max) * 100}%` }}
+                      />
+                    )}
                   </span>
                   <span className="nd-cat-value num">{fmt(c.total)}</span>
                   <span className={`nd-cat-pct num ${tone}`}>{pct == null ? 'nova' : `${pct}%`}</span>
@@ -59,19 +66,20 @@ export default function CategoriesCard({ categories, loading, isCurrent, onOpen 
                 gasto no mês
               </span>
               <span>
+                <i className="nd-key nd-key-over" />
+                acima da média
+              </span>
+              <span>
                 <i className="nd-key nd-key-avg" />
-                média mensal dos últimos 3 meses
+                média mensal dos últimos 3 meses (claro)
               </span>
             </div>
-            <p className="nd-note">
-              {over.length > 0 && (
-                <>
-                  <b className="neg">{joinNames(over)}</b> {over.length === 1 ? 'já passou' : 'já passaram'} da média do mês inteiro
-                  {isCurrent ? ' e o mês ainda não acabou' : ''}.{' '}
-                </>
-              )}
-              Clique numa categoria para ver as compras.
-            </p>
+            {over.length > 0 && (
+              <p className="nd-note">
+                <b className="neg">{joinNames(over)}</b> {over.length === 1 ? 'já passou' : 'já passaram'} da média do mês inteiro
+                {isCurrent ? ' e o mês ainda não acabou' : ''}.
+              </p>
+            )}
           </div>
         </>
       )}

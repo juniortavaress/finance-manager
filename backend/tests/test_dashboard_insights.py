@@ -66,15 +66,6 @@ class PaceTests(unittest.TestCase):
         self.assertIsNone(svc.pct_change(D("10"), D("0")))
 
 
-class HeatmapTests(unittest.TestCase):
-    def test_window_is_monday_to_sunday(self):
-        start, end = svc.heatmap_window(dt.date(2026, 12, 9))  # quarta
-        self.assertEqual(end, dt.date(2026, 12, 13))
-        self.assertEqual(start, dt.date(2026, 11, 9))
-        self.assertEqual(start.weekday(), 0)
-        self.assertEqual((end - start).days + 1, 35)
-
-
 class CategoryTests(unittest.TestCase):
     def test_average_of_previous_three_months(self):
         movements = [
@@ -89,6 +80,19 @@ class CategoryTests(unittest.TestCase):
         self.assertEqual(avgs["lazer"], D("30"))
         totals = svc.category_totals(movements, dt.date(2026, 12, 1), dt.date(2026, 12, 31))
         self.assertEqual(totals, {"mercado": D("999")})
+
+
+class OccurrenceTests(unittest.TestCase):
+    def test_only_future_dates_in_the_month(self):
+        dates = svc.occurrences_between(dt.date(2026, 1, 20), "monthly", None, dt.date(2026, 12, 9), dt.date(2026, 12, 31))
+        self.assertEqual(dates, [dt.date(2026, 12, 20)])
+
+    def test_weekly_and_end_date(self):
+        dates = svc.occurrences_between(
+            dt.date(2026, 12, 1), "weekly", dt.date(2026, 12, 20), dt.date(2026, 12, 9), dt.date(2026, 12, 31)
+        )
+        self.assertEqual(dates, [dt.date(2026, 12, 15)])
+        self.assertEqual(svc.occurrences_between(dt.date(2026, 12, 1), "daily", None, dt.date(2026, 12, 1), dt.date(2026, 12, 31)), [])
 
 
 if __name__ == "__main__":
