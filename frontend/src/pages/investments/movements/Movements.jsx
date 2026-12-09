@@ -16,6 +16,7 @@ import BankStrip from '../../../shared/components/banks/BankStrip';
 import ColumnChart from '../../../shared/components/charts/ColumnChart';
 import { CHART_COLORS } from '../../../shared/components/charts/theme';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
 import Dropdown from '../../../shared/ui/dropdown/Dropdown';
 import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetModal';
 import ConfirmDeleteModal from '../../../shared/ui/modals/shared/ConfirmDeleteModal';
@@ -122,7 +123,7 @@ export default function Movements() {
       label: 'Lucro nas vendas',
       value: `${realized >= 0 ? '+' : '−'}${money(Math.abs(realized))}`,
       stripe: '#C0912F',
-      detail: `${period.suffix} · vai para o IR`,
+      detail: period.suffix,
     },
   ];
 
@@ -137,7 +138,7 @@ export default function Movements() {
     return {
       key: m.key,
       label: `${monthLabel(m.month).toLowerCase()}${(!period.chartYears && m.month === 1) || (many && m.month === 1) ? `/${String(m.year).slice(2)}` : ''}`,
-      title: `${name}: comprou ${money(bought)}${sold ? `, vendeu ${money(sold)}` : ''}`,
+      title: `${name}\nComprou\t${money(bought)}${sold ? `\nVendeu\t${money(sold)}` : ''}`,
       total: bought + sold,
       parts: [
         { id: 'buy', color: CHART_COLORS.teal, value: bought },
@@ -259,7 +260,7 @@ export default function Movements() {
           {initialLoading ? (
             <Skeleton width="100%" height={250} radius={8} />
           ) : months.length === 0 ? (
-            <div className="empty-state">Nenhuma compra ou venda registrada ainda.</div>
+            <EmptyState icon={IconSwap} title="Nenhuma compra ou venda ainda" subtitle="Registre uma compra pelo botão +." />
           ) : (
             <ColumnChart
               periods={columns}

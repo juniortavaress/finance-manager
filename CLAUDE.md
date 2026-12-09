@@ -32,6 +32,7 @@ Regra de dependencia: **`pages` importam de `shared`; `shared` nunca importa de 
 - Dica ao passar o mouse: escreva `title="..."` (o `TooltipProvider` troca pela bolha do app) ou use `InfoTooltip`.
 - Toast via `useToast` (`shared/ui/toast`).
 - Icones so Lucide, via `shared/components/icons/index.jsx` (`IconNome`). Nao desenhe SVG na mao.
+- **Lista ou card vazio sempre com icone em cima da mensagem**: use `EmptyState` (`shared/components/feedback/EmptyState.jsx`) com `icon`, `title` e `subtitle` (ex.: "Nenhuma movimentação encontrada" / "Troque o período, o tipo ou a busca."). Nunca deixe so o texto solto (`<div className="empty-state">...`).
 
 ## Ações da tela e seletor de mês
 

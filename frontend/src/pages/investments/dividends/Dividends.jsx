@@ -34,6 +34,7 @@ import TopPayersCard from './components/TopPayersCard';
 import { IconCoin, IconExpand, IconRepeat } from '../../../shared/components/icons';
 import { usePageActions } from '../../../shared/components/quick-actions/PageActions';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
 
 const EMPTY_LIST = [];
 
@@ -312,7 +313,7 @@ export default function Dividends() {
           {loadingDividends ? (
             <Skeleton width="100%" height={260} radius={8} />
           ) : chartPeriods.length === 0 ? (
-            <div className="empty-state">Nenhum recebimento registrado ainda.</div>
+            <EmptyState icon={IconCoin} title="Nenhum recebimento ainda" subtitle="Registre um provento pelo botão +." />
           ) : (
             <ColumnChart key={granularity} periods={chartPeriods} onBarClick={setPeriodKey} />
           )}

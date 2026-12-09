@@ -11,20 +11,23 @@ import ChartScrollContainer from '../../../../shared/components/charts/ChartScro
 import ChartTooltip from '../../../../shared/components/charts/ChartTooltip';
 import { CHART_COLORS } from '../../../../shared/components/charts/theme';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
+import { IconChart } from '../../../../shared/components/icons/index';
 import Dropdown from '../../../../shared/ui/dropdown/Dropdown';
 import { EVOLUTION_PERIODS, equityOf, returnsSeries } from '../utils/portfolioReturns';
 
 const CONTRIBUTED_COLOR = '#9FB3AE';
+const LOSS_COLOR = '#D9A496';
 const LINE_COL_WIDTH = 56;
 
 function signedPct(value) {
   return `${value >= 0 ? '+' : '−'}${formatPercent(Math.abs(value))}`;
 }
 
-// Total em cima da coluna, em milhares (o valor exato fica na dica).
-function thousandsLabel({ total }) {
+// Patrimonio em cima da coluna, em milhares (o valor exato fica na dica).
+function thousandsLabel({ equity }) {
   if (valuesHidden()) return '••';
-  return Math.round(total / 1000).toLocaleString('pt-BR');
+  return Math.round(equity / 1000).toLocaleString('pt-BR');
 }
 
 function ReturnsChart({ series }) {
@@ -87,20 +90,31 @@ export default function EvolutionCard({ evolution, loading }) {
   const columns = indices.map((i) => {
     const point = evolution[i];
     const equity = equityOf(point);
-    const contributed = Math.min(point.contributed, equity);
     const profit = equity - point.contributed;
+    // Com lucro, a coluna e' o patrimonio (aportado + lucro). Com prejuizo, vai
+    // ate o que foi aportado e a parte que se perdeu fica avermelhada no topo.
     const name = `${monthLabel(point.month)} ${point.year}`;
     return {
       key: `${point.year}-${point.month}`,
       label: `${monthLabel(point.month).toLowerCase()}${periodKey === 'all' && point.month === 1 ? `/${String(point.year).slice(2)}` : ''}`,
-      title: `${name}: patrimônio ${fmt(equity)}, aportado ${fmt(point.contributed)}, lucro ${fmt(profit)}`,
-      total: equity,
-      parts: [
-        { id: 'profit', color: CHART_COLORS.gold, value: Math.max(profit, 0) },
-        { id: 'contributed', color: CONTRIBUTED_COLOR, value: Math.max(contributed, 0) },
-      ],
+      title: `${name}\nPatrimônio\t${fmt(equity)}\nAportado\t${fmt(point.contributed)}\n${profit >= 0 ? 'Lucro' : 'Prejuízo'}\t${fmt(profit)}`,
+      equity,
+      total: Math.max(equity, point.contributed),
+      parts:
+        profit >= 0
+          ? [
+              { id: 'profit', color: CHART_COLORS.gold, value: profit },
+              { id: 'contributed', color: CONTRIBUTED_COLOR, value: point.contributed },
+            ]
+          : [
+              { id: 'loss', color: LOSS_COLOR, value: -profit },
+              { id: 'contributed', color: CONTRIBUTED_COLOR, value: Math.max(equity, 0) },
+            ],
     };
   });
+
+  const hasLoss = columns.some((c) => c.parts[0].id === 'loss');
+  const hasProfit = columns.some((c) => c.parts[0].id === 'profit' && c.parts[0].value > 0);
 
   const series = useMemo(() => returnsSeries(evolution, indices), [evolution, indices]);
   const last = series[series.length - 1];
@@ -132,13 +146,18 @@ export default function EvolutionCard({ evolution, loading }) {
         {loading ? (
           <Skeleton width="100%" height={250} radius={8} />
         ) : indices.length === 0 ? (
-          <div className="empty-state">Sem histórico neste período.</div>
+          <EmptyState icon={IconChart} title="Sem histórico neste período" subtitle="Escolha outro período." />
         ) : view === 'equity' ? (
           <>
             <ColumnChart periods={columns} totalLabel={thousandsLabel} />
             <div className="iv-legend">
               <span><i style={{ background: CONTRIBUTED_COLOR }} />Aportado</span>
-              <span><i style={{ background: CHART_COLORS.gold }} />Lucro</span>
+              {(hasProfit || !hasLoss) && (
+                <span><i style={{ background: CHART_COLORS.gold }} />Lucro</span>
+              )}
+              {hasLoss && (
+                <span><i style={{ background: LOSS_COLOR }} />Prejuízo</span>
+              )}
               <span className="iv-legend-note">valores em milhares de R$</span>
             </div>
           </>

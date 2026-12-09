@@ -3,6 +3,8 @@
 
 import { assetTypeColor, assetTypeLabel } from '../../../../shared/utils/investments/assetTypes';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
+import { IconWallet } from '../../../../shared/components/icons/index';
 
 /** `groups`: [{ key, total }] em ordem decrescente; `selected`: tipo filtrado ('' = todos). */
 export default function AllocationCard({ groups, money, loading, selected, onSelect }) {
@@ -17,7 +19,7 @@ export default function AllocationCard({ groups, money, loading, selected, onSel
         {loading ? (
           <Skeleton width="100%" height={180} radius={8} />
         ) : groups.length === 0 ? (
-          <div className="empty-state">Nenhum ativo com posição.</div>
+          <EmptyState icon={IconWallet} title="Nenhum ativo na carteira" subtitle="Registre uma compra pelo botão +." />
         ) : (
           <>
             <div className="iv-allocation-bar" aria-hidden="true">

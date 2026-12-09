@@ -4,8 +4,9 @@
 import { useState } from 'react';
 import { fmt, monthLabel, monthLabelFull } from '../../../../shared/utils/format';
 import { fixedIncomeRateLabel } from '../../../../shared/utils/fixedIncome';
-import { IconPencil, IconTrash } from '../../../../shared/components/icons/index';
+import { IconPencil, IconSwap, IconTrash } from '../../../../shared/components/icons/index';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../../shared/components/feedback/EmptyState';
 
 const PAGE = 50;
 
@@ -49,7 +50,9 @@ export default function MovementsHistory({ items, loading, onEdit, onDelete }) {
       </div>
     );
   }
-  if (items.length === 0) return <div className="empty-state" style={{ padding: 28 }}>Nenhuma movimentação neste filtro.</div>;
+  if (items.length === 0) {
+    return <EmptyState icon={IconSwap} title="Nenhuma movimentação encontrada" subtitle="Troque o período, o tipo ou a busca." />;
+  }
 
   const visible = expanded ? items : items.slice(0, PAGE);
   const groups = [];

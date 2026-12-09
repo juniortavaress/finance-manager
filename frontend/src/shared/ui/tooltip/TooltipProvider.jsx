@@ -71,9 +71,24 @@ export default function TooltipProvider() {
     left: Math.min(Math.max(rect.left + rect.width / 2, 12), window.innerWidth - 12),
     ...(above ? { bottom: window.innerHeight - rect.top + GAP } : { top: rect.bottom + GAP }),
   };
+  // Texto com quebras de linha vira um bloco: a 1a linha e' o titulo e as
+  // outras, "rotulo<TAB>valor", ficam uma por linha com o valor a direita.
+  const lines = text.split('\n');
+  const multi = lines.length > 1;
   return createPortal(
-    <div className="tooltip-bubble" role="tooltip" style={style}>
-      {text}
+    <div className={`tooltip-bubble${multi ? ' multi' : ''}`} role="tooltip" style={style}>
+      {multi
+        ? lines.map((line, i) => {
+            if (i === 0) return <div key={i} className="tooltip-head">{line}</div>;
+            const [label, value] = line.split('\t');
+            return (
+              <div key={i} className="tooltip-line">
+                <span>{label}</span>
+                {value != null && <b className="num">{value}</b>}
+              </div>
+            );
+          })
+        : text}
     </div>,
     document.body
   );

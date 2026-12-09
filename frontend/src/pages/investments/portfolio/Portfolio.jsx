@@ -17,6 +17,7 @@ import { IconSearch, IconWallet } from '../../../shared/components/icons/index';
 import BankLogo from '../../../shared/components/banks/BankLogo';
 import BankStrip from '../../../shared/components/banks/BankStrip';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
 import AssetDetailModal from '../../../shared/ui/modals/investments/AssetDetailModal';
 import NewAssetModal from '../../../shared/ui/modals/investments/NewAssetModal';
 import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetModal';
@@ -426,9 +427,11 @@ export default function Portfolio() {
 
       <div className="card iv-table-card">
         {!assetsLoading && rows.length === 0 ? (
-          <div className="empty-state" style={{ padding: 28 }}>
-            {showArchived ? 'Nenhum ativo vendido.' : allRows.length ? 'Nenhum ativo com esses filtros.' : 'Nenhum ativo na carteira ainda.'}
-          </div>
+          <EmptyState
+            icon={allRows.length ? IconSearch : IconWallet}
+            title={showArchived ? 'Nenhum ativo vendido' : allRows.length ? 'Nenhum ativo encontrado' : 'Nenhum ativo na carteira'}
+            subtitle={allRows.length ? 'Troque o tipo ou a busca.' : 'Registre uma compra pelo botão +.'}
+          />
         ) : (
           <AssetsTable
             rows={rows}

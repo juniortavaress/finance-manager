@@ -62,7 +62,6 @@ export default function ColumnChart({
             type="button"
             key={p.key}
             className={`cc-bar${activeKeys.includes(p.key) ? ' active' : ''}${onBarClick ? '' : ' static'}`}
-            title={p.title}
             aria-label={p.title}
             tabIndex={onBarClick ? undefined : -1}
             onClick={(e) => {
@@ -70,6 +69,8 @@ export default function ColumnChart({
               onBarClick?.(p.key);
             }}
           >
+            {/* A dica fica presa a barra (nao a coluna inteira), para aparecer colada nela. */}
+            <span className="cc-stack" title={p.title}>
             <span className="cc-bar-total num">{totalLabel(p)}</span>
             {grouped ? (
               <span className="cc-group">
@@ -90,6 +91,7 @@ export default function ColumnChart({
                 />
               ))
             )}
+            </span>
           </button>
         ))}
       </div>
