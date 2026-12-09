@@ -8,7 +8,7 @@ import { useFetch } from '../../shared/hooks/useFetch';
 import { useToast } from '../../shared/ui/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
-import { IconCamera, IconTrash, IconTrendUp } from '../../shared/components/icons/index';
+import { IconCamera, IconGear, IconTrash, IconTrendUp } from '../../shared/components/icons/index';
 import UserAvatar from '../../shared/components/layout/UserAvatar';
 import AvatarCropModal from '../../shared/ui/modals/settings/AvatarCropModal';
 import { visibleSettingsSections } from '../../shared/components/layout/settingsSections';
@@ -251,10 +251,15 @@ export default function Settings() {
 
   return (
     <div className="screen active">
-      <div className="topbar set-topbar">
-        <div>
-          <h1>Configurações</h1>
-          <p className="page-sub">Deixe o Atmos do seu jeito.</p>
+      <div className="acct-topbar set-topbar">
+        <div className="bank-title">
+          <div className="bank-logo acct-all-logo" style={{ width: 56, height: 56 }}>
+            <IconGear />
+          </div>
+          <div>
+            <h1>Configurações</h1>
+            <p className="page-sub">Deixe o Atmos do seu jeito.</p>
+          </div>
         </div>
       </div>
 

@@ -1,22 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { headline, savingsRate } from './insights.js';
+import { savingsRate } from './insights.js';
 
-const period = { days_in_month: 31, elapsed_days: 9, is_current: true };
-
-test('manchete compara com o mesmo dia do mes passado', () => {
-  const h = headline({ period, spent_change_pct: 63.2, income: 9850, projected_spent: 5952 });
-  assert.equal(h.highlight, '63% a mais');
-  assert.equal(h.tone, 'bad');
-  assert.equal(headline({ period, spent_change_pct: -20, income: 1, projected_spent: 0 }).highlight, '20% a menos');
-  assert.equal(headline({ period, spent_change_pct: 2, income: 1, projected_spent: 0 }).highlight, null);
-});
-
-test('manchete de mes fechado fala da sobra', () => {
-  const h = headline({ period: { ...period, is_current: false }, spent_change_pct: 10, income: 1000, projected_spent: 800 });
-  assert.equal(h.value, 200);
-  assert.equal(h.tone, 'good');
-});
 
 test('sobra sobre a renda', () => {
   assert.equal(savingsRate(1000, 790), 21);

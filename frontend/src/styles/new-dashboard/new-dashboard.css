@@ -1,43 +1,17 @@
 /*
- * Estilos do Novo dashboard (manchete, resumo do mês, cards de gráfico) e dos seus modais.
+ * Estilos do Novo dashboard (resumo do mês, cards de gráfico) e dos seus modais.
  * Usado por: app/main.jsx
  */
 
-/* ---------- topo e manchete ---------- */
-
-.nd-topbar {
-  align-items: center;
-  flex-wrap: nowrap;
+/* cabecalho: a data pequena em cima e a saudacao como titulo */
+.nd-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.nd-topbar-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.nd-topbar .page-sub {
+.nd-title .page-sub {
   margin: 0 0 2px;
-}
-
-.nd-headline {
-  max-width: 980px;
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 24px;
-  line-height: 1.25;
-  color: var(--ink);
-}
-
-.nd-headline em {
-  font-style: normal;
-}
-
-.nd-tone-bad em {
-  color: var(--brick);
-}
-
-.nd-tone-good em {
-  color: var(--teal);
 }
 
 /* cores de ganho e perda so' dentro da tela e dos seus modais (nao mexe nas outras telas) */
@@ -614,7 +588,6 @@ button.nd-cal-day:hover {
   background: var(--gold);
 }
 
-
 .nd-hist-month {
   font-size: 10.5px;
   color: var(--ink-soft);
@@ -727,15 +700,6 @@ button.nd-cal-day:hover {
 /* ---------- celular ---------- */
 
 @media (max-width: 860px) {
-  .nd-topbar {
-    flex-wrap: wrap;
-  }
-  .nd-topbar-text {
-    flex-basis: 100%;
-  }
-  .nd-headline {
-    font-size: 22px;
-  }
   .nd-sum {
     grid-template-columns: minmax(0, 1fr);
   }

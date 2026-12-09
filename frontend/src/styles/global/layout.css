@@ -297,9 +297,11 @@
     align-items: center;
     border-bottom: 1px solid var(--line);
   }
-  /* o lado direito (bancos em cima, mes embaixo) usa a altura toda do cabecalho */
+  /* o lado direito (bancos em cima, mes embaixo) tem a altura do bloco da
+     esquerda (icone + titulo): o respiro fica todo fora dos dois */
   .screen > .acct-topbar:first-child {
     align-items: stretch;
+    padding: calc((var(--header-h) - 1px - 61px) / 2) 0;
   }
 }
 

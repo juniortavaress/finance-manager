@@ -238,10 +238,15 @@ export default function Dividends() {
 
   return (
     <div className="screen active">
-      <div className="topbar">
-        <div>
-          <h1>Dividendos &amp; Proventos</h1>
-          <p className="page-sub">Sua renda passiva, mês a mês.</p>
+      <div className="acct-topbar">
+        <div className="bank-title">
+          <div className="bank-logo acct-all-logo" style={{ width: 56, height: 56 }}>
+            <IconCoin />
+          </div>
+          <div>
+            <h1>Dividendos &amp; Proventos</h1>
+            <p className="page-sub">Sua renda passiva, mês a mês.</p>
+          </div>
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconDownload } from '../../shared/components/icons/index';
+import { IconChart, IconDownload } from '../../shared/components/icons/index';
 import { AREAS, AREA_LABEL, REPORTS } from './utils/catalog';
 
 const PERIOD_TEXT = {
@@ -18,10 +18,15 @@ export default function Reports() {
 
   return (
     <div className="screen active">
-      <div className="topbar">
-        <div>
-          <h1>Relatórios</h1>
-          <p className="page-sub">Abra na tela ou exporte em PDF, com a identidade do Atmos.</p>
+      <div className="acct-topbar">
+        <div className="bank-title">
+          <div className="bank-logo acct-all-logo" style={{ width: 56, height: 56 }}>
+            <IconChart />
+          </div>
+          <div>
+            <h1>Relatórios</h1>
+            <p className="page-sub">Abra na tela ou exporte em PDF, com a identidade do Atmos.</p>
+          </div>
         </div>
       </div>
 

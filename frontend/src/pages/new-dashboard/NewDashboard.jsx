@@ -1,4 +1,4 @@
-// Página Novo dashboard (/novo-dashboard): a manchete do mês, entrou x saiu x sobra prevista, categorias, ritmo, gastos por dia, sobra por mês e investimentos.
+// Página Novo dashboard (/novo-dashboard): saldo, entrou x saiu x sobra prevista, categorias, ritmo, gastos por dia, sobra por mês e investimentos.
 // Usado por: app/App.jsx
 
 import { useCallback, useState } from 'react';
@@ -19,7 +19,6 @@ import PaceCard from './components/PaceCard';
 import DailyHeatmapCard from './components/DailyHeatmapCard';
 import LeftoverHistoryCard from './components/LeftoverHistoryCard';
 import InvestmentsStrip from './components/InvestmentsStrip';
-import { headline } from './utils/insights';
 
 const EMPTY = [];
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -33,23 +32,19 @@ function todayPeriod() {
 const pad = (n) => String(n).padStart(2, '0');
 const monthKey = (p) => `${p.year}-${pad(p.month)}`;
 
-// "Boa tarde, Ana · quarta, 9 de dezembro"
-function greetingLine(name) {
-  const now = new Date();
-  const hour = now.getHours();
+// "Boa tarde, Ana"
+function greeting(name) {
+  const hour = new Date().getHours();
   const period = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
   const firstName = name?.trim().split(/\s+/)[0];
-  return `${firstName ? `${period}, ${firstName}` : period} · ${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`;
+  return firstName ? `${period}, ${firstName}` : period;
 }
 
-function Headline({ insights }) {
-  const h = headline(insights);
-  return (
-    <h1 className={`nd-headline nd-tone-${h.tone}`}>
-      {h.lead} {h.highlight && <em>{h.highlight}</em>}
-      {h.value != null && <em className="num">{fmt(h.value)}</em>} {h.tail}
-    </h1>
-  );
+// "Quarta, 9 de dezembro"
+function dateLine() {
+  const now = new Date();
+  const weekday = WEEKDAYS[now.getDay()];
+  return `${weekday[0].toUpperCase()}${weekday.slice(1)}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`;
 }
 
 export default function NewDashboard() {
@@ -81,12 +76,14 @@ export default function NewDashboard() {
 
   return (
     <div className="screen active nd-page">
-      <div className="topbar nd-topbar">
-        <div className="nd-topbar-text">
-          <p className="page-sub">{greetingLine(user?.name)}</p>
-          {ready ? <Headline insights={insights} /> : <Skeleton width="70%" height={30} />}
+      <div className="acct-topbar">
+        <div className="nd-title">
+          <p className="page-sub">{dateLine()}</p>
+          <h1>{greeting(user?.name)}</h1>
         </div>
-        <MonthSelector month={monthKey(period)} max={monthKey(todayPeriod())} onChange={selectMonth} />
+        <div className="acct-side">
+          <MonthSelector month={monthKey(period)} max={monthKey(todayPeriod())} onChange={selectMonth} />
+        </div>
       </div>
 
       <MonthSummary
