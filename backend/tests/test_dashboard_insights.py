@@ -57,6 +57,11 @@ class PaceTests(unittest.TestCase):
         self.assertEqual(svc.daily_pace(by_day, 3), D("50"))
         self.assertEqual(svc.daily_pace({}, 0), D("0"))
 
+    def test_calendar_counts_every_expense_by_date(self):
+        movements = [expense(1, "90"), expense(1, "1500", variable=False), expense(3, "60", checking=False), income(3, "10")]
+        by_day = svc.expenses_by_day(movements, dt.date(2026, 12, 1), dt.date(2026, 12, 3))
+        self.assertEqual(by_day, {dt.date(2026, 12, 1): D("1590"), dt.date(2026, 12, 3): D("60")})
+
     def test_forecast_leftover(self):
         # entrou 9850, saiu 4912, programado 1040, 22 dias a 84/dia
         self.assertEqual(svc.forecast_leftover(D("9850"), D("4912"), D("1040"), D("84"), 22), D("2050"))

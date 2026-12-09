@@ -1,19 +1,21 @@
-// Card "Gastos por dia" do Novo dashboard: calendário do mês (semanas de segunda a domingo) com o dia a dia; clicar abre as compras do dia.
+// Card "Gastos por dia" do Novo dashboard: calendário do mês (semanas de segunda a domingo) com tudo o que saiu em cada dia; clicar abre as compras do dia.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { valuesHidden } from '../../../shared/utils/privacy';
 import { fmt } from '../../../shared/utils/format';
 import { localIsoDate } from '../../../shared/utils/date';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
-import { weekendShare } from '../utils/insights';
+import { topDay } from '../utils/insights';
 
 const WEEKDAYS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+const WEEKDAY_OF = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
   const today = localIsoDate();
   const max = Math.max(1, ...heatmap.map((d) => d.amount || 0));
-  const share = weekendShare(heatmap);
+  const top = topDay(heatmap);
+  const topDate = top ? new Date(`${top.date}T00:00:00`) : null;
   const hidden = valuesHidden();
   const first = heatmap.length ? new Date(`${heatmap[0].date}T00:00:00`) : null;
   // Casas vazias antes do dia 1, para o mês começar na coluna do dia da semana certo.
@@ -57,7 +59,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                     key={d.date}
                     className={`nd-cal-day${d.date === today ? ' nd-cal-today' : ''}${strength > 0.55 ? ' nd-cal-strong' : ''}`}
                     style={{ '--heat': `${Math.round(strength * 100)}%` }}
-                    title={`${day}/${date.getMonth() + 1}: ${fmt(d.amount)} no dia a dia. Clique para ver as compras`}
+                    title={`${day}/${date.getMonth() + 1}: ${fmt(d.amount)}. Clique para ver as compras`}
                     onClick={() => onOpenDay(d.date)}
                   >
                     <b>{label}</b>
@@ -74,17 +76,13 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 ))}
               </span>
               mais
-              <span className="nd-cal-scale-note">valores em R$, sem recorrentes e parcelas</span>
+              <span className="nd-cal-scale-note">valores em R$</span>
             </div>
-            <p className="nd-note">
-              Clique num dia para ver as compras.
-              {share != null && (
-                <>
-                  {' '}
-                  Sábados e domingos levam <b className="neg">{Math.round(share)}%</b> do que você gasta no dia a dia, em 2 de cada 7 dias.
-                </>
-              )}
-            </p>
+            {top && (
+              <p className="nd-note">
+                Dia que mais gastou: <b>{topDate.getDate()}</b> ({WEEKDAY_OF[topDate.getDay()]}), <b className="neg">{fmt(top.amount)}</b>.
+              </p>
+            )}
           </>
         )}
       </div>

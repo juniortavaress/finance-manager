@@ -46,7 +46,7 @@ export default function InvestmentsStrip({ year, month }) {
     {
       label: 'Valorização no mês',
       value: signed(growth),
-      detail: point && before ? `com os dividendos, sem contar os aportes` : 'sem o mês anterior para comparar',
+      detail: point && before ? 'quanto a carteira rendeu no mês' : 'sem o mês anterior para comparar',
       tone: growth >= 0 ? 'pos' : 'neg',
     },
   ];

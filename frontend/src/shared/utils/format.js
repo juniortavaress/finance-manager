@@ -1,5 +1,5 @@
 // Formatação de valores em moeda e de datas/meses em pt-BR.
-// Usado por: vários arquivos (63 no total)
+// Usado por: vários arquivos (62 no total)
 
 import { currencySymbol, getDefaultCurrency } from './currency';
 import { valuesHidden } from './privacy';

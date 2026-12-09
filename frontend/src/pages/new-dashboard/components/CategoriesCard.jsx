@@ -71,7 +71,7 @@ export default function CategoriesCard({ categories, loading, isCurrent, onOpen 
               </span>
               <span>
                 <i className="nd-key nd-key-avg" />
-                média mensal dos últimos 3 meses (claro)
+                média mensal (3 meses)
               </span>
             </div>
             {over.length > 0 && (

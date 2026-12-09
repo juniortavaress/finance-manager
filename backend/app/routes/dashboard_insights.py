@@ -239,8 +239,8 @@ def insights():
         reverse=True,
     )
 
-    # ---------- gasto por dia (dia a dia), todos os dias do mes
-    heat_values = svc.variable_by_day(movements, start, end)
+    # ---------- gasto por dia (todas as despesas ja lancadas), todos os dias do mes
+    heat_values = svc.expenses_by_day(movements, start, end)
     heatmap = []
     day = start
     while day <= end:
@@ -269,7 +269,8 @@ def insights():
         )
     if is_current:
         history[-1]["income_forecast"] = _money(projected_income)
-        history[-1]["expense_forecast"] = _money(spent + scheduled_total + pace_prev * remaining)
+        # O que ja saiu mais o que ainda vai cair (o "previsto no mes" do topo), sem estimar o dia a dia.
+        history[-1]["expense_forecast"] = _money(spent + scheduled_total)
 
     return {
         "period": {

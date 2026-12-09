@@ -1,9 +1,7 @@
-// Card "Ritmo do mês" do Novo dashboard: gasto acumulado do mês contra o mês passado e onde o mês fecha em cada ritmo.
+// Card "Ritmo do mês" do Novo dashboard: gasto acumulado do mês contra o mês passado.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
-import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
-import { projectionCurves } from '../utils/insights';
 
 const W = 400;
 const H = 220;
@@ -33,17 +31,11 @@ export default function PaceCard({ insights, loading }) {
     );
   }
 
-  const { period, spent_change_pct: change, leftover } = insights;
-  // A linha da renda e' a renda prevista do mes: o que entrou e o que ainda entra.
-  const income = insights.projected_income ?? insights.income;
+  const { period, spent_change_pct: change, cumulative } = insights;
   const days = period.days_in_month;
-  const curves = projectionCurves(insights);
-  const top =
-    Math.max(income, ...curves.actual, ...curves.previous, ...curves.atCurrentPace, ...curves.atPreviousPace, 1) * 1.08;
-  const yPct = (v) => `${(1 - v / top) * 100}%`;
-  const prevDays = curves.previous.length;
-  const lastCurrent = curves.atCurrentPace[curves.atCurrentPace.length - 1];
-  const lastPrevious = curves.atPreviousPace[curves.atPreviousPace.length - 1];
+  const actual = cumulative.current;
+  const previous = cumulative.previous;
+  const top = Math.max(...actual, ...previous, 1) * 1.08;
 
   return (
     <section className="card dv-card nd-card">
@@ -61,32 +53,10 @@ export default function PaceCard({ insights, loading }) {
         <div className="nd-pace-chart">
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
             <path d={`M0 ${H} H${W}`} className="nd-pace-axis" />
-            {income > 0 && <path d={`M0 ${H - (income / top) * H} H${W}`} className="nd-pace-income" />}
             {/* mes passado esticado na largura do grafico (meses com tamanhos diferentes) */}
-            <path d={pathOf([0, ...curves.previous], 0, Math.max(prevDays, 1), top)} className="nd-pace-prev" />
-            {period.is_current && (
-              <>
-                <path d={pathOf(curves.atCurrentPace, period.elapsed_days, days, top)} className="nd-pace-proj nd-pace-proj-now" />
-                <path d={pathOf(curves.atPreviousPace, period.elapsed_days, days, top)} className="nd-pace-proj nd-pace-proj-prev" />
-              </>
-            )}
-            <path d={pathOf([0, ...curves.actual], 0, days, top)} className="nd-pace-actual" />
+            <path d={pathOf([0, ...previous], 0, Math.max(previous.length, 1), top)} className="nd-pace-prev" />
+            <path d={pathOf([0, ...actual], 0, days, top)} className="nd-pace-actual" />
           </svg>
-          {income > 0 && (
-            <span className="nd-pace-label" style={{ left: 0, top: `calc(${yPct(income)} - 18px)` }}>
-              renda prevista {fmt(income)}
-            </span>
-          )}
-          {period.is_current && (
-            <>
-              <span className="nd-pace-label neg" style={{ right: 0, top: `calc(${yPct(lastCurrent)} - 20px)` }}>
-                {curves.crossDay ? `passa da renda no dia ${curves.crossDay}` : `fecha em ${fmt(lastCurrent)}`}
-              </span>
-              <span className="nd-pace-label pos" style={{ right: 0, top: `calc(${yPct(lastPrevious)} + 6px)` }}>
-                {leftover.previous_pace >= 0 ? `sobram ${fmt(leftover.previous_pace)}` : `faltam ${fmt(-leftover.previous_pace)}`}
-              </span>
-            </>
-          )}
         </div>
         <div className="nd-pace-days num">
           <span>dia 1</span>
@@ -102,18 +72,6 @@ export default function PaceCard({ insights, loading }) {
             <i className="nd-key nd-key-line nd-key-prev" />
             mês passado
           </span>
-          {period.is_current && (
-            <>
-              <span>
-                <i className="nd-key nd-key-dash nd-key-now" />
-                se continuar assim
-              </span>
-              <span>
-                <i className="nd-key nd-key-dash nd-key-back" />
-                se voltar ao ritmo do mês passado
-              </span>
-            </>
-          )}
         </div>
       </div>
     </section>

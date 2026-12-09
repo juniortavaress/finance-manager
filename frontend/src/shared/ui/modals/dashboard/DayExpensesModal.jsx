@@ -58,10 +58,10 @@ export default function DayExpensesModal({ open, onClose, date, categoryById = (
     [date]
   );
   const txs = data?.transactions || [];
-  // Mesma separacao do calendario: o dia a dia e' o que nao veio de recorrente nem de parcela.
+  // O calendario conta tudo; aqui o dia a dia fica separado de recorrentes e parcelas.
   const variable = txs.filter((t) => !t.recurring_transaction_id && !t.installment_plan_id);
   const fixed = txs.filter((t) => t.recurring_transaction_id || t.installment_plan_id);
-  const variableTotal = variable.reduce((sum, t) => sum + t.amount, 0);
+  const total = txs.reduce((sum, t) => sum + t.amount, 0);
 
   return (
     <ModalBase
@@ -73,8 +73,8 @@ export default function DayExpensesModal({ open, onClose, date, categoryById = (
       footer={
         !initialLoading && txs.length > 0 ? (
           <div className="tx-total-row">
-            <span className="tx-total-label">Dia a dia</span>
-            <span className="num tx-total-value">{fmt(variableTotal)}</span>
+            <span className="tx-total-label">Total do dia</span>
+            <span className="num tx-total-value">{fmt(total)}</span>
           </div>
         ) : null
       }
@@ -105,7 +105,7 @@ export default function DayExpensesModal({ open, onClose, date, categoryById = (
       )}
       {!initialLoading && fixed.length > 0 && (
         <>
-          <div className="nd-modal-group">Recorrentes e parcelas (ficam fora do calendário)</div>
+          <div className="nd-modal-group">Recorrentes e parcelas</div>
           {fixed.map((t) => (
             <Row key={t.id} tx={t} categoryById={categoryById} />
           ))}

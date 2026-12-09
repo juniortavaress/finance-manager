@@ -7,8 +7,6 @@ import EmptyState from '../../../shared/components/feedback/EmptyState';
 import { IconChart } from '../../../shared/components/icons/index';
 import { savingsRate } from '../utils/insights';
 
-const BAR_HEIGHT = 170;
-
 export default function LeftoverHistoryCard({ history, loading }) {
   const months = history.map((m) => {
     const forecast = m.expense_forecast != null;
@@ -29,7 +27,7 @@ export default function LeftoverHistoryCard({ history, loading }) {
         <h2 className="dv-title">Quanto sobra por mês</h2>
         <span className="nd-head-note">% da renda guardada</span>
       </div>
-      <div className="nd-body">
+      <div className="nd-body nd-hist-body">
         {loading ? (
           <Skeleton height={250} />
         ) : withIncome.length === 0 ? (
@@ -51,8 +49,8 @@ export default function LeftoverHistoryCard({ history, loading }) {
                   title={`${monthLabel(m.month)} ${m.year}${m.forecast ? ' (previsto)' : ''}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
                 >
                   <div className="nd-hist-bars">
-                    <span className="nd-hist-in" style={{ height: `${(m.income / max) * BAR_HEIGHT}px` }} />
-                    <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * BAR_HEIGHT}px` }} />
+                    <span className="nd-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
+                    <span className={`nd-hist-out${m.forecast ? ' nd-hist-forecast' : ''}`} style={{ height: `${(m.expenseShown / max) * 100}%` }} />
                   </div>
                   <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
                   <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
@@ -73,7 +71,7 @@ export default function LeftoverHistoryCard({ history, loading }) {
               {months.some((m) => m.forecast) && (
                 <span>
                   <i className="nd-key nd-key-out nd-hist-forecast" />
-                  Mês atual previsto (ritmo do mês passado)
+                  Mês atual previsto (já saiu + o que ainda vai cair)
                 </span>
               )}
             </div>

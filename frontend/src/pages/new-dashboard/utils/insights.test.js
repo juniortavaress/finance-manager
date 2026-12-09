@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categoriesOverAverage, headline, joinNames, projectionCurves, savingsRate, weekendShare } from './insights.js';
+import { categoriesOverAverage, headline, joinNames, savingsRate, topDay } from './insights.js';
 
 const period = { days_in_month: 31, elapsed_days: 9, is_current: true };
 
@@ -18,27 +18,14 @@ test('manchete de mes fechado fala da sobra', () => {
   assert.equal(h.tone, 'good');
 });
 
-test('projecao soma o ritmo e o programado no dia em que vence', () => {
-  const curves = projectionCurves({
-    period: { days_in_month: 5, elapsed_days: 2, is_current: true },
-    cumulative: { current: [10, 30], previous: [5, 10, 15, 20, 25] },
-    scheduled: [{ date: '2026-12-04', amount: 100 }],
-    pace: { current: 20, previous: 5 },
-    income: 150,
-  });
-  assert.deepEqual(curves.atCurrentPace, [30, 50, 170, 190]);
-  assert.deepEqual(curves.atPreviousPace, [30, 35, 140, 145]);
-  assert.equal(curves.crossDay, 4);
-});
-
-test('fins de semana ignoram dias que ainda nao chegaram', () => {
-  const share = weekendShare([
-    { date: '2026-12-05', amount: 50 }, // sabado
-    { date: '2026-12-07', amount: 150 }, // segunda
-    { date: '2026-12-13', amount: null }, // domingo futuro
+test('dia que mais gastou ignora dias que ainda nao chegaram', () => {
+  const day = topDay([
+    { date: '2026-12-05', amount: 50 },
+    { date: '2026-12-07', amount: 150 },
+    { date: '2026-12-13', amount: null },
   ]);
-  assert.equal(share, 25);
-  assert.equal(weekendShare([]), null);
+  assert.equal(day.date, '2026-12-07');
+  assert.equal(topDay([{ date: '2026-12-01', amount: 0 }]), null);
 });
 
 test('sobra, categorias acima da media e nomes', () => {

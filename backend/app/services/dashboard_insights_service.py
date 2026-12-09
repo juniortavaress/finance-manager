@@ -91,6 +91,16 @@ def variable_by_day(movements, start: dt.date, end: dt.date):
     return by_day
 
 
+def expenses_by_day(movements, start: dt.date, end: dt.date):
+    """{data: todas as despesas do dia} entre start e end, pela data da compra
+    (dia a dia, recorrentes e parcelas; inclui compras no cartao)."""
+    by_day = {}
+    for m in movements:
+        if m.type == "expense" and start <= m.date <= end:
+            by_day[m.date] = by_day.get(m.date, ZERO) + m.amount
+    return by_day
+
+
 def cumulative(by_day, start: dt.date, days: int):
     """Acumulado do dia 1 ao dia `days`: lista com `days` valores."""
     result = []

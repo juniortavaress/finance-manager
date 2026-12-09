@@ -1,10 +1,9 @@
-// Contas do Novo dashboard em cima da resposta de /dashboard/insights: manchete, projeção do mês, fins de semana e sobra.
+// Contas do Novo dashboard em cima da resposta de /dashboard/insights: manchete, dia que mais gastou, sobra e categorias.
 // Usado por:
 //   - pages/new-dashboard/NewDashboard.jsx
 //   - pages/new-dashboard/components/CategoriesCard.jsx
 //   - pages/new-dashboard/components/DailyHeatmapCard.jsx
 //   - pages/new-dashboard/components/LeftoverHistoryCard.jsx
-//   - pages/new-dashboard/components/PaceCard.jsx
 
 /** % da renda que sobrou (null sem renda). */
 export function savingsRate(income, expense) {
@@ -35,57 +34,9 @@ export function headline({ period, spent_change_pct: change, income, projected_s
     : { lead: 'Este mês está saindo mais barato: você gastou', highlight: `${pct}% mais devagar`, tail: 'que no mês passado.', tone: 'good' };
 }
 
-/**
- * Curvas do "Ritmo do mês": o acumulado até hoje e duas projeções até o fim do
- * mês (no ritmo atual e no do mês passado), com o que está programado caindo
- * no dia em que vence. `crossDay` é o dia em que a projeção atual passa da renda prevista.
- */
-export function projectionCurves({ period, cumulative, scheduled, pace, income: received, projected_income: projectedIncome }) {
-  const income = projectedIncome ?? received;
-  const days = period.days_in_month;
-  const elapsed = period.elapsed_days;
-  const actual = cumulative.current;
-  const start = actual.length ? actual[actual.length - 1] : 0;
-  const scheduledByDay = {};
-  scheduled.forEach((s) => {
-    const day = Number(s.date.slice(8, 10));
-    scheduledByDay[day] = (scheduledByDay[day] || 0) + s.amount;
-  });
-
-  const project = (dailyPace) => {
-    const points = [start];
-    let running = start;
-    for (let day = elapsed + 1; day <= days; day += 1) {
-      running += dailyPace + (scheduledByDay[day] || 0);
-      points.push(running);
-    }
-    return points;
-  };
-
-  const atCurrentPace = period.is_current ? project(pace.current) : [];
-  const atPreviousPace = period.is_current ? project(pace.previous) : [];
-  const crossIndex = atCurrentPace.findIndex((v) => income > 0 && v > income);
-  return {
-    actual,
-    previous: cumulative.previous,
-    atCurrentPace,
-    atPreviousPace,
-    // índice 0 da projeção é o dia de hoje
-    crossDay: crossIndex > 0 ? elapsed + crossIndex : null,
-  };
-}
-
-/** Parte do dia a dia que cai em sábado e domingo (0 a 100), só com dias que já passaram. */
-export function weekendShare(heatmap) {
-  let total = 0;
-  let weekend = 0;
-  heatmap.forEach((d) => {
-    if (d.amount == null) return;
-    total += d.amount;
-    const weekday = new Date(`${d.date}T00:00:00`).getDay();
-    if (weekday === 0 || weekday === 6) weekend += d.amount;
-  });
-  return total > 0 ? (weekend / total) * 100 : null;
+/** O dia do mês com mais gasto (null se nenhum dia teve gasto); ignora os dias que ainda não chegaram. */
+export function topDay(heatmap) {
+  return heatmap.reduce((best, d) => (d.amount > 0 && (!best || d.amount > best.amount) ? d : best), null);
 }
 
 /** Categorias que já passaram da média do mês inteiro. */
