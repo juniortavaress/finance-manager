@@ -1,4 +1,4 @@
-// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual vai até hoje.
+// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual (ainda aberto) aparece mas fica fora da % e do melhor mês.
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt, monthLabel } from '../../../shared/utils/format';
@@ -8,6 +8,7 @@ import { IconChart } from '../../../shared/components/icons/index';
 import { savingsRate } from '../utils/insights';
 
 export default function LeftoverHistoryCard({ history, loading }) {
+  const now = new Date();
   // Tudo real: no mes atual, o que entrou e saiu ate hoje (sem previsao).
   const months = history.map((m) => ({
     ...m,
@@ -16,13 +17,17 @@ export default function LeftoverHistoryCard({ history, loading }) {
     invested: Math.max(m.invested || 0, 0),
     invested_raw: m.invested,
     rate: savingsRate(m.income, m.expense),
+    open: m.year === now.getFullYear() && m.month === now.getMonth() + 1,
   }));
   const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expenseShown, m.invested)));
   const withIncome = months.filter((m) => m.income > 0);
-  const totalIncome = withIncome.reduce((s, m) => s + m.income, 0);
-  const totalExpense = withIncome.reduce((s, m) => s + m.expenseShown, 0);
+  // O mes atual ainda nao fechou (o % dele muda ate o fim): so' meses fechados entram na conta.
+  const closedWithIncome = withIncome.filter((m) => !m.open);
+  const totalIncome = closedWithIncome.reduce((s, m) => s + m.income, 0);
+  const totalExpense = closedWithIncome.reduce((s, m) => s + m.expenseShown, 0);
   const overall = savingsRate(totalIncome, totalExpense);
-  const best = [...withIncome].sort((a, b) => b.rate - a.rate)[0];
+  const closedCount = months.filter((m) => !m.open).length;
+  const best = [...closedWithIncome].sort((a, b) => b.rate - a.rate)[0];
 
   return (
     <section className="card dv-card nd-card">
@@ -39,11 +44,13 @@ export default function LeftoverHistoryCard({ history, loading }) {
           </div>
         ) : (
           <>
-            <div className="nd-stat">
-              <b className={`num ${overall >= 0 ? 'pos' : 'neg'}`}>{Math.round(overall)}%</b>
-              da renda guardada em 12 meses
-              {best ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
-            </div>
+            {overall != null && (
+              <div className="nd-stat">
+                <b className={`num ${overall >= 0 ? 'pos' : 'neg'}`}>{Math.round(overall)}%</b>
+                da renda guardada em {closedCount} {closedCount === 1 ? 'mês fechado' : 'meses fechados'}
+                {best ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
+              </div>
+            )}
             <div className="nd-hist">
               {months.map((m) => (
                 <div
@@ -57,7 +64,7 @@ export default function LeftoverHistoryCard({ history, loading }) {
                     <span className="nd-hist-inv" style={{ height: `${(m.invested / max) * 100}%` }} />
                   </div>
                   <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
-                  <span className={`nd-hist-rate num ${m.rate == null ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
+                  <span className={`nd-hist-rate num ${m.rate == null || m.open ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
                     {m.rate == null ? '—' : `${Math.round(m.rate)}%`}
                   </span>
                 </div>

@@ -262,9 +262,17 @@
 
 /* ---------- ritmo do mes ---------- */
 
+/* o grafico cresce ate o fim do card (a linha acompanha a altura do card ao lado) */
+.nd-pace-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .nd-pace-chart {
   position: relative;
-  height: 220px;
+  flex: 1;
+  min-height: 220px;
   margin-top: 14px;
 }
 
@@ -635,6 +643,10 @@ button.nd-cal-day:hover {
   .nd-hist-bars {
     flex: none;
     height: 172px;
+  }
+  .nd-pace-chart {
+    flex: none;
+    height: 220px;
   }
   .nd-cal-blank {
     height: 42px;

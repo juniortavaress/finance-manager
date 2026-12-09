@@ -67,7 +67,7 @@ export default function PaceCard({ insights, loading }) {
         <h2 className="dv-title">Ritmo do mês</h2>
         <span className="nd-head-note">gasto acumulado</span>
       </div>
-      <div className="nd-body">
+      <div className="nd-body nd-pace-body">
         {change != null && (
           <div className="nd-stat">
             <b className={`num ${change > 0 ? 'neg' : 'pos'}`}>{`${change >= 0 ? '+' : '−'}${Math.round(Math.abs(change))}%`}</b>
