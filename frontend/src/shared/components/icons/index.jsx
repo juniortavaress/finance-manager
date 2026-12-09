@@ -12,6 +12,7 @@ import {
   ArrowUp,
   Archive,
   Bell,
+  Camera,
   Check,
   Copy,
   Send,
@@ -74,6 +75,7 @@ export const IconLogout = icon(LogOut);
 export const IconPencil = icon(Pencil);
 export const IconInfo = icon(Info);
 export const IconTrash = icon(Trash2);
+export const IconCamera = icon(Camera);
 export const IconArchive = icon(Archive);
 export const IconEye = icon(Eye);
 export const IconEyeOff = icon(EyeOff);

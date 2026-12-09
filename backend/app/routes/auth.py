@@ -9,6 +9,7 @@ from app.extensions import db
 from app.models import AuthSession, User
 from app.rate_limit import hit, reset
 from app.validation import clean_https_url
+from app.services.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
 from app.services.auth_service import describe_device, hash_password, issue_token, start_session, verify_password
 
 auth_bp = Blueprint("auth", __name__)
@@ -115,6 +116,32 @@ def update_me():
         user.pix_key_type = (data.get("pix_key_type") or "").strip() or None if key else None
 
     db.session.commit()
+    return {"user": user.private_dict()}
+
+
+@auth_bp.put("/me/avatar")
+@login_required
+def upload_my_avatar():
+    """Troca a foto de perfil: o corpo e' a imagem crua (o app ja manda cortada e reduzida)."""
+    user = g.current_user
+    if (request.content_length or 0) > AVATAR_MAX_BYTES:
+        raise ApiError("A foto deve ter no máximo 1 MB", 400)
+    data = request.get_data(cache=False)
+    old_url = user.avatar_url
+    user.avatar_url = upload_avatar(user.id, data)
+    db.session.commit()
+    delete_avatar(user.id, old_url)
+    return {"user": user.private_dict()}
+
+
+@auth_bp.delete("/me/avatar")
+@login_required
+def remove_my_avatar():
+    user = g.current_user
+    old_url = user.avatar_url
+    user.avatar_url = None
+    db.session.commit()
+    delete_avatar(user.id, old_url)
     return {"user": user.private_dict()}
 
 

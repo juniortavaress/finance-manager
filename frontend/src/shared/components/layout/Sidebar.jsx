@@ -8,18 +8,9 @@ import { useToast } from '../../ui/toast/ToastContext';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../utils/privacy';
 import { useInstallApp } from '../../hooks/useInstallApp';
 import { NAV_GROUPS } from './navigation';
+import UserAvatar from './UserAvatar';
 import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff, IconGear } from '../icons/index';
-
-function initials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
 
 export default function Sidebar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -134,7 +125,7 @@ export default function Sidebar() {
 
       <div className="sidebar-foot" ref={footRef}>
         <button className="user-card" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-          <div className="user-avatar">{initials(user?.name)}</div>
+          <UserAvatar className="user-avatar" name={user?.name} url={user?.avatar_url} />
           <div className="user-info">
             <div className="user-name">{user?.name}</div>
             <div className="user-email">{user?.email}</div>

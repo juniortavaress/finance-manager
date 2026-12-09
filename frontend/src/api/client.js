@@ -33,7 +33,9 @@ async function request(path, { method = 'GET', body, params, signal } = {}) {
     if (query) url += `?${query}`;
   }
 
-  const headers = { 'Content-Type': 'application/json' };
+  // Arquivo (ex.: foto de perfil) vai cru, com o tipo dele; o resto vai como JSON.
+  const isFile = body instanceof Blob;
+  const headers = { 'Content-Type': isFile ? body.type || 'application/octet-stream' : 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -42,7 +44,7 @@ async function request(path, { method = 'GET', body, params, signal } = {}) {
     res = await fetch(url, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isFile ? body : body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
   } catch (err) {
@@ -108,6 +110,7 @@ export const api = {
   get: (path, params, signal) => request(path, { method: 'GET', params, signal }),
   post: (path, body, signal) => request(path, { method: 'POST', body, signal }),
   patch: (path, body, signal) => request(path, { method: 'PATCH', body, signal }),
+  put: (path, body, signal) => request(path, { method: 'PUT', body, signal }),
   delete: (path, body, signal) => request(path, { method: 'DELETE', body, signal }),
 };
 

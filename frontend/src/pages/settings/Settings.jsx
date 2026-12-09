@@ -1,14 +1,16 @@
 // Página Configurações (/configuracoes): seções de preferências, categorias, bancos, segurança e dados.
 // Usado por: app/App.jsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useFetch } from '../../shared/hooks/useFetch';
 import { useToast } from '../../shared/ui/toast/ToastContext';
 import { marketDataApi } from '../../api/resources';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
-import { IconTrash, IconTrendUp } from '../../shared/components/icons/index';
+import { IconCamera, IconTrash, IconTrendUp } from '../../shared/components/icons/index';
+import UserAvatar from '../../shared/components/layout/UserAvatar';
+import { cropAvatar } from './utils/cropAvatar';
 import { visibleSettingsSections } from '../../shared/components/layout/settingsSections';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
@@ -25,18 +27,10 @@ const EVENT_TYPE_LABELS = {
   merger: 'Incorporação',
 };
 
-function initials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
-
 function ProfileSection({ user }) {
-  const { updateUser } = useAuth();
+  const { updateUser, updateAvatar } = useAuth();
+  const fileRef = useRef(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const { showSuccess, showError } = useToast();
   const [name, setName] = useState(user?.name || '');
   const [currencyDefault, setCurrencyDefault] = useState(user?.currency_default || 'BRL');
@@ -73,6 +67,30 @@ function ProfileSection({ user }) {
     }
   }
 
+  async function changePhoto(image) {
+    setPhotoBusy(true);
+    try {
+      await updateAvatar(image);
+      showSuccess(image ? 'Foto atualizada.' : 'Foto removida.');
+    } catch (err) {
+      showError(err.message || 'Não foi possível salvar a foto.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function handlePickPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return showError('Escolha um arquivo de imagem.');
+    try {
+      await changePhoto(await cropAvatar(file));
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
   return (
     <>
       <div className="set-section-head">
@@ -83,10 +101,32 @@ function ProfileSection({ user }) {
       </div>
 
       <div className="set-card set-profile">
-        <div className="set-avatar">{initials(name || user?.name)}</div>
+        <button
+          type="button"
+          className={`set-avatar-btn${photoBusy ? ' busy' : ''}`}
+          title={user?.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
+          disabled={photoBusy}
+          onClick={() => fileRef.current?.click()}
+        >
+          <UserAvatar className="set-avatar" name={name || user?.name} url={user?.avatar_url} />
+          <span className="set-avatar-cam">
+            <IconCamera />
+          </span>
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePickPhoto} />
         <div className="set-profile-info">
           <div className="set-profile-name">{name || user?.name}</div>
           <div className="set-profile-email">{user?.email}</div>
+          <div className="set-avatar-actions">
+            <button type="button" className="set-avatar-link" disabled={photoBusy} onClick={() => fileRef.current?.click()}>
+              {photoBusy ? 'Salvando...' : user?.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
+            </button>
+            {user?.avatar_url && !photoBusy && (
+              <button type="button" className="set-avatar-link danger" onClick={() => changePhoto(null)}>
+                Remover
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

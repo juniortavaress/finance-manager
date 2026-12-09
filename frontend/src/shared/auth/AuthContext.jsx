@@ -56,6 +56,13 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // Troca (imagem) ou remove (null) a foto de perfil.
+  const updateAvatar = useCallback(async (image) => {
+    const data = image ? await authApi.uploadAvatar(image) : await authApi.removeAvatar();
+    applyUser(data.user);
+    return data.user;
+  }, []);
+
   const logout = useCallback(() => {
     // Avisa o servidor para encerrar esta sessao; se falhar, o logout local segue igual.
     authApi.logout().catch(() => {});
@@ -66,7 +73,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, updateAvatar, isAuthenticated: !!user }}>
       {/* Trocar a moeda padrao remonta a arvore: assim todo valor ja na tela e' reformatado. */}
       <Fragment key={user?.currency_default || 'BRL'}>{children}</Fragment>
     </AuthContext.Provider>
