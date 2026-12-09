@@ -10,7 +10,7 @@ import { marketDataApi } from '../../api/resources';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
 import { IconCamera, IconTrash, IconTrendUp } from '../../shared/components/icons/index';
 import UserAvatar from '../../shared/components/layout/UserAvatar';
-import { cropAvatar } from './utils/cropAvatar';
+import AvatarCropModal from '../../shared/ui/modals/settings/AvatarCropModal';
 import { visibleSettingsSections } from '../../shared/components/layout/settingsSections';
 import BanksSection from './components/BanksSection';
 import CategoriesSection from './components/CategoriesSection';
@@ -31,6 +31,7 @@ function ProfileSection({ user }) {
   const { updateUser, updateAvatar } = useAuth();
   const fileRef = useRef(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [cropFile, setCropFile] = useState(null);
   const { showSuccess, showError } = useToast();
   const [name, setName] = useState(user?.name || '');
   const [currencyDefault, setCurrencyDefault] = useState(user?.currency_default || 'BRL');
@@ -67,28 +68,31 @@ function ProfileSection({ user }) {
     }
   }
 
-  async function changePhoto(image) {
+  async function removePhoto() {
     setPhotoBusy(true);
     try {
-      await updateAvatar(image);
-      showSuccess(image ? 'Foto atualizada.' : 'Foto removida.');
+      await updateAvatar(null);
+      showSuccess('Foto removida.');
     } catch (err) {
-      showError(err.message || 'Não foi possível salvar a foto.');
+      showError(err.message || 'Não foi possível remover a foto.');
     } finally {
       setPhotoBusy(false);
     }
   }
 
-  async function handlePickPhoto(e) {
+  // O erro do envio aparece dentro do modal (ele continua aberto para tentar de novo).
+  async function savePhoto(image) {
+    await updateAvatar(image);
+    setCropFile(null);
+    showSuccess('Foto atualizada.');
+  }
+
+  function handlePickPhoto(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) return showError('Escolha um arquivo de imagem.');
-    try {
-      await changePhoto(await cropAvatar(file));
-    } catch (err) {
-      showError(err.message);
-    }
+    setCropFile(file);
   }
 
   return (
@@ -114,6 +118,7 @@ function ProfileSection({ user }) {
           </span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePickPhoto} />
+        <AvatarCropModal file={cropFile} onClose={() => setCropFile(null)} onConfirm={savePhoto} />
         <div className="set-profile-info">
           <div className="set-profile-name">{name || user?.name}</div>
           <div className="set-profile-email">{user?.email}</div>
@@ -122,7 +127,7 @@ function ProfileSection({ user }) {
               {photoBusy ? 'Salvando...' : user?.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
             </button>
             {user?.avatar_url && !photoBusy && (
-              <button type="button" className="set-avatar-link danger" onClick={() => changePhoto(null)}>
+              <button type="button" className="set-avatar-link danger" onClick={removePhoto}>
                 Remover
               </button>
             )}

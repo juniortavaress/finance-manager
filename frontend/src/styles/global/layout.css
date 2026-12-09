@@ -192,7 +192,7 @@
 .user-avatar {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--gold);
   color: #241b08;
   font-family: 'IBM Plex Mono', monospace;
