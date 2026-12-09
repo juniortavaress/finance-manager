@@ -9,8 +9,6 @@ Definicoes usadas em todo o modulo:
 - "saiu" (gasto do mes): debito/pix/outros em conta corrente pela data da
   transacao + faturas de cartao pela data de fechamento (a mesma regra do card
   "Despesas do mes" do Dashboard atual).
-- "dia a dia" (gasto variavel): despesas que nao vieram de recorrente nem de
-  parcela, pela data da compra (inclui compras no cartao). E' o que mede o ritmo.
 """
 
 import datetime as dt
@@ -33,7 +31,6 @@ class Movement:
     amount: Decimal
     category_id: Optional[str] = None
     counts_in_checking: bool = False  # entra no "saiu"/"entrou" pela data (conta corrente, fora do cartao)
-    is_variable: bool = False  # despesa do dia a dia (sem recorrente nem parcela)
 
 
 @dataclass(frozen=True)
@@ -82,15 +79,6 @@ def income_total(movements, start: dt.date, end: dt.date) -> Decimal:
     )
 
 
-def variable_by_day(movements, start: dt.date, end: dt.date):
-    """{data: gasto do dia a dia} entre start e end."""
-    by_day = {}
-    for m in movements:
-        if m.type == "expense" and m.is_variable and start <= m.date <= end:
-            by_day[m.date] = by_day.get(m.date, ZERO) + m.amount
-    return by_day
-
-
 def expenses_by_day(movements, start: dt.date, end: dt.date):
     """{data: todas as despesas do dia} entre start e end, pela data da compra
     (dia a dia, recorrentes e parcelas; inclui compras no cartao)."""
@@ -111,24 +99,17 @@ def cumulative(by_day, start: dt.date, days: int):
     return result
 
 
-def daily_pace(by_day, days: int) -> Decimal:
-    """Media por dia do dia a dia em `days` dias (0 se nenhum dia passou)."""
-    if days <= 0:
-        return ZERO
-    return sum(by_day.values(), ZERO) / days
-
-
 def pct_change(current: Decimal, previous: Decimal):
     if previous == 0:
         return None
     return float((current - previous) / previous * 100)
 
 
-def forecast_leftover(income: Decimal, spent: Decimal, scheduled: Decimal, pace: Decimal, remaining_days: int) -> Decimal:
-    """Sobra no fim do mes: a renda prevista (o que entrou e o que ainda entra),
-    menos o que ja saiu, o que esta programado e o dia a dia dos dias que faltam
-    no ritmo dado."""
-    return income - spent - scheduled - pace * remaining_days
+def forecast_leftover(income: Decimal, spent: Decimal, scheduled: Decimal) -> Decimal:
+    """Sobra prevista no fim do mes: a renda prevista (o que entrou e o que ainda
+    entra) menos o que ja saiu e o que esta programado (recorrentes, parcelas e
+    faturas). Nao estima o gasto do dia a dia."""
+    return income - spent - scheduled
 
 
 def category_totals(movements, start: dt.date, end: dt.date):

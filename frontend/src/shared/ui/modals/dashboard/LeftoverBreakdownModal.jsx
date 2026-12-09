@@ -1,4 +1,4 @@
-// Modal "Como a sobra foi calculada" do Novo dashboard: entrou, já saiu, programados e o dia a dia até o fim do mês.
+// Modal "Como a sobra foi calculada" do Novo dashboard: entrou, já saiu e o previsto (sem estimar o dia a dia).
 // Usado por: pages/new-dashboard/NewDashboard.jsx
 
 import { fmt, fmtDateShort } from '../../../utils/format';
@@ -23,11 +23,17 @@ function Step({ sign, label, detail, value, tone }) {
 
 export default function LeftoverBreakdownModal({ open, onClose, insights }) {
   if (!insights) return null;
-  const { period, income, income_scheduled: incomeScheduled, income_scheduled_total: incomeScheduledTotal, spent, scheduled, scheduled_total: scheduledTotal, pace, leftover } = insights;
-  const remaining = pace.remaining_days;
-  const future = pace.previous * remaining;
+  const {
+    period,
+    income,
+    income_scheduled: incomeScheduled,
+    income_scheduled_total: incomeScheduledTotal,
+    spent,
+    scheduled_total: scheduledTotal,
+    leftover_forecast: forecast,
+  } = insights;
   const closed = !period.is_current;
-  const result = closed ? income - spent : leftover.previous_pace;
+  const result = closed ? income - spent : forecast;
 
   return (
     <ModalBase
@@ -39,15 +45,9 @@ export default function LeftoverBreakdownModal({ open, onClose, insights }) {
       footer={
         <div className="nd-modal-foot">
           <div className="tx-total-row">
-            <span className="tx-total-label">{closed ? 'Sobrou no mês' : 'Sobra se o dia a dia voltar ao ritmo do mês passado'}</span>
+            <span className="tx-total-label">{closed ? 'Sobrou no mês' : 'Sobra prevista'}</span>
             <span className={`num tx-total-value ${result >= 0 ? 'pos' : 'neg'}`}>{fmt(result)}</span>
           </div>
-          {!closed && (
-            <p className="nd-modal-note">
-              No ritmo atual ({fmt(pace.current)} por dia no dia a dia), os próximos {remaining} dias custariam{' '}
-              {fmt(pace.current * remaining)} e {leftover.current_pace >= 0 ? `sobrariam ${fmt(leftover.current_pace)}` : `faltariam ${fmt(-leftover.current_pace)}`}.
-            </p>
-          )}
         </div>
       }
     >
@@ -62,24 +62,9 @@ export default function LeftoverBreakdownModal({ open, onClose, insights }) {
           value={incomeScheduledTotal}
         />
       )}
-      <Step sign="−" tone="out" label={closed ? 'Saiu' : 'Já saiu'} detail="gastos em conta e faturas de cartão que já fecharam" value={spent} />
+      <Step sign="−" tone="out" label={closed ? 'Saiu' : 'Já saiu'} detail="gastos em conta corrente" value={spent} />
       {!closed && (
-        <>
-          <Step
-            sign="−"
-            tone="out"
-            label="Recorrentes, parcelas e faturas que ainda caem"
-            detail={scheduled.length ? scheduled.map((s) => `${s.description} ${fmtDateShort(s.date)}`).join(' · ') : 'nada programado'}
-            value={scheduledTotal}
-          />
-          <Step
-            sign="−"
-            tone="pace"
-            label={`Dia a dia até o dia ${period.days_in_month}`}
-            detail={`${remaining} ${remaining === 1 ? 'dia' : 'dias'} × ${fmt(pace.previous)}, a média por dia do mês passado`}
-            value={future}
-          />
-        </>
+        <Step sign="−" tone="out" label="Previsto" detail="Recorrentes, parcelas e faturas abertas que ainda caem" value={scheduledTotal} />
       )}
     </ModalBase>
   );

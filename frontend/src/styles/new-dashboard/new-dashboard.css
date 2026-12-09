@@ -598,12 +598,6 @@ button.nd-cal-day:hover {
   gap: 8px;
 }
 
-.nd-modal-note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
 .tx-icon.nd-step {
   color: #fff;
   font-size: 15px;
@@ -616,10 +610,6 @@ button.nd-cal-day:hover {
 
 .nd-step-out {
   background: var(--brick) !important;
-}
-
-.nd-step-pace {
-  background: var(--gold) !important;
 }
 
 /* ---------- celular ---------- */

@@ -7,14 +7,13 @@ from app.services import dashboard_insights_service as svc
 D = Decimal
 
 
-def expense(day, amount, *, checking=True, variable=True, category="mercado", month=12):
+def expense(day, amount, *, checking=True, category="mercado", month=12):
     return svc.Movement(
         date=dt.date(2026, month, day),
         type="expense",
         amount=D(amount),
         category_id=category,
         counts_in_checking=checking,
-        is_variable=variable,
     )
 
 
@@ -51,20 +50,14 @@ class SpentTests(unittest.TestCase):
 
 
 class PaceTests(unittest.TestCase):
-    def test_pace_uses_only_variable_spending(self):
-        movements = [expense(1, "90"), expense(2, "1500", variable=False), expense(3, "60", checking=False)]
-        by_day = svc.variable_by_day(movements, dt.date(2026, 12, 1), dt.date(2026, 12, 3))
-        self.assertEqual(svc.daily_pace(by_day, 3), D("50"))
-        self.assertEqual(svc.daily_pace({}, 0), D("0"))
-
     def test_calendar_counts_every_expense_by_date(self):
-        movements = [expense(1, "90"), expense(1, "1500", variable=False), expense(3, "60", checking=False), income(3, "10")]
+        movements = [expense(1, "90"), expense(1, "1500"), expense(3, "60", checking=False), income(3, "10")]
         by_day = svc.expenses_by_day(movements, dt.date(2026, 12, 1), dt.date(2026, 12, 3))
         self.assertEqual(by_day, {dt.date(2026, 12, 1): D("1590"), dt.date(2026, 12, 3): D("60")})
 
     def test_forecast_leftover(self):
-        # entrou 9850, saiu 4912, programado 1040, 22 dias a 84/dia
-        self.assertEqual(svc.forecast_leftover(D("9850"), D("4912"), D("1040"), D("84"), 22), D("2050"))
+        # entrou/entra 9850, saiu 4912, programado 1040
+        self.assertEqual(svc.forecast_leftover(D("9850"), D("4912"), D("1040")), D("3898"))
 
     def test_pct_change(self):
         self.assertAlmostEqual(svc.pct_change(D("150"), D("100")), 50.0)

@@ -61,7 +61,6 @@ def _load_movements(user_id, start, end, fx_rates):
             amount=convert_to_brl(amount, currency, fx_rates),
             category_id=str(category_id) if category_id else None,
             counts_in_checking=account_type == "checking" and method != "credit",
-            is_variable=tx_type == "expense" and recurring_id is None and plan_id is None,
         )
         for date, tx_type, amount, method, category_id, recurring_id, plan_id, account_type, currency in rows
     ]
@@ -246,12 +245,6 @@ def insights():
     income_scheduled_total = sum((Decimal(str(s["amount"])) for s in income_scheduled), Decimal("0"))
     projected_income = income + income_scheduled_total
 
-    variable_now = svc.variable_by_day(movements, start, last_day) if elapsed else {}
-    variable_prev = svc.variable_by_day(movements, prev_start, prev_end)
-    pace_now = svc.daily_pace(variable_now, elapsed)
-    pace_prev = svc.daily_pace(variable_prev, prev_end.day)
-    remaining = days_in_month - elapsed
-
     # ---------- categorias: o mes contra a media dos 3 anteriores
     cat_totals = svc.category_totals(movements, start, end)
     cat_avgs = svc.category_averages(movements, year, month, CATEGORY_AVG_MONTHS)
@@ -321,15 +314,8 @@ def insights():
         "scheduled": scheduled,
         "scheduled_total": _money(scheduled_total),
         "projected_spent": _money(spent + scheduled_total),
-        "pace": {
-            "current": _money(pace_now),
-            "previous": _money(pace_prev),
-            "remaining_days": remaining,
-        },
-        "leftover": {
-            "previous_pace": _money(svc.forecast_leftover(projected_income, spent, scheduled_total, pace_prev, remaining)),
-            "current_pace": _money(svc.forecast_leftover(projected_income, spent, scheduled_total, pace_now, remaining)),
-        },
+        # Sem estimar o dia a dia: so' o que ja entrou/saiu e o que esta programado.
+        "leftover_forecast": _money(svc.forecast_leftover(projected_income, spent, scheduled_total)),
         "cumulative": {
             "current": [_money(v) for v in spent_curve],
             "previous": [_money(v) for v in prev_spent_curve],

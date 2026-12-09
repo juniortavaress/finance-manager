@@ -64,9 +64,8 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
     // As barras medem contra a renda prevista; se o gasto passar dela, contra o gasto.
     scale = Math.max(insights.projected_income, insights.projected_spent, 1);
     incomeChange = insights.income_previous ? ((income - insights.income_previous) / insights.income_previous) * 100 : null;
-    sobra = closed ? income - spent : insights.leftover.previous_pace;
+    sobra = closed ? income - spent : insights.leftover_forecast;
   }
-  const currentPace = ready ? insights.leftover.current_pace : 0;
 
   return (
     <div className="grid grid-4 nd-sum">
@@ -106,7 +105,9 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
             ? income > 0
               ? `${Math.round((sobra / income) * 100)}% da renda`
               : 'no mês'
-            : `no ritmo atual, ${currentPace < 0 ? `faltam ${fmt(-currentPace)}` : `sobram ${fmt(currentPace)}`}`}
+            : projectedIncome > 0
+              ? `${Math.round((sobra / projectedIncome) * 100)}% da renda prevista`
+              : 'entrou menos o que sai'}
         </div>
       </StatCard>
     </div>
