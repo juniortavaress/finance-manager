@@ -32,27 +32,11 @@ from app.services.finance_service import (
     recalc_invoice_paid_amount,
     recalc_invoice_total,
 )
+from app.services.category_service import get_or_create_transfer_category
 
 transactions_bp = Blueprint("transactions", __name__)
 
-TRANSFER_CATEGORY_NAME = "Transferência entre contas"
 MAX_INSTALLMENTS = 120
-
-
-def _get_or_create_transfer_category(user_id):
-    category = Category.query.filter_by(user_id=user_id, name=TRANSFER_CATEGORY_NAME, archived=True).first()
-    if category is None:
-        category = Category(
-            user_id=user_id,
-            name=TRANSFER_CATEGORY_NAME,
-            icon="\U0001F501",
-            color_hex="#8B9A97",
-            kind="both",
-            archived=True,
-        )
-        db.session.add(category)
-        db.session.flush()
-    return category
 
 
 def _parse_filters():
@@ -395,7 +379,7 @@ def create_transfer():
         data, amount, from_account.currency, to_account.currency
     )
 
-    category = _get_or_create_transfer_category(g.current_user.id)
+    category = get_or_create_transfer_category(g.current_user.id)
 
     tx_out = Transaction(
         user_id=g.current_user.id,

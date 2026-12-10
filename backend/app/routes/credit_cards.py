@@ -5,28 +5,11 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
+from app.models import Account, Bank, CreditCard, CreditCardInvoice, Transaction
 from app.services.finance_service import recalc_account_balance, recalc_credit_card_used_amount
+from app.services.category_service import get_or_create_payment_category
 
 credit_cards_bp = Blueprint("credit_cards", __name__)
-
-PAYMENT_CATEGORY_NAME = "Pagamento de fatura"
-
-
-def _get_or_create_payment_category(user_id):
-    category = Category.query.filter_by(user_id=user_id, name=PAYMENT_CATEGORY_NAME, archived=True).first()
-    if category is None:
-        category = Category(
-            user_id=user_id,
-            name=PAYMENT_CATEGORY_NAME,
-            icon="\U0001F4B3",
-            color_hex="#8B9A97",
-            kind="expense",
-            archived=True,
-        )
-        db.session.add(category)
-        db.session.flush()
-    return category
 
 
 def _get_owned_card(card_id):
@@ -107,7 +90,7 @@ def pay_invoice(card_id, invoice_id):
     ).first()
     if account is None:
         raise ApiError("Conta corrente não encontrada", 404)
-    category = _get_or_create_payment_category(g.current_user.id)
+    category = get_or_create_payment_category(g.current_user.id)
 
     outstanding = invoice.total_amount - invoice.paid_amount
     if outstanding <= 0:

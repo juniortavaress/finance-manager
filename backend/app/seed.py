@@ -25,7 +25,8 @@ from app.services.finance_service import (
     recalc_credit_card_used_amount,
     recalc_invoice_total,
 )
-from app.services.split_service import get_or_create_shared_expense_category, split_equal
+from app.services.split_service import split_equal
+from app.services.category_service import get_or_create_shared_expense_category
 
 DEFAULT_EXPENSE_CATEGORIES = [
     ("Alimentacao", "\U0001F6D2", "#C0912F"),

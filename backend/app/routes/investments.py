@@ -14,7 +14,6 @@ from app.models import (
     Asset,
     AssetTransaction,
     Bank,
-    Category,
     CryptoPrice,
     InvestmentAccount,
     MarketCorporateEvent,
@@ -46,26 +45,9 @@ from app.services.stock_service import YAHOO_CURRENCY_SUFFIX
 from app.services.stock_service import get_current_prices as get_current_stock_prices
 from app.services.stock_service import get_monthly_prices_bulk as get_stock_monthly_prices_bulk
 from app.services.stock_service import get_price_on_or_before as get_stock_price_on_or_before
+from app.services.category_service import get_or_create_transfer_category
 
 investments_bp = Blueprint("investments", __name__)
-
-TRANSFER_CATEGORY_NAME = "Transferência entre contas"
-
-
-def _get_or_create_transfer_category(user_id):
-    category = Category.query.filter_by(user_id=user_id, name=TRANSFER_CATEGORY_NAME, archived=True).first()
-    if category is None:
-        category = Category(
-            user_id=user_id,
-            name=TRANSFER_CATEGORY_NAME,
-            icon="\U0001F501",
-            color_hex="#8B9A97",
-            kind="both",
-            archived=True,
-        )
-        db.session.add(category)
-        db.session.flush()
-    return category
 
 
 def _owned_investment_accounts():
@@ -858,7 +840,7 @@ def _settle_matured_fixed_income(asset: Asset):
         return
 
     account = asset.investment_account.account
-    category = _get_or_create_transfer_category(g.current_user.id)
+    category = get_or_create_transfer_category(g.current_user.id)
     label = asset.code or asset.name
 
     tx = Transaction(
@@ -2206,7 +2188,7 @@ def _create_asset_transaction(asset, kind, data):
             raise ApiError("Data de compra não pode ser posterior ao vencimento do título", 400)
 
     account = asset.investment_account.account
-    category = _get_or_create_transfer_category(g.current_user.id)
+    category = get_or_create_transfer_category(g.current_user.id)
 
     splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id = _resolve_market_events_for_account(
         asset.investment_account_id

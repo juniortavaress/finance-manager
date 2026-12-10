@@ -11,6 +11,7 @@ from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, T
 from app.routes import investments as inv
 from app.services.finance_service import add_months
 from app.services.tax_report_service import _balance_as_of, build_tax_report
+from app.services.category_service import DIVIDEND_CATEGORY_NAME
 
 reports_bp = Blueprint("reports", __name__)
 
@@ -63,7 +64,6 @@ DIVIDEND_LABEL = "Proventos de investimentos"
 
 def _dividend_category_ids():
     """Categoria interna dos proventos (nome "Investimentos"): no relatorio aparece como proventos."""
-    from app.routes.dividends import DIVIDEND_CATEGORY_NAME
 
     return {
         c.id

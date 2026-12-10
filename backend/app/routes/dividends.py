@@ -10,7 +10,7 @@ from sqlalchemy.orm import contains_eager, selectinload
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Asset, Bank, Category, Dividend, DividendSchedule, InvestmentAccount, Transaction
+from app.models import Account, Asset, Bank, Dividend, DividendSchedule, InvestmentAccount, Transaction
 from app.models.investment import (
     DIVIDEND_CALC_MODES,
     DIVIDEND_FREQUENCIES,
@@ -25,6 +25,7 @@ from app.routes.investments import (
     _resolve_market_events_for_account,
     _resolve_market_events_for_assets,
 )
+from app.services.category_service import get_or_create_dividend_category
 
 dividends_bp = Blueprint("dividends", __name__)
 
@@ -37,7 +38,6 @@ logger = logging.getLogger(__name__)
 _sync_lock = threading.Lock()
 _sync_in_progress_user_ids = set()
 
-DIVIDEND_CATEGORY_NAME = "Investimentos"
 
 FREQUENCY_MONTHS = {
     "monthly": 1,
@@ -45,22 +45,6 @@ FREQUENCY_MONTHS = {
     "semiannual": 6,
     "yearly": 12,
 }
-
-
-def _get_or_create_dividend_category(user_id):
-    category = Category.query.filter_by(user_id=user_id, name=DIVIDEND_CATEGORY_NAME, archived=True).first()
-    if category is None:
-        category = Category(
-            user_id=user_id,
-            name=DIVIDEND_CATEGORY_NAME,
-            icon="\U0001F4B0",
-            color_hex="#C0912F",
-            kind="income",
-            archived=True,
-        )
-        db.session.add(category)
-        db.session.flush()
-    return category
 
 
 def _owned_asset(asset_id):
@@ -115,7 +99,7 @@ def _materialize_schedule(schedule: DividendSchedule, user_id):
         return
     asset = schedule.asset
     account = asset.investment_account.account
-    category = _get_or_create_dividend_category(user_id)
+    category = get_or_create_dividend_category(user_id)
     months_step = FREQUENCY_MONTHS[schedule.frequency]
 
     splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids = _resolve_market_events_for_account(
@@ -606,7 +590,7 @@ def create_dividend():
     received_date = dt.date.fromisoformat(date_raw)
 
     account = asset.investment_account.account
-    category = _get_or_create_dividend_category(g.current_user.id)
+    category = get_or_create_dividend_category(g.current_user.id)
 
     tx = Transaction(
         user_id=g.current_user.id,

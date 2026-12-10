@@ -18,12 +18,12 @@ from app.services.finance_service import (
     recalc_invoice_total,
 )
 from app.services.split_service import (
-    get_or_create_shared_expense_category,
     split_by_percentage,
     split_equal,
     validate_value_split,
 )
 from app.models.transaction import Transaction
+from app.services.category_service import get_or_create_shared_expense_category
 
 shared_expenses_bp = Blueprint("shared_expenses", __name__)
 
