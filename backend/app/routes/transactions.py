@@ -108,23 +108,19 @@ def list_transactions():
         selectinload(Transaction.category),
         selectinload(Transaction.account),
         selectinload(Transaction.transfer_pair),
+        selectinload(Transaction.shared_expense).selectinload(SharedExpense.group),
     )
 
     account_type = request.args.get("account_type")
     if account_type:
         query = query.join(Account, Account.id == Transaction.account_id).filter(Account.type == account_type)
 
-    sums_query = query.filter(Transaction.is_transfer.is_(False))
-    sum_income = (
-        sums_query.filter(Transaction.type == "income")
-        .with_entities(db.func.coalesce(db.func.sum(Transaction.amount), 0))
-        .scalar()
-    ) or 0
-    sum_expense = (
-        sums_query.filter(Transaction.type == "expense")
-        .with_entities(db.func.coalesce(db.func.sum(Transaction.amount), 0))
-        .scalar()
-    ) or 0
+    def _sum_of(kind):
+        return db.func.coalesce(db.func.sum(db.case((Transaction.type == kind, Transaction.amount))), 0)
+
+    sum_income, sum_expense = (
+        query.filter(Transaction.is_transfer.is_(False)).with_entities(_sum_of("income"), _sum_of("expense")).one()
+    )
 
     # O id desempata lancamentos criados juntos (importacoes), senao um mesmo
     # item pode se repetir ou sumir entre uma pagina e outra.
@@ -149,22 +145,13 @@ def _transactions_with_group(items):
     """Quando a transacao veio de uma despesa dividida ou acerto de contas de
     grupo, anexa o icone/cor do grupo -- pra tela de Transacoes mostrar o
     visual do grupo especifico em vez do icone generico da categoria
-    'Despesas compartilhadas'/'Recebimento de amigos'. Busca tudo em lote (2
-    queries) em vez de uma query por transacao."""
+    'Despesas compartilhadas'/'Recebimento de amigos'. A despesa vem carregada
+    junto com a lista; os acertos saem numa query so."""
     tx_ids = [t.id for t in items]
     if not tx_ids:
         return []
 
-    group_by_tx_id = {}
-
-    expenses = (
-        SharedExpense.query.filter(SharedExpense.transaction_id.in_(tx_ids), SharedExpense.group_id.isnot(None))
-        .options(selectinload(SharedExpense.group))
-        .all()
-    )
-    for e in expenses:
-        if e.group:
-            group_by_tx_id[e.transaction_id] = e.group
+    group_by_tx_id = {t.id: t.shared_expense.group for t in items if t.shared_expense and t.shared_expense.group}
 
     settlements = (
         Settlement.query.filter(

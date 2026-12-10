@@ -2,6 +2,7 @@ import datetime as dt
 import secrets
 
 from flask import Blueprint, g, request
+from sqlalchemy.orm import selectinload
 
 from app.auth_decorator import login_required
 from app.errors import ApiError
@@ -11,6 +12,8 @@ from app.routes.friends import are_friends
 from app.services.split_service import (
     compute_group_debt_pairs,
     compute_group_net_balances,
+    load_group_activity,
+    net_balances_from,
     simplify_group_debts,
 )
 
@@ -62,12 +65,17 @@ def _parse_group_settings(data):
 @login_required
 def list_groups():
     """Grupos do usuario, ativos e arquivados (a tela filtra pela flag `archived`)."""
-    memberships = GroupMember.query.filter_by(user_id=g.current_user.id).all()
+    memberships = (
+        GroupMember.query.filter_by(user_id=g.current_user.id)
+        .options(selectinload(GroupMember.group).selectinload(Group.members).selectinload(GroupMember.user))
+        .all()
+    )
+    expenses_by_group, settlements_by_group = load_group_activity([m.group_id for m in memberships])
     result = []
     for m in memberships:
         group = m.group
-        net = compute_group_net_balances(group.id)
-        expenses = SharedExpense.query.filter_by(group_id=group.id).all()
+        expenses = expenses_by_group[group.id]
+        net = net_balances_from(expenses, settlements_by_group[group.id])
         data = group.to_dict()
         data["member_count"] = len(group.members)
         data["members"] = [

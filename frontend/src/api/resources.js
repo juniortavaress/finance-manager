@@ -132,7 +132,6 @@ export const dashboardApi = {
 };
 
 export const reportsApi = {
-  monthlyComparison: (months) => api.get('/reports/monthly-comparison', { months }),
   overview: (start, end, signal) => api.get('/reports/overview', { start, end }, signal),
   statement: (start, end, signal) => api.get('/reports/statement', { start, end }, signal),
   portfolio: (start, end, signal) => api.get('/reports/portfolio', { start, end }, signal),

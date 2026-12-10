@@ -1,20 +1,25 @@
 import datetime as dt
 import secrets
 import uuid
+from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, g, request
 from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from decimal import Decimal, InvalidOperation
-
+from app.models import Charge, ExpenseParticipant, ExpensePayer, Friendship, GroupMember, SharedExpense, Settlement, User
 from app.models.user import PLACEHOLDER_DOMAIN
 from app.services.auth_service import hash_password
-from app.models import Charge, ExpenseParticipant, ExpensePayer, Friendship, Group, GroupMember, SharedExpense, Settlement, User
+from app.services.split_service import (
+    compute_friend_balances,
+    compute_friend_pair_balance,
+    compute_friend_total_balance,
+    shared_groups_by_friend,
+)
 from app.validation import like_pattern
-from app.services.split_service import compute_friend_pair_balance, compute_friend_total_balance
 
 friends_bp = Blueprint("friends", __name__)
 
@@ -84,22 +89,21 @@ def list_friends():
     accepted = Friendship.query.filter(
         Friendship.status == "accepted",
         or_(Friendship.requester_id == g.current_user.id, Friendship.addressee_id == g.current_user.id),
-    ).all()
+    ).options(selectinload(Friendship.requester), selectinload(Friendship.addressee)).all()
+
+    me = g.current_user.id
+    friends = [(f, f.addressee if f.requester_id == me else f.requester) for f in accepted]
+    balances = compute_friend_balances(me, [friend.id for _, friend in friends])
+    groups_by_friend = shared_groups_by_friend(me)
 
     result = []
-    for f in accepted:
-        friend = f.addressee if f.requester_id == g.current_user.id else f.requester
+    for f, friend in friends:
         data = friend.to_dict()
-        balance_info = compute_friend_total_balance(g.current_user.id, friend.id)
+        balance_info = balances[friend.id]
         data["balance"] = balance_info["total"]
         data["balance_breakdown"] = balance_info["breakdown"]
         data["balances"] = balance_info["balances"]
-        shared = _shared_group_ids(g.current_user.id, friend.id)
-        data["shared_groups"] = (
-            [grp.name for grp in Group.query.filter(Group.id.in_(shared), Group.archived.is_(False)).order_by(Group.name)]
-            if shared
-            else []
-        )
+        data["shared_groups"] = sorted(grp.name for grp in groups_by_friend.get(friend.id, []) if not grp.archived)
         data["friendship_id"] = str(f.id)
         # Perfil: a chave Pix e' compartilhada so' com amigos aceitos.
         data["pix_key_type"] = friend.pix_key_type
@@ -394,15 +398,34 @@ def list_charges():
             db.and_(Friendship.addressee_id == me, Friendship.remind_addressee.is_(True)),
         ),
     ).all()
-    for f in auto_friendships:
-        other = f.addressee if f.requester_id == me else f.requester
-        total = compute_friend_total_balance(me, other.id)["total"]
-        if total <= 0:
-            continue
-        recent = Charge.query.filter(
-            Charge.creditor_id == me, Charge.debtor_id == other.id, Charge.created_at >= recent_cutoff
-        ).first()
-        if recent is None:
+    due = Charge.query.filter(
+        Charge.creditor_id == me,
+        Charge.creditor_dismissed.is_(False),
+        Charge.remind_at.isnot(None),
+        Charge.remind_at <= dt.date.today(),
+    ).order_by(Charge.remind_at).all()
+
+    others = [f.addressee if f.requester_id == me else f.requester for f in auto_friendships]
+    totals = {
+        fid: info["total"]
+        for fid, info in compute_friend_balances(me, [o.id for o in others] + [c.debtor_id for c in due]).items()
+    }
+    owing = [o for o in others if totals[o.id] > 0]
+    recently_charged = (
+        {
+            row[0]
+            for row in db.session.query(Charge.debtor_id).filter(
+                Charge.creditor_id == me,
+                Charge.debtor_id.in_([o.id for o in owing]),
+                Charge.created_at >= recent_cutoff,
+            )
+        }
+        if owing
+        else set()
+    )
+    for other in owing:
+        total = totals[other.id]
+        if other.id not in recently_charged:
             reminders.append(
                 {
                     "id": f"auto-{other.id}",
@@ -413,14 +436,8 @@ def list_charges():
                 }
             )
 
-    due = Charge.query.filter(
-        Charge.creditor_id == me,
-        Charge.creditor_dismissed.is_(False),
-        Charge.remind_at.isnot(None),
-        Charge.remind_at <= dt.date.today(),
-    ).order_by(Charge.remind_at).all()
     for charge in due:
-        total = compute_friend_total_balance(me, charge.debtor_id)["total"]
+        total = totals[charge.debtor_id]
         if total > 0:
             reminders.append({**charge.to_dict(), "current_balance": total})
 

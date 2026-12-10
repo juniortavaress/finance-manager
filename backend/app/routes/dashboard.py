@@ -6,9 +6,9 @@ from flask import Blueprint, g, request
 
 from app.extensions import db
 from app.auth_decorator import login_required
-from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, RecurringTransaction, Transaction
-from app.services.finance_service import add_months, invoice_month_for_date
+from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.services.quotes_service import convert_to_brl, get_brl_rates
+from app.services.recurring_service import active_recurrings, manual_due, upcoming_on_credit
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -17,55 +17,6 @@ def _month_bounds(year: int, month: int):
     start = dt.date(year, month, 1)
     end = dt.date(year, month, monthrange(year, month)[1])
     return start, end
-
-
-def _scheduled_recurring_expenses(user_id, start, end):
-    """Recorrentes manuais (sem debito automatico) ainda nao pagos que vencem no periodo."""
-    return (
-        RecurringTransaction.query.filter(
-            RecurringTransaction.user_id == user_id,
-            RecurringTransaction.type == "expense",
-            RecurringTransaction.active.is_(True),
-            RecurringTransaction.auto_debit.is_(False),
-            RecurringTransaction.paid_at.is_(None),
-            RecurringTransaction.current_due_date >= start,
-            RecurringTransaction.current_due_date <= end,
-        )
-        .order_by(RecurringTransaction.current_due_date.asc())
-        .all()
-    )
-
-
-def _upcoming_credit_recurring_expenses(user_id, start, end):
-    """Recorrentes no cartao que ainda vao acontecer (depois de hoje) e caem numa
-    fatura que fecha no periodo. So' viram lancamento quando a data chega, entao
-    ainda nao estao no total da fatura. Lista de (recorrente, data)."""
-    today = dt.date.today()
-    step = {
-        "monthly": lambda d: add_months(d, 1),
-        "weekly": lambda d: d + dt.timedelta(days=7),
-        "yearly": lambda d: add_months(d, 12),
-    }
-    recurrings = RecurringTransaction.query.filter(
-        RecurringTransaction.user_id == user_id,
-        RecurringTransaction.type == "expense",
-        RecurringTransaction.active.is_(True),
-        RecurringTransaction.payment_method == "credit",
-    ).all()
-    result = []
-    for r in recurrings:
-        card = r.account.credit_card
-        nxt = step.get(r.frequency)
-        if card is None or nxt is None:
-            continue
-        current = r.start_date
-        while current <= end:
-            if r.end_date and current > r.end_date:
-                break
-            if current > today and start <= invoice_month_for_date(card, current) <= end:
-                result.append((r, current))
-            current = nxt(current)
-    return sorted(result, key=lambda item: item[1])
 
 
 @dashboard_bp.get("/spending-by-category")
@@ -158,7 +109,8 @@ def expense_breakdown():
             }
         )
 
-    scheduled = _scheduled_recurring_expenses(g.current_user.id, start, end)
+    recurrings = active_recurrings(g.current_user.id)
+    scheduled = manual_due(recurrings, "expense", start, end)
     scheduled_items = [
         {
             "id": str(r.id),
@@ -180,7 +132,7 @@ def expense_breakdown():
             "due_date": date.isoformat(),
             "category": r.category.to_dict() if r.category else None,
         }
-        for r, date in _upcoming_credit_recurring_expenses(g.current_user.id, start, end)
+        for r, date in upcoming_on_credit(recurrings, start, end, today)
     ]
 
     transaction_items = []

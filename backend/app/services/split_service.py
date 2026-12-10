@@ -73,35 +73,33 @@ def rescale_shares(shares: dict, new_total: Decimal) -> dict:
     return {uid: Decimal(c) / 100 for uid, c in floors.items()}
 
 
-def compute_group_net_balances(group_id) -> dict:
-    """Positivo = a receber. Negativo = deve. Soma sempre exatamente 0."""
+def load_group_activity(group_ids):
+    """Despesas e acertos confirmados dos grupos, em lote: {group_id: [...]}."""
+    expenses, settlements = defaultdict(list), defaultdict(list)
+    if group_ids:
+        for e in SharedExpense.query.filter(SharedExpense.group_id.in_(group_ids)).all():
+            expenses[e.group_id].append(e)
+        for s in Settlement.query.filter(Settlement.group_id.in_(group_ids), Settlement.status == "confirmed").all():
+            settlements[s.group_id].append(s)
+    return expenses, settlements
+
+
+def net_balances_from(expenses, settlements) -> dict:
     net = defaultdict(lambda: Decimal("0"))
-    expenses = SharedExpense.query.filter_by(group_id=group_id).all()
     for exp in expenses:
         for payer_id, paid in exp.payer_amounts():
             net[payer_id] += paid
         for p in exp.participants:
             net[p.user_id] -= p.share_amount
-
-    settlements = Settlement.query.filter_by(group_id=group_id, status="confirmed").all()
     for s in settlements:
         net[s.payer_id] += s.amount
         net[s.receiver_id] -= s.amount
-
     return dict(net)
 
 
-def compute_group_original_debts(group_id) -> list:
-    """Dividas originais (nao simplificadas): para cada despesa, cada participante
-    que nao pagou deve sua fatia diretamente para quem pagou aquela despesa
-    especifica. Valores do mesmo par (devedor, credor) somam entre despesas
-    diferentes, mas nunca cancelam contra o saldo de outro par -- ao contrario do
-    saldo liquido, aqui alguem pode dever de um lado e ter a receber de outro ao
-    mesmo tempo (ex: deve pro Junior E tem a receber da Maria, os dois aparecem).
-    Acertos (settlements) abatem diretamente o par (payer, receiver) que pagaram."""
+def _original_debts_from(expenses, settlements) -> list:
     pair_amounts = defaultdict(lambda: Decimal("0"))
 
-    expenses = SharedExpense.query.filter_by(group_id=group_id).all()
     for exp in expenses:
         payers = exp.payer_amounts()
         if len(payers) == 1:
@@ -125,7 +123,6 @@ def compute_group_original_debts(group_id) -> list:
             for creditor, c in creditors.items():
                 pair_amounts[(debtor, creditor)] += (-v * c / credit_total).quantize(CENT, rounding=ROUND_HALF_UP)
 
-    settlements = Settlement.query.filter_by(group_id=group_id, status="confirmed").all()
     for s in settlements:
         pair_amounts[(s.payer_id, s.receiver_id)] -= s.amount
 
@@ -149,103 +146,10 @@ def compute_group_original_debts(group_id) -> list:
     return debts
 
 
-def compute_friend_pair_balance(user_a_id, user_b_id) -> Decimal:
-    """Retorna quanto user_a tem a receber de user_b (negativo = user_a deve)."""
-    low, high = sorted([user_a_id, user_b_id], key=str)
-    net = defaultdict(lambda: Decimal("0"))
-
-    expenses = SharedExpense.query.filter_by(
-        group_id=None, friend_user_low_id=low, friend_user_high_id=high
-    ).all()
-    for exp in expenses:
-        for payer_id, paid in exp.payer_amounts():
-            net[payer_id] += paid
-        for p in exp.participants:
-            net[p.user_id] -= p.share_amount
-
-    settlements = Settlement.query.filter_by(
-        group_id=None, friend_user_low_id=low, friend_user_high_id=high, status="confirmed"
-    ).all()
-    for s in settlements:
-        net[s.payer_id] += s.amount
-        net[s.receiver_id] -= s.amount
-
-    return net.get(user_a_id, Decimal("0"))
-
-
-def compute_group_debt_pairs(group_id) -> list:
-    """Lista de pares (quem deve pra quem) do grupo, respeitando a preferencia
-    salva no proprio grupo: dividas originais por padrao, ou simplificadas se
-    `Group.simplify_debts` estiver ativado -- ponto unico usado tanto pela tela
-    do grupo quanto pelo calculo de saldo por amigo, para os dois nunca divergirem."""
-    group = db.session.get(Group, group_id)
-    if group is not None and group.simplify_debts:
-        return simplify_group_debts(group_id)
-    return compute_group_original_debts(group_id)
-
-
-def compute_group_pair_balance(group_id, user_a_id, user_b_id) -> Decimal:
-    """Quanto user_a tem a receber de user_b dentro de um grupo especifico (negativo
-    = user_a deve), a partir dos pares de divida do grupo (originais ou simplificados,
-    conforme a preferencia do grupo) -- nunca do saldo liquido do grupo inteiro, que e
-    o mesmo numero pra qualquer amigo em comum e nao reflete o par."""
-    debts = compute_group_debt_pairs(group_id)
-    total = Decimal("0")
-    for d in debts:
-        if d["from_user_id"] == str(user_b_id) and d["to_user_id"] == str(user_a_id):
-            total += Decimal(str(d["amount"]))
-        elif d["from_user_id"] == str(user_a_id) and d["to_user_id"] == str(user_b_id):
-            total -= Decimal(str(d["amount"]))
-    return total
-
-
-def compute_friend_total_balance(user_a_id, user_b_id) -> dict:
-    """Saldo total entre dois amigos: soma das despesas avulsas + o saldo par-a-par
-    (dividas originais, nao o saldo liquido do grupo inteiro) de cada grupo em comum.
-    Retorna o total e o detalhamento por origem, para a UI poder mostrar 'R$50 no
-    total, sendo R$30 avulso e R$20 no grupo Viagem'."""
-    breakdown = []
-    by_currency = defaultdict(lambda: Decimal("0"))
-
-    standalone = compute_friend_pair_balance(user_a_id, user_b_id)
-    if standalone != 0:
-        breakdown.append({"group_id": None, "group_name": None, "amount": float(standalone), "currency": "BRL"})
-        by_currency["BRL"] += standalone
-
-    shared_group_ids = (
-        db.session.query(GroupMember.group_id)
-        .filter(GroupMember.user_id == user_a_id)
-        .intersect(db.session.query(GroupMember.group_id).filter(GroupMember.user_id == user_b_id))
-        .all()
-    )
-    shared_group_ids = [row[0] for row in shared_group_ids]
-
-    if shared_group_ids:
-        groups = Group.query.filter(Group.id.in_(shared_group_ids)).all()
-        for group in groups:
-            amount = compute_group_pair_balance(group.id, user_a_id, user_b_id)
-            if amount != 0:
-                breakdown.append(
-                    {"group_id": str(group.id), "group_name": group.name, "amount": float(amount), "currency": group.currency}
-                )
-            by_currency[group.currency] += amount
-
-    # `total` e' sempre em reais: grupos em outra moeda nao se somam a ele e
-    # aparecem em `balances` (um saldo por moeda).
-    total = by_currency.get("BRL", Decimal("0"))
-    return {
-        "total": float(total),
-        "breakdown": breakdown,
-        "balances": {c: float(v) for c, v in by_currency.items() if v != 0},
-    }
-
-
-def simplify_group_debts(group_id) -> list:
+def _simplify_from(net) -> list:
     """Guloso: casa repetidamente o maior credor com o maior devedor. Heuristica padrao
     (mesma usada pelo Splitwise real); minimizar o numero exato de transacoes e
     NP-dificil em geral, nao vale a complexidade aqui."""
-    net = compute_group_net_balances(group_id)
-
     creditors = sorted([(u, a) for u, a in net.items() if a >= CENT], key=lambda x: -x[1])
     debtors = sorted([(u, -a) for u, a in net.items() if a <= -CENT], key=lambda x: -x[1])
 
@@ -268,6 +172,149 @@ def simplify_group_debts(group_id) -> list:
             di += 1
 
     return transfers
+
+
+def _debt_pairs_from(group, expenses, settlements) -> list:
+    if group is not None and group.simplify_debts:
+        return _simplify_from(net_balances_from(expenses, settlements))
+    return _original_debts_from(expenses, settlements)
+
+
+def _pair_balance_from(debts, user_a_id, user_b_id) -> Decimal:
+    total = Decimal("0")
+    for d in debts:
+        if d["from_user_id"] == str(user_b_id) and d["to_user_id"] == str(user_a_id):
+            total += Decimal(str(d["amount"]))
+        elif d["from_user_id"] == str(user_a_id) and d["to_user_id"] == str(user_b_id):
+            total -= Decimal(str(d["amount"]))
+    return total
+
+
+def compute_group_net_balances(group_id) -> dict:
+    """Positivo = a receber. Negativo = deve. Soma sempre exatamente 0."""
+    expenses, settlements = load_group_activity([group_id])
+    return net_balances_from(expenses[group_id], settlements[group_id])
+
+
+def compute_group_original_debts(group_id) -> list:
+    """Dividas originais (nao simplificadas): para cada despesa, cada participante
+    que nao pagou deve sua fatia diretamente para quem pagou aquela despesa
+    especifica. Valores do mesmo par (devedor, credor) somam entre despesas
+    diferentes, mas nunca cancelam contra o saldo de outro par -- ao contrario do
+    saldo liquido, aqui alguem pode dever de um lado e ter a receber de outro ao
+    mesmo tempo (ex: deve pro Junior E tem a receber da Maria, os dois aparecem).
+    Acertos (settlements) abatem diretamente o par (payer, receiver) que pagaram."""
+    expenses, settlements = load_group_activity([group_id])
+    return _original_debts_from(expenses[group_id], settlements[group_id])
+
+
+def simplify_group_debts(group_id) -> list:
+    return _simplify_from(compute_group_net_balances(group_id))
+
+
+def compute_group_debt_pairs(group_id) -> list:
+    """Lista de pares (quem deve pra quem) do grupo, respeitando a preferencia
+    salva no proprio grupo: dividas originais por padrao, ou simplificadas se
+    `Group.simplify_debts` estiver ativado -- ponto unico usado tanto pela tela
+    do grupo quanto pelo calculo de saldo por amigo, para os dois nunca divergirem."""
+    expenses, settlements = load_group_activity([group_id])
+    return _debt_pairs_from(db.session.get(Group, group_id), expenses[group_id], settlements[group_id])
+
+
+def compute_group_pair_balance(group_id, user_a_id, user_b_id) -> Decimal:
+    """Quanto user_a tem a receber de user_b dentro de um grupo especifico (negativo
+    = user_a deve), a partir dos pares de divida do grupo -- nunca do saldo liquido
+    do grupo inteiro, que e o mesmo numero pra qualquer amigo em comum."""
+    return _pair_balance_from(compute_group_debt_pairs(group_id), user_a_id, user_b_id)
+
+
+def compute_friend_pair_balance(user_a_id, user_b_id) -> Decimal:
+    """Retorna quanto user_a tem a receber de user_b (negativo = user_a deve)."""
+    low, high = sorted([user_a_id, user_b_id], key=str)
+    expenses = SharedExpense.query.filter_by(group_id=None, friend_user_low_id=low, friend_user_high_id=high).all()
+    settlements = Settlement.query.filter_by(
+        group_id=None, friend_user_low_id=low, friend_user_high_id=high, status="confirmed"
+    ).all()
+    return net_balances_from(expenses, settlements).get(user_a_id, Decimal("0"))
+
+
+def shared_groups_by_friend(user_id) -> dict:
+    """{amigo_id: [Group]} dos grupos que o usuario divide com cada pessoa, numa query."""
+    mine = db.session.query(GroupMember.group_id).filter(GroupMember.user_id == user_id)
+    rows = (
+        db.session.query(GroupMember.user_id, Group)
+        .join(Group, Group.id == GroupMember.group_id)
+        .filter(GroupMember.group_id.in_(mine), GroupMember.user_id != user_id)
+        .all()
+    )
+    out = defaultdict(list)
+    for other_id, group in rows:
+        out[other_id].append(group)
+    return out
+
+
+def compute_friend_balances(user_id, friend_ids) -> dict:
+    """Saldo do usuario com cada amigo, em lote: {amigo_id: saldo}. O saldo soma as
+    despesas avulsas + o saldo par-a-par (dividas originais ou simplificadas, conforme
+    o grupo; nunca o saldo liquido do grupo inteiro) de cada grupo em comum, com o
+    detalhamento por origem para a UI mostrar 'R$50 no total, sendo R$30 avulso e
+    R$20 no grupo Viagem'. Cada grupo e calculado uma vez, por mais amigos que tenha."""
+    friend_ids = set(friend_ids)
+    if not friend_ids:
+        return {}
+
+    # Avulsas: tudo que o usuario divide fora de grupo, separado por amigo.
+    pair_filter = db.or_(SharedExpense.friend_user_low_id == user_id, SharedExpense.friend_user_high_id == user_id)
+    standalone_exp = defaultdict(list)
+    for e in SharedExpense.query.filter(SharedExpense.group_id.is_(None), pair_filter).all():
+        other = e.friend_user_high_id if e.friend_user_low_id == user_id else e.friend_user_low_id
+        if other in friend_ids:
+            standalone_exp[other].append(e)
+    standalone_set = defaultdict(list)
+    settle_filter = db.or_(Settlement.friend_user_low_id == user_id, Settlement.friend_user_high_id == user_id)
+    for s in Settlement.query.filter(Settlement.group_id.is_(None), Settlement.status == "confirmed", settle_filter).all():
+        other = s.friend_user_high_id if s.friend_user_low_id == user_id else s.friend_user_low_id
+        if other in friend_ids:
+            standalone_set[other].append(s)
+
+    groups_by_friend = {fid: groups for fid, groups in shared_groups_by_friend(user_id).items() if fid in friend_ids}
+    group_ids = {grp.id for groups in groups_by_friend.values() for grp in groups}
+    expenses, settlements = load_group_activity(list(group_ids))
+    debts_by_group = {}
+
+    result = {}
+    for fid in friend_ids:
+        breakdown = []
+        by_currency = defaultdict(lambda: Decimal("0"))
+
+        standalone = net_balances_from(standalone_exp[fid], standalone_set[fid]).get(user_id, Decimal("0"))
+        if standalone != 0:
+            breakdown.append({"group_id": None, "group_name": None, "amount": float(standalone), "currency": "BRL"})
+            by_currency["BRL"] += standalone
+
+        for group in groups_by_friend.get(fid, []):
+            if group.id not in debts_by_group:
+                debts_by_group[group.id] = _debt_pairs_from(group, expenses[group.id], settlements[group.id])
+            amount = _pair_balance_from(debts_by_group[group.id], user_id, fid)
+            if amount != 0:
+                breakdown.append(
+                    {"group_id": str(group.id), "group_name": group.name, "amount": float(amount), "currency": group.currency}
+                )
+            by_currency[group.currency] += amount
+
+        # `total` e' sempre em reais: grupos em outra moeda nao se somam a ele e
+        # aparecem em `balances` (um saldo por moeda).
+        result[fid] = {
+            "total": float(by_currency.get("BRL", Decimal("0"))),
+            "breakdown": breakdown,
+            "balances": {c: float(v) for c, v in by_currency.items() if v != 0},
+        }
+    return result
+
+
+def compute_friend_total_balance(user_a_id, user_b_id) -> dict:
+    """Saldo total entre dois amigos (ver `compute_friend_balances`)."""
+    return compute_friend_balances(user_a_id, [user_b_id])[user_b_id]
 
 
 def get_or_create_shared_expense_category(user_id):

@@ -14,10 +14,14 @@ from flask import Blueprint, g, request
 
 from app.auth_decorator import login_required
 from app.extensions import db
-from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, RecurringTransaction, Transaction
-from app.routes.dashboard import _scheduled_recurring_expenses, _upcoming_credit_recurring_expenses
+from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.services import dashboard_insights_service as svc
-from app.services.recurring_service import occurrences_between
+from app.services.recurring_service import (
+    active_recurrings,
+    manual_due,
+    upcoming_auto,
+    upcoming_on_credit,
+)
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 
 dashboard_insights_bp = Blueprint("dashboard_insights", __name__)
@@ -145,48 +149,21 @@ def _recurring_item(r, date, fx_rates):
     }
 
 
-def _upcoming_auto_recurring(user_id, tx_type, start, end, today, fx_rates):
-    """Recorrentes automaticas fora do cartao que ainda vao acontecer no mes. Elas
-    so' viram lancamento quando a data chega, entao ainda nao estao em nenhum total."""
-    recurrings = RecurringTransaction.query.filter(
-        RecurringTransaction.user_id == user_id,
-        RecurringTransaction.type == tx_type,
-        RecurringTransaction.active.is_(True),
-        RecurringTransaction.auto_debit.is_(True),
-        RecurringTransaction.payment_method != "credit",
-    ).all()
-    after = max(today, start - dt.timedelta(days=1))
-    return [
-        _recurring_item(r, date, fx_rates)
-        for r in recurrings
-        for date in occurrences_between(r.start_date, r.frequency, r.end_date, after, end)
-    ]
-
-
-def _scheduled_income(user_id, start, end, today, fx_rates):
+def _scheduled_income(recurrings, start, end, today, fx_rates):
     """Receitas que ainda entram no mes: recorrentes manuais nao recebidas que vencem
     no mes (mesma regra das despesas programadas) e recorrentes automaticas futuras."""
-    manual = RecurringTransaction.query.filter(
-        RecurringTransaction.user_id == user_id,
-        RecurringTransaction.type == "income",
-        RecurringTransaction.active.is_(True),
-        RecurringTransaction.auto_debit.is_(False),
-        RecurringTransaction.paid_at.is_(None),
-        RecurringTransaction.current_due_date >= start,
-        RecurringTransaction.current_due_date <= end,
-    ).all()
-    items = [_recurring_item(r, r.current_due_date, fx_rates) for r in manual]
-    items += _upcoming_auto_recurring(user_id, "income", start, end, today, fx_rates)
+    items = [_recurring_item(r, r.current_due_date, fx_rates) for r in manual_due(recurrings, "income", start, end)]
+    items += [_recurring_item(r, date, fx_rates) for r, date in upcoming_auto(recurrings, "income", start, end, today)]
     return sorted(items, key=lambda i: i["date"])
 
 
-def _scheduled_items(user_id, start, end, today, invoices, fx_rates):
+def _scheduled_items(recurrings, start, end, today, invoices, fx_rates):
     """O que ainda vai sair no mes: recorrentes manuais nao pagas, recorrentes no
     cartao que ainda vao cair numa fatura do mes, recorrentes automaticas que ainda
     nao chegaram e faturas que fecham depois de hoje."""
-    items = [_recurring_item(r, r.current_due_date, fx_rates) for r in _scheduled_recurring_expenses(user_id, start, end)]
-    items += [_recurring_item(r, date, fx_rates) for r, date in _upcoming_credit_recurring_expenses(user_id, start, end)]
-    items += _upcoming_auto_recurring(user_id, "expense", start, end, today, fx_rates)
+    items = [_recurring_item(r, r.current_due_date, fx_rates) for r in manual_due(recurrings, "expense", start, end)]
+    items += [_recurring_item(r, date, fx_rates) for r, date in upcoming_on_credit(recurrings, start, end, today)]
+    items += [_recurring_item(r, date, fx_rates) for r, date in upcoming_auto(recurrings, "expense", start, end, today)]
     items += [
         {
             "kind": "invoice",
@@ -242,11 +219,10 @@ def insights():
     prev_same_day = prev_spent_curve[min(elapsed, prev_end.day) - 1] if elapsed else Decimal("0")
 
     month_invoices = [i for i in invoices if start <= i["closing_date"] <= end]
-    scheduled = (
-        _scheduled_items(user_id, start, end, today, month_invoices, fx_rates) if is_current else []
-    )
+    recurrings = active_recurrings(user_id) if is_current else []
+    scheduled = _scheduled_items(recurrings, start, end, today, month_invoices, fx_rates) if is_current else []
     scheduled_total = sum((Decimal(str(s["amount"])) for s in scheduled), Decimal("0"))
-    income_scheduled = _scheduled_income(user_id, start, end, today, fx_rates) if is_current else []
+    income_scheduled = _scheduled_income(recurrings, start, end, today, fx_rates) if is_current else []
     income_scheduled_total = sum((Decimal(str(s["amount"])) for s in income_scheduled), Decimal("0"))
     projected_income = income + income_scheduled_total
 

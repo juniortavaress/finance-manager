@@ -8,7 +8,7 @@ nunca dependem de alguem ter aberto a tela de Recorrentes.
 
 import datetime as dt
 
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
 from app.models import Account, RecurringTransaction, Transaction
@@ -44,6 +44,57 @@ def occurrences_between(first_date: dt.date, frequency: str, last_date, after: d
             dates.append(current)
         current = step(current)
     return dates
+
+
+def active_recurrings(user_id):
+    """Recorrentes ativas do usuario, com conta (e cartao) e categoria ja carregadas:
+    uma leitura so que as funcoes abaixo filtram em memoria."""
+    return (
+        RecurringTransaction.query.filter_by(user_id=user_id, active=True)
+        .options(
+            selectinload(RecurringTransaction.account).selectinload(Account.credit_card),
+            selectinload(RecurringTransaction.category),
+        )
+        .all()
+    )
+
+
+def manual_due(recurrings, tx_type, start, end):
+    """Recorrentes manuais (sem debito automatico) ainda nao pagas que vencem no periodo."""
+    due = [
+        r
+        for r in recurrings
+        if r.type == tx_type and not r.auto_debit and r.paid_at is None and start <= r.current_due_date <= end
+    ]
+    return sorted(due, key=lambda r: r.current_due_date)
+
+
+def upcoming_on_credit(recurrings, start, end, today):
+    """Despesas recorrentes no cartao que ainda vao acontecer (depois de hoje) e caem
+    numa fatura que fecha no periodo. So' viram lancamento quando a data chega, entao
+    ainda nao estao no total da fatura. Lista de (recorrente, data)."""
+    result = []
+    for r in recurrings:
+        card = r.account.credit_card
+        if r.type != "expense" or r.payment_method != "credit" or card is None:
+            continue
+        for date in occurrences_between(r.start_date, r.frequency, r.end_date, today, end):
+            if start <= invoice_month_for_date(card, date) <= end:
+                result.append((r, date))
+    return sorted(result, key=lambda item: item[1])
+
+
+def upcoming_auto(recurrings, tx_type, start, end, today):
+    """Recorrentes automaticas fora do cartao que ainda vao acontecer no periodo. Elas
+    so' viram lancamento quando a data chega, entao ainda nao estao em nenhum total.
+    Lista de (recorrente, data)."""
+    after = max(today, start - dt.timedelta(days=1))
+    return [
+        (r, date)
+        for r in recurrings
+        if r.type == tx_type and r.auto_debit and r.payment_method != "credit"
+        for date in occurrences_between(r.start_date, r.frequency, r.end_date, after, end)
+    ]
 
 
 def due_date_for(day_of_month, reference=None):
