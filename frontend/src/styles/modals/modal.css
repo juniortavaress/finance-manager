@@ -157,10 +157,10 @@
 }
 /* lista no modal: o primeiro item encosta no respiro do corpo, para o espaco
    ate a linha do cabecalho ficar igual ao das laterais */
-.modal-body > :is(.tx-row, .bank-row, .fat-row):first-child {
+.modal-body > :is(.tx-row, .bank-row):first-child {
   padding-top: 0;
 }
-.modal-body > .nd-modal-group:first-child {
+.modal-body > .dash-modal-group:first-child {
   margin-top: 0;
 }
 .modal-actions-footer {

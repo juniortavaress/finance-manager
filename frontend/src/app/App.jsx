@@ -12,7 +12,6 @@ import LoadingScreen from '../shared/components/feedback/LoadingScreen';
 const Login = lazy(() => import('../pages/auth/login/Login'));
 const Register = lazy(() => import('../pages/auth/register/Register'));
 const Dashboard = lazy(() => import('../pages/dashboard/Dashboard'));
-const NewDashboard = lazy(() => import('../pages/new-dashboard/NewDashboard'));
 const Accounts = lazy(() => import('../pages/accounts-and-banks/Accounts'));
 const BankRedirect = lazy(() => import('../pages/accounts-and-banks/BankRedirect'));
 const RecurringTransactions = lazy(() => import('../pages/recurring-transactions/RecurringTransactions'));
@@ -48,7 +47,6 @@ export default function App() {
               }
             >
               <Route index element={<Dashboard />} />
-              <Route path="novo-dashboard" element={<NewDashboard />} />
               <Route path="contas" element={<Accounts />} />
               <Route path="contas/:bankId" element={<BankRedirect />} />
               <Route path="recorrentes" element={<RecurringTransactions />} />

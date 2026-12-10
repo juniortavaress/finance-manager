@@ -346,9 +346,8 @@ def build_user_export(user):
     # ---- Categorias ---------------------------------------------------
     sheet(
         "Categorias",
-        ["Categoria", "Tipo", "Orçamento mensal", "Arquivada"],
-        [[c.name, CATEGORY_KINDS.get(c.kind, c.kind), c.budget_amount, _yes_no(c.archived)] for c in categories],
-        {2: MONEY_FORMAT},
+        ["Categoria", "Tipo", "Arquivada"],
+        [[c.name, CATEGORY_KINDS.get(c.kind, c.kind), _yes_no(c.archived)] for c in categories],
     )
 
     # ---- Contas fixas e parcelamentos --------------------------------

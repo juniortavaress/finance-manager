@@ -1,5 +1,5 @@
 // Lista suspensa própria que substitui o <select> nativo (aceita <option> e <optgroup>).
-// Usado por: vários arquivos (22 no total)
+// Usado por: vários arquivos (21 no total)
 
 import { Children, Fragment, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

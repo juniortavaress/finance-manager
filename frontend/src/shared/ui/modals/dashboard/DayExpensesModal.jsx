@@ -1,5 +1,5 @@
-// Modal com as despesas de um dia (aberto pelo calendário de gastos do Novo dashboard).
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Modal com as despesas de um dia (aberto pelo calendário de gastos do Dashboard).
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
@@ -97,7 +97,7 @@ export default function DayExpensesModal({ open, onClose, date, categoryById = (
       )}
       {!initialLoading && variable.length > 0 && (
         <>
-          <div className="nd-modal-group">Dia a dia</div>
+          <div className="dash-modal-group">Dia a dia</div>
           {variable.map((t) => (
             <Row key={t.id} tx={t} categoryById={categoryById} />
           ))}
@@ -105,7 +105,7 @@ export default function DayExpensesModal({ open, onClose, date, categoryById = (
       )}
       {!initialLoading && fixed.length > 0 && (
         <>
-          <div className="nd-modal-group">Recorrentes e parcelas</div>
+          <div className="dash-modal-group">Recorrentes e parcelas</div>
           {fixed.map((t) => (
             <Row key={t.id} tx={t} categoryById={categoryById} />
           ))}

@@ -1,5 +1,5 @@
 // Hook de busca de dados com cache, loading, erro e recarregar; também limpa o cache.
-// Usado por: vários arquivos (33 no total)
+// Usado por: vários arquivos (31 no total)
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onDataChanged } from '../utils/dataChanged';

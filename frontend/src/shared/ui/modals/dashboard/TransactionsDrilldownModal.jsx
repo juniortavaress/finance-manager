@@ -1,7 +1,5 @@
 // Modal com as transações que compõem um total do dashboard (receitas, despesas...).
-// Usado por:
-//   - pages/dashboard/Dashboard.jsx
-//   - pages/new-dashboard/NewDashboard.jsx
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { transactionsApi, dashboardApi, quotesApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';

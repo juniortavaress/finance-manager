@@ -1,5 +1,5 @@
-// Card "Ritmo do mês" do Novo dashboard: gasto acumulado do mês contra o mês passado; passar o mouse mostra os valores do dia.
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Card "Ritmo do mês" do Dashboard: gasto acumulado do mês contra o mês passado; passar o mouse mostra os valores do dia.
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { useState } from 'react';
 import { fmt } from '../../../shared/utils/format';
@@ -24,11 +24,11 @@ export default function PaceCard({ insights, loading }) {
 
   if (loading || !insights) {
     return (
-      <section className="card dv-card nd-card">
+      <section className="card dv-card dash-card">
         <div className="dv-head">
           <h2 className="dv-title">Ritmo do mês</h2>
         </div>
-        <div className="nd-body">
+        <div className="dash-body">
           <Skeleton height={240} />
         </div>
       </section>
@@ -62,35 +62,35 @@ export default function PaceCard({ insights, loading }) {
         };
 
   return (
-    <section className="card dv-card nd-card">
+    <section className="card dv-card dash-card">
       <div className="dv-head">
         <h2 className="dv-title">Ritmo do mês</h2>
-        <span className="nd-head-note">gasto acumulado</span>
+        <span className="dash-head-note">gasto acumulado</span>
       </div>
-      <div className="nd-body nd-pace-body">
+      <div className="dash-body dash-pace-body">
         {change != null && (
-          <div className="nd-stat">
+          <div className="dash-stat">
             <b className={`num ${change > 0 ? 'neg' : 'pos'}`}>{`${change >= 0 ? '+' : '−'}${Math.round(Math.abs(change))}%`}</b>
             que o mês passado no mesmo dia
           </div>
         )}
-        <div className="nd-pace-chart" onMouseMove={onMove} onMouseLeave={() => setHoverDay(null)}>
+        <div className="dash-pace-chart" onMouseMove={onMove} onMouseLeave={() => setHoverDay(null)}>
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-            <path d={`M0 ${H} H${W}`} className="nd-pace-axis" />
+            <path d={`M0 ${H} H${W}`} className="dash-pace-axis" />
             {/* mes passado esticado na largura do grafico (meses com tamanhos diferentes) */}
-            <path d={pathOf([0, ...previous], 0, Math.max(previous.length, 1), top)} className="nd-pace-prev" />
-            <path d={pathOf([0, ...actual], 0, days, top)} className="nd-pace-actual" />
+            <path d={pathOf([0, ...previous], 0, Math.max(previous.length, 1), top)} className="dash-pace-prev" />
+            <path d={pathOf([0, ...actual], 0, days, top)} className="dash-pace-actual" />
           </svg>
           {hover && (
             <>
-              <span className="nd-pace-cursor" style={{ left: hover.left }} aria-hidden="true" />
+              <span className="dash-pace-cursor" style={{ left: hover.left }} aria-hidden="true" />
               {hover.previous != null && (
-                <span className="nd-pace-dot nd-pace-dot-prev" style={{ left: hover.left, top: yPct(hover.previous) }} aria-hidden="true" />
+                <span className="dash-pace-dot dash-pace-dot-prev" style={{ left: hover.left, top: yPct(hover.previous) }} aria-hidden="true" />
               )}
               {hover.current != null && (
-                <span className="nd-pace-dot nd-pace-dot-actual" style={{ left: hover.left, top: yPct(hover.current) }} aria-hidden="true" />
+                <span className="dash-pace-dot dash-pace-dot-actual" style={{ left: hover.left, top: yPct(hover.current) }} aria-hidden="true" />
               )}
-              <div className={`nd-pace-tip${hover.day > days / 2 ? ' nd-pace-tip-left' : ''}`} style={{ left: hover.left }}>
+              <div className={`dash-pace-tip${hover.day > days / 2 ? ' dash-pace-tip-left' : ''}`} style={{ left: hover.left }}>
                 <b>Dia {hover.day}</b>
                 <span>
                   Este mês <b className="num">{hover.current != null ? fmt(hover.current) : 'ainda não chegou'}</b>
@@ -104,18 +104,18 @@ export default function PaceCard({ insights, loading }) {
             </>
           )}
         </div>
-        <div className="nd-pace-days num">
+        <div className="dash-pace-days num">
           <span>dia 1</span>
           {period.is_current && <span>hoje, dia {period.elapsed_days}</span>}
           <span>dia {days}</span>
         </div>
-        <div className="nd-legend">
+        <div className="dash-legend">
           <span>
-            <i className="nd-key nd-key-line nd-key-actual" />
+            <i className="dash-key dash-key-line dash-key-actual" />
             este mês
           </span>
           <span>
-            <i className="nd-key nd-key-line nd-key-prev" />
+            <i className="dash-key dash-key-line dash-key-prev" />
             mês passado
           </span>
         </div>

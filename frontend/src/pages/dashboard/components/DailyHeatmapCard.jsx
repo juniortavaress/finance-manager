@@ -1,5 +1,5 @@
-// Card "Gastos por dia" do Novo dashboard: calendário do mês (semanas de segunda a domingo) com tudo o que saiu em cada dia; clicar abre as compras do dia.
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Card "Gastos por dia" do Dashboard: calendário do mês (semanas de segunda a domingo) com tudo o que saiu em cada dia; clicar abre as compras do dia.
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { valuesHidden } from '../../../shared/utils/privacy';
 import { localIsoDate } from '../../../shared/utils/date';
@@ -17,24 +17,24 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
   const blanks = first ? (first.getDay() + 6) % 7 : 0;
 
   return (
-    <section className="card dv-card nd-card">
+    <section className="card dv-card dash-card">
       <div className="dv-head">
         <h2 className="dv-title">Gastos por dia</h2>
-        <span className="nd-head-note">{first ? MONTHS[first.getMonth()] : ''}</span>
+        <span className="dash-head-note">{first ? MONTHS[first.getMonth()] : ''}</span>
       </div>
-      <div className="nd-body">
+      <div className="dash-body">
         {loading ? (
           <Skeleton height={250} />
         ) : (
           <>
-            <div className="nd-cal nd-cal-head">
+            <div className="dash-cal dash-cal-head">
               {WEEKDAYS.map((w) => (
                 <span key={w}>{w}</span>
               ))}
             </div>
-            <div className="nd-cal">
+            <div className="dash-cal">
               {Array.from({ length: blanks }, (_, i) => (
-                <span key={`blank-${i}`} className="nd-cal-blank" aria-hidden="true" />
+                <span key={`blank-${i}`} className="dash-cal-blank" aria-hidden="true" />
               ))}
               {heatmap.map((d) => {
                 const date = new Date(`${d.date}T00:00:00`);
@@ -42,7 +42,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 const label = String(day);
                 if (d.amount == null) {
                   return (
-                    <span key={d.date} className="nd-cal-day nd-cal-future">
+                    <span key={d.date} className="dash-cal-day dash-cal-future">
                       <b>{label}</b>
                     </span>
                   );
@@ -52,7 +52,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                   <button
                     type="button"
                     key={d.date}
-                    className={`nd-cal-day${d.date === today ? ' nd-cal-today' : ''}${strength > 0.55 ? ' nd-cal-strong' : ''}`}
+                    className={`dash-cal-day${d.date === today ? ' dash-cal-today' : ''}${strength > 0.55 ? ' dash-cal-strong' : ''}`}
                     style={{ '--heat': `${Math.round(strength * 100)}%` }}
                     aria-label={`Compras do dia ${day}`}
                     onClick={() => onOpenDay(d.date)}
@@ -63,7 +63,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 );
               })}
             </div>
-            <div className="nd-cal-scale">
+            <div className="dash-cal-scale">
               menos
               <span aria-hidden="true">
                 {[15, 35, 55, 75, 95].map((v) => (
@@ -71,7 +71,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 ))}
               </span>
               mais
-              <span className="nd-cal-scale-note">valores em R$</span>
+              <span className="dash-cal-scale-note">valores em R$</span>
             </div>
           </>
         )}

@@ -3,7 +3,7 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Budget, Category, InstallmentPlan, RecurringTransaction, Transaction
+from app.models import Category, InstallmentPlan, RecurringTransaction, Transaction
 
 categories_bp = Blueprint("categories", __name__)
 
@@ -14,7 +14,6 @@ def _usage_counts(user_id, category_id):
         "recurring_transactions": RecurringTransaction.query.filter_by(
             user_id=user_id, category_id=category_id
         ).count(),
-        "budgets": Budget.query.filter_by(user_id=user_id, category_id=category_id).count(),
         "installment_plans": InstallmentPlan.query.filter_by(user_id=user_id, category_id=category_id).count(),
     }
     return counts
@@ -47,22 +46,12 @@ def create_category():
     if kind not in ("expense", "income", "both"):
         raise ApiError("Tipo de categoria inválido", 400)
 
-    budget_amount = data.get("budget_amount")
-    if budget_amount is not None:
-        try:
-            budget_amount = float(budget_amount)
-        except (TypeError, ValueError):
-            raise ApiError("Valor meta inválido", 400)
-        if budget_amount < 0:
-            raise ApiError("Valor meta inválido", 400)
-
     category = Category(
         user_id=g.current_user.id,
         name=name,
         icon=data.get("icon") or "\U0001F4C1",
         color_hex=data.get("color_hex") or "#8B9A97",
         kind=kind,
-        budget_amount=budget_amount,
     )
     db.session.add(category)
     db.session.commit()
@@ -77,18 +66,7 @@ def update_category(category_id):
         raise ApiError("Categoria não encontrada", 404)
 
     data = request.get_json(silent=True) or {}
-    if "budget_amount" in data:
-        budget_amount = data["budget_amount"]
-        if budget_amount is not None:
-            try:
-                budget_amount = float(budget_amount)
-            except (TypeError, ValueError):
-                raise ApiError("Valor meta inválido", 400)
-            if budget_amount < 0:
-                raise ApiError("Valor meta inválido", 400)
-        data["budget_amount"] = budget_amount
-
-    for field in ("name", "icon", "color_hex", "kind", "archived", "budget_amount"):
+    for field in ("name", "icon", "color_hex", "kind", "archived"):
         if field in data:
             setattr(category, field, data[field])
     db.session.commit()
@@ -133,9 +111,6 @@ def delete_category(category_id):
             {"category_id": reassign_to}
         )
         RecurringTransaction.query.filter_by(user_id=g.current_user.id, category_id=category_id).update(
-            {"category_id": reassign_to}
-        )
-        Budget.query.filter_by(user_id=g.current_user.id, category_id=category_id).update(
             {"category_id": reassign_to}
         )
         InstallmentPlan.query.filter_by(user_id=g.current_user.id, category_id=category_id).update(

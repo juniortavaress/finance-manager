@@ -1,5 +1,5 @@
 // Campo de valor monetário com máscara (digita centavos como num caixa eletrônico).
-// Usado por: vários arquivos (12 no total)
+// Usado por: vários arquivos (11 no total)
 
 import { maskCurrencyDigits } from '../../utils/currency';
 

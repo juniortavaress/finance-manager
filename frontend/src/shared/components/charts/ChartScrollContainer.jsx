@@ -1,7 +1,5 @@
 // Contêiner de gráfico com rolagem horizontal (arrastar, roda e toque).
 // Usado por:
-//   - pages/dashboard/components/BalanceEvolutionChart.jsx
-//   - pages/dashboard/components/IncomeExpenseChart.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/components/charts/ColumnChart.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx

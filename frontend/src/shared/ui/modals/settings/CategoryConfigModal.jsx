@@ -4,9 +4,7 @@
 import { useEffect, useState } from 'react';
 import { categoriesApi } from '../../../../api/resources';
 import { useToast } from '../../toast/ToastContext';
-import { maskToNumber, numberToMasked } from '../../../utils/currency';
 import { IconTrash } from '../../../components/icons/index';
-import CurrencyInput from '../../../components/forms/CurrencyInput';
 import ModalBase from '../ModalBase';
 import ConfirmDeleteModal from '../shared/ConfirmDeleteModal';
 import { useFormError } from '../../../hooks/useFormError';
@@ -30,7 +28,6 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
   const [icon, setIcon] = useState(ICON_OPTIONS[0]);
   const [color, setColor] = useState(COLOR_OPTIONS[0]);
   const [kind, setKind] = useState('expense');
-  const [budgetAmount, setBudgetAmount] = useState('');
   const [, setError] = useFormError();
   const [submitting, setSubmitting] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -48,13 +45,11 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
       setIcon(category.icon);
       setColor(category.color_hex);
       setKind(category.kind === 'both' ? 'expense' : category.kind);
-      setBudgetAmount(category.budget_amount != null ? numberToMasked(category.budget_amount) : '');
     } else {
       setName('');
       setIcon(ICON_OPTIONS[0]);
       setColor(COLOR_OPTIONS[0]);
       setKind(defaultKind);
-      setBudgetAmount('');
     }
   }, [open, isEditing, category, defaultKind]);
 
@@ -65,15 +60,14 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
     setError('');
     if (!name.trim()) return setError('Informe o nome da categoria.');
 
-    const budgetValue = budgetAmount ? maskToNumber(budgetAmount) : null;
 
     setSubmitting(true);
     try {
       if (isEditing) {
-        await categoriesApi.update(category.id, { name: name.trim(), icon, color_hex: color, kind, budget_amount: budgetValue });
+        await categoriesApi.update(category.id, { name: name.trim(), icon, color_hex: color, kind });
         showSuccess('Categoria atualizada com sucesso.');
       } else {
-        await categoriesApi.create({ name: name.trim(), icon, color_hex: color, kind, budget_amount: budgetValue });
+        await categoriesApi.create({ name: name.trim(), icon, color_hex: color, kind });
         showSuccess('Categoria criada com sucesso.');
       }
       onSaved?.();
@@ -220,12 +214,6 @@ export default function CategoryConfigModal({ open, onClose, onSaved, category, 
             </div>
           </div>
 
-          {kind === 'expense' && (
-            <div className="field">
-              <label>Meta mensal (opcional)</label>
-              <CurrencyInput value={budgetAmount} onChange={setBudgetAmount} />
-            </div>
-          )}
     </ModalBase>
   );
 }

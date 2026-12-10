@@ -1,5 +1,5 @@
-// Faixa "Investimentos" do Novo dashboard: patrimônio, aportes, dividendos e valorização do mês, com link para a Carteira.
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Faixa "Investimentos" do Dashboard: patrimônio, aportes, dividendos e valorização do mês, com link para a Carteira.
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { Link } from 'react-router-dom';
 import { dividendsApi, investmentsApi } from '../../../api/resources';
@@ -52,24 +52,24 @@ export default function InvestmentsStrip({ year, month }) {
   ];
 
   return (
-    <section className="card dv-card nd-card nd-invest">
+    <section className="card dv-card dash-card dash-invest">
       <div className="dv-head">
         <h2 className="dv-title">Investimentos</h2>
-        <Link to="/investimentos" className="nd-link">
+        <Link to="/investimentos" className="dash-link">
           Carteira
-          <IconChevronDown aria-hidden="true" className="nd-link-icon" />
+          <IconChevronDown aria-hidden="true" className="dash-link-icon" />
         </Link>
       </div>
-      <div className="nd-invest-grid">
+      <div className="dash-invest-grid">
         {items.map((item) => (
-          <div className="nd-invest-item" key={item.label}>
-            <span className="nd-invest-label">{item.label}</span>
+          <div className="dash-invest-item" key={item.label}>
+            <span className="dash-invest-label">{item.label}</span>
             {evoLoading || (item.tone === 'gold' && divLoading) ? (
               <Skeleton width={120} height={22} />
             ) : (
               <>
-                <span className={`nd-invest-value num ${item.tone || ''}`}>{item.value}</span>
-                {item.detail && <span className="nd-invest-detail">{item.detail}</span>}
+                <span className={`dash-invest-value num ${item.tone || ''}`}>{item.value}</span>
+                {item.detail && <span className="dash-invest-detail">{item.detail}</span>}
               </>
             )}
           </div>

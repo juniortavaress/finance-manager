@@ -1,5 +1,5 @@
 // Datas no fuso local do usuário (hoje, ISO local, intervalo do mês).
-// Usado por: vários arquivos (23 no total)
+// Usado por: vários arquivos (21 no total)
 
 // Datas no fuso LOCAL do usuario. `new Date().toISOString()` devolve a data em
 // UTC - depois das 21h em Brasilia ja e "amanha", o que gravava lancamentos

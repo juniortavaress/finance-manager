@@ -1,7 +1,5 @@
 // Modal com o saldo total quebrado por banco.
-// Usado por:
-//   - pages/dashboard/Dashboard.jsx
-//   - pages/new-dashboard/NewDashboard.jsx
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { dashboardApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';

@@ -15,7 +15,6 @@ import '../styles/modals/modal.css';
 import '../styles/accounts-and-banks/accounts-and-banks.css';
 import '../styles/shared/bank-strip.css';
 import '../styles/dashboard/dashboard.css';
-import '../styles/new-dashboard/new-dashboard.css';
 import '../styles/installment-purchases/installment-purchases.css';
 import '../styles/recurring-transactions/recurring-transactions.css';
 import '../styles/auth/login.css';

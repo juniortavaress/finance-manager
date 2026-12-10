@@ -1,5 +1,5 @@
-"""Contas do Dashboard novo (insights do mes): ritmo de gasto, previsao de sobra,
-gasto acumulado dia a dia, gasto por dia e media por categoria.
+"""Contas do Dashboard (insights do mes): previsao de sobra, gasto acumulado dia
+a dia, gasto por dia e media por categoria.
 
 So' funcoes puras sobre listas ja convertidas para reais: a rota
 (routes/dashboard_insights.py) busca no banco e chama estas funcoes, e os
@@ -7,8 +7,7 @@ testes (tests/test_dashboard_insights.py) usam dados montados na mao.
 
 Definicoes usadas em todo o modulo:
 - "saiu" (gasto do mes): debito/pix/outros em conta corrente pela data da
-  transacao + faturas de cartao pela data de fechamento (a mesma regra do card
-  "Despesas do mes" do Dashboard atual).
+  transacao + faturas de cartao pela data de fechamento.
 """
 
 import datetime as dt

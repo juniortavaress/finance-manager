@@ -1,5 +1,5 @@
-// Card "Quanto sobra por mês" do Novo dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual (ainda aberto) aparece mas fica fora da % e do melhor mês.
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Card "Quanto sobra por mês" do Dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual (ainda aberto) aparece mas fica fora da % e do melhor mês.
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { fmt, monthLabel } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
@@ -30,12 +30,12 @@ export default function LeftoverHistoryCard({ history, loading }) {
   const best = [...closedWithIncome].sort((a, b) => b.rate - a.rate)[0];
 
   return (
-    <section className="card dv-card nd-card">
+    <section className="card dv-card dash-card">
       <div className="dv-head">
         <h2 className="dv-title">Quanto sobra por mês</h2>
-        <span className="nd-head-note">% da renda guardada</span>
+        <span className="dash-head-note">% da renda guardada</span>
       </div>
-      <div className="nd-body nd-hist-body">
+      <div className="dash-body dash-hist-body">
         {loading ? (
           <Skeleton height={250} />
         ) : withIncome.length === 0 ? (
@@ -45,42 +45,42 @@ export default function LeftoverHistoryCard({ history, loading }) {
         ) : (
           <>
             {overall != null && (
-              <div className="nd-stat">
+              <div className="dash-stat">
                 <b className={`num ${overall >= 0 ? 'pos' : 'neg'}`}>{Math.round(overall)}%</b>
                 da renda guardada em {closedCount} {closedCount === 1 ? 'mês fechado' : 'meses fechados'}
                 {best ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
               </div>
             )}
-            <div className="nd-hist">
+            <div className="dash-hist">
               {months.map((m) => (
                 <div
                   key={`${m.year}-${m.month}`}
-                  className="nd-hist-col"
+                  className="dash-hist-col"
                   title={`${monthLabel(m.month)} ${m.year}\nEntrou ${fmt(m.income)}\nSaiu ${fmt(m.expenseShown)}${(m.invested_raw ?? 0) < 0 ? `\nResgatou ${fmt(-m.invested_raw)}` : `\nInvestiu ${fmt(m.invested)}`}${m.rate != null ? `\nGuardou ${Math.round(m.rate)}%` : ''}`}
                 >
-                  <div className="nd-hist-bars">
-                    <span className="nd-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
-                    <span className="nd-hist-out" style={{ height: `${(m.expenseShown / max) * 100}%` }} />
-                    <span className="nd-hist-inv" style={{ height: `${(m.invested / max) * 100}%` }} />
+                  <div className="dash-hist-bars">
+                    <span className="dash-hist-in" style={{ height: `${(m.income / max) * 100}%` }} />
+                    <span className="dash-hist-out" style={{ height: `${(m.expenseShown / max) * 100}%` }} />
+                    <span className="dash-hist-inv" style={{ height: `${(m.invested / max) * 100}%` }} />
                   </div>
-                  <span className="nd-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
-                  <span className={`nd-hist-rate num ${m.rate == null || m.open ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
+                  <span className="dash-hist-month num">{monthLabel(m.month).toLowerCase()}</span>
+                  <span className={`dash-hist-rate num ${m.rate == null || m.open ? '' : m.rate >= 20 ? 'pos' : 'neg'}`}>
                     {m.rate == null ? '—' : `${Math.round(m.rate)}%`}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="nd-legend">
+            <div className="dash-legend">
               <span>
-                <i className="nd-key nd-key-in" />
+                <i className="dash-key dash-key-in" />
                 Entrou
               </span>
               <span>
-                <i className="nd-key nd-key-out" />
+                <i className="dash-key dash-key-out" />
                 Saiu
               </span>
               <span>
-                <i className="nd-key nd-key-inv" />
+                <i className="dash-key dash-key-inv" />
                 Investiu
               </span>
             </div>

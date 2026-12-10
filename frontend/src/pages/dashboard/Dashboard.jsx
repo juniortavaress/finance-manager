@@ -1,39 +1,38 @@
-// Página inicial (/): saldo, receitas e despesas do período, faturas e gráficos.
+// Página Dashboard (/): saldo, entrou x saiu x sobra prevista, categorias, ritmo, gastos por dia, sobra por mês e investimentos.
 // Usado por: app/App.jsx
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { dashboardApi } from '../../api/resources';
 import { useFetch } from '../../shared/hooks/useFetch';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useAccounts } from '../../shared/hooks/resources/useAccounts';
 import { useCategories } from '../../shared/hooks/resources/useCategories';
-import {
-  checkingAccounts as filterChecking,
-  creditCardAccounts as filterCreditCard,
-  investmentAccounts as filterInvestment,
-} from '../../shared/utils/accounts';
-import { expenseCategories as filterExpense, incomeCategories as filterIncome } from '../../shared/utils/categories';
-import { fmt, monthLabel, fmtDateShort } from '../../shared/utils/format';
-import { hexToRgba } from './utils/color';
-import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
-import TransactionsDrilldownModal from '../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
-import InvoicesDrilldownModal from '../../shared/ui/modals/dashboard/InvoicesDrilldownModal';
-import BalanceByBankModal from '../../shared/ui/modals/dashboard/BalanceByBankModal';
-import IncomeExpenseChart from './components/IncomeExpenseChart';
-import BalanceEvolutionChart from './components/BalanceEvolutionChart';
-import PeriodGranularitySelect from './components/PeriodGranularitySelect';
-import Skeleton from '../../shared/components/feedback/Skeleton';
+import { fmt } from '../../shared/utils/format';
 import MonthSelector from '../../shared/components/period/MonthSelector';
-import AnimatedNumber from './components/AnimatedNumber';
-import { IconChevronDown } from '../../shared/components/icons/index';
-import { localIsoDate } from '../../shared/utils/date';
+import Skeleton from '../../shared/components/feedback/Skeleton';
+import TransactionsDrilldownModal from '../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
+import DayExpensesModal from '../../shared/ui/modals/dashboard/DayExpensesModal';
+import LeftoverBreakdownModal from '../../shared/ui/modals/dashboard/LeftoverBreakdownModal';
+import BalanceByBankModal from '../../shared/ui/modals/dashboard/BalanceByBankModal';
+import MonthSummary from './components/MonthSummary';
+import CategoriesCard from './components/CategoriesCard';
+import PaceCard from './components/PaceCard';
+import DailyHeatmapCard from './components/DailyHeatmapCard';
+import LeftoverHistoryCard from './components/LeftoverHistoryCard';
+import InvestmentsStrip from './components/InvestmentsStrip';
+
+const EMPTY = [];
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 function todayPeriod() {
   const now = new Date();
   return { year: now.getFullYear(), month: now.getMonth() + 1 };
 }
 
-// "Bom dia, Ana": o periodo pela hora do aparelho e so' o primeiro nome.
+const pad = (n) => String(n).padStart(2, '0');
+const monthKey = (p) => `${p.year}-${pad(p.month)}`;
+
+// "Boa tarde, Ana"
 function greeting(name) {
   const hour = new Date().getHours();
   const period = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -41,452 +40,89 @@ function greeting(name) {
   return firstName ? `${period}, ${firstName}` : period;
 }
 
+// "Quarta, 9 de dezembro"
+function dateLine() {
+  const now = new Date();
+  const weekday = WEEKDAYS[now.getDay()];
+  return `${weekday[0].toUpperCase()}${weekday.slice(1)}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
-  const { accounts } = useAccounts();
   const { categories: allCategories } = useCategories();
   const categoryById = useCallback((id) => allCategories.find((c) => c.id === id), [allCategories]);
-  const checkingAccounts = useMemo(() => filterChecking(accounts), [accounts]);
-  const creditCardAccounts = useMemo(() => filterCreditCard(accounts), [accounts]);
-  const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
-  const expenseCategories = useMemo(() => filterExpense(allCategories), [allCategories]);
-  const incomeCategories = useMemo(() => filterIncome(allCategories), [allCategories]);
   const [period, setPeriod] = useState(todayPeriod());
-  const [modalOpen, setModalOpen] = useState(false);
-  const [rdGranularity, setRdGranularity] = useState('monthly');
-  const [evoGranularity, setEvoGranularity] = useState('monthly');
-  const [drilldown, setDrilldown] = useState(null);
+  // { kind: 'income' | 'expense' | 'leftover' | 'category' | 'day', ... }
+  const [detail, setDetail] = useState(null);
 
-  const { data: summary, initialLoading: summaryLoading, reload: reloadSummary } = useFetch(
-    () => dashboardApi.summary(period.year, period.month),
+  const { data: insights, initialLoading } = useFetch(
+    (signal) => dashboardApi.insights(period.year, period.month, signal),
     [period.year, period.month],
-    { cacheKey: 'dash.summary' }
+    { cacheKey: 'dash.insights' }
   );
-  const { data: catData, initialLoading: catsLoading, reload: reloadCats } = useFetch(
-    () => dashboardApi.spendingByCategory(period.year, period.month),
-    [period.year, period.month],
-    { cacheKey: 'dash.categories' }
-  );
-  const { data: bankData, initialLoading: banksLoading, reload: reloadBanks } = useFetch(() => dashboardApi.balanceByBank(), [], {
-    cacheKey: 'dash.banks',
-  });
-  const { data: rdData, initialLoading: rdLoading } = useFetch(() => dashboardApi.incomeVsExpense(rdGranularity), [rdGranularity], {
-    cacheKey: 'dash.rd',
-  });
-  const { data: evoData, initialLoading: evoLoading } = useFetch(() => dashboardApi.balanceEvolution(evoGranularity), [evoGranularity], {
-    cacheKey: 'dash.evo',
-  });
-  const { data: txData, initialLoading: txLoading, reload: reloadTx } = useFetch(() => dashboardApi.recentTransactions(5), [], {
-    cacheKey: 'dash.recent',
-  });
-  const { data: invData, initialLoading: invLoading, reload: reloadInvoices } = useFetch(() => dashboardApi.upcomingInvoices(), [], {
-    cacheKey: 'dash.invoices',
-  });
+  const ready = !initialLoading && insights;
 
-  const latestPeriod = todayPeriod();
-
-  const pad = (n) => String(n).padStart(2, '0');
-  const monthKey = (p) => `${p.year}-${pad(p.month)}`;
   function selectMonth(ym) {
-    const year = Number(ym.slice(0, 4));
-    const month = Number(ym.slice(5, 7));
-    setPeriod({ year, month });
+    setPeriod({ year: Number(ym.slice(0, 4)), month: Number(ym.slice(5, 7)) });
+    setDetail(null);
   }
-
-  function handleCreated() {
-    reloadSummary();
-    reloadCats();
-    reloadBanks();
-    reloadTx();
-    reloadInvoices();
-  }
-
-  const categories = [...(catData?.categories || [])].sort(
-    (a, b) => Math.max(b.total, b.budget_amount || 0) - Math.max(a.total, a.budget_amount || 0)
-  );
-  const catMax = Math.max(1, ...categories.map((c) => c.total), ...categories.map((c) => c.budget_amount || 0));
-
-  // A que vence antes vem primeiro (o servidor so' ordena dentro de cada cartao).
-  const invoices = [...(invData?.invoices || [])].sort((a, b) => a.due_date.localeCompare(b.due_date));
-
-  const rdPeriods = rdData?.periods || [];
-  const evoPeriods = evoData?.periods || [];
+  const close = () => setDetail(null);
 
   return (
-    <div className="screen active">
-      <div className="topbar">
-        <div>
+    <div className="screen active dash-page">
+      <div className="acct-topbar">
+        <div className="dash-title">
+          <p className="page-sub">{dateLine()}</p>
           <h1>{greeting(user?.name)}</h1>
-          <p className="page-sub">Aqui está o resumo das suas finanças.</p>
         </div>
-        <MonthSelector month={monthKey(period)} max={monthKey(latestPeriod)} onChange={selectMonth} />
-      </div>
-
-      <div className="grid grid-4" style={{ marginBottom: 20 }}>
-        <div className="card stat-card" style={{ '--stripe': 'var(--teal)' }}>
-          <div className="label">Saldo total</div>
-          {summaryLoading ? (
-            <>
-              <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
-              <Skeleton width={80} height={12} />
-            </>
-          ) : (
-            <>
-              <div className="value num"><AnimatedNumber value={summary?.saldo_total ?? 0} /></div>
-              <div className="delta">contas correntes</div>
-            </>
-          )}
-          <button
-            type="button"
-            className="stat-card-expand"
-            title="Ver saldo por banco"
-            onClick={() => setDrilldown({ kind: 'balance' })}
-          >
-            <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
-          </button>
-        </div>
-        <div className="card stat-card" style={{ '--stripe': 'var(--gold)' }}>
-          <div className="label">Receitas do mês</div>
-          {summaryLoading ? (
-            <>
-              <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
-              <Skeleton width={80} height={12} />
-            </>
-          ) : (
-            <>
-              <div className="value num"><AnimatedNumber value={summary?.receitas_mes ?? 0} /></div>
-              <div className="delta">{summary?.receitas_mes_qtd ?? 0} entradas</div>
-            </>
-          )}
-          <button
-            type="button"
-            className="stat-card-expand"
-            title="Ver transações"
-            onClick={() => setDrilldown({ kind: 'income' })}
-          >
-            <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
-          </button>
-        </div>
-        <div className="card stat-card" style={{ '--stripe': 'var(--brick)' }}>
-          <div className="label">Despesas do mês</div>
-          {summaryLoading ? (
-            <>
-              <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
-              <Skeleton width={140} height={12} />
-            </>
-          ) : (
-            <>
-              <div className="value num"><AnimatedNumber value={summary?.despesas_mes ?? 0} /></div>
-              <div className="delta">
-                Projetado: {fmt(summary?.despesas_projetado ?? summary?.despesas_mes ?? 0)}
-              </div>
-            </>
-          )}
-          <button
-            type="button"
-            className="stat-card-expand"
-            title="Ver transações"
-            onClick={() => setDrilldown({ kind: 'expense' })}
-          >
-            <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
-          </button>
-        </div>
-        <div className="card stat-card" style={{ '--stripe': 'var(--ink-soft)' }}>
-          <div className="label">Faturas em aberto</div>
-          {summaryLoading ? (
-            <>
-              <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
-              <Skeleton width={80} height={12} />
-            </>
-          ) : (
-            <>
-              <div className="value num"><AnimatedNumber value={summary?.faturas_abertas_total ?? 0} /></div>
-              <div className="delta">{summary?.faturas_abertas_qtd ?? 0} faturas</div>
-            </>
-          )}
-          <button
-            type="button"
-            className="stat-card-expand"
-            title="Ver faturas"
-            onClick={() => setDrilldown({ kind: 'invoices' })}
-          >
-            <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
-          </button>
+        <div className="acct-side">
+          <MonthSelector month={monthKey(period)} max={monthKey(todayPeriod())} onChange={selectMonth} />
         </div>
       </div>
 
-      <div className="grid grid-2" style={{ marginBottom: 20 }}>
-        <div className="card">
-          <h3>Gastos por categoria — {monthLabel(period.month).toLowerCase()}</h3>
-          {catsLoading &&
-            [0, 1, 2, 3].map((i) => (
-              <div className="hbar-row" key={i}>
-                <div className="hbar-top">
-                  <Skeleton width={90} height={12} />
-                  <Skeleton width={60} height={12} />
-                </div>
-                <Skeleton width="100%" height={8} radius={5} />
-              </div>
-            ))}
-          {!catsLoading && categories.length === 0 && <div className="empty-state">Nenhum gasto neste período.</div>}
-          {!catsLoading && categories.map((c) => {
-            const overBudget = c.budget_amount != null && c.total > c.budget_amount;
-            return (
-              <div
-                className="hbar-row hbar-row-clickable"
-                key={c.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setDrilldown({ kind: 'category', categoryId: c.id, categoryName: c.name })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setDrilldown({ kind: 'category', categoryId: c.id, categoryName: c.name });
-                }}
-              >
-                <div className="hbar-top">
-                  <span className="cat">
-                    <span className="catdot" style={{ background: c.color_hex }} />
-                    {c.name}
-                  </span>
-                  <span className="val num" style={overBudget ? { color: 'var(--brick)' } : undefined}>
-                    <AnimatedNumber value={c.total} />
-                    {c.budget_amount != null && (
-                      <span style={{ color: overBudget ? 'var(--brick)' : 'var(--ink-faint)', fontWeight: 400 }}> / {fmt(c.budget_amount)}</span>
-                    )}
-                  </span>
-                </div>
-                <div className="hbar-track">
-                  {c.budget_amount != null && (
-                    <div
-                      className="hbar-goal"
-                      style={{ width: `${Math.min((c.budget_amount / catMax) * 100, 100)}%`, background: hexToRgba(c.color_hex, 0.25) }}
-                    />
-                  )}
-                  <div
-                    className="hbar-fill"
-                    style={{ width: `${(c.total / catMax) * 100}%`, background: c.color_hex }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="card">
-          <h3>Saldo por banco</h3>
-          {banksLoading &&
-            [0, 1, 2].map((i) => (
-              <div className="bank-row" key={i}>
-                <div className="bank-id">
-                  <Skeleton width={8} height={8} radius={2} />
-                  <div>
-                    <Skeleton width={100} height={13} style={{ marginBottom: 5 }} />
-                    <Skeleton width={80} height={11} />
-                  </div>
-                </div>
-                <Skeleton width={70} height={14} />
-              </div>
-            ))}
-          {!banksLoading && (bankData?.banks || []).length === 0 && (
-            <div className="empty-state">Nenhum banco cadastrado.</div>
-          )}
-          {!banksLoading &&
-            (bankData?.banks || []).flatMap(({ bank, balances }) =>
-              (balances || []).map((b) => (
-                <div className="bank-row" key={`${bank.id}-${b.currency}`}>
-                  <div className="bank-id">
-                    <span className="bank-chip" style={{ background: bank.color_hex }} />
-                    <div>
-                      <div className="bank-name">{bank.name}</div>
-                      <div className="bank-sub">
-                        Conta corrente{b.currency !== 'BRL' ? ` · ${b.currency}` : ''}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bank-val num">{fmt(b.balance, b.currency)}</div>
-                </div>
-              ))
-            )}
-        </div>
-      </div>
-
-      <div className="grid grid-2" style={{ marginBottom: 20 }}>
-        <div className="card">
-          <h3>
-            Receitas x Despesas
-            <PeriodGranularitySelect value={rdGranularity} onChange={setRdGranularity} />
-          </h3>
-          {rdLoading ? (
-            <Skeleton width="100%" height={180} radius={8} />
-          ) : (
-            <IncomeExpenseChart
-              periods={rdPeriods}
-              granularity={rdGranularity}
-              selectedPeriod={period}
-              onSelectPeriod={(p) => setPeriod(p)}
-            />
-          )}
-        </div>
-        <div className="card">
-          <h3>
-            Evolução do saldo
-            <PeriodGranularitySelect value={evoGranularity} onChange={setEvoGranularity} />
-          </h3>
-          {evoLoading ? (
-            <Skeleton width="100%" height={180} radius={8} />
-          ) : (
-            <BalanceEvolutionChart
-              periods={evoPeriods}
-              granularity={evoGranularity}
-              onSelectPeriod={(p) => setPeriod(p)}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-2">
-        <div className="card">
-          <h3>
-            Últimas transações
-            <button className="action" onClick={() => setModalOpen(true)}>
-              + nova →
-            </button>
-          </h3>
-          {txLoading &&
-            [0, 1, 2].map((i) => (
-              <div className="tx-row" key={i}>
-                <div className="tx-left">
-                  <Skeleton width={34} height={34} radius={9} />
-                  <div>
-                    <Skeleton width={130} height={13} style={{ marginBottom: 5 }} />
-                    <Skeleton width={100} height={11} />
-                  </div>
-                </div>
-                <Skeleton width={70} height={14} />
-              </div>
-            ))}
-          {!txLoading && (txData?.transactions || []).length === 0 && (
-            <div className="empty-state">Nenhuma transação ainda.</div>
-          )}
-          {!txLoading &&
-            (txData?.transactions || []).map((t) => {
-              const pos = t.type === 'income';
-              const category = categoryById(t.category_id) || t.category;
-              return (
-                <div className="tx-row" key={t.id}>
-                  <div className="tx-left">
-                    <div
-                      className="tx-icon"
-                      style={{ background: t.is_transfer ? 'var(--bg)' : pos ? 'var(--teal-soft)' : 'var(--bg)' }}
-                    >
-                      {t.is_transfer ? '🔁' : category?.icon || '📁'}
-                    </div>
-                    <div>
-                      <div className="tx-desc">{t.description}</div>
-                      <div className="tx-meta">
-                        {t.account?.name} · {fmtDateShort(t.date)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className={`tx-val num ${t.is_transfer ? '' : pos ? 'pos' : 'neg'}`}>
-                    {fmt(pos ? t.amount : -t.amount, t.account?.currency)}
-                  </div>
-                </div>
-              );
-            })}
-        </div>
-        <div className="card">
-          <h3>Faturas próximas</h3>
-          {invLoading &&
-            [0, 1, 2].map((i) => (
-              <div className="fat-row" key={i}>
-                <div>
-                  <Skeleton width={120} height={13} style={{ marginBottom: 5 }} />
-                  <Skeleton width={90} height={11} />
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <Skeleton width={70} height={14} style={{ marginBottom: 5 }} />
-                  <Skeleton width={50} height={16} radius={20} />
-                </div>
-              </div>
-            ))}
-          {!invLoading && invoices.length === 0 && (
-            <div className="empty-state">Nenhuma fatura em aberto.</div>
-          )}
-          {!invLoading && invoices.length > 0 && (
-            <div className="fat-list list-scroll-hidden">
-              {invoices.map((inv) => {
-                const isLate = inv.due_date < localIsoDate();
-                return (
-                  <div className="fat-row" key={inv.id}>
-                    <div>
-                      <div className="fat-bank">{inv.bank_name} · cartão</div>
-                      <div className="fat-due">vence {fmtDateShort(inv.due_date)}</div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="fat-val num">{fmt(inv.outstanding_amount)}</div>
-                      <span className={`badge ${isLate ? 'danger' : 'warn'}`}>{isLate ? 'atrasada' : 'aberta'}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <TransactionModal
-        open={modalOpen}
-        checkingAccounts={checkingAccounts}
-        creditCardAccounts={creditCardAccounts}
-        investmentAccounts={investmentAccounts}
-        expenseCategories={expenseCategories}
-        incomeCategories={incomeCategories}
-        onClose={() => setModalOpen(false)}
-        onCreated={() => {
-          setModalOpen(false);
-          handleCreated();
-        }}
+      <MonthSummary
+        insights={insights}
+        loading={!ready}
+        onOpen={(kind) => setDetail({ kind })}
       />
 
-      {drilldown?.kind === 'balance' && (
-        <BalanceByBankModal open onClose={() => setDrilldown(null)} />
-      )}
-      {drilldown?.kind === 'income' && (
-        <TransactionsDrilldownModal
-          open
-          onClose={() => setDrilldown(null)}
-          title="Receitas do mês"
-          year={period.year}
-          month={period.month}
-          type="income"
-          categoryById={categoryById}
+      <div className="dash-row">
+        <CategoriesCard
+          categories={insights?.categories || EMPTY}
+          loading={!ready}
+          onOpen={(c) => setDetail({ kind: 'category', id: c.id, name: c.name })}
         />
+        <PaceCard insights={insights} loading={!ready} />
+      </div>
+
+      <div className="dash-row dash-row-alt">
+        <DailyHeatmapCard heatmap={insights?.heatmap || EMPTY} loading={!ready} onOpenDay={(date) => setDetail({ kind: 'day', date })} />
+        <LeftoverHistoryCard history={insights?.history || EMPTY} loading={!ready} />
+      </div>
+
+      <InvestmentsStrip year={period.year} month={period.month} />
+
+      {detail?.kind === 'income' && (
+        <TransactionsDrilldownModal open onClose={close} title="Receitas do mês" year={period.year} month={period.month} type="income" categoryById={categoryById} />
       )}
-      {drilldown?.kind === 'expense' && (
+      {detail?.kind === 'expense' && (
+        <TransactionsDrilldownModal open onClose={close} title="Despesas do mês" year={period.year} month={period.month} type="expense" categoryById={categoryById} />
+      )}
+      {detail?.kind === 'category' && (
         <TransactionsDrilldownModal
           open
-          onClose={() => setDrilldown(null)}
-          title="Despesas do mês"
-          year={period.year}
-          month={period.month}
-          type="expense"
-          categoryById={categoryById}
-        />
-      )}
-      {drilldown?.kind === 'invoices' && (
-        <InvoicesDrilldownModal open onClose={() => setDrilldown(null)} />
-      )}
-      {drilldown?.kind === 'category' && (
-        <TransactionsDrilldownModal
-          open
-          onClose={() => setDrilldown(null)}
-          title={drilldown.categoryName}
+          onClose={close}
+          title={detail.name}
           year={period.year}
           month={period.month}
           type="expense"
-          categoryId={drilldown.categoryId}
+          categoryId={detail.id}
           categoryById={categoryById}
         />
       )}
+      {detail?.kind === 'day' && <DayExpensesModal open onClose={close} date={detail.date} categoryById={categoryById} />}
+      {detail?.kind === 'balance' && <BalanceByBankModal open onClose={close} />}
+      {detail?.kind === 'leftover' && <LeftoverBreakdownModal open onClose={close} insights={insights} />}
     </div>
   );
 }

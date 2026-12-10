@@ -145,66 +145,6 @@
   font-weight: 600;
 }
 
-/* horizontal bar chart — categorias */
-
-.hbar-row {
-  margin-bottom: 13px;
-}
-
-.hbar-row-clickable {
-  cursor: pointer;
-  border-radius: 8px;
-  padding: 4px 6px;
-  margin: 0 -6px 9px;
-  outline: none;
-}
-
-.hbar-top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  margin-bottom: 5px;
-}
-
-.hbar-top .cat {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 500;
-}
-
-.hbar-top .catdot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.hbar-top .val {
-  color: var(--ink-soft);
-}
-
-.hbar-track {
-  position: relative;
-  height: 8px;
-  background: var(--bg);
-  border-radius: 5px;
-  overflow: visible;
-}
-
-.hbar-fill {
-  position: relative;
-  height: 100%;
-  border-radius: 5px;
-  transform-origin: left center;
-  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, transform 0.18s ease;
-}
-
-.hbar-row-clickable:hover .hbar-fill,
-.hbar-row-clickable:focus-visible .hbar-fill {
-  transform: scaleY(1.15);
-}
-
 /* recharts: remove o outline de foco que o navegador desenha ao clicar numa barra/area */
 
 .recharts-wrapper *:focus,
@@ -515,16 +455,6 @@
   text-align: center;
   color: var(--ink-faint);
   font-size: 13px;
-}
-
-.list-scroll-hidden {
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.list-scroll-hidden::-webkit-scrollbar {
-  display: none;
 }
 
 @media (max-width: 480px) {

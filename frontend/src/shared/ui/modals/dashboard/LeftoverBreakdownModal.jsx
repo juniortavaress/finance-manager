@@ -1,5 +1,5 @@
-// Modal "Como a sobra foi calculada" do Novo dashboard: entrou, já saiu e o previsto (sem estimar o dia a dia).
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Modal "Como a sobra foi calculada" do Dashboard: entrou, já saiu e o previsto (sem estimar o dia a dia).
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { fmt, fmtDateShort } from '../../../utils/format';
 import ModalBase from '../ModalBase';
@@ -8,7 +8,7 @@ function Step({ sign, label, detail, value, tone }) {
   return (
     <div className="tx-row">
       <div className="tx-left">
-        <div className={`tx-icon nd-step nd-step-${tone}`} aria-hidden="true">
+        <div className={`tx-icon dash-step dash-step-${tone}`} aria-hidden="true">
           {sign}
         </div>
         <div>
@@ -43,7 +43,7 @@ export default function LeftoverBreakdownModal({ open, onClose, insights }) {
       size="lg"
       scroll
       footer={
-        <div className="nd-modal-foot">
+        <div className="dash-modal-foot">
           <div className="tx-total-row">
             <span className="tx-total-label">{closed ? 'Sobrou no mês' : 'Sobra prevista'}</span>
             <span className={`num tx-total-value ${result >= 0 ? 'pos' : 'neg'}`}>{fmt(result)}</span>
@@ -51,7 +51,7 @@ export default function LeftoverBreakdownModal({ open, onClose, insights }) {
         </div>
       }
     >
-      <div className="nd-modal-group">{closed ? 'O mês' : `Do dia 1 ao dia ${period.days_in_month}`}</div>
+      <div className="dash-modal-group">{closed ? 'O mês' : `Do dia 1 ao dia ${period.days_in_month}`}</div>
       <Step sign="+" tone="in" label="Entrou" detail="receitas do mês" value={income} />
       {!closed && incomeScheduledTotal > 0 && (
         <Step

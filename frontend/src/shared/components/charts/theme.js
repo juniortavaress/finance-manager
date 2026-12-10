@@ -1,7 +1,5 @@
 // Cores dos gráficos (paleta do app).
 // Usado por:
-//   - pages/dashboard/components/BalanceEvolutionChart.jsx
-//   - pages/dashboard/components/IncomeExpenseChart.jsx
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx

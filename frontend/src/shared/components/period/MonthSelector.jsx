@@ -3,7 +3,6 @@
 //   - pages/accounts-and-banks/Accounts.jsx
 //   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
 //   - pages/dashboard/Dashboard.jsx
-//   - pages/new-dashboard/NewDashboard.jsx
 
 import { useState } from 'react';
 import { monthLabel, monthLabelFull } from '../../utils/format';

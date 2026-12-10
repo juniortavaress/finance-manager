@@ -1,5 +1,5 @@
 // Hook que carrega as contas do usuário (correntes, cartões, investimento).
-// Usado por: vários arquivos (14 no total)
+// Usado por: vários arquivos (13 no total)
 
 import { useFetch } from '../useFetch';
 import { accountsApi } from '../../../api/resources';

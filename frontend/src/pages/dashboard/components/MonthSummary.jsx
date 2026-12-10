@@ -1,5 +1,5 @@
-// Resumo do topo do Novo dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista, nos cards de número do app; cada um abre o detalhe.
-// Usado por: pages/new-dashboard/NewDashboard.jsx
+// Resumo do topo do Dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista, nos cards de número do app; cada um abre o detalhe.
+// Usado por: pages/dashboard/Dashboard.jsx
 
 import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
@@ -11,7 +11,7 @@ function pctText(value) {
 
 function StatCard({ label, stripe, onOpen, loading, children }) {
   return (
-    <div className="card stat-card nd-stat-card" style={{ '--stripe': stripe }}>
+    <div className="card stat-card dash-stat-card" style={{ '--stripe': stripe }}>
       <div className="label">{label}</div>
       {loading ? (
         <>
@@ -33,16 +33,17 @@ function Bar({ done, planned, scale, tone }) {
   const doneW = Math.min(done / scale, 1) * 100;
   const plannedW = Math.min(planned / scale, 1 - doneW / 100) * 100;
   return (
-    <span className={`nd-sum-bar nd-sum-bar-${tone}`} aria-hidden="true">
-      <span className="nd-sum-bar-done" style={{ width: `${doneW}%` }} />
-      {planned > 0 && <span className="nd-sum-bar-planned" style={{ left: `${doneW}%`, width: `${plannedW}%` }} />}
+    <span className={`dash-sum-bar dash-sum-bar-${tone}`} aria-hidden="true">
+      <span className="dash-sum-bar-done" style={{ width: `${doneW}%` }} />
+      {planned > 0 && <span className="dash-sum-bar-planned" style={{ left: `${doneW}%`, width: `${plannedW}%` }} />}
     </span>
   );
 }
 
-export default function MonthSummary({ insights, loading, balance, balanceLoading, onOpen }) {
+export default function MonthSummary({ insights, loading, onOpen }) {
   const ready = !loading && insights;
   const closed = ready ? !insights.period.is_current : false;
+  const balance = ready ? insights.balance : 0;
 
   // O conteudo dos cards e' montado mesmo carregando: tudo sai daqui, com zero ate os dados chegarem.
   let income = 0;
@@ -68,9 +69,9 @@ export default function MonthSummary({ insights, loading, balance, balanceLoadin
   }
 
   return (
-    <div className="grid grid-4 nd-sum">
-      <StatCard label="Saldo atual" stripe="var(--ink-soft)" loading={balanceLoading} onOpen={() => onOpen('balance')}>
-        <div className={`value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance ?? 0)}</div>
+    <div className="grid grid-4 dash-sum">
+      <StatCard label="Saldo atual" stripe="var(--ink-soft)" loading={!ready} onOpen={() => onOpen('balance')}>
+        <div className={`value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance)}</div>
         <div className="delta">nas contas correntes</div>
       </StatCard>
 

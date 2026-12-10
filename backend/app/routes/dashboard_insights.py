@@ -1,10 +1,10 @@
-"""Dashboard novo (/dashboard-novo no app): tudo o que a tela precisa num GET so'.
+"""Dashboard (/ no app): tudo o que a tela precisa num GET so'.
 
 GET /api/dashboard/insights?year=&month=
 
 As contas ficam em services/dashboard_insights_service.py; aqui so' se busca
 no banco, converte para reais e monta a resposta. Os detalhes (modais) usam os
-endpoints que ja existem: /dashboard/expense-breakdown e /transactions.
+endpoints /dashboard/expense-breakdown, /dashboard/balance-by-bank e /transactions.
 """
 
 import datetime as dt
@@ -67,8 +67,8 @@ def _load_movements(user_id, start, end, fx_rates):
 
 
 def _load_invoices(user_id, start, end, fx_rates):
-    """Total de cada fatura que fecha no periodo. Como no card "Despesas do mes"
-    do Dashboard atual, sem filtro de status: o total inclui parcelas agendadas."""
+    """Total de cada fatura que fecha no periodo, sem filtro de status: o total
+    inclui parcelas agendadas."""
     rows = (
         db.session.query(
             CreditCardInvoice.id,
@@ -225,7 +225,11 @@ def insights():
     invoices = _load_invoices(user_id, window_start, window_end, fx_rates)
     invoice_totals = [svc.InvoiceTotal(i["closing_date"], i["amount"]) for i in invoices]
 
-    # ---------- o mes: entrou, saiu ate hoje, programado e ritmo
+    # ---------- saldo atual das contas correntes (o de hoje, qualquer que seja o mes)
+    checking = Account.query.filter_by(user_id=user_id, type="checking", archived=False).all()
+    balance = sum((convert_to_brl(a.balance, a.currency, fx_rates) for a in checking), Decimal("0"))
+
+    # ---------- o mes: entrou, saiu ate hoje e programado
     income = svc.income_total(movements, start, end)
     spent_daily = svc.spent_by_day(movements, invoice_totals, start, last_day if elapsed else start - dt.timedelta(days=1))
     spent_curve = svc.cumulative(spent_daily, start, elapsed)
@@ -303,6 +307,7 @@ def insights():
             "elapsed_days": elapsed,
             "is_current": is_current,
         },
+        "balance": _money(balance),
         "income": _money(income),
         "income_previous": _money(svc.income_total(movements, prev_start, prev_end)),
         "income_scheduled": income_scheduled,
