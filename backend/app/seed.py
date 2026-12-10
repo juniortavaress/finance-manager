@@ -4,6 +4,8 @@ from decimal import Decimal
 from app.extensions import db
 from app.models import (
     Account,
+    Asset,
+    AssetTransaction,
     Bank,
     Category,
     CreditCard,
@@ -210,24 +212,43 @@ def seed_demo_user():
             recalc_invoice_total(invoice)
         recalc_credit_card_used_amount(credit_card)
 
+    # (banco, tipo, codigo, nome, quantidade, preco pago, preco atual, renda fixa)
     invest_tiles = [
-        ("Itau", "renda_fixa", "Tesouro Selic 2029", 8000, 8412.50),
-        ("Itau", "acoes", "ITSA4", 4500, 4700.00),
-        ("Nubank", "fundos", "Fundo Multimercado XP", 5000, 5012.50),
-        ("Nubank", "cripto", "Bitcoin", 4800, 4787.50),
-        ("Banco do Brasil", "renda_fixa", "CDB BB 110% CDI", 10112.50, 10112.50),
+        ("Itau", "renda_fixa", None, "Tesouro Selic 2029", 1, 8000, 8412.50, ("pos_fixado", "SELIC", 100)),
+        ("Itau", "acoes", "ITSA4", "Itaúsa", 450, 10, 10.44, None),
+        ("Nubank", "fundos", None, "Fundo Multimercado XP", 1, 5000, 5012.50, None),
+        ("Nubank", "cripto", "BTC", "Bitcoin", 0.01, 480000, 478750, None),
+        ("Banco do Brasil", "renda_fixa", None, "CDB BB 110% CDI", 1, 10112.50, 10112.50, ("pos_fixado", "CDI", 110)),
     ]
-    for bank_name, inv_type, name, invested, current in invest_tiles:
-        investment = Investment(
+    bought_on = today - dt.timedelta(days=90)
+    for bank_name, asset_type, code, name, quantity, paid, current, fixed in invest_tiles:
+        fi_type, indexer, rate = fixed or (None, None, None)
+        rate = Decimal(str(rate)) if rate else None
+        asset = Asset(
             investment_account_id=invest_accounts[bank_name].id,
-            type=inv_type,
+            type=asset_type,
+            code=code,
             name=name,
-            invested_amount=Decimal(str(invested)),
-            current_amount=Decimal(str(current)),
+            current_unit_price=Decimal(str(current)),
+            fixed_income_type=fi_type,
+            fixed_income_indexer=indexer,
+            fixed_income_rate_pct=rate,
         )
-        db.session.add(investment)
+        db.session.add(asset)
         db.session.flush()
-        db.session.add(InvestmentSnapshot(investment_id=investment.id, date=today, value=investment.current_amount))
+        quantity, paid = Decimal(str(quantity)), Decimal(str(paid))
+        db.session.add(
+            AssetTransaction(
+                asset_id=asset.id,
+                type="buy",
+                date=bought_on,
+                quantity=quantity,
+                unit_price=paid,
+                total_amount=(quantity * paid).quantize(Decimal("0.01")),
+                fee_amount=Decimal("0"),
+                fixed_income_rate_pct=rate,
+            )
+        )
 
     maria = seed_second_demo_user()
     seed_friends_demo_data(user, maria, checking_accounts["Nubank"], today)

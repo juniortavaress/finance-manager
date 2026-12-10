@@ -4,7 +4,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
 
-from app.routes.investments import _units_realized
+from app.services.portfolio_service import units_realized
 from app.services import economic_index_service
 
 D = Decimal
@@ -34,7 +34,7 @@ class UnitsRealizedTest(unittest.TestCase):
             tx("buy", dt.date(2026, 2, 5), 10, 30),
             tx("sell", dt.date(2026, 3, 5), 5, 40, fee=2, tx_id="venda"),
         )
-        realized = _units_realized(asset, {}, {}, {})
+        realized = units_realized(asset, {}, {}, {})
         self.assertEqual(realized["venda"]["principal"], 125.0)
         self.assertEqual(realized["venda"]["gross_profit"], 75.0)
         self.assertEqual(realized["venda"]["net_profit"], 73.0)
@@ -45,7 +45,7 @@ class UnitsRealizedTest(unittest.TestCase):
             tx("sell", dt.date(2026, 4, 1), 10, 12, tx_id="venda"),
             tx("buy", dt.date(2026, 4, 1), 10, 10),
         )
-        realized = _units_realized(asset, {}, {}, {})
+        realized = units_realized(asset, {}, {}, {})
         self.assertEqual(realized["venda"]["gross_profit"], 20.0)
         self.assertTrue(realized["venda"]["full"])
 
@@ -54,7 +54,7 @@ class UnitsRealizedTest(unittest.TestCase):
             tx("buy", dt.date(2026, 1, 1), 4, 50),
             tx("sell", dt.date(2026, 5, 1), 4, 40, tx_id="venda"),
         )
-        self.assertEqual(_units_realized(asset, {}, {}, {})["venda"]["gross_profit"], -40.0)
+        self.assertEqual(units_realized(asset, {}, {}, {})["venda"]["gross_profit"], -40.0)
 
 
 class MonthlyCdiTest(unittest.TestCase):

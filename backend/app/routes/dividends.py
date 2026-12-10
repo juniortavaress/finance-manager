@@ -19,11 +19,12 @@ from app.models.investment import (
 )
 from app.services.finance_service import add_months, recalc_account_balance, safe_day
 from app.services.quotes_service import convert_to_brl, get_brl_rates
-from app.routes.investments import (
-    _asset_position,
-    _quantity_as_of,
-    _resolve_market_events_for_account,
-    _resolve_market_events_for_assets,
+from app.services.portfolio_service import (
+    asset_position,
+    quantity_as_of,
+    resolve_market_events_for_account,
+    resolve_market_events_for_assets,
+    owned_asset,
 )
 from app.services.category_service import get_or_create_dividend_category
 
@@ -45,15 +46,6 @@ FREQUENCY_MONTHS = {
     "semiannual": 6,
     "yearly": 12,
 }
-
-
-def _owned_asset(asset_id):
-    return (
-        Asset.query.join(InvestmentAccount, InvestmentAccount.id == Asset.investment_account_id)
-        .join(Account, Account.id == InvestmentAccount.account_id)
-        .filter(Asset.id == asset_id, Account.user_id == g.current_user.id)
-        .first()
-    )
 
 
 def _owned_schedule(schedule_id):
@@ -102,7 +94,7 @@ def _materialize_schedule(schedule: DividendSchedule, user_id):
     category = get_or_create_dividend_category(user_id)
     months_step = FREQUENCY_MONTHS[schedule.frequency]
 
-    splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids = _resolve_market_events_for_account(
+    splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids = resolve_market_events_for_account(
         asset.investment_account_id
     )
 
@@ -117,7 +109,7 @@ def _materialize_schedule(schedule: DividendSchedule, user_id):
 
         # Posicao NA DATA do pagamento (nao a de hoje): compras/vendas posteriores
         # a esta ocorrencia nao podem mudar o valor de um provento ja devido.
-        quantity = _quantity_as_of(
+        quantity = quantity_as_of(
             asset, due_date, splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids
         )
         amount = _amount_for_schedule(schedule, quantity)
@@ -248,7 +240,7 @@ def list_schedules():
         data = s.to_dict()
         account = s.asset.investment_account.account
         bank = banks_by_id.get(account.bank_id)
-        quantity = Decimal(str(_asset_position(s.asset, include_dividends=False)["quantity"]))
+        quantity = Decimal(str(asset_position(s.asset, include_dividends=False)["quantity"]))
         data["asset"] = s.asset.to_dict()
         data["bank_id"] = str(account.bank_id)
         data["bank_name"] = bank.name if bank else None
@@ -262,7 +254,7 @@ def list_schedules():
 def create_schedule():
     data = request.get_json(silent=True) or {}
 
-    asset = _owned_asset(data.get("asset_id"))
+    asset = owned_asset(data.get("asset_id"), g.current_user.id)
     if asset is None:
         raise ApiError("Ativo não encontrado", 404)
 
@@ -478,11 +470,11 @@ def _missing_quantities(dividends, user_id):
         .options(selectinload(Asset.asset_transactions))
         .all()
     )
-    splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id = _resolve_market_events_for_assets(
+    splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id = resolve_market_events_for_assets(
         assets
     )
     return {
-        d.id: _quantity_as_of(
+        d.id: quantity_as_of(
             d.asset, d.date, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id
         )
         for d in missing
@@ -571,7 +563,7 @@ def create_dividend():
     """Dividendo avulso: registra um unico recebimento, sem gerar recorrencia."""
     data = request.get_json(silent=True) or {}
 
-    asset = _owned_asset(data.get("asset_id"))
+    asset = owned_asset(data.get("asset_id"), g.current_user.id)
     if asset is None:
         raise ApiError("Ativo não encontrado", 404)
 
@@ -606,10 +598,10 @@ def create_dividend():
     db.session.add(tx)
     db.session.flush()
 
-    splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids = _resolve_market_events_for_account(
+    splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids = resolve_market_events_for_account(
         asset.investment_account_id
     )
-    quantity = _quantity_as_of(
+    quantity = quantity_as_of(
         asset, received_date, splits_by_asset_id, merges_by_target_asset_id, merged_away_asset_ids
     )
     dividend = Dividend(

@@ -3,13 +3,27 @@ from calendar import monthrange
 from decimal import Decimal
 
 from flask import Blueprint, g, request
+from sqlalchemy.orm import aliased, selectinload
 
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import commit_if_dirty, db
-from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
-from app.routes import investments as inv
+from app.models import Account, Asset, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.services.finance_service import add_months
+from app.services.quotes_service import convert_to_brl, get_brl_rates
+from app.services.portfolio_service import (
+    apply_cached_crypto_prices,
+    apply_cached_stock_prices,
+    asset_position,
+    effective_dividends,
+    effective_transactions,
+    owned_investment_accounts,
+    pos_fixado_projected_value,
+    pre_fixado_projected_value,
+    price_on_or_before,
+    resolve_market_events_for_assets,
+    settle_all_matured_fixed_income,
+)
 from app.services.tax_report_service import _balance_as_of, build_tax_report
 from app.services.category_service import DIVIDEND_CATEGORY_NAME
 
@@ -73,7 +87,6 @@ def _dividend_category_ids():
 
 def _investment_flow(start, end):
     """Aportes (conta -> investimento) e resgates (investimento -> conta) no periodo, pelo lado da conta comum."""
-    from sqlalchemy.orm import aliased
 
     pair = aliased(Transaction)
     pair_account = aliased(Account)
@@ -331,14 +344,14 @@ def tax():
         raise ApiError("Ano inválido", 400)
 
     def projected(kind, asset, end):
-        fn = inv._pre_fixado_projected_value if kind == "pre" else inv._pos_fixado_projected_value
+        fn = pre_fixado_projected_value if kind == "pre" else pos_fixado_projected_value
         try:
             return fn(asset, end)
         except Exception:  # noqa: BLE001 - projecao e' so' referencia; nao derruba o relatorio
             return None
 
     result = build_tax_report(
-        g.current_user, year, inv._resolve_market_events_for_assets, inv._effective_transactions, projected
+        g.current_user, year, resolve_market_events_for_assets, effective_transactions, projected
     )
     commit_if_dirty()
     return result
@@ -348,17 +361,14 @@ def tax():
 @login_required
 def portfolio():
     """Carteira de investimentos: posicao atual, alocacao, operacoes e proventos do periodo."""
-    from sqlalchemy.orm import selectinload
 
-    from app.models import Asset, AssetTransaction, Dividend, InvestmentAccount
-    from app.services.quotes_service import convert_to_brl, get_brl_rates
 
     start, end = _parse_range()
     today = dt.date.today()
     as_of = min(end, today)
     historical = as_of < today
-    inv._settle_all_matured_fixed_income(g.current_user.id)
-    inv_accounts = inv._owned_investment_accounts()
+    settle_all_matured_fixed_income(g.current_user.id)
+    inv_accounts = owned_investment_accounts(g.current_user.id)
     accounts = {a.id: a for a in Account.query.filter(Account.id.in_([ia.account_id for ia in inv_accounts])).all()}
     banks = {b.id: b for b in Bank.query.filter(Bank.user_id == g.current_user.id).all()}
     ia_by_id = {ia.id: ia for ia in inv_accounts}
@@ -370,9 +380,9 @@ def portfolio():
         else []
     )
     currency_by_ia = {ia.id: accounts[ia.account_id].currency for ia in inv_accounts}
-    inv._apply_cached_crypto_prices(assets, currency_by_ia)
-    inv._apply_cached_stock_prices(assets, currency_by_ia)
-    splits, merges, cutoffs = inv._resolve_market_events_for_assets(assets)
+    apply_cached_crypto_prices(assets, currency_by_ia)
+    apply_cached_stock_prices(assets, currency_by_ia)
+    splits, merges, cutoffs = resolve_market_events_for_assets(assets)
     rates, _ = get_brl_rates()
 
     def brl(value, currency):
@@ -387,10 +397,10 @@ def portfolio():
     def position_as_of(asset, currency):
         """Posicao no fim do periodo: quantidade e custo ate a data e o valor pela cotacao daquele dia."""
         if not historical:
-            pos = inv._asset_position(asset, splits, merges, cutoffs)
+            pos = asset_position(asset, splits, merges, cutoffs)
             return pos, False
         quantity = cost = avg = Decimal("0")
-        txs = inv._effective_transactions(asset, splits, merges, cutoffs)
+        txs = effective_transactions(asset, splits, merges, cutoffs)
         for tx in txs:
             if tx.date > as_of:
                 break
@@ -404,19 +414,19 @@ def portfolio():
         value, estimated = None, False
         if quantity > 0:
             if asset.type == "renda_fixa" and asset.fixed_income_type in ("pre_fixado", "pos_fixado"):
-                fn = inv._pre_fixado_projected_value if asset.fixed_income_type == "pre_fixado" else inv._pos_fixado_projected_value
+                fn = pre_fixado_projected_value if asset.fixed_income_type == "pre_fixado" else pos_fixado_projected_value
                 try:
                     value = fn(asset, as_of)
                 except Exception:  # noqa: BLE001 - sem projecao, fica o custo
                     value = None
             else:
-                price = inv._price_on_or_before(asset, currency, as_of)
+                price = price_on_or_before(asset, currency, as_of)
                 if price is not None:
                     value = quantity * Decimal(str(price))
             if value is None:
                 value, estimated = cost, True
         divs = sum(
-            (amt for d, amt in inv._effective_dividends(asset, merges, cutoffs) if d <= as_of), Decimal("0")
+            (amt for d, amt in effective_dividends(asset, merges, cutoffs) if d <= as_of), Decimal("0")
         )
         ret = float(((Decimal(str(value)) + divs) / cost - 1) * 100) if quantity > 0 and cost > 0 else None
         return (
