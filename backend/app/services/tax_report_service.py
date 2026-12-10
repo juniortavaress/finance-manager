@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Account, Asset, Category, InvestmentAccount, Transaction
-from app.services.finance_service import month_bounds
+from app.services.finance_service import balance_as_of, month_bounds
 
 ZERO = Decimal("0")
 
@@ -247,25 +247,6 @@ def _last_business_day(month, year):
     while d.weekday() >= 5:
         d -= dt.timedelta(days=1)
     return d
-
-
-def _balance_as_of(account, as_of):
-    if account.opening_balance_date > as_of:
-        return ZERO
-    rows = (
-        db.session.query(Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
-        .filter(
-            Transaction.account_id == account.id,
-            Transaction.payment_method != "credit",
-            Transaction.status == "confirmed",
-            Transaction.date <= as_of,
-            Transaction.date >= account.opening_balance_date,
-        )
-        .group_by(Transaction.type)
-        .all()
-    )
-    totals = {t: v for t, v in rows}
-    return account.opening_balance + totals.get("income", ZERO) - totals.get("expense", ZERO)
 
 
 def _category_totals(user_id, year, kind):
@@ -502,7 +483,7 @@ def build_tax_report(user, year, resolve_events, effective_transactions, project
     for acc in accounts.values():
         if acc.type != "checking":
             continue
-        bal = _balance_as_of(acc, end)
+        bal = balance_as_of(acc, end)
         bank_rows.append(
             {
                 "name": acc.name,

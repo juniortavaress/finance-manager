@@ -263,42 +263,52 @@ def friend_accounts(friend_user_id):
 @friends_bp.get("/activity")
 @login_required
 def activity_feed():
-
-    my_group_ids = [
-        gm.group_id for gm in GroupMember.query.filter_by(user_id=g.current_user.id).all()
-    ]
-
-    group_expenses = (
-        SharedExpense.query.filter(SharedExpense.group_id.in_(my_group_ids)).all() if my_group_ids else []
-    )
-    pair_expenses = SharedExpense.query.filter(
-        SharedExpense.group_id.is_(None),
-        or_(
-            SharedExpense.friend_user_low_id == g.current_user.id,
-            SharedExpense.friend_user_high_id == g.current_user.id,
-        ),
-    ).all()
-
-    group_settlements = (
-        Settlement.query.filter(Settlement.group_id.in_(my_group_ids), Settlement.status == "confirmed").all() if my_group_ids else []
-    )
-    pair_settlements = Settlement.query.filter(
-        Settlement.status == "confirmed",
-        Settlement.group_id.is_(None),
-        or_(
-            Settlement.friend_user_low_id == g.current_user.id,
-            Settlement.friend_user_high_id == g.current_user.id,
-        ),
-    ).all()
-
-    items = []
-    for e in group_expenses + pair_expenses:
-        items.append({"type": "expense", "created_at": e.created_at.isoformat(), "data": e.to_dict()})
-    for s in group_settlements + pair_settlements:
-        items.append({"type": "settlement", "created_at": s.created_at.isoformat(), "data": s.to_dict()})
-
-    items.sort(key=lambda x: x["created_at"], reverse=True)
+    """As despesas e acertos mais recentes dos grupos e amigos do usuario. Cada
+    consulta ja vem ordenada e limitada no banco: os N mais recentes da uniao
+    estao sempre entre os N mais recentes de cada lado."""
+    me = g.current_user.id
     limit = int(request.args.get("limit", 20))
+    my_groups = db.session.query(GroupMember.group_id).filter(GroupMember.user_id == me)
+
+    expenses = (
+        SharedExpense.query.filter(
+            or_(
+                SharedExpense.group_id.in_(my_groups),
+                db.and_(
+                    SharedExpense.group_id.is_(None),
+                    or_(SharedExpense.friend_user_low_id == me, SharedExpense.friend_user_high_id == me),
+                ),
+            )
+        )
+        .options(
+            selectinload(SharedExpense.group),
+            selectinload(SharedExpense.paid_by),
+            selectinload(SharedExpense.participants).selectinload(ExpenseParticipant.user),
+        )
+        .order_by(SharedExpense.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    settlements = (
+        Settlement.query.filter(
+            Settlement.status == "confirmed",
+            or_(
+                Settlement.group_id.in_(my_groups),
+                db.and_(
+                    Settlement.group_id.is_(None),
+                    or_(Settlement.friend_user_low_id == me, Settlement.friend_user_high_id == me),
+                ),
+            ),
+        )
+        .options(selectinload(Settlement.group), selectinload(Settlement.payer), selectinload(Settlement.receiver))
+        .order_by(Settlement.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+
+    items = [{"type": "expense", "created_at": e.created_at.isoformat(), "data": e.to_dict()} for e in expenses]
+    items += [{"type": "settlement", "created_at": s.created_at.isoformat(), "data": s.to_dict()} for s in settlements]
+    items.sort(key=lambda x: x["created_at"], reverse=True)
     return {"activity": items[:limit]}
 
 

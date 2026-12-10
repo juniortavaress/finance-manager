@@ -284,3 +284,23 @@ def delete_account_cascade(account):
     )
     db.session.expire_all()
     db.session.delete(account)
+
+
+def balance_as_of(account, as_of):
+    """Saldo da conta (fora do cartao) no fim do dia `as_of`."""
+    if account.opening_balance_date > as_of:
+        return Decimal("0")
+    rows = (
+        db.session.query(Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
+        .filter(
+            Transaction.account_id == account.id,
+            Transaction.payment_method != "credit",
+            Transaction.status == "confirmed",
+            Transaction.date <= as_of,
+            Transaction.date >= account.opening_balance_date,
+        )
+        .group_by(Transaction.type)
+        .all()
+    )
+    totals = {t: v for t, v in rows}
+    return account.opening_balance + totals.get("income", Decimal("0")) - totals.get("expense", Decimal("0"))

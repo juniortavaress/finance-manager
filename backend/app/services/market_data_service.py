@@ -2,7 +2,7 @@ import datetime as dt
 import logging
 import threading
 
-from flask import current_app
+from flask import current_app, g
 
 from app.extensions import db
 from app.models import Account, Asset, InvestmentAccount
@@ -129,7 +129,5 @@ def trigger_refresh_for_current_user():
     """Atalho para chamar a partir de uma rota autenticada: dispara o
     warm-up para g.current_user usando o app real (nao um proxy) para a
     thread poder abrir seu proprio contexto."""
-    from flask import g
-
     app = current_app._get_current_object()
     return refresh_market_data_async(app, g.current_user.id)

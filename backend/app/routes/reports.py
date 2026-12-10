@@ -8,7 +8,7 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import commit_if_dirty, db
 from app.models import Account, Asset, Bank, Category, CreditCard, CreditCardInvoice, Transaction
-from app.services.finance_service import add_months, month_bounds
+from app.services.finance_service import add_months, balance_as_of, month_bounds
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 from app.services.portfolio_service import (
     apply_cached_crypto_prices,
@@ -23,7 +23,7 @@ from app.services.portfolio_service import (
     resolve_market_events_for_assets,
     settle_all_matured_fixed_income,
 )
-from app.services.tax_report_service import _balance_as_of, build_tax_report
+from app.services.tax_report_service import build_tax_report
 from app.services.category_service import DIVIDEND_CATEGORY_NAME
 
 reports_bp = Blueprint("reports", __name__)
@@ -59,17 +59,30 @@ def _period_filters(start, end):
     ]
 
 
-def _totals(start, end):
+def _month_keys():
+    return db.func.extract("year", Transaction.date), db.func.extract("month", Transaction.date)
+
+
+def _by_type(rows, by_month):
+    """Linhas (..., tipo, soma) -> {"income", "expense"}; com by_month, um desses por (ano, mes)."""
+    out = {}
+    for *month, kind, value in rows:
+        key = tuple(int(x) for x in month) if by_month else None
+        out.setdefault(key, {"income": Decimal("0"), "expense": Decimal("0")})[kind] = value
+    if by_month:
+        return out
+    return out.get(None, {"income": Decimal("0"), "expense": Decimal("0")})
+
+
+def _totals(start, end, by_month=False):
+    keys = _month_keys() if by_month else ()
     rows = (
-        db.session.query(Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
+        db.session.query(*keys, Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
         .filter(*_period_filters(start, end))
-        .group_by(Transaction.type)
+        .group_by(*keys, Transaction.type)
         .all()
     )
-    totals = {"income": Decimal("0"), "expense": Decimal("0")}
-    for t, v in rows:
-        totals[t] = v
-    return totals
+    return _by_type(rows, by_month)
 
 
 DIVIDEND_LABEL = "Proventos de investimentos"
@@ -84,13 +97,15 @@ def _dividend_category_ids():
     }
 
 
-def _investment_flow(start, end):
-    """Aportes (conta -> investimento) e resgates (investimento -> conta) no periodo, pelo lado da conta comum."""
+def _investment_flow(start, end, by_month=False):
+    """Aportes (conta -> investimento) e resgates (investimento -> conta) no periodo, pelo lado
+    da conta comum: {"invested", "redeemed"}; com by_month, um desses por (ano, mes)."""
 
     pair = aliased(Transaction)
     pair_account = aliased(Account)
+    keys = _month_keys() if by_month else ()
     rows = (
-        db.session.query(Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
+        db.session.query(*keys, Transaction.type, db.func.coalesce(db.func.sum(Transaction.amount), 0))
         .join(Account, Account.id == Transaction.account_id)
         .join(pair, pair.id == Transaction.transfer_pair_id)
         .join(pair_account, pair_account.id == pair.account_id)
@@ -103,13 +118,15 @@ def _investment_flow(start, end):
             Account.type != "investment",
             pair_account.type == "investment",
         )
-        .group_by(Transaction.type)
+        .group_by(*keys, Transaction.type)
         .all()
     )
-    flow = {"income": Decimal("0"), "expense": Decimal("0")}
-    for t, v in rows:
-        flow[t] = v
-    return {"invested": flow["expense"], "redeemed": flow["income"]}
+
+    def as_flow(by_type):
+        return {"invested": by_type["expense"], "redeemed": by_type["income"]}
+
+    flows = _by_type(rows, by_month)
+    return {month: as_flow(v) for month, v in flows.items()} if by_month else as_flow(flows)
 
 
 @reports_bp.get("/overview")
@@ -149,12 +166,14 @@ def overview():
         ]
 
     series = []
+    totals_by_month = _totals(start, end, by_month=True)
+    flow_by_month = _investment_flow(start, end, by_month=True)
+    no_totals = {"income": Decimal("0"), "expense": Decimal("0")}
+    no_flow = {"invested": Decimal("0"), "redeemed": Decimal("0")}
     cursor = dt.date(start.year, start.month, 1)
     while cursor <= end:
-        m_start = max(cursor, start)
-        m_end = min(month_bounds(cursor.year, cursor.month)[1], end)
-        t = _totals(m_start, m_end)
-        f = _investment_flow(m_start, m_end)
+        t = totals_by_month.get((cursor.year, cursor.month), no_totals)
+        f = flow_by_month.get((cursor.year, cursor.month), no_flow)
         series.append(
             {
                 "year": cursor.year,
@@ -215,7 +234,7 @@ def overview():
                 "bank": banks[a.bank_id].name if a.bank_id in banks else None,
                 "type": a.type,
                 "currency": a.currency,
-                "balance": float(a.balance if end >= dt.date.today() else _balance_as_of(a, end)),
+                "balance": float(a.balance if end >= dt.date.today() else balance_as_of(a, end)),
             }
             for a in accounts
         ],
