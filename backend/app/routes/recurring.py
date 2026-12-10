@@ -156,7 +156,7 @@ def _move_current_occurrence(recurring, new_account, new_payment_method):
 
     old_account = latest_tx.account
     old_invoice = (
-        CreditCardInvoice.query.get(latest_tx.credit_card_invoice_id)
+        db.session.get(CreditCardInvoice, latest_tx.credit_card_invoice_id)
         if latest_tx.credit_card_invoice_id
         else None
     )
@@ -354,7 +354,7 @@ def delete_recurring(recurring_id):
 
     if is_credit:
         for invoice_id in touched_invoice_ids:
-            invoice = CreditCardInvoice.query.get(invoice_id)
+            invoice = db.session.get(CreditCardInvoice, invoice_id)
             if invoice:
                 recalc_invoice_total(invoice)
         if account.credit_card:

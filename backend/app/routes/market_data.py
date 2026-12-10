@@ -94,7 +94,7 @@ def _merger_targets_reachable_from(code):
 @market_data_bp.delete("/market-corporate-events/<uuid:event_id>")
 @admin_required
 def delete_market_corporate_event(event_id):
-    event = MarketCorporateEvent.query.get(event_id)
+    event = db.session.get(MarketCorporateEvent, event_id)
     if event is None:
         raise ApiError("Evento não encontrado", 404)
     db.session.delete(event)

@@ -120,7 +120,7 @@ def create_group():
 @login_required
 def get_group(group_id):
     _require_membership(group_id)
-    group = Group.query.get(group_id)
+    group = db.session.get(Group, group_id)
     if group is None:
         raise ApiError("Grupo não encontrado", 404)
 
@@ -148,7 +148,7 @@ def get_group(group_id):
 @login_required
 def update_group(group_id):
     _require_membership(group_id)
-    group = Group.query.get(group_id)
+    group = db.session.get(Group, group_id)
     if group is None:
         raise ApiError("Grupo não encontrado", 404)
 
@@ -298,7 +298,7 @@ def join_by_invite(token):
 @login_required
 def delete_group(group_id):
     _require_membership(group_id)
-    group = Group.query.get(group_id)
+    group = db.session.get(Group, group_id)
     if group is None:
         raise ApiError("Grupo não encontrado", 404)
 

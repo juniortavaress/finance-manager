@@ -80,7 +80,7 @@ def refresh_current_prices(symbol_currency_pairs):
         except Exception:
             logger.warning("Falha ao buscar preco atual da CoinGecko para %s/%s", symbol, currency, exc_info=True)
             continue
-        row = CryptoPrice.query.get((symbol, currency, today))
+        row = db.session.get(CryptoPrice, (symbol, currency, today))
         if row is None:
             db.session.add(CryptoPrice(symbol=symbol, currency=currency, date=today, price=price))
         else:

@@ -7,7 +7,7 @@ import jwt
 from flask import current_app, g, request
 
 from app.errors import ApiError
-from app.extensions import commit_if_dirty
+from app.extensions import commit_if_dirty, db
 from app.models import AuthSession, User
 from app.services.auth_service import decode_token, issue_token
 from app.services.finance_service import sync_due_installments
@@ -54,7 +54,7 @@ def login_required(fn):
         except jwt.InvalidTokenError:
             raise ApiError("Token inválido", 401)
 
-        user = User.query.get(payload["sub"])
+        user = db.session.get(User, payload["sub"])
         if user is None or user.deleted_at is not None:
             raise ApiError("Usuário não encontrado", 401)
 

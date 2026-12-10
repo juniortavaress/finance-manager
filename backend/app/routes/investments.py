@@ -2317,7 +2317,7 @@ def update_asset_transaction(asset_transaction_id):
     data = request.get_json(silent=True) or {}
     asset = asset_tx.asset
     account = asset.investment_account.account
-    tx = Transaction.query.get(asset_tx.transaction_id) if asset_tx.transaction_id else None
+    tx = db.session.get(Transaction, asset_tx.transaction_id) if asset_tx.transaction_id else None
 
     value_based = _is_value_based(asset)
     quantity = Decimal(str(data["quantity"])) if "quantity" in data else asset_tx.quantity
@@ -2414,7 +2414,7 @@ def delete_asset_transaction(asset_transaction_id):
     if asset_tx is None:
         raise ApiError("Operação não encontrada", 404)
 
-    tx = Transaction.query.get(asset_tx.transaction_id) if asset_tx.transaction_id else None
+    tx = db.session.get(Transaction, asset_tx.transaction_id) if asset_tx.transaction_id else None
     account = tx.account if tx else None
     asset = asset_tx.asset
 

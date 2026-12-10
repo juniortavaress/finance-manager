@@ -218,13 +218,13 @@ def apply_transaction_side_effects(transaction: Transaction, account: Account):
     recalc_account_balance(account)
 
     if transaction.payment_method == "credit" and transaction.credit_card_invoice_id:
-        invoice = CreditCardInvoice.query.get(transaction.credit_card_invoice_id)
+        invoice = db.session.get(CreditCardInvoice, transaction.credit_card_invoice_id)
         if invoice:
             recalc_invoice_total(invoice)
             recalc_credit_card_used_amount(invoice.credit_card)
 
     if transaction.is_invoice_payment and transaction.invoice_payment_for_id:
-        invoice = CreditCardInvoice.query.get(transaction.invoice_payment_for_id)
+        invoice = db.session.get(CreditCardInvoice, transaction.invoice_payment_for_id)
         if invoice:
             recalc_invoice_paid_amount(invoice)
             recalc_credit_card_used_amount(invoice.credit_card)

@@ -178,7 +178,7 @@ def compute_group_debt_pairs(group_id) -> list:
     salva no proprio grupo: dividas originais por padrao, ou simplificadas se
     `Group.simplify_debts` estiver ativado -- ponto unico usado tanto pela tela
     do grupo quanto pelo calculo de saldo por amigo, para os dois nunca divergirem."""
-    group = Group.query.get(group_id)
+    group = db.session.get(Group, group_id)
     if group is not None and group.simplify_debts:
         return simplify_group_debts(group_id)
     return compute_group_original_debts(group_id)

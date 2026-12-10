@@ -656,7 +656,7 @@ def update_dividend(dividend_id):
         raise ApiError("Recebimento não encontrado", 404)
 
     data = request.get_json(silent=True) or {}
-    tx = Transaction.query.get(dividend.transaction_id) if dividend.transaction_id else None
+    tx = db.session.get(Transaction, dividend.transaction_id) if dividend.transaction_id else None
     account = tx.account if tx else None
 
     if "amount" in data:
@@ -692,7 +692,7 @@ def delete_dividend(dividend_id):
     if dividend is None:
         raise ApiError("Recebimento não encontrado", 404)
 
-    tx = Transaction.query.get(dividend.transaction_id) if dividend.transaction_id else None
+    tx = db.session.get(Transaction, dividend.transaction_id) if dividend.transaction_id else None
     account = tx.account if tx else None
 
     db.session.delete(dividend)

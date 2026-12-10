@@ -77,7 +77,7 @@ def _initial_status(data, other_user_id):
     cadastrado sem conta nao tem como confirmar, entao vale direto."""
     if not data.get("require_confirmation"):
         return "confirmed"
-    other = User.query.get(other_user_id)
+    other = db.session.get(User, other_user_id)
     if other is None or other.is_placeholder:
         return "confirmed"
     return "pending"
@@ -331,7 +331,7 @@ def pending_confirmations():
 
 
 def _my_pending_to_answer(settlement_id):
-    settlement = Settlement.query.get(settlement_id)
+    settlement = db.session.get(Settlement, settlement_id)
     me = str(g.current_user.id)
     if settlement is None or me not in (str(settlement.payer_id), str(settlement.receiver_id)):
         raise ApiError("Acerto não encontrado", 404)
@@ -362,7 +362,7 @@ def contest_settlement(settlement_id):
 @settlements_bp.delete("/<uuid:settlement_id>")
 @login_required
 def delete_settlement(settlement_id):
-    settlement = Settlement.query.get(settlement_id)
+    settlement = db.session.get(Settlement, settlement_id)
     if settlement is None:
         raise ApiError("Acerto não encontrado", 404)
 
@@ -375,9 +375,9 @@ def delete_settlement(settlement_id):
 
 
 def _remove_settlement(settlement):
-    payer_tx = Transaction.query.get(settlement.payer_transaction_id) if settlement.payer_transaction_id else None
+    payer_tx = db.session.get(Transaction, settlement.payer_transaction_id) if settlement.payer_transaction_id else None
     receiver_tx = (
-        Transaction.query.get(settlement.receiver_transaction_id) if settlement.receiver_transaction_id else None
+        db.session.get(Transaction, settlement.receiver_transaction_id) if settlement.receiver_transaction_id else None
     )
     payer_account = payer_tx.account if payer_tx else None
     receiver_account = receiver_tx.account if receiver_tx else None

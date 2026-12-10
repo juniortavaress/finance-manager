@@ -40,7 +40,7 @@ def refresh_brl_rates():
         except Exception:
             logger.warning("Falha ao buscar cotacao PTAX do BCB para %s", code, exc_info=True)
             continue
-        row = FxRate.query.get(code)
+        row = db.session.get(FxRate, code)
         if row is None:
             db.session.add(FxRate(currency=code, rate=rate, ref_date=ref_date))
         else:

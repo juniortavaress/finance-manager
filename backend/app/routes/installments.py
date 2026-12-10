@@ -86,7 +86,7 @@ def advance_installments(plan_id):
     remaining = total_amount
     for idx, tx in enumerate(selected):
         if tx.credit_card_invoice_id and tx.credit_card_invoice_id not in touched_invoices:
-            old_invoice = CreditCardInvoice.query.get(tx.credit_card_invoice_id)
+            old_invoice = db.session.get(CreditCardInvoice, tx.credit_card_invoice_id)
             if old_invoice:
                 touched_invoices[old_invoice.id] = old_invoice
 
@@ -132,7 +132,7 @@ def cancel_installments_from(plan_id, installment_number):
     db.session.flush()
 
     for invoice_id in touched_invoice_ids:
-        invoice = CreditCardInvoice.query.get(invoice_id)
+        invoice = db.session.get(CreditCardInvoice, invoice_id)
         if invoice:
             recalc_invoice_total(invoice)
 

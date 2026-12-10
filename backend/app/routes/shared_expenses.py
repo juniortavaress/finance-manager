@@ -295,7 +295,7 @@ def _require_scope_membership(expense):
 @shared_expenses_bp.patch("/<uuid:expense_id>")
 @login_required
 def update_shared_expense(expense_id):
-    expense = SharedExpense.query.get(expense_id)
+    expense = db.session.get(SharedExpense, expense_id)
     if expense is None:
         raise ApiError("Despesa não encontrada", 404)
     _require_scope_membership(expense)
@@ -339,7 +339,7 @@ def update_shared_expense(expense_id):
         expense.split_mode = split_mode
 
         if expense.transaction_id:
-            tx = Transaction.query.get(expense.transaction_id)
+            tx = db.session.get(Transaction, expense.transaction_id)
             if tx:
                 tx.amount = total_amount
                 tx.description = expense.description
@@ -354,12 +354,12 @@ def update_shared_expense(expense_id):
 @shared_expenses_bp.delete("/<uuid:expense_id>")
 @login_required
 def delete_shared_expense(expense_id):
-    expense = SharedExpense.query.get(expense_id)
+    expense = db.session.get(SharedExpense, expense_id)
     if expense is None:
         raise ApiError("Despesa não encontrada", 404)
     _require_scope_membership(expense)
 
-    tx = Transaction.query.get(expense.transaction_id) if expense.transaction_id else None
+    tx = db.session.get(Transaction, expense.transaction_id) if expense.transaction_id else None
     account = tx.account if tx else None
 
     ExpenseParticipant.query.filter_by(shared_expense_id=expense.id).delete()
