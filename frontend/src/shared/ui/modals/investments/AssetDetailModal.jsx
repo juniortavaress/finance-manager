@@ -57,10 +57,12 @@ export default function AssetDetailModal({ open, onClose, asset, bankName, onEdi
   const transactions = txData?.asset_transactions || [];
   const valueBased = isValueBasedFixedIncome(asset);
   const position = asset.position || {};
+  // Vendido: o resumo da vida inteira do ativo, em vez da posicao zerada.
+  const closed = position.quantity > 0 ? null : position.closed;
   const current = position.current_amount != null ? position.current_amount : position.invested_amount;
-  const dividends = position.dividends_total || 0;
-  const profit = current + dividends - position.invested_amount;
-  const pct = position.total_return_pct;
+  const dividends = closed ? closed.dividends_total : position.dividends_total || 0;
+  const profit = closed ? closed.profit : current + dividends - position.invested_amount;
+  const pct = closed ? closed.return_pct : position.total_return_pct;
   // Sem cotacao automatica nem calculo pela taxa: o valor de hoje e' o que o usuario informa.
   const manualPrice = !asset.price_auto_updated && !valueBased;
 
@@ -79,7 +81,13 @@ export default function AssetDetailModal({ open, onClose, asset, bankName, onEdi
     .join(' · ');
 
   const stats = [
-    {
+    closed ? {
+      label: 'Vendido por',
+      value: fmt(closed.sold_amount, currency),
+      note: closed.avg_sell_price != null
+        ? `preço médio ${fmt(closed.avg_sell_price, currency)} · ${fmtDateShort(closed.last_sale_date)}`
+        : `resgatado em ${fmtDateShort(closed.last_sale_date)}`,
+    } : {
       label: 'Valor hoje',
       value: fmt(current, currency),
       note: valueBased
@@ -98,8 +106,10 @@ export default function AssetDetailModal({ open, onClose, asset, bankName, onEdi
     },
     {
       label: 'Você pagou',
-      value: fmt(position.invested_amount, currency),
-      note: valueBased ? fixedIncomeRateLabel(asset, asset.fixed_income_avg_rate_pct ?? asset.fixed_income_rate_pct) : `preço médio ${fmt(position.avg_unit_price, currency)}`,
+      value: fmt(closed ? closed.bought_amount : position.invested_amount, currency),
+      note: valueBased
+        ? fixedIncomeRateLabel(asset, asset.fixed_income_avg_rate_pct ?? asset.fixed_income_rate_pct)
+        : `preço médio ${fmt(closed ? closed.avg_buy_price : position.avg_unit_price, currency)}`,
     },
     { label: 'Dividendos recebidos', value: fmt(dividends, currency), tone: 'gold', note: dividendNote },
   ];

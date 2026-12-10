@@ -16,6 +16,17 @@ const ASSET_COLUMNS = [
   { key: 'pct', label: 'Rent.' },
 ];
 
+// Ativos vendidos: o que se pagou e recebeu na vida inteira do ativo.
+const ARCHIVED_COLUMNS = [
+  { key: 'name', label: 'Ativo', align: 'start' },
+  { key: 'avg', label: 'Preço de compra' },
+  { key: 'sell', label: 'Preço de venda' },
+  { key: 'invested', label: 'Investido' },
+  { key: 'current', label: 'Vendido' },
+  { key: 'profit', label: 'Lucro' },
+  { key: 'pct', label: 'Rent.' },
+];
+
 // Na tabela, reais sem o "R$" (todas as colunas sao valores); outra moeda mantem o simbolo.
 function cell(value, currency) {
   const text = fmt(value, currency);
@@ -40,7 +51,9 @@ function trend(value) {
  * `rows`: ativos ja prontos para exibir (ver Portfolio.jsx). Ativos de valor
  * manual (ex.: IPCA+) mostram o "Atual" sublinhado; clicar nele edita ali mesmo.
  */
-export default function AssetsTable({ rows, loading, sort, onSort, onOpen, priceEdit }) {
+export default function AssetsTable({ rows, loading, sort, onSort, onOpen, priceEdit, archived = false }) {
+  const columns = archived ? ARCHIVED_COLUMNS : ASSET_COLUMNS;
+
   function currentCell(row) {
     if (priceEdit.editingId === row.id) {
       return (
@@ -111,7 +124,7 @@ export default function AssetsTable({ rows, loading, sort, onSort, onOpen, price
     <>
       <div className="iv-table iv-desktop" role="table">
         <div className="iv-tr iv-th" role="row">
-          {ASSET_COLUMNS.map((c) => (
+          {columns.map((c) => (
             <button
               type="button"
               key={c.key}
@@ -149,10 +162,25 @@ export default function AssetsTable({ rows, loading, sort, onSort, onOpen, price
             <span className={`num${row.avgPrice == null ? ' faint' : ''}`}>
               {row.avgPrice == null ? '—' : cell(row.avgPrice, row.currency)}
             </span>
-            <span className="num">{cell(row.invested, row.currency)}</span>
-            {currentCell(row)}
-            <span className={`num${row.dividends ? '' : ' faint'}`}>{row.dividends ? cell(row.dividends, row.currency) : '—'}</span>
-            <span className="num">{signedCell(row.profit, row.currency)}</span>
+            {archived ? (
+              <>
+                <span className={`num${row.sellPrice == null ? ' faint' : ''}`}>
+                  {row.sellPrice == null ? '—' : cell(row.sellPrice, row.currency)}
+                </span>
+                <span className="num">{cell(row.invested, row.currency)}</span>
+                <span className="num iv-strong">{cell(row.current, row.currency)}</span>
+                <span className="num" title={row.dividends ? `Inclui ${fmt(row.dividends, row.currency)} de dividendos` : undefined}>
+                  {signedCell(row.profit, row.currency)}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="num">{cell(row.invested, row.currency)}</span>
+                {currentCell(row)}
+                <span className={`num${row.dividends ? '' : ' faint'}`}>{row.dividends ? cell(row.dividends, row.currency) : '—'}</span>
+                <span className="num">{signedCell(row.profit, row.currency)}</span>
+              </>
+            )}
             <span className={`num iv-pct ${trend(row.pct)}`}>{pctText(row.pct)}</span>
           </div>
         ))}
@@ -169,7 +197,7 @@ export default function AssetsTable({ rows, loading, sort, onSort, onOpen, price
               <span className="iv-asset-sub">{row.sub}</span>
             </span>
             <span className="iv-mrow-val">
-              <span className="num">{fmt(row.current, row.currency)}</span>
+              <span className="num">{archived ? signedCell(row.profit, row.currency) : fmt(row.current, row.currency)}</span>
               <span className={`num iv-pct ${trend(row.pct)}`}>{pctText(row.pct)}</span>
             </span>
           </button>

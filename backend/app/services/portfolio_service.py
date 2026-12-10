@@ -547,6 +547,12 @@ def asset_position(
 
     rebought_on = _rebought_date(txs)
 
+    closed = None
+    if quantity <= 0 and any(tx.type == "sell" for tx in txs):
+        closed = _closed_summary(
+            asset, txs, dividends_total, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id
+        )
+
     return {
         "quantity": float(quantity),
         "avg_unit_price": float(avg_price),
@@ -556,6 +562,47 @@ def asset_position(
         "dividends_total": float(dividends_total),
         "total_return_pct": total_return_pct,
         "realized_profit": realized_profit,
+        "closed": closed,
+    }
+
+
+def _closed_summary(asset, txs, dividends_total, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id):
+    """Resumo de um ativo ja todo vendido, somando a vida inteira dele: precos
+    medios de compra e de venda, quanto saiu nas compras, quanto voltou nas vendas
+    (liquido de taxas), lucro realizado (o mesmo das movimentacoes) e rentabilidade
+    contando os dividendos."""
+    value_based = is_value_based(asset)
+    if value_based:
+        # total_amount ja e o dinheiro que saiu/entrou na conta (com a taxa).
+        raw = asset.asset_transactions
+        bought = sum((t.total_amount for t in raw if t.type == "buy"), Decimal("0"))
+        sold = sum((t.total_amount for t in raw if t.type == "sell"), Decimal("0"))
+        realized = sum(item["net_profit"] for item in fixed_income_realized(asset).values())
+        avg_buy = avg_sell = None
+    else:
+        buys = [t for t in txs if t.type == "buy"]
+        sells = [t for t in txs if t.type == "sell"]
+        bought = sum((t.quantity * t.unit_price + t.fee_amount for t in buys), Decimal("0"))
+        sold = sum((t.quantity * t.unit_price - t.fee_amount for t in sells), Decimal("0"))
+        bought_qty = sum((t.quantity for t in buys), Decimal("0"))
+        sold_qty = sum((t.quantity for t in sells), Decimal("0"))
+        realized = sum(
+            item["net_profit"]
+            for item in units_realized(asset, splits_by_asset_id, merges_by_target_asset_id, merge_cutoff_by_asset_id).values()
+        )
+        avg_buy = float((bought / bought_qty).quantize(UNIT_PRICE_PLACES)) if bought_qty > 0 else None
+        avg_sell = float((sum((t.quantity * t.unit_price for t in sells), Decimal("0")) / sold_qty).quantize(UNIT_PRICE_PLACES)) if sold_qty > 0 else None
+    profit = Decimal(str(realized)) + dividends_total
+    return {
+        "avg_buy_price": avg_buy,
+        "avg_sell_price": avg_sell,
+        "bought_amount": _money_float(bought),
+        "sold_amount": _money_float(sold),
+        "realized_profit": float(realized),
+        "dividends_total": float(dividends_total),
+        "profit": _money_float(profit),
+        "return_pct": float(profit / bought * 100) if bought > 0 else None,
+        "last_sale_date": max(t.date for t in txs if t.type == "sell").isoformat(),
     }
 
 

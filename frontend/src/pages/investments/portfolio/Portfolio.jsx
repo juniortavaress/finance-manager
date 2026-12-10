@@ -55,6 +55,7 @@ function autoPriceTip(asset) {
 const SORT_VALUE = {
   name: (r) => r.code.toLowerCase(),
   avg: (r) => (r.avgPrice == null ? -Infinity : r.avgPriceBrl),
+  sell: (r) => (r.sellPrice == null ? -Infinity : r.sellPriceBrl),
   invested: (r) => r.investedBrl,
   current: (r) => r.currentBrl,
   dividends: (r) => r.dividendsBrl,
@@ -203,10 +204,15 @@ export default function Portfolio() {
         const { bank, account } = bankOfAsset(asset);
         const cur = account?.currency || asset.currency || 'BRL';
         const pos = asset.position;
-        const current = pos.current_amount != null ? pos.current_amount : pos.invested_amount;
-        const dividends = pos.dividends_total || 0;
-        const profitValue = current + dividends - pos.invested_amount;
         const valueBased = isValueBasedFixedIncome(asset);
+        // Vendido: a vida inteira do ativo (compras, vendas e lucro realizado), nao a posicao zerada.
+        const closed = showArchived ? pos.closed : null;
+        const avgPrice = closed ? closed.avg_buy_price : valueBased || !pos.quantity ? null : pos.avg_unit_price;
+        const sellPrice = closed ? closed.avg_sell_price : null;
+        const invested = closed ? closed.bought_amount : pos.invested_amount;
+        const current = closed ? closed.sold_amount : pos.current_amount != null ? pos.current_amount : pos.invested_amount;
+        const dividends = closed ? closed.dividends_total : pos.dividends_total || 0;
+        const profitValue = closed ? closed.profit : current + dividends - invested;
         return {
           id: asset.id,
           asset: { ...asset, currency: cur },
@@ -219,16 +225,18 @@ export default function Portfolio() {
           bankColor: bank?.color_hex || '#8B9A97',
           bankName: bank?.name || '',
           currency: cur,
-          avgPrice: valueBased || !pos.quantity ? null : pos.avg_unit_price,
-          invested: pos.invested_amount,
+          avgPrice,
+          sellPrice,
+          invested,
           current,
           dividends,
           profit: profitValue,
-          pct: pos.total_return_pct,
+          pct: closed ? closed.return_pct : pos.total_return_pct,
           manualPrice: !asset.price_auto_updated && !valueBased && !showArchived,
           autoPriceTip: autoPriceTip(asset),
-          avgPriceBrl: toBrl(pos.avg_unit_price || 0, cur),
-          investedBrl: toBrl(pos.invested_amount, cur),
+          avgPriceBrl: toBrl(avgPrice || 0, cur),
+          sellPriceBrl: toBrl(sellPrice || 0, cur),
+          investedBrl: toBrl(invested, cur),
           currentBrl: toBrl(current, cur),
           dividendsBrl: toBrl(dividends, cur),
           profitBrl: toBrl(profitValue, cur),
@@ -442,6 +450,7 @@ export default function Portfolio() {
             onSort={toggleSort}
             onOpen={setDetailAsset}
             priceEdit={priceEdit}
+            archived={showArchived}
           />
         )}
       </div>
