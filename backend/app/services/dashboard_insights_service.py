@@ -11,10 +11,10 @@ Definicoes usadas em todo o modulo:
 """
 
 import datetime as dt
-from calendar import monthrange
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
+from app.services.finance_service import month_bounds
 
 
 ZERO = Decimal("0")
@@ -37,10 +37,6 @@ class InvoiceTotal:
 
     closing_date: dt.date
     amount: Decimal
-
-
-def month_bounds(year: int, month: int):
-    return dt.date(year, month, 1), dt.date(year, month, monthrange(year, month)[1])
 
 
 def shift_month(year: int, month: int, delta: int):

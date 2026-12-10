@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Account, Asset, Category, InvestmentAccount, Transaction
+from app.services.finance_service import month_bounds
 
 ZERO = Decimal("0")
 
@@ -242,7 +243,7 @@ def _apurar(months_by_key, year):
 
 
 def _last_business_day(month, year):
-    d = dt.date(year + (month // 12), month % 12 + 1, 1) - dt.timedelta(days=1)
+    d = month_bounds(year, month)[1]
     while d.weekday() >= 5:
         d -= dt.timedelta(days=1)
     return d

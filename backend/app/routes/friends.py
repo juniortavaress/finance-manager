@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Charge, ExpenseParticipant, ExpensePayer, Friendship, GroupMember, SharedExpense, Settlement, User
+from app.models import Account, Charge, ExpenseParticipant, ExpensePayer, Friendship, GroupMember, Settlement, SharedExpense, User
 from app.models.user import PLACEHOLDER_DOMAIN
 from app.services.auth_service import hash_password
 from app.services.split_service import (
@@ -19,27 +19,10 @@ from app.services.split_service import (
     compute_friend_total_balance,
     shared_groups_by_friend,
 )
+from app.services.friends_service import are_friends, find_friendship_between, friend_pair
 from app.validation import like_pattern
 
 friends_bp = Blueprint("friends", __name__)
-
-
-def find_friendship_between(user_a_id, user_b_id):
-    return Friendship.query.filter(
-        or_(
-            db.and_(Friendship.requester_id == user_a_id, Friendship.addressee_id == user_b_id),
-            db.and_(Friendship.requester_id == user_b_id, Friendship.addressee_id == user_a_id),
-        )
-    ).first()
-
-
-def are_friends(user_a_id, user_b_id):
-    friendship = find_friendship_between(user_a_id, user_b_id)
-    return friendship is not None and friendship.status == "accepted"
-
-
-def _friend_pair(user_a_id, user_b_id):
-    return sorted([user_a_id, user_b_id], key=str)
 
 
 @friends_bp.get("/search")
@@ -179,7 +162,6 @@ def reject_request(request_id):
 
 
 def _shared_group_ids(user_a_id, user_b_id):
-    from app.models import GroupMember
 
     a_ids = {gm.group_id for gm in GroupMember.query.filter_by(user_id=user_a_id).all()}
     b_ids = {gm.group_id for gm in GroupMember.query.filter_by(user_id=user_b_id).all()}
@@ -192,7 +174,7 @@ def friend_expenses(friend_user_id):
     if not are_friends(g.current_user.id, friend_user_id):
         raise ApiError("Vocês não são amigos", 404)
 
-    low, high = _friend_pair(g.current_user.id, friend_user_id)
+    low, high = friend_pair(g.current_user.id, friend_user_id)
     standalone = SharedExpense.query.filter_by(group_id=None, friend_user_low_id=low, friend_user_high_id=high).all()
 
     shared_group_ids = _shared_group_ids(g.current_user.id, friend_user_id)
@@ -213,7 +195,7 @@ def friend_history(friend_user_id):
     if not are_friends(g.current_user.id, friend_user_id):
         raise ApiError("Vocês não são amigos", 404)
 
-    low, high = _friend_pair(g.current_user.id, friend_user_id)
+    low, high = friend_pair(g.current_user.id, friend_user_id)
     shared_group_ids = _shared_group_ids(g.current_user.id, friend_user_id)
 
     standalone_expenses = SharedExpense.query.filter_by(
@@ -273,7 +255,6 @@ def friend_accounts(friend_user_id):
     if not are_friends(g.current_user.id, friend_user_id):
         raise ApiError("Vocês não são amigos", 404)
 
-    from app.models import Account
 
     accounts = Account.query.filter_by(user_id=friend_user_id, type="checking", archived=False).all()
     return {"accounts": [a.to_dict() for a in accounts]}
@@ -282,7 +263,6 @@ def friend_accounts(friend_user_id):
 @friends_bp.get("/activity")
 @login_required
 def activity_feed():
-    from app.models import GroupMember
 
     my_group_ids = [
         gm.group_id for gm in GroupMember.query.filter_by(user_id=g.current_user.id).all()

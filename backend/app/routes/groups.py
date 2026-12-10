@@ -7,8 +7,7 @@ from sqlalchemy.orm import selectinload
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Group, GroupMember, SharedExpense, Settlement, User
-from app.routes.friends import are_friends
+from app.models import ExpenseParticipant, ExpensePayer, Friendship, Group, GroupMember, Settlement, SharedExpense, User
 from app.services.split_service import (
     compute_group_debt_pairs,
     compute_group_net_balances,
@@ -16,6 +15,7 @@ from app.services.split_service import (
     net_balances_from,
     simplify_group_debts,
 )
+from app.services.friends_service import are_friends, find_friendship_between
 
 groups_bp = Blueprint("groups", __name__)
 
@@ -276,8 +276,6 @@ def preview_invite(token):
 def join_by_invite(token):
     group = _invite_group(token)
     if _get_member(group.id, g.current_user.id) is None:
-        from app.routes.friends import find_friendship_between
-        from app.models import Friendship
 
         # Quem entra pelo link vira amigo de todo mundo do grupo (menos quem nao tem conta).
         for member in list(group.members):
@@ -316,7 +314,6 @@ def delete_group(group_id):
 
     expense_ids = [e.id for e in SharedExpense.query.filter_by(group_id=group_id).all()]
     if expense_ids:
-        from app.models import ExpenseParticipant, ExpensePayer
 
         ExpenseParticipant.query.filter(ExpenseParticipant.shared_expense_id.in_(expense_ids)).delete(
             synchronize_session=False

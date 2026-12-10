@@ -17,7 +17,7 @@ from app.models.investment import (
     DIVIDEND_KINDS,
     DIVIDEND_RECEIPT_KINDS,
 )
-from app.services.finance_service import add_months, recalc_account_balance, safe_day
+from app.services.finance_service import add_months, recalc_account_balance
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 from app.services.portfolio_service import (
     asset_position,
@@ -27,6 +27,7 @@ from app.services.portfolio_service import (
     owned_asset,
 )
 from app.services.category_service import get_or_create_dividend_category
+from app.services.recurring_service import due_date_for
 
 dividends_bp = Blueprint("dividends", __name__)
 
@@ -66,11 +67,6 @@ def _owned_dividend(dividend_id):
         .filter(Dividend.id == dividend_id, Account.user_id == g.current_user.id)
         .first()
     )
-
-
-def _due_date_for(day_of_month, reference=None):
-    reference = reference or dt.date.today()
-    return dt.date(reference.year, reference.month, safe_day(reference.year, reference.month, day_of_month))
 
 
 def _amount_for_schedule(schedule: DividendSchedule, quantity: Decimal):
@@ -288,7 +284,7 @@ def create_schedule():
         fixed_amount = Decimal(str(fixed_amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     start_raw = data.get("start_date")
-    start_date = dt.date.fromisoformat(start_raw) if start_raw else _due_date_for(int(day_of_month))
+    start_date = dt.date.fromisoformat(start_raw) if start_raw else due_date_for(int(day_of_month))
 
     schedule = DividendSchedule(
         asset_id=asset.id,
@@ -355,7 +351,7 @@ def update_schedule(schedule_id):
         # A proxima data acompanha o novo dia, no mesmo mes em que ja estava
         # prevista (as seguintes partem dela). Se essa data ja passou, o
         # recebimento do mes e' gerado agora, como na criacao.
-        schedule.next_due_date = _due_date_for(schedule.day_of_month, schedule.next_due_date)
+        schedule.next_due_date = due_date_for(schedule.day_of_month, schedule.next_due_date)
         db.session.flush()
         _materialize_schedule(schedule, g.current_user.id)
 

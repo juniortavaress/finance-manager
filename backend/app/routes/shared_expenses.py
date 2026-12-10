@@ -8,7 +8,6 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Category, ExpenseParticipant, ExpensePayer, GroupMember, SharedExpense
 from app.models.friends import SHARED_EXPENSE_CATEGORIES
-from app.routes.friends import are_friends
 from app.services.finance_service import (
     apply_transaction_side_effects,
     get_or_create_invoice,
@@ -24,12 +23,9 @@ from app.services.split_service import (
 )
 from app.models.transaction import Transaction
 from app.services.category_service import get_or_create_shared_expense_category
+from app.services.friends_service import resolve_scope
 
 shared_expenses_bp = Blueprint("shared_expenses", __name__)
-
-
-def _friend_pair(user_a_id, user_b_id):
-    return sorted([user_a_id, user_b_id], key=str)
 
 
 def _resolve_category(category_id):
@@ -40,30 +36,6 @@ def _resolve_category(category_id):
     if category is None or category.kind not in ("expense", "both"):
         raise ApiError("Categoria inválida", 400)
     return category
-
-
-def _resolve_scope(data):
-    """Retorna (group_id, friend_low, friend_high, allowed_member_ids) a partir do payload."""
-    group_id = data.get("group_id")
-    friend_user_id = data.get("friend_user_id")
-
-    if group_id and friend_user_id:
-        raise ApiError("Informe apenas grupo ou amigo, não os dois", 400)
-
-    if group_id:
-        membership = GroupMember.query.filter_by(group_id=group_id, user_id=g.current_user.id).first()
-        if membership is None:
-            raise ApiError("Grupo não encontrado", 404)
-        member_ids = {m.user_id for m in GroupMember.query.filter_by(group_id=group_id).all()}
-        return group_id, None, None, member_ids
-
-    if friend_user_id:
-        if not are_friends(g.current_user.id, friend_user_id):
-            raise ApiError("Vocês não são amigos", 404)
-        low, high = _friend_pair(g.current_user.id, friend_user_id)
-        return None, low, high, {g.current_user.id, friend_user_id}
-
-    raise ApiError("Informe o grupo ou o amigo dessa despesa", 400)
 
 
 def _resolve_shares(total_amount, split_mode, participants):
@@ -172,7 +144,7 @@ def create_shared_expense():
 
     total_amount = Decimal(str(total_amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    group_id, friend_low, friend_high, allowed_member_ids = _resolve_scope(data)
+    group_id, friend_low, friend_high, allowed_member_ids = resolve_scope(data, g.current_user.id, "Informe o grupo ou o amigo dessa despesa")
 
     payer_rows = []
     if data.get("payers"):

@@ -1,5 +1,4 @@
 import datetime as dt
-from calendar import monthrange
 from decimal import Decimal
 
 from flask import Blueprint, g, request
@@ -9,14 +8,9 @@ from app.auth_decorator import login_required
 from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 from app.services.recurring_service import active_recurrings, manual_due, upcoming_on_credit
+from app.services.finance_service import month_bounds
 
 dashboard_bp = Blueprint("dashboard", __name__)
-
-
-def _month_bounds(year: int, month: int):
-    start = dt.date(year, month, 1)
-    end = dt.date(year, month, monthrange(year, month)[1])
-    return start, end
 
 
 @dashboard_bp.get("/spending-by-category")
@@ -25,7 +19,7 @@ def spending_by_category():
     today = dt.date.today()
     year = int(request.args.get("year", today.year))
     month = int(request.args.get("month", today.month))
-    start, end = _month_bounds(year, month)
+    start, end = month_bounds(year, month)
 
     rows = (
         db.session.query(Category, db.func.coalesce(db.func.sum(Transaction.amount), 0))
@@ -59,7 +53,7 @@ def expense_breakdown():
     today = dt.date.today()
     year = int(request.args.get("year", today.year))
     month = int(request.args.get("month", today.month))
-    start, end = _month_bounds(year, month)
+    start, end = month_bounds(year, month)
     fx_rates, _ = get_brl_rates()
 
     debit_txs = (

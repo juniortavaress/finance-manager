@@ -6,9 +6,8 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Category, GroupMember, Settlement, User
+from app.models import Account, Category, Settlement, User
 from app.models.transaction import Transaction
-from app.routes.friends import are_friends
 from app.services.finance_service import (
     apply_transaction_side_effects,
     get_or_create_invoice,
@@ -17,12 +16,9 @@ from app.services.finance_service import (
     recalc_credit_card_used_amount,
     recalc_invoice_total,
 )
+from app.services.friends_service import friend_pair, resolve_scope
 
 settlements_bp = Blueprint("settlements", __name__)
-
-
-def _friend_pair(user_a_id, user_b_id):
-    return sorted([user_a_id, user_b_id], key=str)
 
 
 def _resolve_category(category_id, kind):
@@ -35,29 +31,6 @@ def _resolve_category(category_id, kind):
     if category is None or category.kind not in (kind, "both"):
         raise ApiError("Categoria inválida", 400)
     return category
-
-
-def _resolve_scope(data):
-    group_id = data.get("group_id")
-    friend_user_id = data.get("friend_user_id")
-
-    if group_id and friend_user_id:
-        raise ApiError("Informe apenas grupo ou amigo, não os dois", 400)
-
-    if group_id:
-        membership = GroupMember.query.filter_by(group_id=group_id, user_id=g.current_user.id).first()
-        if membership is None:
-            raise ApiError("Grupo não encontrado", 404)
-        member_ids = {str(m.user_id) for m in GroupMember.query.filter_by(group_id=group_id).all()}
-        return group_id, None, None, member_ids
-
-    if friend_user_id:
-        if not are_friends(g.current_user.id, friend_user_id):
-            raise ApiError("Vocês não são amigos", 404)
-        low, high = _friend_pair(g.current_user.id, friend_user_id)
-        return None, low, high, {str(g.current_user.id), str(friend_user_id)}
-
-    raise ApiError("Informe o grupo ou o amigo desse acerto", 400)
 
 
 METHODS = {"pix", "dinheiro", "transferencia", "outro"}
@@ -107,7 +80,7 @@ def create_settlement():
         raise ApiError("Data é obrigatória", 400)
 
     amount = Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    group_id, friend_low, friend_high, allowed_ids = _resolve_scope(data)
+    group_id, friend_low, friend_high, allowed_ids = resolve_scope(data, g.current_user.id, "Informe o grupo ou o amigo desse acerto")
 
     if str(receiver_id) not in allowed_ids:
         raise ApiError("Quem recebeu precisa fazer parte do grupo ou da amizade", 400)
@@ -194,7 +167,7 @@ def register_receipt_directly():
     category = _resolve_category(category_id, "income") if receiver_account_id else None
 
     amount = Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    group_id, friend_low, friend_high, allowed_ids = _resolve_scope(data)
+    group_id, friend_low, friend_high, allowed_ids = resolve_scope(data, g.current_user.id, "Informe o grupo ou o amigo desse acerto")
 
     if str(payer_id) not in allowed_ids:
         raise ApiError("Quem pagou precisa fazer parte do grupo ou da amizade", 400)
@@ -299,7 +272,7 @@ def list_settlements():
     if group_id:
         query = query.filter_by(group_id=group_id)
     elif friend_user_id:
-        low, high = _friend_pair(g.current_user.id, friend_user_id)
+        low, high = friend_pair(g.current_user.id, friend_user_id)
         query = query.filter_by(group_id=None, friend_user_low_id=low, friend_user_high_id=high)
     else:
         raise ApiError("Informe group_id ou friend_user_id", 400)

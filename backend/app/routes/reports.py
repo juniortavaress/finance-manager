@@ -1,5 +1,4 @@
 import datetime as dt
-from calendar import monthrange
 from decimal import Decimal
 
 from flask import Blueprint, g, request
@@ -9,7 +8,7 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import commit_if_dirty, db
 from app.models import Account, Asset, Bank, Category, CreditCard, CreditCardInvoice, Transaction
-from app.services.finance_service import add_months
+from app.services.finance_service import add_months, month_bounds
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 from app.services.portfolio_service import (
     apply_cached_crypto_prices,
@@ -38,7 +37,7 @@ def _parse_range():
         end = (
             dt.date.fromisoformat(request.args["end"])
             if request.args.get("end")
-            else dt.date(today.year, today.month, monthrange(today.year, today.month)[1])
+            else month_bounds(today.year, today.month)[1]
         )
     except ValueError:
         raise ApiError("Período inválido", 400)
@@ -153,7 +152,7 @@ def overview():
     cursor = dt.date(start.year, start.month, 1)
     while cursor <= end:
         m_start = max(cursor, start)
-        m_end = min(dt.date(cursor.year, cursor.month, monthrange(cursor.year, cursor.month)[1]), end)
+        m_end = min(month_bounds(cursor.year, cursor.month)[1], end)
         t = _totals(m_start, m_end)
         f = _investment_flow(m_start, m_end)
         series.append(

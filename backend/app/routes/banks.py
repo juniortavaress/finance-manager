@@ -4,6 +4,7 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Bank, RecurringTransaction, Transaction
+from app.services.finance_service import delete_account_cascade
 from app.validation import clean_hex_color, clean_https_url
 
 banks_bp = Blueprint("banks", __name__)
@@ -90,7 +91,6 @@ def bank_usage(bank_id):
 @banks_bp.delete("/<uuid:bank_id>")
 @login_required
 def delete_bank(bank_id):
-    from app.routes.accounts import _delete_account_cascade
 
     bank = Bank.query.filter_by(id=bank_id, user_id=g.current_user.id).first()
     if bank is None:
@@ -98,7 +98,7 @@ def delete_bank(bank_id):
 
     accounts = Account.query.filter_by(user_id=g.current_user.id, bank_id=bank.id).all()
     for account in accounts:
-        _delete_account_cascade(account)
+        delete_account_cascade(account)
 
     db.session.delete(bank)
     db.session.commit()

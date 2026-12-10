@@ -3,12 +3,29 @@ from calendar import monthrange
 from decimal import Decimal
 
 from app.extensions import db
-from app.models import Account, CreditCardInvoice, InstallmentPlan, Transaction
+from app.models import (
+    Account,
+    Asset,
+    AssetTransaction,
+    CreditCardInvoice,
+    Dividend,
+    DividendSchedule,
+    InstallmentPlan,
+    RecurringTransaction,
+    Settlement,
+    SharedExpense,
+    Transaction,
+)
 
 
 def safe_day(year: int, month: int, day: int) -> int:
     last_day = monthrange(year, month)[1]
     return min(day, last_day)
+
+
+def month_bounds(year: int, month: int):
+    """Primeiro e ultimo dia do mes."""
+    return dt.date(year, month, 1), dt.date(year, month, monthrange(year, month)[1])
 
 
 def add_months(base: dt.date, months: int) -> dt.date:
@@ -228,3 +245,42 @@ def apply_transaction_side_effects(transaction: Transaction, account: Account):
         if invoice:
             recalc_invoice_paid_amount(invoice)
             recalc_credit_card_used_amount(invoice.credit_card)
+
+
+def delete_account_cascade(account):
+    """Apaga a conta com tudo que depende dela (lancamentos, recorrentes, ativos),
+    soltando as referencias que outras contas e as divisoes entre amigos guardam."""
+    account_tx_ids = db.session.query(Transaction.id).filter(Transaction.account_id == account.id)
+
+    # A contraparte de uma transferencia (em outra conta) aponta para a
+    # transacao que vai sumir: so' desfaz o vinculo, o lancamento dela fica.
+    Transaction.query.filter(
+        Transaction.transfer_pair_id.in_(account_tx_ids), Transaction.account_id != account.id
+    ).update({"transfer_pair_id": None}, synchronize_session=False)
+
+    # Compras/vendas e proventos guardam FK para as transacoes da conta de
+    # investimento: precisam sair antes (senao o banco recusa a exclusao).
+    if account.investment_account is not None:
+        asset_ids = db.session.query(Asset.id).filter(Asset.investment_account_id == account.investment_account.id)
+        Dividend.query.filter(Dividend.asset_id.in_(asset_ids)).delete(synchronize_session=False)
+        DividendSchedule.query.filter(DividendSchedule.asset_id.in_(asset_ids)).delete(synchronize_session=False)
+        AssetTransaction.query.filter(AssetTransaction.asset_id.in_(asset_ids)).delete(synchronize_session=False)
+
+    # Despesas/acertos entre amigos so' guardam a conta usada para pagar/receber:
+    # o acerto em si continua valendo, so' perde essa referencia.
+    SharedExpense.query.filter(SharedExpense.payer_account_id == account.id).update(
+        {"payer_account_id": None}, synchronize_session=False
+    )
+    Settlement.query.filter(Settlement.payer_account_id == account.id).update(
+        {"payer_account_id": None}, synchronize_session=False
+    )
+    Settlement.query.filter(Settlement.receiver_account_id == account.id).update(
+        {"receiver_account_id": None}, synchronize_session=False
+    )
+
+    Transaction.query.filter_by(user_id=account.user_id, account_id=account.id).delete(synchronize_session=False)
+    RecurringTransaction.query.filter_by(user_id=account.user_id, account_id=account.id).delete(
+        synchronize_session=False
+    )
+    db.session.expire_all()
+    db.session.delete(account)

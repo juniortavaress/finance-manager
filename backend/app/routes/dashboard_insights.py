@@ -23,6 +23,7 @@ from app.services.recurring_service import (
     upcoming_on_credit,
 )
 from app.services.quotes_service import convert_to_brl, get_brl_rates
+from app.services.finance_service import month_bounds
 
 dashboard_insights_bp = Blueprint("dashboard_insights", __name__)
 
@@ -186,16 +187,16 @@ def insights():
     year = int(request.args.get("year", today.year))
     month = int(request.args.get("month", today.month))
 
-    start, end = svc.month_bounds(year, month)
-    prev_start, prev_end = svc.month_bounds(*svc.shift_month(year, month, -1))
+    start, end = month_bounds(year, month)
+    prev_start, prev_end = month_bounds(*svc.shift_month(year, month, -1))
     days_in_month = end.day
     elapsed = svc.elapsed_days(year, month, today)
     is_current = start <= today <= end
     # Ultimo dia que ja aconteceu dentro do mes escolhido.
     last_day = start + dt.timedelta(days=max(elapsed, 1) - 1)
 
-    history_start = svc.month_bounds(*svc.shift_month(year, month, -(HISTORY_MONTHS - 1)))[0]
-    window_start = min(history_start, svc.month_bounds(*svc.shift_month(year, month, -CATEGORY_AVG_MONTHS))[0])
+    history_start = month_bounds(*svc.shift_month(year, month, -(HISTORY_MONTHS - 1)))[0]
+    window_start = min(history_start, month_bounds(*svc.shift_month(year, month, -CATEGORY_AVG_MONTHS))[0])
     window_end = end
 
     fx_rates, _ = get_brl_rates()
@@ -260,7 +261,7 @@ def insights():
     history = []
     for back in range(HISTORY_MONTHS - 1, -1, -1):
         y, m = svc.shift_month(year, month, -back)
-        m_start, m_end = svc.month_bounds(y, m)
+        m_start, m_end = month_bounds(y, m)
         upto = min(m_end, today)
         history.append(
             {
