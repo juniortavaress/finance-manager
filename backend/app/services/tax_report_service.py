@@ -24,7 +24,6 @@ TAXABLE_INCOME_LIMIT = {2023: Decimal("30639.90"), 2024: Decimal("33888.00"), 20
 EXEMPT_INCOME_LIMIT = Decimal("200000")  # isentos + exclusivos no ano
 DARF_MIN = Decimal("10")  # DARF abaixo de R$ 10 soma no mes seguinte
 IRPFM_FLOOR = Decimal("600000")  # Lei 15.270/2025: imposto minimo a partir do ano-base 2026
-FOREIGN_RATE = Decimal("0.15")  # Lei 14.754/2023: aplicacoes no exterior, apurado na declaracao
 EQUITY_LIMIT = Decimal("800000")  # bens e direitos em 31/12
 STOCK_SALES_YEAR_LIMIT = Decimal("40000")  # vendas em bolsa no ano
 STOCK_MONTHLY_EXEMPT = Decimal("20000")  # vendas de acoes no mes (isencao do lucro)

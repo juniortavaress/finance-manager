@@ -9,7 +9,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from app.extensions import db
 from app.models import StockPrice
 from app.models.base import utcnow
-from app.services.finance_service import add_months
 
 logger = logging.getLogger(__name__)
 
@@ -210,18 +209,6 @@ def get_price_on_or_before(symbol, currency, date):
         .first()
     )
     return row.price if row is not None else None
-
-
-def get_historical_prices(symbol, currency, start_date=None):
-    """Serie historica cacheada em `stock_prices` para `symbol`/`currency`,
-    do mais antigo pro mais recente (opcionalmente a partir de start_date).
-    Nunca bate em rede - so' le o que a rotina de warm-up ja tiver
-    persistido."""
-    query = StockPrice.query.filter(StockPrice.symbol == symbol, StockPrice.currency == currency)
-    if start_date is not None:
-        query = query.filter(StockPrice.date >= start_date)
-    rows = query.order_by(StockPrice.date.asc()).all()
-    return [(row.date, row.price) for row in rows]
 
 
 def get_monthly_prices(symbol, currency, months, earliest_date):

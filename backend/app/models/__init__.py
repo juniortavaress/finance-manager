@@ -1,4 +1,4 @@
-from app.models.user import User, AuthSession, PasswordResetToken
+from app.models.user import User, AuthSession
 from app.models.bank import Bank, Account, CreditCard, InvestmentAccount
 from app.models.category import Category
 from app.models.transaction import Transaction, RecurringTransaction
@@ -17,7 +17,6 @@ from app.models.computed_cache import ComputedCache
 __all__ = [
     "User",
     "AuthSession",
-    "PasswordResetToken",
     "Bank",
     "Account",
     "CreditCard",

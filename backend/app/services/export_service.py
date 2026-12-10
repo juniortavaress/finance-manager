@@ -17,12 +17,9 @@ from sqlalchemy.orm import selectinload
 from app.models import (
     Account,
     Asset,
-    AssetTransaction,
     Bank,
     Category,
-    CreditCard,
     CreditCardInvoice,
-    Dividend,
     ExpenseParticipant,
     Friendship,
     Group,

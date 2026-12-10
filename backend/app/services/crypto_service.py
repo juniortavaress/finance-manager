@@ -51,18 +51,6 @@ def resolve_symbol(code):
     return symbol if symbol in SUPPORTED_CRYPTOCURRENCIES else None
 
 
-def binance_pair(code, currency):
-    """Simbolo + moeda -> par Binance (ex: 'BTC' + 'USD' -> 'BTCUSDT').
-    Usado apenas pelo script local de backfill historico."""
-    symbol = resolve_symbol(code)
-    if not symbol:
-        return None
-    currency_suffix = CURRENCY_TO_BINANCE_SUFFIX.get(currency)
-    if not currency_suffix:
-        return None
-    return f"{symbol}{currency_suffix}"
-
-
 def _fetch_current_price_coingecko(coingecko_id, vs_currency):
     url = f"{COINGECKO_BASE_URL}/simple/price?ids={coingecko_id}&vs_currencies={vs_currency.lower()}"
     req = urllib.request.Request(url, headers={"User-Agent": "finance-manager/1.0"})
@@ -149,33 +137,6 @@ def get_price_on_or_before(symbol, currency, date):
         .first()
     )
     return row.price if row is not None else None
-
-
-def get_recent_historical_prices(symbol, currency, days):
-    """Serie historica diaria (CoinGecko) dos ultimos `days` dias (max
-    MAX_HISTORY_DAYS) para `symbol`/`currency`. Retorna lista de (date,
-    Decimal) ordenada por data, ou [] se nao suportado ou a API falhar."""
-    info = SUPPORTED_CRYPTOCURRENCIES.get(symbol)
-    if not info or currency not in COINGECKO_VS_CURRENCIES:
-        return []
-    days = min(days, MAX_HISTORY_DAYS)
-    url = (
-        f"{COINGECKO_BASE_URL}/coins/{info['coingecko_id']}/market_chart"
-        f"?vs_currency={currency.lower()}&days={days}&interval=daily"
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": "finance-manager/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except Exception:
-        logger.warning("Falha ao buscar historico da CoinGecko para %s/%s", symbol, currency, exc_info=True)
-        return []
-
-    result = []
-    for timestamp_ms, price in payload.get("prices", []):
-        date = dt.datetime.fromtimestamp(timestamp_ms / 1000, tz=dt.timezone.utc).date()
-        result.append((date, Decimal(str(price))))
-    return result
 
 
 def get_binance_historical_prices(pair, start_date, end_date):

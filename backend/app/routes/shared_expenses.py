@@ -6,7 +6,7 @@ from flask import Blueprint, g, request
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Account, Category, ExpenseParticipant, ExpensePayer, Group, GroupMember, SharedExpense
+from app.models import Account, Category, ExpenseParticipant, ExpensePayer, GroupMember, SharedExpense
 from app.models.friends import SHARED_EXPENSE_CATEGORIES
 from app.routes.friends import are_friends
 from app.services.finance_service import (
@@ -145,12 +145,6 @@ def _parse_category(raw):
     if category not in SHARED_EXPENSE_CATEGORIES:
         raise ApiError("Categoria inválida", 400)
     return category
-
-
-@shared_expenses_bp.get("/categories")
-@login_required
-def list_categories():
-    return {"categories": SHARED_EXPENSE_CATEGORIES}
 
 
 @shared_expenses_bp.post("/")

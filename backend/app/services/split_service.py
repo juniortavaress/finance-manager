@@ -2,12 +2,11 @@ from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
 
 from app.extensions import db
-from app.models import Category, ExpenseParticipant, Group, GroupMember, SharedExpense, Settlement
+from app.models import Category, Group, GroupMember, SharedExpense, Settlement
 
 CENT = Decimal("0.01")
 
 SHARED_EXPENSE_CATEGORY_NAME = "Despesas compartilhadas"
-SETTLEMENT_INCOME_CATEGORY_NAME = "Recebimento de amigos"
 
 
 def _to_cents(value: Decimal) -> int:
@@ -287,19 +286,3 @@ def get_or_create_shared_expense_category(user_id):
     return category
 
 
-def get_or_create_settlement_income_category(user_id):
-    category = Category.query.filter_by(
-        user_id=user_id, name=SETTLEMENT_INCOME_CATEGORY_NAME, archived=True
-    ).first()
-    if category is None:
-        category = Category(
-            user_id=user_id,
-            name=SETTLEMENT_INCOME_CATEGORY_NAME,
-            icon="\U0001F465",
-            color_hex="#8B9A97",
-            kind="income",
-            archived=True,
-        )
-        db.session.add(category)
-        db.session.flush()
-    return category

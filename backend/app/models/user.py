@@ -1,7 +1,7 @@
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.extensions import db
-from app.models.base import BaseModel, gen_uuid, utcnow
+from app.models.base import BaseModel
 
 
 PLACEHOLDER_DOMAIN = "@sem-conta.atmos"
@@ -57,10 +57,3 @@ class AuthSession(BaseModel):
     last_used_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
 
-class PasswordResetToken(BaseModel):
-    __tablename__ = "password_reset_tokens"
-
-    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
-    token_hash = db.Column(db.Text, nullable=False)
-    expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
-    used_at = db.Column(db.DateTime(timezone=True), nullable=True)
