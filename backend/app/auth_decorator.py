@@ -11,11 +11,12 @@ from app.extensions import commit_if_dirty
 from app.models import AuthSession, User
 from app.services.auth_service import decode_token, issue_token
 from app.services.finance_service import sync_due_installments
+from app.services.recurring_service import sync_recurring
 
 
-# A confirmacao de parcelas vencidas so' muda quando o dia vira - nao precisa
-# de uma query extra em TODA requisicao. No maximo uma checagem por usuario
-# por minuto (por processo).
+# Parcelas que venceram e recorrentes automaticas que chegaram so' mudam quando
+# o dia vira - nao precisa checar em TODA requisicao. No maximo uma checagem por
+# usuario por minuto (por processo).
 _SYNC_INTERVAL_SECONDS = 60
 _last_sync_by_user = {}
 
@@ -28,13 +29,14 @@ _REFRESH_AFTER = dt.timedelta(days=1)
 _LAST_USED_INTERVAL = dt.timedelta(minutes=5)
 
 
-def _sync_installments_throttled(user_id):
+def _sync_user_throttled(user_id):
     now = time.monotonic()
     last = _last_sync_by_user.get(user_id)
     if last is not None and now - last < _SYNC_INTERVAL_SECONDS:
         return
     _last_sync_by_user[user_id] = now
     sync_due_installments(user_id)
+    sync_recurring(user_id)
 
 
 def login_required(fn):
@@ -79,7 +81,7 @@ def login_required(fn):
                 g.refreshed_token = issue_token(user, session.id)
 
         g.current_user = user
-        _sync_installments_throttled(user.id)
+        _sync_user_throttled(user.id)
         commit_if_dirty()
         return fn(*args, **kwargs)
 

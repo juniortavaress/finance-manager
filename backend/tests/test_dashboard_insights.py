@@ -3,6 +3,7 @@ import unittest
 from decimal import Decimal
 
 from app.services import dashboard_insights_service as svc
+from app.services.recurring_service import occurrences_between
 
 D = Decimal
 
@@ -82,15 +83,15 @@ class CategoryTests(unittest.TestCase):
 
 class OccurrenceTests(unittest.TestCase):
     def test_only_future_dates_in_the_month(self):
-        dates = svc.occurrences_between(dt.date(2026, 1, 20), "monthly", None, dt.date(2026, 12, 9), dt.date(2026, 12, 31))
+        dates = occurrences_between(dt.date(2026, 1, 20), "monthly", None, dt.date(2026, 12, 9), dt.date(2026, 12, 31))
         self.assertEqual(dates, [dt.date(2026, 12, 20)])
 
     def test_weekly_and_end_date(self):
-        dates = svc.occurrences_between(
+        dates = occurrences_between(
             dt.date(2026, 12, 1), "weekly", dt.date(2026, 12, 20), dt.date(2026, 12, 9), dt.date(2026, 12, 31)
         )
         self.assertEqual(dates, [dt.date(2026, 12, 15)])
-        self.assertEqual(svc.occurrences_between(dt.date(2026, 12, 1), "daily", None, dt.date(2026, 12, 1), dt.date(2026, 12, 31)), [])
+        self.assertEqual(occurrences_between(dt.date(2026, 12, 1), "daily", None, dt.date(2026, 12, 1), dt.date(2026, 12, 31)), [])
 
 
 if __name__ == "__main__":

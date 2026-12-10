@@ -17,6 +17,7 @@ from app.extensions import db
 from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, RecurringTransaction, Transaction
 from app.routes.dashboard import _scheduled_recurring_expenses, _upcoming_credit_recurring_expenses
 from app.services import dashboard_insights_service as svc
+from app.services.recurring_service import occurrences_between
 from app.services.quotes_service import convert_to_brl, get_brl_rates
 
 dashboard_insights_bp = Blueprint("dashboard_insights", __name__)
@@ -158,7 +159,7 @@ def _upcoming_auto_recurring(user_id, tx_type, start, end, today, fx_rates):
     return [
         _recurring_item(r, date, fx_rates)
         for r in recurrings
-        for date in svc.occurrences_between(r.start_date, r.frequency, r.end_date, after, end)
+        for date in occurrences_between(r.start_date, r.frequency, r.end_date, after, end)
     ]
 
 

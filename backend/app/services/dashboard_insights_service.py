@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
 
-from app.services.finance_service import add_months
 
 ZERO = Decimal("0")
 
@@ -128,25 +127,3 @@ def category_averages(movements, year: int, month: int, months: int = 3):
         for cat, total in category_totals(movements, start, end).items():
             sums[cat] = sums.get(cat, ZERO) + total
     return {cat: total / months for cat, total in sums.items()}
-
-
-def occurrences_between(first_date: dt.date, frequency: str, last_date, after: dt.date, until: dt.date):
-    """Datas de um recorrente depois de `after` e ate `until` (inclusive), com a
-    mesma regra de passo de routes/recurring.py (_generate_occurrences): parte da
-    data de inicio e anda de mes em mes, de semana em semana ou de ano em ano."""
-    steps = {
-        "monthly": lambda d: add_months(d, 1),
-        "weekly": lambda d: d + dt.timedelta(days=7),
-        "yearly": lambda d: add_months(d, 12),
-    }
-    step = steps.get(frequency)
-    if step is None:
-        return []
-    stop = min(until, last_date) if last_date else until
-    dates = []
-    current = first_date
-    while current <= stop:
-        if current > after:
-            dates.append(current)
-        current = step(current)
-    return dates

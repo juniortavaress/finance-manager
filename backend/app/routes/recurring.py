@@ -2,164 +2,28 @@ import datetime as dt
 from decimal import Decimal, ROUND_HALF_UP
 
 from flask import Blueprint, g, request
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import selectinload
 
 from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Category, CreditCardInvoice, RecurringTransaction, Transaction
+from app.services.recurring_service import due_date_for, materialize_transactions
 from app.services.finance_service import (
-    add_months,
     get_or_create_invoice,
     invoice_month_for_date,
     recalc_account_balance,
     recalc_credit_card_used_amount,
     recalc_invoice_total,
-    safe_day,
 )
 
 recurring_bp = Blueprint("recurring", __name__)
-
-
-def _due_date_for(day_of_month, reference=None):
-    reference = reference or dt.date.today()
-    return dt.date(reference.year, reference.month, safe_day(reference.year, reference.month, day_of_month))
-
-
-def _advance_if_needed(recurring):
-    """Se o periodo atual ja foi pago e a data de vencimento ja passou, abre o proximo periodo."""
-    today = dt.date.today()
-    if recurring.paid_at is not None and recurring.current_due_date < today:
-        next_due = add_months(recurring.current_due_date, 1)
-        recurring.current_due_date = _due_date_for(recurring.day_of_month, next_due)
-        recurring.paid_at = None
-
-
-def _generate_occurrences(recurring: RecurringTransaction) -> list[dt.date]:
-    """Gera as datas de ocorrencia entre start_date e o menor entre end_date e hoje.
-    Nunca gera ocorrencia no futuro - cada mes so passa a existir quando chega."""
-    today = dt.date.today()
-    start = recurring.start_date
-    end = min(recurring.end_date, today) if recurring.end_date else today
-    if end < start:
-        return []
-
-    dates = []
-    current = start
-    if recurring.frequency == "monthly":
-        while current <= end:
-            dates.append(current)
-            current = add_months(current, 1)
-    elif recurring.frequency == "weekly":
-        while current <= end:
-            dates.append(current)
-            current = current + dt.timedelta(days=7)
-    elif recurring.frequency == "yearly":
-        while current <= end:
-            dates.append(current)
-            current = add_months(current, 12)
-    return dates
-
-
-def _materialize_transactions(recurring: RecurringTransaction, existing_dates=None):
-    """Cria as transacoes que ainda nao existem para as ocorrencias ate hoje do recorrente.
-    Idempotente: pode ser chamada de novo sem duplicar o que ja foi gerado.
-    Se for cobranca no cartao, resolve/cria a fatura de cada ocorrencia e recalcula os totais.
-
-    existing_dates: quando informado (ver _sync_all_active), evita uma query
-    por recorrente - o caller ja buscou as datas existentes de TODOS os
-    recorrentes ativos de uma vez so'."""
-    occurrences = _generate_occurrences(recurring)
-
-    if existing_dates is None:
-        existing_dates = {
-            row[0]
-            for row in db.session.query(Transaction.date)
-            .filter(Transaction.recurring_transaction_id == recurring.id)
-            .all()
-        }
-
-    is_credit = recurring.payment_method == "credit"
-    credit_card = recurring.account.credit_card if is_credit else None
-    touched_invoices = {}
-
-    created_any = False
-    for occurrence_date in occurrences:
-        if occurrence_date in existing_dates:
-            continue
-
-        tx_kwargs = dict(
-            user_id=recurring.user_id,
-            account_id=recurring.account_id,
-            category_id=recurring.category_id,
-            description=recurring.description,
-            amount=recurring.amount,
-            type=recurring.type,
-            date=occurrence_date,
-            payment_method=recurring.payment_method,
-            recurring_transaction_id=recurring.id,
-        )
-
-        if is_credit and credit_card:
-            ref_month = invoice_month_for_date(credit_card, occurrence_date)
-            invoice = get_or_create_invoice(credit_card, ref_month)
-            touched_invoices[invoice.id] = invoice
-            tx_kwargs["status"] = "confirmed"
-            tx_kwargs["credit_card_invoice_id"] = invoice.id
-        else:
-            tx_kwargs["status"] = "confirmed" if recurring.auto_confirm else "scheduled"
-
-        tx = Transaction(**tx_kwargs)
-        db.session.add(tx)
-        created_any = True
-
-    if occurrences and created_any:
-        recurring.next_run_date = occurrences[-1]
-
-    if touched_invoices:
-        db.session.flush()
-        for invoice in touched_invoices.values():
-            recalc_invoice_total(invoice)
-        recalc_credit_card_used_amount(credit_card)
-
-
-def _sync_all_active(user_id):
-    # UMA UNICA query com eager load de account/credit_card (usados dentro
-    # de _materialize_transactions), em vez de deixar recurring.account.credit_card
-    # disparar 1 query por recorrente ativo dentro do loop abaixo.
-    active = (
-        RecurringTransaction.query.filter_by(user_id=user_id, active=True)
-        .options(joinedload(RecurringTransaction.account).joinedload(Account.credit_card))
-        .all()
-    )
-
-    auto_debit_ids = [r.id for r in active if r.auto_debit]
-    # UMA UNICA query com recurring_transaction_id IN (...) para as datas ja
-    # materializadas de TODOS os recorrentes ativos, em vez de uma query por
-    # recorrente dentro de _materialize_transactions (era o maior N+1 desta
-    # rota - roda em toda requisicao GET, sem cache/paginacao).
-    existing_dates_by_recurring_id = {}
-    if auto_debit_ids:
-        for recurring_id, date in db.session.query(
-            Transaction.recurring_transaction_id, Transaction.date
-        ).filter(Transaction.recurring_transaction_id.in_(auto_debit_ids)):
-            existing_dates_by_recurring_id.setdefault(recurring_id, set()).add(date)
-
-    for recurring in active:
-        if recurring.auto_debit:
-            _materialize_transactions(recurring, existing_dates_by_recurring_id.get(recurring.id, set()))
-        else:
-            _advance_if_needed(recurring)
 
 
 @recurring_bp.get("/")
 @login_required
 def list_recurring():
     active_only = request.args.get("active_only") == "1"
-
-    _sync_all_active(g.current_user.id)
-    db.session.commit()
-
     query = RecurringTransaction.query.filter_by(user_id=g.current_user.id).options(
         selectinload(RecurringTransaction.category), selectinload(RecurringTransaction.account)
     )
@@ -239,7 +103,7 @@ def create_recurring():
             auto_confirm=True,
             active=True,
             auto_debit=False,
-            current_due_date=_due_date_for(int(day_of_month)),
+            current_due_date=due_date_for(int(day_of_month)),
             paid_at=None,
         )
         db.session.add(recurring)
@@ -270,7 +134,7 @@ def create_recurring():
     db.session.add(recurring)
     db.session.flush()
 
-    _materialize_transactions(recurring)
+    materialize_transactions(recurring)
     db.session.flush()
     if payment_method != "credit":
         recalc_account_balance(account)
@@ -347,7 +211,7 @@ def update_recurring(recurring_id):
                 recurring.paid_at = None
                 if not recurring.start_date:
                     recurring.start_date = dt.date.today()
-                _materialize_transactions(recurring)
+                materialize_transactions(recurring)
             else:
                 if recurring.payment_method == "credit":
                     raise ApiError("Lançamento manual não pode ser no cartão de crédito", 400)
@@ -359,7 +223,7 @@ def update_recurring(recurring_id):
                 recurring.next_run_date = None
                 if not recurring.day_of_month or not (1 <= recurring.day_of_month <= 31):
                     raise ApiError("Dia de vencimento inválido", 400)
-                recurring.current_due_date = _due_date_for(recurring.day_of_month)
+                recurring.current_due_date = due_date_for(recurring.day_of_month)
                 recurring.paid_at = None
 
     editable_fields_changed = False
@@ -389,7 +253,7 @@ def update_recurring(recurring_id):
             raise ApiError("Dia de vencimento inválido", 400)
         recurring.day_of_month = day_of_month
         if not recurring.auto_debit and recurring.paid_at is None:
-            recurring.current_due_date = _due_date_for(recurring.day_of_month, recurring.current_due_date)
+            recurring.current_due_date = due_date_for(recurring.day_of_month, recurring.current_due_date)
         editable_fields_changed = True
     if "end_date" in data:
         end_date = dt.date.fromisoformat(data["end_date"]) if data["end_date"] else None
@@ -436,7 +300,7 @@ def update_recurring(recurring_id):
         Transaction.query.filter_by(recurring_transaction_id=recurring.id, status="scheduled").delete(
             synchronize_session=False
         )
-        _materialize_transactions(recurring)
+        materialize_transactions(recurring)
 
     if "active" in data:
         was_active = recurring.active
@@ -447,7 +311,7 @@ def update_recurring(recurring_id):
                     recurring_transaction_id=recurring.id, status="scheduled"
                 ).delete(synchronize_session=False)
             elif recurring.active and not was_active:
-                _materialize_transactions(recurring)
+                materialize_transactions(recurring)
 
     if editable_fields_changed or structural_fields_changed or "active" in data or "auto_debit" in data:
         db.session.flush()
