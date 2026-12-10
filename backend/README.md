@@ -32,12 +32,6 @@ Rode as migrations:
 flask db upgrade
 ```
 
-Popule o usuário de demonstração (`junior@gmail.com` / senha `123456`) e categorias padrão:
-
-```bash
-flask seed
-```
-
 Suba o servidor:
 
 ```bash
@@ -55,8 +49,6 @@ app/
   routes/        blueprints Flask (um arquivo por recurso REST)
   services/      regras de negocio (calculo de saldo, faturas, autenticacao)
   auth_decorator.py  decorator @login_required (valida JWT)
-  seed.py        popula usuario de demo + dados de exemplo
-  cli.py         comando `flask seed`
 migrations/      Alembic (Flask-Migrate)
 wsgi.py          entrypoint da aplicacao
 ```
@@ -88,13 +80,11 @@ Authorization: Bearer <token>
 2. Em **Project Settings → Database → Connection string**, copie a URI (modo *Transaction*, porta 6543 é recomendado para apps serverless; porta 5432 para conexão direta).
 3. Configure `DATABASE_URL` no seu provedor de hosting (Render, Railway, Fly.io etc.) com o prefixo `postgresql+psycopg://` e a senha do banco.
 4. Rode `flask db upgrade` apontando para o Supabase (uma vez, via CI/CD ou manualmente) para criar as tabelas.
-5. Rode `flask seed` uma vez, se quiser o usuário de demonstração também em produção.
-6. Configure `CORS_ORIGINS` com a URL do frontend publicado no Vercel.
+5. Configure `CORS_ORIGINS` com a URL do frontend publicado no Vercel.
 
 ## Comandos úteis
 
 ```bash
 flask db migrate -m "descricao"   # gera nova migration a partir dos models
 flask db upgrade                  # aplica migrations pendentes
-flask seed                        # popula dados de demonstracao
 ```

@@ -139,6 +139,9 @@ class Dividend(BaseModel):
     quantity_snapshot = db.Column(db.Numeric(18, 8), nullable=True)
     amount = db.Column(db.Numeric(14, 2), nullable=False)
 
+    # Um recebimento por data em cada provento recorrente (ver _materialize_schedule).
+    __table_args__ = (db.UniqueConstraint("schedule_id", "date", name="uq_dividend_schedule_date"),)
+
     def to_dict(self):
         return {
             "id": str(self.id),

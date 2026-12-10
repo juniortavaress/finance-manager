@@ -26,6 +26,7 @@ from app.services.finance_service import (
     get_or_create_invoice,
     invoice_cycle_start,
     invoice_month_for_date,
+    mark_installment_plan_completed_if_done,
     recalc_account_balance,
     recalc_credit_card_used_amount,
     recalc_installment_plan_total,
@@ -248,7 +249,8 @@ def create_transaction():
                     type="expense",
                     date=installment_date,
                     payment_method="credit",
-                    status="confirmed" if n == 1 else "scheduled",
+                    # Parcela com data ja passada (compra lancada depois) nasce confirmada.
+                    status="confirmed" if n == 1 or installment_date <= dt.date.today() else "scheduled",
                     credit_card_invoice_id=invoice.id,
                     installment_plan_id=plan.id,
                     installment_number=n,
@@ -259,6 +261,7 @@ def create_transaction():
             db.session.flush()
             for tx in created:
                 recalc_invoice_total(tx.credit_card_invoice)
+            mark_installment_plan_completed_if_done(plan)
             recalc_credit_card_used_amount(credit_card)
             db.session.commit()
             return {"transaction": created[0].to_dict(), "installment_plan": plan.to_dict()}, 201

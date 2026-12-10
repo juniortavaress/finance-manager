@@ -2,7 +2,7 @@
 lancamentos das recorrentes automaticas.
 
 sync_recurring(user_id) roda junto com as parcelas no login_required (no maximo
-uma vez por minuto por usuario, ver auth_decorator): assim o saldo e o dashboard
+no primeiro acesso de cada usuario no dia, ver auth_decorator): assim o saldo e o dashboard
 nunca dependem de alguem ter aberto a tela de Recorrentes.
 """
 

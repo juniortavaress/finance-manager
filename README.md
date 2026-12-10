@@ -10,13 +10,9 @@ App pessoal de gestão financeira: contas em múltiplos bancos, cartões de cré
 
 ## Rodando localmente
 
-1. **Backend** — siga [backend/README.md](backend/README.md): crie o venv, configure `.env`, rode as migrations e o seed.
+1. **Backend** — siga [backend/README.md](backend/README.md): crie o venv, configure `.env`, rode as migrations.
 2. **Frontend** — siga [frontend/README.md](frontend/README.md): `npm install`, configure `.env`, `npm run dev`.
-3. Acesse `http://localhost:5173` e entre com:
-   ```
-   email: junior@gmail.com
-   senha: 123456
-   ```
+3. Acesse `http://localhost:5173` e crie uma conta na tela de cadastro.
 
 ## App instalável (PWA)
 
