@@ -273,6 +273,14 @@ button.adm-person:hover {
   padding: 0;
   overflow: hidden;
 }
+.card.adm-list > .empty-block {
+  height: auto;
+  min-height: 168px;
+  padding: 20px 16px;
+}
+.card.adm-list > .empty-block .empty-block-action {
+  display: none;
+}
 .adm-row {
   display: flex;
   align-items: center;
