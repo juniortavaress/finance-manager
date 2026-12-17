@@ -11,63 +11,18 @@ import { useToast } from '../../../toast/ToastContext';
 import { SHARED_CATEGORIES } from '../../../../utils/friends/sharedCategories';
 import { fmt } from '../../../../utils/format';
 import { currencySymbol, maskToNumber, numberToMasked } from '../../../../utils/currency';
+import { HELP, MODES, splitCheck, splitSummary, toCents } from './expenseSplitText';
+import { ItemsEditor, PayersSection, PersonRow } from './ExpenseSplitParts';
+import { PayerAccountFields, ScopePicker } from './ExpenseFormParts';
 import { computeSplit } from '../../../../utils/friends/splitModes';
 import { splitEqualPreview } from '../../../../utils/friends/split';
 import { IconTrash } from '../../../../components/icons/index';
-import { avatarColors, initials } from '../../../../utils/friends/friendsUi';
 import ModalBase from '../../ModalBase';
 import ConfirmDeleteModal from '../../shared/ConfirmDeleteModal';
 import CurrencyInput from '../../../../components/forms/CurrencyInput';
 import { localIsoDate } from '../../../../utils/date';
-import Dropdown from '../../../dropdown/Dropdown';
-
-const MODES = [
-  ['equal', 'Igual'],
-  ['shares', 'Cotas'],
-  ['percent', '%'],
-  ['value', 'Valores'],
-  ['adjust', 'Ajustes'],
-  ['items', 'Itens'],
-];
-
-const HELP = {
-  equal: 'O valor é dividido por igual entre quem está marcado.',
-  shares: 'Cada pessoa tem cotas: quem consumiu mais (ou levou mais gente) fica com mais cotas.',
-  percent: 'Defina a porcentagem de cada um. A soma precisa dar 100%.',
-  value: 'Informe o valor exato de cada um. Só salva quando a soma bate com o total, ao centavo.',
-  adjust: 'Divide por igual e depois soma ou tira um valor de quem pediu algo a mais (ou a menos).',
-  items: 'Cada item é dividido só entre quem consumiu. Taxa de serviço e gorjeta entram proporcionais ao que cada um consumiu.',
-};
 
 const toPerson = (m) => (m.user ? m.user : { id: m.user_id, name: m.name });
-const toCents = (v) => Math.round((Number(v) || 0) * 100);
-const Check = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
-
-function Stepper({ text, onMinus, onPlus }) {
-  return (
-    <div className="am-stp">
-      <button type="button" onClick={onMinus}>−</button>
-      <span>{text}</span>
-      <button type="button" onClick={onPlus}>+</button>
-    </div>
-  );
-}
-
-function Toggle({ title, sub, on, onChange, disabled }) {
-  return (
-    <div className="am-tgl">
-      <div className="t">
-        {title}
-        <small>{sub}</small>
-      </div>
-      <button type="button" role="switch" aria-checked={on} aria-label={title} disabled={disabled} className={`am-sw${on ? ' on' : ''}`} onClick={() => onChange(!on)} />
-    </div>
-  );
-}
 
 /**
  * Nova despesa dividida / edicao. O "com quem" (uma pessoa ou um grupo) mora
@@ -333,86 +288,9 @@ export default function SharedExpenseModal({
   const money = (cents) => fmt(cents / 100, currency);
   const setPct = (id, delta) => setPercent({ ...pct, [id]: Math.max(0, Math.min(100, (pct[id] || 0) + delta)) });
 
-  // mensagens de conferencia
-  let chkMsg = 'Divisão confere com o total';
-  let chkVal = money(sumParts);
-  if (!splitOk) {
-    chkVal = '';
-    if (total <= 0) chkMsg = 'Informe o valor da despesa';
-    else if (result.error === 'vazio') chkMsg = 'Marque pelo menos uma pessoa';
-    else if (result.error === 'pct') {
-      chkMsg = result.diff > 0 ? `Faltam ${result.diff}% para fechar 100%` : `Passou ${-result.diff}% de 100%`;
-      chkVal = `${100 - result.diff}%`;
-    } else if (result.error === 'val') {
-      chkMsg = result.diff > 0 ? 'Falta distribuir' : 'Passou do total em';
-      chkVal = money(Math.abs(result.diff));
-    } else if (result.error === 'item') chkMsg = result.diff < 0 ? 'Os itens passam do total' : 'Tem item sem valor ou sem ninguém marcado';
-    else if (result.error === 'ajuste') chkMsg = 'Os ajustes passam do total';
-    else chkMsg = 'Não foi possível dividir';
-  }
-
-  let summary = 'Ajuste a divisão para ver quanto fica para cada um.';
-  if (splitOk && payersOk) {
-    const bal = myPaid - myPart;
-    summary =
-      bal > 0
-        ? `Você adianta ${money(myPaid)}, sua parte é ${money(myPart)} e os outros te devem ${money(bal)}.`
-        : bal < 0
-          ? `Sua parte é ${money(myPart)} e você deve ${money(-bal)} a quem pagou.`
-          : `Sua parte é ${money(myPart)} e você já pagou tudo o que lhe cabe.`;
-  }
-
-  const personRow = (p) => {
-    const [bg, fg] = avatarColors(p.id);
-    const on = !off[p.id];
-    const part = on && parts ? parts[p.id] : undefined;
-    let ctrl = null;
-    if (on && mode === 'shares') {
-      const n = shares[p.id] || 1;
-      ctrl = <Stepper text={`${n} ${n === 1 ? 'cota' : 'cotas'}`} onMinus={() => setShares({ ...shares, [p.id]: Math.max(1, n - 1) })} onPlus={() => setShares({ ...shares, [p.id]: Math.min(9, n + 1) })} />;
-    }
-    if (on && mode === 'percent') ctrl = <Stepper text={`${pct[p.id] || 0}%`} onMinus={() => setPct(p.id, -5)} onPlus={() => setPct(p.id, 5)} />;
-    if (on && mode === 'value') {
-      ctrl = (
-        <div className="am-stp">
-          <input
-            type="text"
-            inputMode="decimal"
-            aria-label={`Valor de ${nameOf(p.id)}`}
-            value={numberToMasked((vals[p.id] || 0) / 100)}
-            onChange={(e) => setValues({ ...vals, [p.id]: toCents(maskToNumber(e.target.value)) })}
-          />
-        </div>
-      );
-    }
-    if (on && mode === 'adjust') {
-      const a = adjust[p.id] || 0;
-      ctrl = <Stepper text={`${a >= 0 ? '+ ' : '− '}${money(Math.abs(a))}`} onMinus={() => setAdjust({ ...adjust, [p.id]: a - 500 })} onPlus={() => setAdjust({ ...adjust, [p.id]: a + 500 })} />;
-    }
-    let sub = '';
-    if (on && mode === 'items' && parts) {
-      sub = itemList.filter((it) => it.cents > 0 && it.ids.includes(p.id)).map((it) => it.name.split(' ')[0] || 'item').join(' + ');
-    }
-    if (on && parts && !sub) {
-      const paid = paidMap[p.id] || 0;
-      if (paid) sub = `adiantou ${money(paid)}`;
-      else if (part) sub = '';
-    }
-    return (
-      <div className={`am-prow${on ? '' : ' off'}`} key={p.id} onClick={() => setOff({ ...off, [p.id]: on })} style={{ cursor: 'pointer' }}>
-        <span className={`am-ck${on ? ' on' : ''}`}>{on && <Check />}</span>
-        <span className="am-av m" style={{ background: bg, color: fg }}>{initials(p.name)}</span>
-        <div className="nm">
-          {p.id === myId ? 'Você' : p.name}
-          {sub && <small>{sub}</small>}
-        </div>
-        <span onClick={(e) => e.stopPropagation()}>{ctrl}</span>
-        <div className="am-pamt" style={{ color: part !== undefined ? 'var(--ink)' : 'var(--ink-soft)' }}>
-          {mode === 'items' || part !== undefined ? (part !== undefined ? money(part) : '—') : on ? '—' : 'fora'}
-        </div>
-      </div>
-    );
-  };
+  const { chkMsg, chkVal } = splitCheck({ result, splitOk, total, sumParts, money });
+  const summary = splitSummary({ ok: splitOk && payersOk, myPaid, myPart, money });
+  const split = { off, setOff, parts, mode, shares, setShares, pct, setPct, vals, setValues, adjust, setAdjust, itemList, paidMap, money, nameOf, myId };
 
   const itemsTotal = itemList.reduce((s, it) => s + it.cents, 0);
 
@@ -496,84 +374,34 @@ export default function SharedExpenseModal({
       </div>
 
       {!fixedGroup && !isEditing && (
-        <div className="field">
-          <label>Com quem</label>
-          {fixedFriend ? (
-            <div className="am-opts">
-              {[{ type: 'friend', id: friendUserId, label: `Avulsa com ${(friendRef?.name || '').split(' ')[0]}`, sub: 'só vocês dois, fora de qualquer grupo' }]
-                .concat(commonGroups.map((g) => ({ type: 'group', id: g.id, label: g.name, sub: `grupo em comum · ${g.member_count || (g.members || []).length} pessoas` })))
-                .map((o) => (
-                  <button type="button" key={`${o.type}${o.id}`} className={`am-opt${scope?.type === o.type && scope.id === o.id ? ' on' : ''}`} onClick={() => pickScope({ type: o.type, id: o.id })}>
-                    <span className="rd" />
-                    <span className="tx">{o.label}<small>{o.sub}</small></span>
-                  </button>
-                ))}
-            </div>
-          ) : (
-            <Dropdown
-              value={scope ? `${scope.type}:${scope.id}` : ''}
-              onChange={(e) => {
-                const type = e.target.value.split(':')[0];
-                if (type) pickScope({ type, id: e.target.value.slice(type.length + 1) });
-              }}
-            >
-              <option value="">Escolha uma pessoa ou um grupo...</option>
-              {friends.length > 0 && (
-                <optgroup label="Pessoas (despesa avulsa)">
-                  {friends.map((f) => (
-                    <option key={f.id} value={`friend:${f.id}`}>{f.name}</option>
-                  ))}
-                </optgroup>
-              )}
-              {groups.filter((g) => !g.archived).length > 0 && (
-                <optgroup label="Grupos">
-                  {groups.filter((g) => !g.archived).map((g) => (
-                    <option key={g.id} value={`group:${g.id}`}>{g.name}</option>
-                  ))}
-                </optgroup>
-              )}
-            </Dropdown>
-          )}
-        </div>
+        <ScopePicker
+          fixedFriend={fixedFriend}
+          friendUserId={friendUserId}
+          friendRef={friendRef}
+          commonGroups={commonGroups}
+          scope={scope}
+          pickScope={pickScope}
+          friends={friends}
+          groups={groups}
+        />
       )}
 
       {scope && people.length > 0 && (
         <>
-          <div className="am-sec">Quem pagou</div>
-          <div className="am-chips">
-            {people.map((p) => (
-              <button type="button" key={p.id} className={`am-chip${!multi && payerId === p.id ? ' on' : ''}`} onClick={() => { setMulti(false); setPayerId(p.id); }}>
-                {nameOf(p.id)}
-              </button>
-            ))}
-            <button type="button" className={`am-chip${multi ? ' on' : ''}`} onClick={() => setMulti(!multi)}>
-              Mais de um pagador
-            </button>
-          </div>
-          {multi && (
-            <div style={{ marginTop: 10 }}>
-              {people.map((p) => (
-                <div className="am-prow" key={p.id} style={{ cursor: 'default' }}>
-                  <span className="am-av m" style={{ background: avatarColors(p.id)[0], color: avatarColors(p.id)[1] }}>{initials(p.name)}</span>
-                  <div className="nm">{nameOf(p.id)}</div>
-                  <div className="am-stp">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      aria-label={`Quanto ${nameOf(p.id)} pagou`}
-                      placeholder="0,00"
-                      value={payerAmounts[p.id] ? numberToMasked(payerAmounts[p.id] / 100) : ''}
-                      onChange={(e) => setPayerAmounts({ ...payerAmounts, [p.id]: toCents(maskToNumber(e.target.value)) })}
-                    />
-                  </div>
-                </div>
-              ))}
-              <div className={`am-chk ${payersOk ? 'ok' : 'er'}`}>
-                <span>{payersOk ? 'Total pago confere' : paidSum > total ? 'Passou do total em' : 'Falta pagar'}</span>
-                <b>{payersOk ? money(paidSum) : money(Math.abs(total - paidSum))}</b>
-              </div>
-            </div>
-          )}
+          <PayersSection
+            people={people}
+            nameOf={nameOf}
+            multi={multi}
+            setMulti={setMulti}
+            payerId={payerId}
+            setPayerId={setPayerId}
+            payerAmounts={payerAmounts}
+            setPayerAmounts={setPayerAmounts}
+            payersOk={payersOk}
+            paidSum={paidSum}
+            total={total}
+            money={money}
+          />
 
           <div className="am-sec" style={{ marginTop: 16 }}>Como dividir</div>
           <div className="am-seg2">
@@ -584,50 +412,24 @@ export default function SharedExpenseModal({
           <p className="am-hint" style={{ margin: '8px 0 4px' }}>{HELP[mode]}</p>
 
           {mode === 'items' && (
-            <div style={{ marginTop: 6 }}>
-              {items.map((it, k) => (
-                <div className="am-item" key={k}>
-                  <div className="am-item-h">
-                    <input type="text" placeholder="Item (ex.: Pratos principais)" value={it.name} onChange={(e) => setItems(items.map((x, i) => (i === k ? { ...x, name: e.target.value } : x)))} />
-                    <div className="v">
-                      <CurrencyInput value={it.value} onChange={(v) => setItems(items.map((x, i) => (i === k ? { ...x, value: v } : x)))} placeholder={`${currencySymbol(currency)} 0,00`} />
-                    </div>
-                    {items.length > 1 && (
-                      <button type="button" className="am-lnk" onClick={() => setItems(items.filter((_, i) => i !== k))}>remover</button>
-                    )}
-                  </div>
-                  <div className="am-chips">
-                    {people.map((p) => {
-                      const sel = (it.ids || active).includes(p.id);
-                      return (
-                        <button
-                          type="button"
-                          key={p.id}
-                          className={`am-chip s${sel ? ' on' : ''}`}
-                          onClick={() => {
-                            const cur = it.ids || active;
-                            const next = cur.includes(p.id) ? cur.filter((x) => x !== p.id) : [...cur, p.id];
-                            setItems(items.map((x, i) => (i === k ? { ...x, ids: next } : x)));
-                          }}
-                        >
-                          {nameOf(p.id)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              <button type="button" className="am-lnk" onClick={() => setItems([...items, { name: '', value: '', ids: null }])}>+ Adicionar item</button>
-              <div className="am-item" style={{ background: 'var(--bg, #f6f8f5)', marginTop: 8 }}>
-                <div className="am-item-h" style={{ margin: 0, justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 13 }}>Taxa de serviço (dividida proporcionalmente)</span>
-                  <b className="am-mono">{money(Math.max(total - itemsTotal, 0))}</b>
-                </div>
-              </div>
-            </div>
+            <ItemsEditor
+              items={items}
+              setItems={setItems}
+              people={people}
+              active={active}
+              nameOf={nameOf}
+              currency={currency}
+              total={total}
+              itemsTotal={itemsTotal}
+              money={money}
+            />
           )}
 
-          <div style={{ marginTop: 6 }}>{people.map(personRow)}</div>
+          <div style={{ marginTop: 6 }}>
+            {people.map((p) => (
+              <PersonRow key={p.id} p={p} split={split} />
+            ))}
+          </div>
 
           <div className={`am-chk ${splitOk ? 'ok' : 'er'}`}>
             <span>{chkMsg}</span>
@@ -638,46 +440,19 @@ export default function SharedExpenseModal({
           <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '16px 0 6px' }} />
 
           {canLink && (
-            <>
-              <Toggle
-                title="Registrar na minha conta"
-                sub={link ? `${money(myPaid)} que você adiantou entram como gasto na conta escolhida` : 'Não cria lançamento nas suas contas'}
-                on={link}
-                onChange={setLink}
-              />
-              {link && (
-                <div className="field">
-                  <label>Conta de saída</label>
-                  <Dropdown value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-                    {checkingAccounts.length > 0 && (
-                      <optgroup label="Contas correntes">
-                        {checkingAccounts.map((a) => (
-                          <option key={a.id} value={a.id}>{a.name}</option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {creditCardAccounts.length > 0 && (
-                      <optgroup label="Cartões de crédito">
-                        {creditCardAccounts.map((a) => (
-                          <option key={a.id} value={a.id}>{a.name}</option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </Dropdown>
-                </div>
-              )}
-              {link && expenseCategories.length > 0 && (
-                <div className="field">
-                  <label>Categoria na sua conta</label>
-                  <Dropdown value={payerCategoryId} onChange={(e) => setPayerCategoryId(e.target.value)}>
-                    <option value="">Despesas compartilhadas</option>
-                    {expenseCategories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
-                    ))}
-                  </Dropdown>
-                </div>
-              )}
-            </>
+            <PayerAccountFields
+              link={link}
+              setLink={setLink}
+              myPaid={myPaid}
+              money={money}
+              accountId={accountId}
+              setAccountId={setAccountId}
+              checkingAccounts={checkingAccounts}
+              creditCardAccounts={creditCardAccounts}
+              payerCategoryId={payerCategoryId}
+              setPayerCategoryId={setPayerCategoryId}
+              expenseCategories={expenseCategories}
+            />
           )}
 
           <div className="field" style={{ marginTop: 8 }}>
