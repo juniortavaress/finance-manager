@@ -13,6 +13,7 @@ from app.models.stock_price_monthly import StockPriceMonthly
 from app.models.economic_index_rate import EconomicIndexRate
 from app.models.fx_rate import FxRate
 from app.models.computed_cache import ComputedCache
+from app.models.rate_limit import RateLimit
 
 __all__ = [
     "User",
@@ -46,4 +47,5 @@ __all__ = [
     "EconomicIndexRate",
     "FxRate",
     "ComputedCache",
+    "RateLimit",
 ]

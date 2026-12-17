@@ -7,7 +7,7 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import AuthSession, User
-from app.rate_limit import hit, reset
+from app.rate_limit import client_ip, hit, reset
 from app.validation import clean_https_url
 from app.services.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
 from app.services.auth_service import describe_device, hash_password, issue_token, start_session, verify_password
@@ -18,6 +18,7 @@ MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_BYTES = 72
 LOGIN_MAX_ATTEMPTS = 8
 REGISTER_MAX_ATTEMPTS = 10
+LOGIN_IP_MAX_ATTEMPTS = 40
 RATE_WINDOW_SECONDS = 900
 
 
@@ -28,7 +29,7 @@ def register():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
-    hit(f"register:{request.remote_addr}", REGISTER_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
+    hit(f"register:{client_ip()}", REGISTER_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
 
     if not name:
         raise ApiError("Informe seu nome", 400)
@@ -68,8 +69,12 @@ def login():
     if not email or not password:
         raise ApiError("Informe email e senha", 400)
 
-    rate_key = f"login:{email}"
+    # Por IP + email: errar a senha de outra pessoa nao trava o login dela de outro lugar.
+    # O teto por IP segura quem tenta muitos emails da mesma maquina.
+    ip = client_ip()
+    rate_key = f"login:{ip}:{email}"
     hit(rate_key, LOGIN_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
+    hit(f"login-ip:{ip}", LOGIN_IP_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
 
     user = User.query.filter_by(email=email).first()
     if user is None or user.deleted_at is not None or user.is_placeholder or not verify_password(password, user.password_hash):

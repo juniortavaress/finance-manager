@@ -3,6 +3,7 @@ import os
 
 from flask import Flask, g, request
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.extensions import db, migrate
 from app.errors import register_error_handlers
@@ -30,6 +31,11 @@ def _cors_origins():
 
 def create_app():
     app = Flask(__name__)
+    # Atras do proxy do Render: o IP real vem no X-Forwarded-For. Confia so no ultimo salto
+    # (o que o proxy acrescentou); o que o cliente mandou antes disso e ignorado.
+    proxies = int(os.environ.get("TRUSTED_PROXIES", "1"))
+    if proxies:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
 
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {

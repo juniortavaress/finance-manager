@@ -6,6 +6,7 @@ from flask import current_app
 
 from app.extensions import db
 from app.models import AuthSession, User
+from app.rate_limit import client_ip
 
 
 def hash_password(plain_password: str) -> str:
@@ -32,11 +33,6 @@ def issue_token(user: User, session_id=None) -> str:
 
 def decode_token(token: str) -> dict:
     return jwt.decode(token, current_app.config["JWT_SECRET"], algorithms=["HS256"])
-
-
-def _client_ip(request):
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    return (forwarded.split(",")[0].strip() or request.remote_addr or "")[:64]
 
 
 def describe_device(user_agent: str) -> str:
@@ -81,7 +77,7 @@ def start_session(user: User, request) -> str:
     session = AuthSession(
         user_id=user.id,
         user_agent=(request.headers.get("User-Agent") or "")[:400],
-        ip_address=_client_ip(request),
+        ip_address=client_ip(),
         expires_at=expires,
         last_used_at=now,
     )

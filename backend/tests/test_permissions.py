@@ -139,5 +139,44 @@ class SharedExpensePermissionTests(RouteTestCase):
         self.assertEqual(r.status_code, 404)
 
 
+class RateLimitTests(RouteTestCase):
+    """O limite fica no banco (vale para todos os processos) e e por IP + email."""
+
+    def setUp(self):
+        super().setUp()
+        self.email = f"rl-{self.tag}@example.invalid"
+        self.ips = [f"10.{self.seq}.{int(self.tag[:2], 16)}.{i}" for i in (1, 2)]
+
+    def tearDown(self):
+        from sqlalchemy import text
+
+        with self.db.engine.begin() as conn:
+            conn.execute(text("DELETE FROM rate_limits WHERE key LIKE :k"), {"k": f"%{self.tag}%"})
+            for ip in self.ips:
+                conn.execute(text("DELETE FROM rate_limits WHERE key = :k"), {"k": f"login-ip:{ip}"})
+        super().tearDown()
+
+    def login(self, ip):
+        return self.client.post(
+            "/api/auth/login", json={"email": self.email, "password": "errada"}, headers={"X-Forwarded-For": ip}
+        )
+
+    def test_wrong_password_from_one_ip_does_not_lock_others(self):
+        from app.routes.auth import LOGIN_MAX_ATTEMPTS
+
+        for _ in range(LOGIN_MAX_ATTEMPTS):
+            self.assertEqual(self.login(self.ips[0]).status_code, 401)
+        self.assertEqual(self.login(self.ips[0]).status_code, 429)
+        self.assertEqual(self.login(self.ips[1]).status_code, 401)
+
+    def test_forged_forwarded_for_is_ignored(self):
+        """So o ultimo salto (posto pelo proxy) conta: o cliente nao escolhe o proprio IP."""
+        from app.routes.auth import LOGIN_MAX_ATTEMPTS
+
+        for i in range(LOGIN_MAX_ATTEMPTS):
+            self.assertEqual(self.login(f"1.2.3.{i}, {self.ips[0]}").status_code, 401)
+        self.assertEqual(self.login(f"9.9.9.9, {self.ips[0]}").status_code, 429)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,30 +1,46 @@
-import time
-from collections import defaultdict, deque
+"""Limite de tentativas (login, cadastro, troca de senha, exportacao) guardado no
+banco, para valer igual em todos os processos do servidor. Janela fixa por chave."""
+
+import random
+
+from flask import request
+from sqlalchemy import text
 
 from app.errors import ApiError
+from app.extensions import db
 
-_attempts = defaultdict(deque)
-_MAX_TRACKED_KEYS = 5000
+# Conta a tentativa e devolve o total na janela, numa ida so ao banco. Roda numa
+# conexao propria: a tentativa fica gravada mesmo quando a rota falha depois (senha errada).
+_HIT_SQL = text(
+    """
+    INSERT INTO rate_limits (key, window_start, count)
+    VALUES (:key, now(), 1)
+    ON CONFLICT (key) DO UPDATE SET
+        count = CASE WHEN rate_limits.window_start < now() - make_interval(secs => :window)
+                     THEN 1 ELSE rate_limits.count + 1 END,
+        window_start = CASE WHEN rate_limits.window_start < now() - make_interval(secs => :window)
+                            THEN now() ELSE rate_limits.window_start END
+    RETURNING count
+    """
+)
+_PRUNE_SQL = text("DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'")
 
 
-def _prune(now):
-    if len(_attempts) < _MAX_TRACKED_KEYS:
-        return
-    for key in [k for k, hits in _attempts.items() if not hits or hits[-1] < now - 3600]:
-        del _attempts[key]
+def client_ip():
+    """IP de quem chamou. Atras do proxy do Render o ProxyFix ja colocou o IP real em remote_addr."""
+    return (request.remote_addr or "")[:64]
 
 
 def hit(key, limit, window_seconds):
     """Registra uma tentativa e levanta 429 quando passa de `limit` dentro da janela."""
-    now = time.monotonic()
-    _prune(now)
-    hits = _attempts[key]
-    while hits and hits[0] <= now - window_seconds:
-        hits.popleft()
-    if len(hits) >= limit:
+    with db.engine.begin() as conn:
+        count = conn.execute(_HIT_SQL, {"key": key[:200], "window": window_seconds}).scalar()
+        if random.random() < 0.01:
+            conn.execute(_PRUNE_SQL)
+    if count > limit:
         raise ApiError("Muitas tentativas. Aguarde alguns minutos e tente novamente.", 429)
-    hits.append(now)
 
 
 def reset(key):
-    _attempts.pop(key, None)
+    with db.engine.begin() as conn:
+        conn.execute(text("DELETE FROM rate_limits WHERE key = :key"), {"key": key[:200]})
