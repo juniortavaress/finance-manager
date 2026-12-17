@@ -1,5 +1,6 @@
 // Tooltip padrão dos gráficos Recharts, com a identidade visual do app.
 // Usado por:
+//   - pages/admin/overview/components/AccessChart.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx
 

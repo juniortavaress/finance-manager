@@ -8,6 +8,7 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models import MarketCorporateEvent
 from app.models.market_corporate_event import MARKET_CORPORATE_EVENT_TYPES
+from app.services.admin_service import log_action
 
 market_data_bp = Blueprint("market_data", __name__)
 
@@ -72,8 +73,19 @@ def create_market_corporate_event():
         created_by_user_id=g.current_user.id,
     )
     db.session.add(event)
+    log_action(g.current_user, "market_event.create", **_event_summary(event))
     db.session.commit()
     return {"market_corporate_event": event.to_dict()}, 201
+
+
+def _event_summary(event):
+    return {
+        "type": event.type,
+        "target_code": event.target_code,
+        "source_code": event.source_code,
+        "date": event.date.isoformat(),
+        "ratio": str(event.ratio),
+    }
 
 
 def _merger_targets_reachable_from(code):
@@ -97,6 +109,7 @@ def delete_market_corporate_event(event_id):
     event = db.session.get(MarketCorporateEvent, event_id)
     if event is None:
         raise ApiError("Evento não encontrado", 404)
+    log_action(g.current_user, "market_event.delete", **_event_summary(event))
     db.session.delete(event)
     db.session.commit()
     return {"ok": True}

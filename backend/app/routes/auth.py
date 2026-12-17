@@ -53,6 +53,7 @@ def register():
     else:
         user = User(name=name, email=email, password_hash=hash_password(password))
         db.session.add(user)
+    user.last_login_at = dt.datetime.now(dt.timezone.utc)
     db.session.commit()
 
     token = start_session(user, request)
@@ -74,8 +75,11 @@ def login():
     user = User.query.filter_by(email=email).first()
     if user is None or user.deleted_at is not None or user.is_placeholder or not verify_password(password, user.password_hash):
         raise ApiError("Email ou senha inválidos", 401)
+    if user.blocked_at is not None:
+        raise ApiError("Esta conta está bloqueada. Fale com o administrador.", 403)
 
     reset(rate_key)
+    user.last_login_at = dt.datetime.now(dt.timezone.utc)
     token = start_session(user, request)
     return {"token": token, "user": user.private_dict()}
 

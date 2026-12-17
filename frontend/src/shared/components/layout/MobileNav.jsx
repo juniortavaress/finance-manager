@@ -1,20 +1,28 @@
 // Menu de baixo do celular: uma aba por seção; seção com um item só vai direto, com vários abre um popup.
-// A última aba é o Perfil: seções de Configurações, Baixar app e Sair.
+// A última aba é o Perfil: seções de Configurações, Baixar app e Sair. Para admin, o Perfil também
+// alterna para a área de administração (item do popup ou toque duplo na aba).
 // Usado por: shared/components/layout/AppLayout.jsx
 
 import { useEffect, useState } from 'react';
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useInstallApp } from '../../hooks/useInstallApp';
-import { IconDownload, IconLogout, IconUser } from '../icons/index';
+import { IconDownload, IconHome, IconLogout, IconShield, IconUser } from '../icons/index';
 import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
-import { NAV_GROUPS } from './navigation';
+import { ADMIN_NAV_GROUPS, NAV_GROUPS } from './navigation';
+import { useAdminMode } from '../../hooks/useAdminMode';
 import { visibleSettingsSections } from './settingsSections';
 
 // Só entra o que dá para abrir (item "em breve" fica de fora).
-const GROUPS = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.to && !i.disabled) })).filter((g) => g.items.length > 0);
+// Grupo com `splitOnMobile` vira uma aba por item.
+const toTabs = (groups) =>
+  groups
+    .flatMap((g) => (g.splitOnMobile ? g.items.map((i) => ({ label: i.label, icon: i.icon, items: [i] })) : [g]))
+    .map((g) => ({ ...g, items: g.items.filter((i) => i.to && !i.disabled) }))
+    .filter((g) => g.items.length > 0);
 const PROFILE = { label: 'Perfil', icon: IconUser, profile: true, items: [{ to: '/configuracoes' }] };
-const TABS = [...GROUPS, PROFILE];
+const APP_TABS = [...toTabs(NAV_GROUPS), PROFILE];
+const ADMIN_TABS = [...toTabs(ADMIN_NAV_GROUPS), PROFILE];
 
 const isItemActive = (item, pathname) => !!matchPath({ path: item.to, end: item.end ?? false }, pathname);
 
@@ -24,6 +32,8 @@ export default function MobileNav() {
   const navigate = useNavigate();
   const { canShow: canInstall, install } = useInstallApp();
   const [openLabel, setOpenLabel] = useState(null);
+  const { canAdmin, inAdmin, toggle: toggleAdmin } = useAdminMode();
+  const TABS = inAdmin ? ADMIN_TABS : APP_TABS;
 
   useEffect(() => setOpenLabel(null), [pathname, search]);
 
@@ -39,6 +49,12 @@ export default function MobileNav() {
         <div className="mobile-nav-popup" role="menu" aria-label={open.label}>
           {open.profile ? (
             <>
+              {canAdmin && (
+                <button type="button" role="menuitem" className="mobile-nav-option" onClick={() => { close(); toggleAdmin(); }}>
+                  {inAdmin ? <IconHome /> : <IconShield />}
+                  {inAdmin ? 'Voltar ao app' : 'Modo administrador'}
+                </button>
+              )}
               {visibleSettingsSections(user).map(({ key, label, icon: Icon }) => (
                 <Link
                   key={key}
@@ -107,6 +123,14 @@ export default function MobileNav() {
               aria-haspopup="menu"
               aria-expanded={openLabel === group.label}
               onClick={() => setOpenLabel((cur) => (cur === group.label ? null : group.label))}
+              onDoubleClick={
+                group.profile && canAdmin
+                  ? () => {
+                      close();
+                      toggleAdmin();
+                    }
+                  : undefined
+              }
             >
               {content}
             </button>

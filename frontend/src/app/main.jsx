@@ -24,6 +24,7 @@ import '../styles/investments/investments.css';
 import '../styles/investments/dividends.css';
 import '../styles/settings/settings.css';
 import '../styles/reports/reports.css';
+import '../styles/admin/admin.css';
 import App from './App.jsx';
 import { registerPwa } from './pwa';
 import { applyTheme, watchSystemTheme } from '../shared/utils/theme';

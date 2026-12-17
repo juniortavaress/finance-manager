@@ -1,14 +1,11 @@
-// Página Configurações (/configuracoes): seções de preferências, categorias, bancos, segurança e dados.
+// Página Configurações (/configuracoes): seções de perfil, preferências, categorias, bancos, segurança e dados.
 // Usado por: app/App.jsx
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useFetch } from '../../shared/hooks/useFetch';
 import { useToast } from '../../shared/ui/toast/ToastContext';
-import { marketDataApi } from '../../api/resources';
-import { usePageActions } from '../../shared/components/quick-actions/PageActions';
-import { IconCamera, IconGear, IconTrash, IconTrendUp } from '../../shared/components/icons/index';
+import { IconCamera, IconGear } from '../../shared/components/icons/index';
 import UserAvatar from '../../shared/components/layout/UserAvatar';
 import AvatarCropModal from '../../shared/ui/modals/settings/AvatarCropModal';
 import { visibleSettingsSections } from '../../shared/components/layout/settingsSections';
@@ -18,14 +15,8 @@ import DataSection from './components/DataSection';
 import PreferencesSection from './components/PreferencesSection';
 import SecuritySection from './components/SecuritySection';
 import { CURRENCY_OPTIONS } from '../../shared/utils/currency';
-import MarketCorporateEventModal from '../../shared/ui/modals/settings/MarketCorporateEventModal';
 import { useFormError } from '../../shared/hooks/useFormError';
 import Dropdown from '../../shared/ui/dropdown/Dropdown';
-
-const EVENT_TYPE_LABELS = {
-  split: 'Desdobramento/Grupamento',
-  merger: 'Incorporação',
-};
 
 function ProfileSection({ user }) {
   const { updateUser, updateAvatar } = useAuth();
@@ -187,67 +178,14 @@ function ProfileSection({ user }) {
   );
 }
 
-function MarketSection({ events, onNew, onRemove }) {
-  usePageActions([{ key: 'new-market-event', label: 'Novo evento societário', icon: IconTrendUp, onSelect: onNew }]);
-  return (
-    <>
-      <div className="set-section-head">
-        <div>
-          <h2>Eventos societários</h2>
-          <p>Desdobramentos, grupamentos e incorporações aplicados às posições do mercado.</p>
-        </div>
-      </div>
-
-      <div className="set-card set-list">
-        {events.length === 0 && <div className="set-empty">Nenhum evento registrado ainda.</div>}
-        {events.map((ev) => (
-          <div className="set-row" key={ev.id}>
-            <div>
-              <div className="set-row-title">
-                {EVENT_TYPE_LABELS[ev.type]} — {ev.target_code}
-                {ev.source_code ? ` (origem: ${ev.source_code})` : ''}
-              </div>
-              <div className="set-row-sub">
-                {ev.date} · proporção {ev.ratio}
-                {ev.note ? ` · ${ev.note}` : ''}
-              </div>
-            </div>
-            <button type="button" title="Remover" className="set-icon-btn" onClick={() => onRemove(ev.id)}>
-              <IconTrash style={{ width: 14, height: 14 }} />
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
 export default function Settings() {
   const { user } = useAuth();
-  const { showSuccess, showError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [eventModalOpen, setEventModalOpen] = useState(false);
-
-  const { data: eventsData, reload: reloadEvents } = useFetch(
-    (signal) => (user?.is_admin ? marketDataApi.listCorporateEvents(signal) : Promise.resolve(null)),
-    [user?.is_admin]
-  );
-  const events = eventsData?.market_corporate_events || [];
 
   const sections = visibleSettingsSections(user);
 
   const requested = searchParams.get('secao');
   const active = sections.some((s) => s.key === requested) ? requested : sections[0].key;
-
-  async function handleRemoveEvent(id) {
-    try {
-      await marketDataApi.removeCorporateEvent(id);
-      showSuccess('Evento removido com sucesso.');
-      reloadEvents();
-    } catch (err) {
-      showError(err.message || 'Não foi possível remover o evento.');
-    }
-  }
 
   return (
     <div className="screen active">
@@ -288,23 +226,8 @@ export default function Settings() {
           {active === 'preferencias' && <PreferencesSection />}
           {active === 'dados' && <DataSection />}
           {active === 'seguranca' && <SecuritySection />}
-          {active === 'mercado' && user?.is_admin && (
-            <MarketSection events={events} onNew={() => setEventModalOpen(true)} onRemove={handleRemoveEvent} />
-          )}
         </div>
       </div>
-
-
-      {user?.is_admin && (
-        <MarketCorporateEventModal
-          open={eventModalOpen}
-          onClose={() => setEventModalOpen(false)}
-          onSaved={() => {
-            setEventModalOpen(false);
-            reloadEvents();
-          }}
-        />
-      )}
     </div>
   );
 }

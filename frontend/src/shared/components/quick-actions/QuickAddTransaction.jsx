@@ -18,6 +18,7 @@ import { IconArrowDown, IconArrowUp, IconEye, IconEyeOff, IconInstallments, Icon
 import { emitFriendsAction } from '../../utils/friendsActions';
 import AssetTradeFlow from './AssetTradeFlow';
 import { usePageActionsList } from './PageActions';
+import { isAdminPath } from '../layout/navigation';
 import TransactionModal from '../../ui/modals/transactions/TransactionModal';
 import TransferModal from '../../ui/modals/transactions/TransferModal';
 import RecurringModal from '../../ui/modals/recurring/RecurringModal';
@@ -41,6 +42,9 @@ export default function QuickAddTransaction() {
   const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
   const expenseCategories = useMemo(() => filterExpense(categories), [categories]);
   const incomeCategories = useMemo(() => filterIncome(categories), [categories]);
+
+  // Na area de administracao o menu so tem as acoes da pagina (sem transacoes).
+  const onAdmin = isAdminPath(pathname);
 
   // Na tela de Parcelas o menu tambem cadastra uma compra parcelada.
   const onInstallments = pathname === '/parcelas';
@@ -84,6 +88,7 @@ export default function QuickAddTransaction() {
       if (isTypingTarget(document.activeElement) || document.querySelector('.modal-overlay.active')) return;
       const key = e.key.toLowerCase();
       let action;
+      if (onAdmin) return;
       if (onFriends) {
         if (key === 'n') action = () => emitFriendsAction('expense');
         else if (key === 'f' && friendsMode === 'overview') action = () => emitFriendsAction('friend');
@@ -103,7 +108,7 @@ export default function QuickAddTransaction() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onInvestments, onInstallments, onRecurring, onFriends, friendsMode]);
+  }, [onAdmin, onInvestments, onInstallments, onRecurring, onFriends, friendsMode]);
 
   function openModal(kind) {
     setMenuOpen(false);
@@ -125,12 +130,16 @@ export default function QuickAddTransaction() {
     notifyDataChanged();
   }
 
+  // Pagina admin sem acoes: nao ha o que mostrar no +.
+  if (onAdmin && pageActions.length === 0) return null;
+
   return (
     <>
       {menuOpen && <div className="quick-add-scrim" onClick={() => setMenuOpen(false)} />}
       <div className={`quick-add${menuOpen ? ' open' : ''}`}>
         <div className="quick-add-menu">
           {/* so no celular: no desktop o olho fica na barra lateral */}
+          {!onAdmin && (
           <button
             type="button"
             className="quick-add-privacy"
@@ -142,6 +151,7 @@ export default function QuickAddTransaction() {
             <span className="quick-add-label">{hidden ? 'Mostrar valores' : 'Ocultar valores'}</span>
             <span className="quick-add-dot">{hidden ? <IconEye strokeLinecap="round" strokeLinejoin="round" /> : <IconEyeOff strokeLinecap="round" strokeLinejoin="round" />}</span>
           </button>
+          )}
           {pageActions.map((action) => (
             <button
               type="button"
@@ -231,7 +241,7 @@ export default function QuickAddTransaction() {
               </span>
             </button>
           )}
-          {!onFriends && (
+          {!onFriends && !onAdmin && (
             <>
               <button type="button" onClick={() => openModal('transfer')}>
                 <span className="quick-add-label">Transferir</span>

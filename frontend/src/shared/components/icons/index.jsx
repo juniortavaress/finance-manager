@@ -1,5 +1,5 @@
 // Ícones do app (Lucide) com os nomes IconX; ponto único para trocar ou adicionar ícones.
-// Usado por: vários arquivos (66 no total)
+// Usado por: vários arquivos (72 no total)
 
 /*
  * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.
@@ -7,10 +7,12 @@
  * nao desenhe SVG na mao. Tamanho e cor vem do CSS do lugar onde o icone e usado.
  */
 import {
+  Activity,
   ArrowDown,
   ArrowLeftRight,
   ArrowUp,
   Archive,
+  Ban,
   Bell,
   Calendar,
   Camera,
@@ -27,10 +29,12 @@ import {
   EyeOff,
   Info,
   Landmark,
+  House,
   LayoutDashboard,
   LayoutGrid,
   Maximize2,
   Lock,
+  LockOpen,
   LogOut,
   Menu,
   Monitor,
@@ -39,14 +43,17 @@ import {
   Plus,
   Repeat,
   Rows3,
+  ScrollText,
   Search,
   Settings,
+  ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Trash2,
   TrendingUp,
   TriangleAlert,
   User,
+  UserPlus,
   Users,
   Wallet,
   X,
@@ -101,3 +108,10 @@ export const IconSend = icon(Send);
 export const IconMore = icon(EllipsisVertical);
 export const IconPlus =icon(Plus, { strokeWidth: 2 });
 export const IconCalendar = icon(Calendar);
+export const IconActivity = icon(Activity);
+export const IconBan = icon(Ban);
+export const IconHome = icon(House);
+export const IconUnlock = icon(LockOpen);
+export const IconLog = icon(ScrollText);
+export const IconShield = icon(ShieldCheck);
+export const IconUserPlus = icon(UserPlus);

@@ -1,7 +1,11 @@
 // Foto de perfil do usuário; sem foto (ou se ela não carregar), mostra as iniciais do nome.
 // Usado por:
+//   - pages/admin/audit-log/AuditLog.jsx
+//   - pages/admin/overview/AdminOverview.jsx
+//   - pages/admin/users/AdminUsers.jsx
 //   - pages/settings/Settings.jsx
 //   - shared/components/layout/Sidebar.jsx
+//   - shared/ui/modals/admin/AdminUserModal.jsx
 
 import { useState } from 'react';
 

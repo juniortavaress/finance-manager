@@ -1,4 +1,5 @@
 // Menu lateral com os grupos de navegação, privacidade dos valores e o menu do perfil (Configurações, Baixar app, Sair).
+// Para admin, clique duplo no perfil (ou o item do menu) alterna entre o app e a área de administração.
 // Usado por: shared/components/layout/AppLayout.jsx
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -7,10 +8,11 @@ import { useAuth } from '../../auth/AuthContext';
 import { useToast } from '../../ui/toast/ToastContext';
 import { setValuesHidden, subscribePrivacy, valuesHidden } from '../../utils/privacy';
 import { useInstallApp } from '../../hooks/useInstallApp';
-import { NAV_GROUPS } from './navigation';
+import { ADMIN_NAV_GROUPS, NAV_GROUPS } from './navigation';
+import { useAdminMode } from '../../hooks/useAdminMode';
 import UserAvatar from './UserAvatar';
 import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
-import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff, IconGear } from '../icons/index';
+import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff, IconGear, IconHome, IconShield } from '../icons/index';
 
 export default function Sidebar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,6 +23,8 @@ export default function Sidebar() {
   const { canShow: canInstallApp, install: handleInstall } = useInstallApp();
   const { pathname } = useLocation();
   const footRef = useRef(null);
+  const { canAdmin, inAdmin, toggle: toggleAdmin } = useAdminMode();
+  const groups = inAdmin ? ADMIN_NAV_GROUPS : NAV_GROUPS;
 
   useExclusivePopup(menuOpen, () => setMenuOpen(false));
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -49,7 +53,7 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="sidebar">
+    <div className={`sidebar${inAdmin ? ' admin-mode' : ''}`}>
       <div className="brand">
         <svg className="logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="1" y="1" width="38" height="38" rx="10" fill="#0F5C5C" />
@@ -60,15 +64,15 @@ export default function Sidebar() {
         </svg>
         <div>
           <div className="wordmark">Atmos</div>
-          <span className="sub">gestão financeira</span>
+          <span className="sub">{inAdmin ? 'administração' : 'gestão financeira'}</span>
         </div>
       </div>
 
       <nav>
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label}>
             <div className="navgroup-label">{group.label}</div>
-            {group.items.map(({ to, label, icon: Icon, end, disabled }) =>
+            {group.items.map(({ to, label, sidebarLabel, icon: Icon, end, disabled }) =>
               disabled ? (
                 <div
                   key={to}
@@ -89,8 +93,8 @@ export default function Sidebar() {
                     {({ isActive }) => (
                       <>
                         <Icon />
-                        {label}
-                        {isActive && (
+                        {sidebarLabel || label}
+                        {isActive && !inAdmin && (
                           <span
                             role="button"
                             tabIndex={0}
@@ -124,15 +128,43 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-foot" ref={footRef}>
-        <button className="user-card" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+        <button
+          className="user-card"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+          onDoubleClick={
+            canAdmin
+              ? () => {
+                  setMenuOpen(false);
+                  toggleAdmin();
+                }
+              : undefined
+          }
+        >
           <UserAvatar className="user-avatar" name={user?.name} url={user?.avatar_url} />
           <div className="user-info">
             <div className="user-name">{user?.name}</div>
-            <div className="user-email">{user?.email}</div>
+            <div className="user-email">{inAdmin ? 'Administrador' : user?.email}</div>
           </div>
           <IconChevronDown className="chev" />
         </button>
         <div className={`user-menu${menuOpen ? ' open' : ''}`} role="menu">
+          {canAdmin && (
+            <button
+              type="button"
+              role="menuitem"
+              className="user-menu-item"
+              title="Atalho: clique duplo no seu perfil"
+              onClick={() => {
+                setMenuOpen(false);
+                toggleAdmin();
+              }}
+            >
+              {inAdmin ? <IconHome /> : <IconShield />}
+              {inAdmin ? 'Voltar ao app' : 'Modo administrador'}
+            </button>
+          )}
           <NavLink
             to="/configuracoes"
             role="menuitem"

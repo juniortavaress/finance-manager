@@ -1,5 +1,5 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (56 no total)
+// Usado por: vários arquivos (60 no total)
 
 import { api, downloadFile } from './client';
 
@@ -110,6 +110,18 @@ export const marketDataApi = {
   listCorporateEvents: (signal) => api.get('/market-corporate-events', {}, signal),
   createCorporateEvent: (data) => api.post('/market-corporate-events', data),
   removeCorporateEvent: (id) => api.delete(`/market-corporate-events/${id}`),
+};
+
+export const adminApi = {
+  overview: (days, signal) => api.get('/admin/overview', { days }, signal),
+  users: (params, signal) => api.get('/admin/users', params, signal),
+  user: (id, signal) => api.get(`/admin/users/${id}`, undefined, signal),
+  setRole: (id, role) => api.patch(`/admin/users/${id}`, { role }),
+  block: (id, reason) => api.post(`/admin/users/${id}/block`, { reason }),
+  unblock: (id) => api.post(`/admin/users/${id}/unblock`),
+  logoutAll: (id) => api.post(`/admin/users/${id}/logout-all`),
+  remove: (id) => api.delete(`/admin/users/${id}`),
+  auditLog: (params, signal) => api.get('/admin/audit-log', params, signal),
 };
 
 export const dividendsApi = {
