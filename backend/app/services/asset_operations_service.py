@@ -13,15 +13,14 @@ from app.models.investment import FIXED_INCOME_TYPES
 from app.services.finance_service import recalc_account_balance
 from app.services.fixed_income_service import redemption_quantity
 from app.services.category_service import get_or_create_transfer_category
-from app.services.portfolio_service import (
-    UNIT_PRICE_PLACES,
+from app.services.corporate_events_service import UNIT_PRICE_PLACES, resolve_market_events_for_account
+from app.services.fixed_income_value_service import (
     UNIT_QUANTITY_EPSILON,
-    asset_position,
     fixed_income_ledger,
     fixed_income_ordered_txs,
     is_value_based,
-    resolve_market_events_for_account,
 )
+from app.services.portfolio_service import asset_position
 
 
 # --- Renda fixa "por valor" -------------------------------------------------

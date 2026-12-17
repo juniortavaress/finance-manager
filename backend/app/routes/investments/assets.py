@@ -12,12 +12,12 @@ from app.models import Account, Asset, AssetTransaction, InvestmentAccount
 from app.models.investment import ASSET_TYPES
 from app.services.crypto_service import COINGECKO_VS_CURRENCIES, SUPPORTED_CRYPTOCURRENCIES, resolve_symbol
 from app.services.market_data_service import trigger_refresh_for_current_user
+from app.services.corporate_events_service import resolve_market_events_for_assets
 from app.services.portfolio_service import (
     apply_cached_crypto_prices,
     apply_cached_stock_prices,
     owned_asset,
     owned_investment_accounts,
-    resolve_market_events_for_assets,
     settle_all_matured_fixed_income,
 )
 from app.services.asset_view_service import asset_to_dict

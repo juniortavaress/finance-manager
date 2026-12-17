@@ -12,18 +12,19 @@ from app.extensions import commit_if_dirty, db
 from app.models import Account, Asset, AssetTransaction, InvestmentAccount, Transaction
 from app.services.finance_service import recalc_account_balance
 from app.services.fixed_income_service import position_snapshot
-from app.services.portfolio_service import (
+from app.services.corporate_events_service import (
     effective_transactions,
+    merge_into_single_lot,
+    resolve_market_events_for_account,
+    resolve_market_events_for_assets,
+)
+from app.services.fixed_income_value_service import (
     fixed_income_ledger,
     fixed_income_ordered_txs,
     fixed_income_realized,
     is_value_based,
-    merge_into_single_lot,
-    owned_asset,
-    resolve_market_events_for_account,
-    resolve_market_events_for_assets,
-    units_realized,
 )
+from app.services.portfolio_service import owned_asset, units_realized
 from app.services.asset_view_service import asset_to_dict
 from app.services.asset_operations_service import (
     value_based_quantity_and_price,

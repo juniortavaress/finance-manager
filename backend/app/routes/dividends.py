@@ -19,13 +19,8 @@ from app.models.investment import (
 )
 from app.services.finance_service import add_months, recalc_account_balance
 from app.services.quotes_service import convert_to_brl, get_brl_rates
-from app.services.portfolio_service import (
-    asset_position,
-    quantity_as_of,
-    resolve_market_events_for_account,
-    resolve_market_events_for_assets,
-    owned_asset,
-)
+from app.services.corporate_events_service import resolve_market_events_for_account, resolve_market_events_for_assets
+from app.services.portfolio_service import asset_position, quantity_as_of, owned_asset
 from app.services.category_service import get_or_create_dividend_category
 from app.services.recurring_service import due_date_for
 

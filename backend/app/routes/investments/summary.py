@@ -13,18 +13,19 @@ from app.models import Account, Asset, Bank, Transaction
 from app.services.finance_service import add_months
 from app.services.computed_cache_service import get_or_compute
 from app.services.quotes_service import convert_to_brl, get_brl_rates
+from app.services.corporate_events_service import effective_transactions, resolve_market_events_for_assets
+from app.services.portfolio_evolution_service import (
+    build_profit_evolution,
+    compute_asset_evolution,
+    first_of_month,
+    profit_evolution_fingerprint,
+)
 from app.services.portfolio_service import (
     apply_cached_crypto_prices,
     apply_cached_stock_prices,
     asset_position,
-    build_profit_evolution,
-    compute_asset_evolution,
-    effective_transactions,
-    first_of_month,
     owned_asset,
     owned_investment_accounts,
-    profit_evolution_fingerprint,
-    resolve_market_events_for_assets,
     settle_all_matured_fixed_income,
 )
 from app.routes.investments import investments_bp

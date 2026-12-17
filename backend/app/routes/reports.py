@@ -10,17 +10,18 @@ from app.extensions import commit_if_dirty, db
 from app.models import Account, Asset, Bank, Category, CreditCard, CreditCardInvoice, Transaction
 from app.services.finance_service import add_months, balance_as_of, month_bounds
 from app.services.quotes_service import convert_to_brl, get_brl_rates
+from app.services.corporate_events_service import (
+    effective_dividends,
+    effective_transactions,
+    resolve_market_events_for_assets,
+)
+from app.services.fixed_income_value_service import pos_fixado_projected_value, pre_fixado_projected_value
+from app.services.portfolio_evolution_service import price_on_or_before
 from app.services.portfolio_service import (
     apply_cached_crypto_prices,
     apply_cached_stock_prices,
     asset_position,
-    effective_dividends,
-    effective_transactions,
     owned_investment_accounts,
-    pos_fixado_projected_value,
-    pre_fixado_projected_value,
-    price_on_or_before,
-    resolve_market_events_for_assets,
     settle_all_matured_fixed_income,
 )
 from app.services.tax_report_service import build_tax_report
