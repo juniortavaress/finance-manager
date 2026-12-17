@@ -1,0 +1,7 @@
+# Finais de linha sempre LF no repositorio e na pasta de trabalho (evita arquivos com CRLF e LF misturados no Windows).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
