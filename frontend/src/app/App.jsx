@@ -7,6 +7,7 @@ import { AuthProvider } from '../shared/auth/AuthContext';
 import { ToastProvider } from '../shared/ui/toast/ToastContext';
 import TooltipProvider from '../shared/ui/tooltip/TooltipProvider';
 import ProtectedRoute from '../shared/components/layout/ProtectedRoute';
+import AdminRoute from '../shared/components/layout/AdminRoute';
 import AppLayout from '../shared/components/layout/AppLayout';
 import LoadingScreen from '../shared/components/feedback/LoadingScreen';
 const Login = lazy(() => import('../pages/auth/login/Login'));
@@ -29,6 +30,10 @@ const Invite = lazy(() => import('../pages/auth/accept-invite/Invite'));
 const FriendsOverview = lazy(() => import('../pages/friends/overview/FriendsOverview'));
 const FriendDetail = lazy(() => import('../pages/friends/friend-detail/FriendDetail'));
 const GroupDetail = lazy(() => import('../pages/friends/group-detail/GroupDetail'));
+const AdminOverview = lazy(() => import('../pages/admin/overview/AdminOverview'));
+const AdminUsers = lazy(() => import('../pages/admin/users/AdminUsers'));
+const CorporateEvents = lazy(() => import('../pages/admin/corporate-events/CorporateEvents'));
+const AuditLog = lazy(() => import('../pages/admin/audit-log/AuditLog'));
 
 export default function App() {
   return (
@@ -73,6 +78,12 @@ export default function App() {
               <Route path="relatorios/:id" element={<ReportView />} />
               <Route path="cotacoes" element={<Navigate to="/investimentos" replace />} />
               <Route path="configuracoes" element={<Settings />} />
+              <Route path="admin" element={<AdminRoute />}>
+                <Route index element={<AdminOverview />} />
+                <Route path="usuarios" element={<AdminUsers />} />
+                <Route path="eventos" element={<CorporateEvents />} />
+                <Route path="registro" element={<AuditLog />} />
+              </Route>
             </Route>
           </Routes>
           </Suspense>

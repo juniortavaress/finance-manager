@@ -116,6 +116,18 @@ export const marketDataApi = {
   removeCorporateEvent: (id) => api.delete(`/market-corporate-events/${id}`),
 };
 
+export const adminApi = {
+  overview: (days, signal) => api.get('/admin/overview', { days }, signal),
+  users: (params, signal) => api.get('/admin/users', params, signal),
+  user: (id, signal) => api.get(`/admin/users/${id}`, undefined, signal),
+  setRole: (id, role) => api.patch(`/admin/users/${id}`, { role }),
+  block: (id, reason) => api.post(`/admin/users/${id}/block`, { reason }),
+  unblock: (id) => api.post(`/admin/users/${id}/unblock`),
+  logoutAll: (id) => api.post(`/admin/users/${id}/logout-all`),
+  remove: (id) => api.delete(`/admin/users/${id}`),
+  auditLog: (params, signal) => api.get('/admin/audit-log', params, signal),
+};
+
 export const dividendsApi = {
   list: (params, signal) => api.get('/dividends/', typeof params === 'object' ? params : { limit: params }, signal),
   summary: (params, signal) => api.get('/dividends/summary', params, signal),

@@ -1,5 +1,5 @@
 // Modal para registrar um evento societário (desdobramento, grupamento, incorporação).
-// Usado por: pages/settings/Settings.jsx
+// Usado por: pages/admin/corporate-events/CorporateEvents.jsx
 
 import { useEffect, useState } from 'react';
 import { marketDataApi } from '../../../../api/resources';

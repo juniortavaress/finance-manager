@@ -8,6 +8,7 @@ from flask import current_app, g, request
 from app.errors import ApiError
 from app.extensions import commit_if_dirty, db
 from app.models import AuthSession, User
+from app.services.admin_service import record_access
 from app.services.auth_service import decode_token, issue_token
 from app.services.finance_service import sync_due_installments
 from app.services.recurring_service import sync_recurring
@@ -54,6 +55,8 @@ def login_required(fn):
         user = db.session.get(User, payload["sub"])
         if user is None or user.deleted_at is not None:
             raise ApiError("Usuário não encontrado", 401)
+        if user.blocked_at is not None:
+            raise ApiError("Esta conta está bloqueada", 401)
 
         if user.tokens_valid_after is not None and payload.get("iat", 0) < int(user.tokens_valid_after.timestamp()):
             raise ApiError("Sessão encerrada, faça login novamente", 401)
@@ -78,6 +81,7 @@ def login_required(fn):
                 g.refreshed_token = issue_token(user, session.id)
 
         g.current_user = user
+        record_access(user)
         _sync_user_daily(user.id)
         commit_if_dirty()
         return fn(*args, **kwargs)

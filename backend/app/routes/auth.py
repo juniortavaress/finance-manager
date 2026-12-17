@@ -85,7 +85,8 @@ def verify_email():
         user.is_placeholder = False
         if name:
             user.name = name
-        db.session.commit()
+    user.last_login_at = dt.datetime.now(dt.timezone.utc)
+    db.session.commit()
     token = start_session(user, request)
     return {"token": token, "user": user.private_dict()}
 
@@ -158,8 +159,10 @@ def login():
     # Cadastro (ou conta "sem conta" assumida) ainda nao confirmado pelo e-mail.
     if user.is_placeholder or user.email_verified_at is None:
         raise ApiError("Confirme seu e-mail para entrar: o link está na sua caixa de entrada.", 403, {"code": "email_not_verified"})
-
+    if user.blocked_at is not None:
+        raise ApiError("Esta conta está bloqueada. Fale com o administrador.", 403)
     reset(rate_key)
+    user.last_login_at = dt.datetime.now(dt.timezone.utc)
     token = start_session(user, request)
     return {"token": token, "user": user.private_dict()}
 

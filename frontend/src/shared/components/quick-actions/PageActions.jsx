@@ -1,9 +1,9 @@
 // Ações de cada tela no botão flutuante "+": a tela registra as suas (usePageActions) e o "+" as mostra.
 // Usado por:
 //   - pages/accounts-and-banks/Accounts.jsx
+//   - pages/admin/corporate-events/CorporateEvents.jsx
 //   - pages/investments/dividends/Dividends.jsx
 //   - pages/reports/components/ReportShell.jsx
-//   - pages/settings/Settings.jsx
 //   - pages/settings/components/CategoriesSection.jsx
 //   - shared/components/layout/AppLayout.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx

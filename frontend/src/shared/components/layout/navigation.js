@@ -2,6 +2,8 @@
 // Usado por:
 //   - shared/components/layout/MobileNav.jsx
 //   - shared/components/layout/Sidebar.jsx
+//   - shared/components/quick-actions/QuickAddTransaction.jsx
+//   - shared/hooks/useAdminMode.js
 
 import {
   IconDashboard,
@@ -14,6 +16,8 @@ import {
   IconCoin,
   IconChart,
   IconUsers,
+  IconActivity,
+  IconLog,
 } from '../icons/index';
 
 // `icon` da seção e' o do menu de baixo (celular).
@@ -47,3 +51,22 @@ export const NAV_GROUPS = [
     ],
   },
 ];
+
+// Menu do modo administrador (só para quem tem o papel admin). Alterna com o menu
+// acima por clique duplo no perfil ou pelo item "Modo administrador" do menu do perfil.
+// `splitOnMobile`: no celular cada item vira uma aba própria, sem popup.
+export const ADMIN_NAV_GROUPS = [
+  {
+    label: 'Administração',
+    icon: IconActivity,
+    splitOnMobile: true,
+    items: [
+      { to: '/admin', label: 'Painel', icon: IconActivity, end: true },
+      { to: '/admin/usuarios', label: 'Usuários', icon: IconUsers },
+      { to: '/admin/eventos', label: 'Eventos', sidebarLabel: 'Eventos societários', icon: IconTrendUp },
+      { to: '/admin/registro', label: 'Registro', sidebarLabel: 'Registro de ações', icon: IconLog },
+    ],
+  },
+];
+
+export const isAdminPath = (pathname) => pathname === '/admin' || pathname.startsWith('/admin/');

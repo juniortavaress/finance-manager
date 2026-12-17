@@ -1,5 +1,6 @@
 // Cores dos gráficos (paleta do app).
 // Usado por:
+//   - pages/admin/overview/components/AccessChart.jsx
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx

@@ -1,4 +1,4 @@
-from app.models.user import User, AuthSession, PasswordResetToken
+from app.models.user import User, AuthSession, PasswordResetToken, UserAccessDay, AdminAuditLog
 from app.models.bank import Bank, Account, CreditCard, InvestmentAccount
 from app.models.category import Category
 from app.models.transaction import Transaction, RecurringTransaction
@@ -19,6 +19,8 @@ __all__ = [
     "User",
     "AuthSession",
     "PasswordResetToken",
+    "UserAccessDay",
+    "AdminAuditLog",
     "Bank",
     "Account",
     "CreditCard",
