@@ -686,6 +686,22 @@
 
 /* ---------- CELULAR ---------- */
 @media (max-width: 860px) {
+  /* abas numa linha so', rolando para o lado (nao quebram em duas linhas) */
+  .rp-tabs {
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rp-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .rp-tab {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .rp-grid {
     grid-template-columns: minmax(0, 1fr);
   }

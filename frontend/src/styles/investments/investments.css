@@ -401,7 +401,15 @@
   flex-direction: column;
 }
 
+.iv-mrow-main .iv-asset-name,
+.iv-mrow-main .iv-asset-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .iv-mrow-val {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -510,6 +518,18 @@
   gap: 7px;
   font-size: 14px;
   font-weight: 600;
+}
+
+/* nome longo corta com reticencias e a etiqueta (compra/venda) fica sempre ao lado */
+.iv-op-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.iv-op-title .iv-tag {
+  flex-shrink: 0;
 }
 
 .iv-op-meta {
@@ -744,5 +764,60 @@
   }
   .iv-tabs .bank-tools {
     display: none;
+  }
+}
+
+/* Celular: cabecalhos dos graficos sem aperto */
+@media (max-width: 720px) {
+  /* Evolucao: titulo e periodo na primeira linha, alternador inteiro embaixo */
+  .iv-evolution .dv-head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 12px 14px 12px 16px;
+  }
+  .iv-evolution .dv-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .iv-evolution .iv-head-tools {
+    display: contents;
+  }
+  .iv-evolution .dd-trigger.iv-period-select {
+    width: auto;
+    height: 32px;
+  }
+  .iv-evolution .dv-toggle {
+    flex-basis: 100%;
+  }
+  .iv-evolution .dv-toggle button {
+    flex: 1;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  /* Compras e vendas: legenda numa linha abaixo do titulo */
+  .dv-head:has(> .iv-legend-head) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 12px 14px 12px 16px;
+  }
+  .dv-head > .iv-legend-head {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+  .iv-legend {
+    gap: 8px 14px;
+  }
+  .iv-legend .iv-legend-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  /* abas de tipo rolam para o lado; o respiro final mostra que ha mais */
+  .iv-tabs::after {
+    content: '';
+    flex: 0 0 12px;
+  }
+  .iv-tabs .bank-tab {
+    flex-shrink: 0;
   }
 }

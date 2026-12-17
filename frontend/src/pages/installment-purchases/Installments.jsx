@@ -204,7 +204,7 @@ export default function Installments() {
             <div className="parc-icon" style={{ background: `${category?.color_hex || '#8B9A97'}22` }}>
               {category?.icon || '📁'}
             </div>
-            <div>
+            <div className="parc-info">
               <div className="parc-desc">{p.description}</div>
               <PlanMeta bank={bank} category={category} />
             </div>
@@ -239,7 +239,7 @@ export default function Installments() {
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: 14, marginTop: 8, flexWrap: 'wrap' }}>
+        <div className="parc-actions">
           {remaining > 0 && (
             <>
               <button type="button" className="filter-clear" style={{ color: 'var(--teal)' }} onClick={() => setAdvancePlan(p)}>

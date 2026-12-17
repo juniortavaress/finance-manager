@@ -638,3 +638,14 @@
     padding: 6px 10px;
   }
 }
+
+/* Campos dos formularios de provento: um abaixo do outro, com respiro entre eles */
+.dv-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dv-form-fields .dv-value.with-toggle {
+  margin-top: 12px;
+}

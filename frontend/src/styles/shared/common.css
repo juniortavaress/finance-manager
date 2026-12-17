@@ -1004,6 +1004,12 @@
     font-size: 12px;
     white-space: nowrap;
   }
+  /* linha de transacao: banco · categoria · data numa linha so', com reticencias */
+  .tx-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Menu de tres pontinhos de uma linha (RowMenu) */

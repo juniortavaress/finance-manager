@@ -86,7 +86,7 @@ export default function MovementsHistory({ items, loading, onEdit, onDelete }) {
                 <span className="iv-bank-bar" style={{ background: item.bankColor }} aria-hidden="true" />
                 <span className="iv-op-main">
                   <span className="iv-op-title">
-                    {tx.asset.code || tx.asset.name}
+                    <span className="iv-op-name">{tx.asset.code || tx.asset.name}</span>
                     <span className={`iv-tag ${sale ? 'sell' : 'buy'}`}>{kindLabel(item)}</span>
                   </span>
                   <span className="iv-op-meta">

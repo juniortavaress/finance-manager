@@ -145,6 +145,100 @@
     transition: none;
   }
 }
+/* No celular o modal vira uma folha que sobe da base da tela, na largura toda:
+   cabecalho e botoes ficam sempre a vista e so' o conteudo rola. */
+@media (max-width: 720px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 0 0;
+  }
+  .modal,
+  .modal.modal-sm,
+  .modal.modal-lg,
+  .modal.modal-wide {
+    display: flex;
+    flex-direction: column;
+    margin: auto 0 0;
+    max-width: none;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px));
+    overflow: hidden;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -10px 40px rgba(28, 43, 41, 0.22);
+    animation: modal-sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .modal-head {
+    flex-shrink: 0;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+  .modal-head h2 {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  /* "X" com area de toque de dedo */
+  .modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: -8px -10px -8px 0;
+  }
+  .modal-delete-trigger,
+  .modal-archive-trigger {
+    width: 34px;
+    height: 34px;
+  }
+  /* corpo (div ou form) ocupa o que sobra e rola por dentro */
+  .modal > .modal-head + * {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 20px;
+  }
+  .modal-body-scroll {
+    max-height: none;
+  }
+  .modal-actions-footer {
+    flex-shrink: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+  }
+  .modal-actions .btn {
+    padding: 13px 10px;
+    white-space: nowrap;
+  }
+  /* datas nativas tem largura minima propria e estouravam a coluna */
+  .modal input[type='date'],
+  .modal input[type='month'],
+  .modal input[type='time'] {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .field-row > * {
+    min-width: 0;
+  }
+}
+@keyframes modal-sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal {
+    animation: none !important;
+  }
+}
 /* No desktop o modal centraliza sobre o conteudo: a barra lateral fica livre
    (sem o fundo escuro por cima) e continua utilizavel. */
 @media (min-width: 721px) {

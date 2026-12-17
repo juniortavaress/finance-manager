@@ -38,7 +38,7 @@ export default function DividendForm({ open, title, subtitle, onClose, onDelete,
       }
       outside={outside}
     >
-      {children}
+      <div className="dv-form-fields">{children}</div>
     </ModalBase>
   );
 }

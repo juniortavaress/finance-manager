@@ -262,3 +262,49 @@
   display: flex;
   flex-direction: column;
 }
+
+/* acoes do parcelamento (adiantar, cancelar, ver parcelas) */
+.parc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.parc-info {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  /* banco e categoria numa linha so', cortando com reticencias */
+  .parc-info .parc-meta-line {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .parc-info .parc-meta-line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .parc-info .parc-meta-line > span:first-child {
+    flex-shrink: 0;
+  }
+  /* progresso em duas linhas inteiras, sem quebrar no meio da frase */
+  .parc-foot {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+    margin-top: 8px;
+  }
+  .parc-actions {
+    gap: 6px 16px;
+    margin-top: 10px;
+  }
+  .parc-actions .filter-clear {
+    padding: 4px 0;
+    font-size: 12.5px;
+  }
+  .parc-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

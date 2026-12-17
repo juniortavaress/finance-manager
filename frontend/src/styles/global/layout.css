@@ -405,6 +405,38 @@ main {
   main {
     padding: 20px;
   }
+  /* campos com menos de 16px fazem o iPhone dar zoom na tela ao tocar */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea {
+    font-size: 16px !important;
+  }
+  /* cabecalho das paginas mais compacto: icone menor e titulo que cabe em uma linha */
+  .topbar,
+  .acct-topbar {
+    margin-bottom: 20px;
+  }
+  .topbar h1,
+  .acct-topbar h1 {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .bank-title {
+    gap: 12px;
+    min-width: 0;
+  }
+  .bank-title .bank-logo {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 11px;
+    font-size: 18px;
+  }
+  .bank-title .bank-logo svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bank-title .page-sub {
+    font-size: 12.5px;
+  }
   .grid-4,
   .grid-3,
   .grid-2-even {
@@ -430,7 +462,8 @@ body {
   /* Respeita o notch / barra de gestos quando aberto como app (viewport-fit=cover); deixa espaco para o menu de baixo. */
   main {
     padding-top: calc(20px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    /* menu de baixo (60) + botao "+" (40, a 16 do menu) + respiro: o ultimo item da lista nunca fica sob o "+" */
+    padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
     padding-left: calc(20px + env(safe-area-inset-left, 0px));
     padding-right: calc(20px + env(safe-area-inset-right, 0px));
   }
@@ -553,6 +586,43 @@ body {
     right: 16px;
     /* acima do menu de baixo */
     bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  /* menu do "+" aberto: o fundo escurece para as opcoes nao se misturarem com a tela */
+  .quick-add-scrim {
+    background: rgba(28, 43, 41, 0.38);
+    animation: quick-add-fade 0.15s ease;
+  }
+  .quick-add-dot {
+    width: 40px;
+    height: 40px;
+  }
+  .quick-add-dot svg {
+    width: 17px;
+    height: 17px;
+  }
+  .quick-add-menu {
+    gap: 10px;
+    /* centraliza os circulos (40) sobre o botao (48) */
+    padding-right: 4px;
+  }
+  .quick-add-label {
+    padding: 6px 11px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .quick-add-fab {
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 4px 14px rgba(28, 43, 41, 0.16);
+  }
+  .quick-add-fab svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@keyframes quick-add-fade {
+  from {
+    opacity: 0;
   }
 }
 
