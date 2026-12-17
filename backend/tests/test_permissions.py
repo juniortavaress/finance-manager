@@ -57,9 +57,12 @@ class RouteTestCase(unittest.TestCase):
     def make_account(self, user):
         from app.models import Account, Bank
 
+        bank = Bank(user_id=user.id, name="Banco teste")
+        self.db.session.add(bank)
+        self.db.session.flush()
         acc = Account(
             user_id=user.id,
-            bank_id=Bank.query.first().id,
+            bank_id=bank.id,
             type="checking",
             name="Conta teste",
             opening_balance_date=dt.date(2026, 1, 1),
