@@ -583,7 +583,8 @@ body {
 }
 @media (max-width: 720px) {
   .quick-add {
-    right: 16px;
+    /* mesma margem lateral do conteudo (main), para alinhar com a borda dos cards */
+    right: calc(20px + env(safe-area-inset-right, 0px));
     /* acima do menu de baixo */
     bottom: calc(76px + env(safe-area-inset-bottom));
   }

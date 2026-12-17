@@ -728,12 +728,15 @@
   .acct-side .iv-period {
     position: static;
   }
-  .acct-side .iv-quote {
+  .acct-side .iv-quote,
+  .acct-side .iv-period {
     align-self: flex-start;
   }
+  /* periodo e' um filtro pequeno (chip), nao um campo de ponta a ponta */
   .dd-trigger.iv-period-select {
-    width: 100%;
-    height: 34px;
+    width: auto;
+    height: 32px;
+    background: var(--surface);
   }
   .iv-period {
     position: relative;

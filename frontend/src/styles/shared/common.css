@@ -1004,6 +1004,11 @@
     font-size: 12px;
     white-space: nowrap;
   }
+  /* topo das paginas: titulo, filtro e cards com o mesmo respiro entre si */
+  .acct-topbar {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
   /* linha de transacao: banco · categoria · data numa linha so', com reticencias */
   .tx-meta {
     white-space: nowrap;
