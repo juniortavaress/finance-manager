@@ -264,6 +264,24 @@ def _require_scope_membership(expense):
             raise ApiError("Despesa não encontrada", 404)
 
 
+def _require_can_change(expense):
+    """So quem criou ou quem pagou edita/exclui a despesa (os outros so veem)."""
+    me = g.current_user.id
+    if me not in (expense.created_by, expense.paid_by_id):
+        raise ApiError("Só quem criou ou quem pagou pode alterar esta despesa", 403)
+
+
+def _own_transaction(expense):
+    """Lancamento bancario da despesa, so se for de uma conta de quem esta mexendo.
+    O lancamento de outra pessoa nunca e alterado nem apagado por aqui."""
+    if not expense.transaction_id:
+        return None
+    tx = db.session.get(Transaction, expense.transaction_id)
+    if tx is None or tx.account is None or tx.account.user_id != g.current_user.id:
+        return None
+    return tx
+
+
 @shared_expenses_bp.patch("/<uuid:expense_id>")
 @login_required
 def update_shared_expense(expense_id):
@@ -271,8 +289,12 @@ def update_shared_expense(expense_id):
     if expense is None:
         raise ApiError("Despesa não encontrada", 404)
     _require_scope_membership(expense)
+    _require_can_change(expense)
 
     data = request.get_json(silent=True) or {}
+    money_change = any(k in data for k in ("total_amount", "split_mode", "participants", "payers", "date"))
+    if money_change and expense.transaction_id and _own_transaction(expense) is None:
+        raise ApiError("Já está lançada no banco de quem pagou: só essa pessoa pode mudar valor ou data", 403)
     for field in ("description", "notes"):
         if field in data:
             setattr(expense, field, data[field])
@@ -310,14 +332,13 @@ def update_shared_expense(expense_id):
         expense.total_amount = total_amount
         expense.split_mode = split_mode
 
-        if expense.transaction_id:
-            tx = db.session.get(Transaction, expense.transaction_id)
-            if tx:
-                tx.amount = total_amount
-                tx.description = expense.description
-                tx.date = expense.date
-                db.session.flush()
-                apply_transaction_side_effects(tx, tx.account)
+        tx = _own_transaction(expense)
+        if tx:
+            tx.amount = total_amount
+            tx.description = expense.description
+            tx.date = expense.date
+            db.session.flush()
+            apply_transaction_side_effects(tx, tx.account)
 
     db.session.commit()
     return {"shared_expense": expense.to_dict()}
@@ -330,8 +351,9 @@ def delete_shared_expense(expense_id):
     if expense is None:
         raise ApiError("Despesa não encontrada", 404)
     _require_scope_membership(expense)
+    _require_can_change(expense)
 
-    tx = db.session.get(Transaction, expense.transaction_id) if expense.transaction_id else None
+    tx = _own_transaction(expense)
     account = tx.account if tx else None
 
     ExpenseParticipant.query.filter_by(shared_expense_id=expense.id).delete()

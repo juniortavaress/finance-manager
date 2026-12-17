@@ -261,7 +261,10 @@ export default function SharedExpenseModal({
 
   const accounts = [...checkingAccounts, ...creditCardAccounts];
   const canLink = !isEditing && myPaid > 0 && accounts.length > 0;
-  const canSave = !!scope && description.trim() && splitOk && payersOk && !submitting;
+  // So quem criou ou quem pagou altera; depois de lancada no banco de outra pessoa, valor e data ficam com ela.
+  const canChange = !isEditing || [expense.created_by, expense.paid_by_id].includes(myId);
+  const moneyLocked = isEditing && !!expense.transaction_id && expense.paid_by_id !== myId;
+  const canSave = canChange && !!scope && description.trim() && (moneyLocked || (splitOk && payersOk)) && !submitting;
 
   async function handleDelete() {
     await sharedExpensesApi.remove(expense.id);
@@ -310,7 +313,8 @@ export default function SharedExpenseModal({
     try {
       if (isEditing) {
         const { group_id: _g, friend_user_id: _f, paid_by_id: _p, ...rest } = payload;
-        await sharedExpensesApi.update(expense.id, rest);
+        const { description: d, category: c, notes: n } = payload;
+        await sharedExpensesApi.update(expense.id, moneyLocked ? { description: d, category: c, notes: n } : rest);
         showSuccess('Despesa atualizada com sucesso.');
       } else {
         await sharedExpensesApi.create(payload);
@@ -421,7 +425,7 @@ export default function SharedExpenseModal({
       scroll
       onSubmit={handleSubmit}
       headActions={
-        isEditing && (
+        isEditing && canChange && (
           <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteOpen(true)}>
             <IconTrash />
           </button>
@@ -442,11 +446,22 @@ export default function SharedExpenseModal({
             onClose={() => setDeleteOpen(false)}
             onConfirm={handleDelete}
             title="Excluir despesa"
-            message="Tem certeza que deseja excluir esta despesa? Se houver transação vinculada, ela também será removida. Esta ação não pode ser desfeita."
+            message={
+              moneyLocked
+                ? "Tem certeza que deseja excluir esta despesa? O lançamento no banco de quem pagou continua lá. Esta ação não pode ser desfeita."
+                : "Tem certeza que deseja excluir esta despesa? Se houver transação vinculada, ela também será removida. Esta ação não pode ser desfeita."
+            }
           />
         )
       }
     >
+      {isEditing && (!canChange || moneyLocked) && (
+        <div className="am-note" style={{ marginBottom: 14 }}>
+          {!canChange
+            ? "Só quem criou ou quem pagou pode alterar esta despesa."
+            : "Já está lançada no banco de quem pagou: aqui você muda descrição, categoria e observação; valor, data e divisão só essa pessoa."}
+        </div>
+      )}
       <div className="am-grid2">
         <div className="field">
           <label>Descrição</label>
