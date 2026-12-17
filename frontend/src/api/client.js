@@ -18,9 +18,10 @@ export function setToken(token) {
 }
 
 class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, code) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -67,7 +68,7 @@ async function request(path, { method = 'GET', body, params, signal } = {}) {
     if (res.status === 401) {
       setToken(null);
     }
-    throw new ApiError(data?.error || 'Erro inesperado na requisicao', res.status);
+    throw new ApiError(data?.error || 'Erro inesperado na requisicao', res.status, data?.code);
   }
 
   return data;

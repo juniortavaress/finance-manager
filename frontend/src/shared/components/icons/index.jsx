@@ -1,5 +1,5 @@
 // Ícones do app (Lucide) com os nomes IconX; ponto único para trocar ou adicionar ícones.
-// Usado por: vários arquivos (66 no total)
+// Usado por: vários arquivos (68 no total)
 
 /*
  * Icones do app: Lucide (https://lucide.dev) com os nomes e o traco que o app ja usava.
@@ -16,6 +16,7 @@ import {
   Camera,
   Check,
   Copy,
+  Mail,
   Send,
   ChartNoAxesColumn,
   ChevronDown,
@@ -87,6 +88,7 @@ export const IconPhone = icon(Smartphone);
 export const IconChevronDown = icon(ChevronDown, { size: 14, strokeWidth: 2 });
 export const IconSearch = icon(Search, { strokeWidth: 2 });
 export const IconCheck = icon(Check);
+export const IconMail = icon(Mail);
 export const IconAlert = icon(TriangleAlert);
 export const IconClock = icon(Clock);
 export const IconRepeat = icon(Repeat);

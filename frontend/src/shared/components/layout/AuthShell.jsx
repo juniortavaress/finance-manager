@@ -1,8 +1,11 @@
 // Moldura das telas de entrada (login, cadastro e convite): painel da marca ao lado e o cartão do formulário.
 // Usado por:
 //   - pages/auth/accept-invite/Invite.jsx
+//   - pages/auth/forgot-password/ForgotPassword.jsx
 //   - pages/auth/login/Login.jsx
 //   - pages/auth/register/Register.jsx
+//   - pages/auth/reset-password/ResetPassword.jsx
+//   - pages/auth/verify-email/VerifyEmail.jsx
 
 import { IconBank, IconTrendUp, IconUsers } from '../icons/index';
 import BrandLogo from './BrandLogo';

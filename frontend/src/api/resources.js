@@ -1,11 +1,15 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (56 no total)
+// Usado por: vários arquivos (60 no total)
 
 import { api, downloadFile } from './client';
 
 export const authApi = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   register: (data) => api.post('/auth/register', data),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }),
+  resendVerification: (email, next) => api.post('/auth/resend-verification', { email, next }),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
+  resetPassword: (token, password) => api.post('/auth/reset-password', { token, password }),
   me: () => api.get('/auth/me'),
   updateMe: (data) => api.patch('/auth/me', data),
   uploadAvatar: (image) => api.put('/auth/me/avatar', image),

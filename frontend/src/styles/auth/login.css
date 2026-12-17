@@ -284,3 +284,79 @@
   color: var(--teal);
   font-weight: 600;
 }
+
+/* Aviso das telas de entrada: confirmar e-mail, link enviado, link expirado. */
+.auth-notice {
+  text-align: center;
+  animation: auth-notice-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth-notice-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.auth-notice-ico svg {
+  width: 24px;
+  height: 24px;
+}
+.auth-notice-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin-bottom: 22px;
+}
+.auth-notice-text b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.auth-notice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-link-btn {
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 4px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.auth-link-btn:disabled {
+  color: var(--ink-faint);
+  cursor: default;
+}
+.login-forgot {
+  margin: -12px 0 18px;
+  text-align: right;
+  font-size: 12px;
+}
+.login-forgot a {
+  color: var(--teal);
+  text-decoration: none;
+}
+@keyframes auth-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-notice {
+    animation: none;
+  }
+}
+
+a.login-submit {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}

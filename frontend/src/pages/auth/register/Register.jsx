@@ -2,16 +2,16 @@
 // Usado por: app/App.jsx
 
 import { useState } from 'react';
-import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
+import { useLocation, Navigate, Link } from 'react-router-dom';
 import AuthShell from '../../../shared/components/layout/AuthShell';
+import CheckEmailNotice from '../../../shared/components/layout/CheckEmailNotice';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useToast } from '../../../shared/ui/toast/ToastContext';
 import { useFormError } from '../../../shared/hooks/useFormError';
 
 export default function Register() {
   const { register, isAuthenticated, loading } = useAuth();
-  const { showSuccess, showError } = useToast();
-  const navigate = useNavigate();
+  const { showError } = useToast();
   const location = useLocation();
   const from = location.state?.from?.pathname || '/';
   const [name, setName] = useState('');
@@ -20,6 +20,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [, setError] = useFormError();
   const [submitting, setSubmitting] = useState(false);
+  const [sentTo, setSentTo] = useState('');
 
   if (!loading && isAuthenticated) {
     return <Navigate to={from} replace />;
@@ -36,9 +37,8 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await register({ name: name.trim(), email: email.trim(), password });
-      showSuccess('Conta criada com sucesso!');
-      navigate(from, { replace: true });
+      await register({ name: name.trim(), email: email.trim(), password, next: from });
+      setSentTo(email.trim());
     } catch (err) {
       const message = err.message || 'Nao foi possivel criar a conta';
       setError(message);
@@ -46,6 +46,14 @@ export default function Register() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <AuthShell>
+        <CheckEmailNotice email={sentTo} next={from} onBack={() => setSentTo('')} />
+      </AuthShell>
+    );
   }
 
   return (

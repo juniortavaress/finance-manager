@@ -11,6 +11,9 @@ import AppLayout from '../shared/components/layout/AppLayout';
 import LoadingScreen from '../shared/components/feedback/LoadingScreen';
 const Login = lazy(() => import('../pages/auth/login/Login'));
 const Register = lazy(() => import('../pages/auth/register/Register'));
+const VerifyEmail = lazy(() => import('../pages/auth/verify-email/VerifyEmail'));
+const ForgotPassword = lazy(() => import('../pages/auth/forgot-password/ForgotPassword'));
+const ResetPassword = lazy(() => import('../pages/auth/reset-password/ResetPassword'));
 const Dashboard = lazy(() => import('../pages/dashboard/Dashboard'));
 const Accounts = lazy(() => import('../pages/accounts-and-banks/Accounts'));
 const BankRedirect = lazy(() => import('../pages/accounts-and-banks/BankRedirect'));
@@ -37,6 +40,9 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/confirmar-email" element={<VerifyEmail />} />
+            <Route path="/esqueci-senha" element={<ForgotPassword />} />
+            <Route path="/redefinir-senha" element={<ResetPassword />} />
             <Route path="/convite/:kind/:token" element={<Invite />} />
             <Route
               path="/"

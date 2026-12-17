@@ -225,5 +225,101 @@ class ProfileAndInviteTests(RouteTestCase):
         self.assertEqual(self.client.get(f"/api/groups/invite/{new_token}").status_code, 200)
 
 
+class EmailFlowTests(RouteTestCase):
+    """Cadastro so entra depois de confirmar o e-mail; conta "sem conta" so e assumida assim."""
+
+    def setUp(self):
+        super().setUp()
+        self.sent = []
+        patcher = mock.patch(
+            "app.services.account_email_service.send_email",
+            side_effect=lambda to, subject, title, lines, label, link: self.sent.append((to, subject, link)),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.email = f"mail-{self.tag}@example.invalid"
+        self.ip = {"X-Forwarded-For": f"10.99.{self.seq}.{int(self.tag[:2], 16)}"}
+
+    def tearDown(self):
+        from sqlalchemy import text
+
+        with self.db.engine.begin() as conn:
+            conn.execute(text("DELETE FROM rate_limits WHERE key LIKE :k OR key LIKE :ip"), {"k": f"%{self.tag}%", "ip": "%10.99.%"})
+        super().tearDown()
+
+    def token_from_last_email(self):
+        from urllib.parse import parse_qs, urlparse
+
+        return parse_qs(urlparse(self.sent[-1][2]).query)["token"][0]
+
+    def register(self, password="senha-boa-1", name="Nova"):
+        return self.client.post(
+            "/api/auth/register", json={"name": name, "email": self.email, "password": password}, headers=self.ip
+        )
+
+    def login(self, password="senha-boa-1"):
+        return self.client.post("/api/auth/login", json={"email": self.email, "password": password}, headers=self.ip)
+
+    def test_signup_requires_email_confirmation(self):
+        self.assertEqual(self.register().status_code, 202)
+        r = self.login()
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r.get_json()["code"], "email_not_verified")
+
+        r = self.client.post("/api/auth/verify-email", json={"token": self.token_from_last_email()}, headers=self.ip)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("token", r.get_json())
+        self.assertEqual(self.login().status_code, 200)
+
+    def test_existing_account_gets_same_answer_and_a_warning_email(self):
+        self.register()
+        self.client.post("/api/auth/verify-email", json={"token": self.token_from_last_email()}, headers=self.ip)
+        r = self.register(password="outra-senha-2")
+        self.assertEqual(r.status_code, 202)
+        self.assertEqual(self.sent[-1][1], "Você já tem uma conta")
+        self.assertEqual(self.login().status_code, 200)
+
+    def test_placeholder_is_only_taken_over_after_confirmation(self):
+        from app.models import User
+        from app.services.auth_service import hash_password
+
+        ph = User(name="Adicionado", email=self.email, is_placeholder=True, password_hash=hash_password("x" * 20))
+        self.db.session.add(ph)
+        self.db.session.flush()
+
+        self.register(name="Dono de verdade")
+        self.assertTrue(ph.is_placeholder)
+        self.assertEqual(self.login().status_code, 403)
+        first_link = self.token_from_last_email()
+
+        # Outro cadastro com o mesmo e-mail invalida o link anterior.
+        self.register(password="senha-outra-3")
+        r = self.client.post("/api/auth/verify-email", json={"token": first_link}, headers=self.ip)
+        self.assertEqual(r.status_code, 400)
+
+        r = self.client.post("/api/auth/verify-email", json={"token": self.token_from_last_email()}, headers=self.ip)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json()["user"]["id"], str(ph.id))
+        self.assertFalse(ph.is_placeholder)
+
+    def test_password_reset_link_works_once(self):
+        user = self.make_user()
+        user.email = self.email
+        self.db.session.flush()
+
+        self.assertEqual(self.client.post("/api/auth/forgot-password", json={"email": self.email}, headers=self.ip).status_code, 200)
+        token = self.token_from_last_email()
+        r = self.client.post("/api/auth/reset-password", json={"token": token, "password": "nova-senha-9"}, headers=self.ip)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.login("nova-senha-9").status_code, 200)
+        r = self.client.post("/api/auth/reset-password", json={"token": token, "password": "outra-senha-8"}, headers=self.ip)
+        self.assertEqual(r.status_code, 400)
+
+    def test_forgot_password_does_not_reveal_unknown_email(self):
+        r = self.client.post("/api/auth/forgot-password", json={"email": f"ninguem-{self.tag}@example.invalid"}, headers=self.ip)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.sent, [])
+
+
 if __name__ == "__main__":
     unittest.main()

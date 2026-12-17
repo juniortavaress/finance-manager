@@ -23,9 +23,11 @@ class User(BaseModel):
     pix_key_type = db.Column(db.Text, nullable=True)
     pix_key = db.Column(db.Text, nullable=True)
     # Pessoa adicionada sem ter conta: entra em despesas e grupos como qualquer
-    # amigo; quando alguem se cadastra com o mesmo e-mail, o registro vira a conta
-    # dessa pessoa e o historico vai junto. Nao consegue entrar (sem senha valida).
+    # amigo; quando alguem se cadastra com o mesmo e-mail e confirma o e-mail, o registro
+    # vira a conta dessa pessoa e o historico vai junto. Nao consegue entrar (sem senha valida).
     is_placeholder = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    # Quando a pessoa clicou no link de confirmacao. Sem isso nao entra (nem assume uma conta "sem conta").
+    email_verified_at = db.Column(db.DateTime(timezone=True), nullable=True)
     phone = db.Column(db.Text, nullable=True)
     # Link "adicionar por link": quem abrir vira amigo. Vale por 30 dias.
     friend_link_token = db.Column(db.Text, nullable=True, unique=True)
@@ -57,11 +59,11 @@ class AuthSession(BaseModel):
 
 
 class PasswordResetToken(BaseModel):
-    """Token de "esqueci a senha". A tabela ja existe; o fluxo ainda vai ser implementado."""
+    """Link de "esqueci a senha": so o hash do token fica guardado (ver account_email_service)."""
 
     __tablename__ = "password_reset_tokens"
 
     user_id = db.Column(UUID(as_uuid=True), db.ForeignKey("users.id"), nullable=False, index=True)
-    token_hash = db.Column(db.Text, nullable=False)
+    token_hash = db.Column(db.Text, nullable=False, index=True)
     expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
     used_at = db.Column(db.DateTime(timezone=True), nullable=True)

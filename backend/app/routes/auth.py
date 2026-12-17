@@ -7,6 +7,14 @@ from app.auth_decorator import login_required
 from app.errors import ApiError
 from app.extensions import db
 from app.models import AuthSession, User
+from app.models.user import PLACEHOLDER_DOMAIN
+from app.services.account_email_service import (
+    consume_password_reset,
+    read_verification,
+    send_already_registered,
+    send_password_reset,
+    send_verification,
+)
 from app.rate_limit import client_ip, hit, reset
 from app.validation import clean_currency
 from app.services.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
@@ -33,31 +41,99 @@ def register():
 
     if not name:
         raise ApiError("Informe seu nome", 400)
-    if not email or "@" not in email:
+    if not email or "@" not in email or email.endswith(PLACEHOLDER_DOMAIN):
         raise ApiError("Informe um email válido", 400)
+    _check_new_password(password)
+    hit(f"register-email:{email}", 5, 3600)
+
+    # A resposta e a mesma em todos os casos ("confira seu e-mail"): a tela de cadastro
+    # nao revela quem ja tem conta. So quem abre o e-mail consegue entrar.
+    existing = User.query.filter_by(email=email).first()
+    if existing is not None and existing.email_verified_at is not None:
+        send_already_registered(existing)
+        return {"verification_sent": True}, 202
+
+    if existing is not None:
+        # Conta ainda nao confirmada, ou alguem ja tinha adicionado esta pessoa sem conta:
+        # guarda a senha nova e so libera depois do clique no e-mail. Ai o registro vira
+        # a conta dela, com amizades, grupos e saldos ja vinculados.
+        user = existing
+        user.password_hash = hash_password(password)
+    else:
+        user = User(name=name, email=email, password_hash=hash_password(password))
+        db.session.add(user)
+    db.session.commit()
+    send_verification(user, name=name, next_path=data.get("next"))
+    return {"verification_sent": True}, 202
+
+
+def _check_new_password(password):
     if len(password) < MIN_PASSWORD_LENGTH:
         raise ApiError(f"A senha deve ter pelo menos {MIN_PASSWORD_LENGTH} caracteres", 400)
     if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
         raise ApiError("A senha é muito longa", 400)
 
-    existing = User.query.filter_by(email=email).first()
-    if existing is not None and not existing.is_placeholder:
-        raise ApiError("Já existe uma conta com este email", 409)
 
-    if existing is not None:
-        # Alguem ja tinha adicionado esta pessoa sem conta: o cadastro assume o
-        # mesmo registro, entao amizades, grupos e saldos ja ficam vinculados.
-        user = existing
-        user.name = name
-        user.password_hash = hash_password(password)
+@auth_bp.post("/verify-email")
+def verify_email():
+    """Clique no link do e-mail: confirma a conta e ja entra."""
+    data = request.get_json(silent=True) or {}
+    hit(f"verify:{client_ip()}", 30, RATE_WINDOW_SECONDS)
+    user, name = read_verification(data.get("token"))
+    if user.email_verified_at is None:
+        user.email_verified_at = dt.datetime.now(dt.timezone.utc)
         user.is_placeholder = False
-    else:
-        user = User(name=name, email=email, password_hash=hash_password(password))
-        db.session.add(user)
-    db.session.commit()
-
+        if name:
+            user.name = name
+        db.session.commit()
     token = start_session(user, request)
-    return {"token": token, "user": user.private_dict()}, 201
+    return {"token": token, "user": user.private_dict()}
+
+
+@auth_bp.post("/resend-verification")
+def resend_verification():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    hit(f"resend:{client_ip()}", 10, RATE_WINDOW_SECONDS)
+    hit(f"resend-email:{email}", 3, RATE_WINDOW_SECONDS)
+    user = User.query.filter_by(email=email).first() if email else None
+    if user is not None and user.email_verified_at is None and not user.is_placeholder and user.deleted_at is None:
+        send_verification(user, next_path=data.get("next"))
+    return {"ok": True}
+
+
+@auth_bp.post("/forgot-password")
+def forgot_password():
+    """Manda o link para criar uma senha nova. Responde igual exista ou nao a conta."""
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    hit(f"forgot:{client_ip()}", 10, RATE_WINDOW_SECONDS)
+    hit(f"forgot-email:{email}", 3, RATE_WINDOW_SECONDS)
+    user = User.query.filter_by(email=email).first() if email else None
+    if user is not None and user.deleted_at is None and not email.endswith(PLACEHOLDER_DOMAIN):
+        send_password_reset(user)
+    return {"ok": True}
+
+
+@auth_bp.post("/reset-password")
+def reset_password():
+    """Senha nova pelo link do e-mail: derruba as sessoes antigas e ja entra."""
+    data = request.get_json(silent=True) or {}
+    password = data.get("password") or ""
+    hit(f"reset:{client_ip()}", 20, RATE_WINDOW_SECONDS)
+    _check_new_password(password)
+    user = consume_password_reset(data.get("token"))
+    now = dt.datetime.now(dt.timezone.utc)
+    user.password_hash = hash_password(password)
+    user.tokens_valid_after = now
+    AuthSession.query.filter_by(user_id=user.id).delete()
+    # Abrir o link prova que o e-mail e da pessoa.
+    if user.email_verified_at is None:
+        user.email_verified_at = now
+        user.is_placeholder = False
+    db.session.commit()
+    token = start_session(user, request)
+    return {"token": token, "user": user.private_dict()}
 
 
 @auth_bp.post("/login")
@@ -77,8 +153,11 @@ def login():
     hit(f"login-ip:{ip}", LOGIN_IP_MAX_ATTEMPTS, RATE_WINDOW_SECONDS)
 
     user = User.query.filter_by(email=email).first()
-    if user is None or user.deleted_at is not None or user.is_placeholder or not verify_password(password, user.password_hash):
+    if user is None or user.deleted_at is not None or not verify_password(password, user.password_hash):
         raise ApiError("Email ou senha inválidos", 401)
+    # Cadastro (ou conta "sem conta" assumida) ainda nao confirmado pelo e-mail.
+    if user.is_placeholder or user.email_verified_at is None:
+        raise ApiError("Confirme seu e-mail para entrar: o link está na sua caixa de entrada.", 403, {"code": "email_not_verified"})
 
     reset(rate_key)
     token = start_session(user, request)

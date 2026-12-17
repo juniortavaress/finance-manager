@@ -1,5 +1,5 @@
 // Sessão do usuário logado (login, cadastro, logout, perfil) e provider/hook useAuth.
-// Usado por: vários arquivos (23 no total)
+// Usado por: vários arquivos (25 no total)
 
 import { createContext, Fragment, useContext, useEffect, useState, useCallback } from 'react';
 import { getToken, setToken } from '../../api/client';
@@ -42,8 +42,11 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const register = useCallback(async ({ name, email, password }) => {
-    const data = await authApi.register({ name, email, password });
+  // O cadastro nao entra direto: o servidor manda um link de confirmacao por e-mail.
+  const register = useCallback(({ name, email, password, next }) => authApi.register({ name, email, password, next }), []);
+
+  // Entrar com a resposta de confirmar e-mail ou redefinir senha ({ token, user }).
+  const startSession = useCallback((data) => {
     clearFetchCache();
     setToken(data.token);
     applyUser(data.user);
@@ -73,7 +76,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, updateAvatar, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, register, startSession, logout, updateUser, updateAvatar, isAuthenticated: !!user }}>
       {/* Trocar a moeda padrao remonta a arvore: assim todo valor ja na tela e' reformatado. */}
       <Fragment key={user?.currency_default || 'BRL'}>{children}</Fragment>
     </AuthContext.Provider>

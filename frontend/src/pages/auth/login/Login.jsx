@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import AuthShell from '../../../shared/components/layout/AuthShell';
+import CheckEmailNotice from '../../../shared/components/layout/CheckEmailNotice';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useToast } from '../../../shared/ui/toast/ToastContext';
 import { IconEye, IconEyeOff } from '../../../shared/components/icons/index';
@@ -22,6 +23,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [, setError] = useFormError();
   const [submitting, setSubmitting] = useState(false);
+  const [unverified, setUnverified] = useState(false);
 
   if (!loading && isAuthenticated) {
     const from = location.state?.from?.pathname || '/';
@@ -41,12 +43,28 @@ export default function Login() {
       }
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
+      if (err.code === 'email_not_verified') {
+        setUnverified(true);
+        return;
+      }
       const message = err.message || 'Nao foi possivel entrar';
       setError(message);
       showError(message);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (unverified) {
+    return (
+      <AuthShell>
+        <CheckEmailNotice
+          email={email.trim()}
+          next={location.state?.from?.pathname}
+          onBack={() => setUnverified(false)}
+        />
+      </AuthShell>
+    );
   }
 
   return (
@@ -87,6 +105,12 @@ export default function Login() {
               {showPassword ? <IconEyeOff /> : <IconEye />}
             </button>
           </div>
+        </div>
+
+        <div className="login-forgot">
+          <Link to="/esqueci-senha" state={{ email: email.trim() }}>
+            Esqueci minha senha
+          </Link>
         </div>
 
         <label className="remember-me-row">
