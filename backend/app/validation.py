@@ -17,6 +17,17 @@ def clean_https_url(value, label):
     return value
 
 
+# Moedas de conta e moeda padrao do usuario (as mesmas do app: shared/utils/currency.js).
+CURRENCIES = {"BRL", "USD", "EUR", "GBP"}
+
+
+def clean_currency(value, allowed=CURRENCIES):
+    currency = (value or "BRL").strip().upper()
+    if currency not in allowed:
+        raise ApiError("Moeda não suportada", 400)
+    return currency
+
+
 def clean_hex_color(value, label="Cor"):
     value = (value or "").strip()
     if not _HEX_COLOR.match(value):

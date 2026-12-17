@@ -45,6 +45,8 @@ def create_app():
         "connect_args": {"prepare_threshold": None},
     }
     app.config["JWT_SECRET"] = _jwt_secret()
+    # Nenhum corpo de requisicao passa disso (a maior e a foto de perfil, ate 1 MB).
+    app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
     app.config["JWT_EXPIRES_MINUTES"] = int(os.environ.get("JWT_EXPIRES_MINUTES", "43200"))
 
     db.init_app(app)

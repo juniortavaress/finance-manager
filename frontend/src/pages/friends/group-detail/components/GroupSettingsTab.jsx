@@ -24,6 +24,9 @@ export default function GroupSettingsTab({
 }) {
   const { showSuccess } = useToast();
   const inviteUrl = group.invite_token ? `${window.location.origin}/convite/grupo/${group.invite_token}` : '';
+  const inviteUntil = group.invite_expires_at
+    ? new Date(group.invite_expires_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+    : '';
 
   function copyInvite() {
     navigator.clipboard.writeText(inviteUrl).then(() => showSuccess('Link copiado.'));
@@ -78,7 +81,7 @@ export default function GroupSettingsTab({
             <h3>Convidar</h3>
           </div>
           <div className="am-pad">
-            {group.invite_enabled ? (
+            {group.invite_token ? (
               <>
                 <div className="am-link">
                   <span>{inviteUrl}</span>
@@ -111,19 +114,29 @@ export default function GroupSettingsTab({
                     ]}
                   />
                 </div>
+                <div className="am-mini" style={{ marginTop: 8 }}>
+                  Vale até {inviteUntil}. Depois disso, gere um novo.
+                </div>
               </>
             ) : (
               <>
                 <div className="am-mini" style={{ marginBottom: 10 }}>
-                  Crie um link e mande para quem você quer no grupo.
+                  {group.invite_enabled
+                    ? 'O link anterior expirou. Gere outro e mande para quem você quer no grupo.'
+                    : 'Crie um link e mande para quem você quer no grupo.'}
                 </div>
                 <button
                   type="button"
                   className="am-btn g"
                   style={{ width: '100%' }}
-                  onClick={() => onPatch({ invite_enabled: true }, 'Link de convite criado.')}
+                  onClick={() =>
+                    onPatch(
+                      group.invite_enabled ? { regenerate_invite: true } : { invite_enabled: true },
+                      'Link de convite criado.',
+                    )
+                  }
                 >
-                  Criar link de convite
+                  {group.invite_enabled ? 'Gerar novo link' : 'Criar link de convite'}
                 </button>
               </>
             )}

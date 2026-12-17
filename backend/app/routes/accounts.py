@@ -7,6 +7,7 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models import Account, Asset, Bank, CreditCard, InvestmentAccount, RecurringTransaction, Transaction
 from app.services.finance_service import delete_account_cascade
+from app.validation import clean_currency
 
 accounts_bp = Blueprint("accounts", __name__)
 
@@ -82,7 +83,7 @@ def create_account():
         bank_id=bank.id,
         type=acc_type,
         name=name,
-        currency=data.get("currency") or "BRL",
+        currency=clean_currency(data.get("currency")),
         balance=opening_balance,
         opening_balance=opening_balance,
         opening_balance_date=opening_date,
@@ -118,9 +119,11 @@ def update_account(account_id):
         raise ApiError("Conta não encontrada", 404)
 
     data = request.get_json(silent=True) or {}
-    for field in ("name", "currency", "archived"):
+    for field in ("name", "archived"):
         if field in data:
             setattr(account, field, data[field])
+    if "currency" in data:
+        account.currency = clean_currency(data["currency"])
 
     if account.type == "credit_card" and "credit_card" in data and account.credit_card:
         cc = data["credit_card"]

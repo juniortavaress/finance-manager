@@ -178,5 +178,49 @@ class RateLimitTests(RouteTestCase):
         self.assertEqual(self.login(f"9.9.9.9, {self.ips[0]}").status_code, 429)
 
 
+class ProfileAndInviteTests(RouteTestCase):
+    def test_avatar_url_cannot_be_set_by_hand(self):
+        user = self.make_user()
+        r = self.client.patch("/api/auth/me", json={"avatar_url": "https://evil.example/x.png"}, headers=self.auth(user))
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNone(r.get_json()["user"]["avatar_url"])
+
+    def test_currency_must_be_supported(self):
+        user = self.make_user()
+        r = self.client.patch("/api/auth/me", json={"currency_default": "<b>X</b>"}, headers=self.auth(user))
+        self.assertEqual(r.status_code, 400)
+        r = self.client.patch("/api/auth/me", json={"currency_default": "usd"}, headers=self.auth(user))
+        self.assertEqual(r.get_json()["user"]["currency_default"], "USD")
+
+    def test_body_too_large_is_rejected(self):
+        user = self.make_user()
+        big = {"name": "x" * (3 * 1024 * 1024)}
+        r = self.client.patch("/api/auth/me", json=big, headers=self.auth(user))
+        self.assertEqual(r.status_code, 413)
+
+    def test_expired_group_invite_is_refused_and_can_be_renewed(self):
+        from app.models import Group, GroupMember
+
+        owner = self.make_user("Dono")
+        group = Group(name="g", created_by=owner.id, invite_enabled=True)
+        group.new_invite()
+        self.db.session.add(group)
+        self.db.session.flush()
+        self.db.session.add(GroupMember(group_id=group.id, user_id=owner.id))
+        self.db.session.flush()
+        token = group.invite_token
+        self.assertEqual(self.client.get(f"/api/groups/invite/{token}").status_code, 200)
+
+        group.invite_expires_at = dt.datetime(2020, 1, 1, tzinfo=dt.timezone.utc)
+        self.db.session.flush()
+        self.assertEqual(self.client.get(f"/api/groups/invite/{token}").status_code, 404)
+
+        r = self.client.patch(f"/api/groups/{group.id}", json={"regenerate_invite": True}, headers=self.auth(owner))
+        self.assertEqual(r.status_code, 200)
+        new_token = r.get_json()["group"]["invite_token"]
+        self.assertNotEqual(new_token, token)
+        self.assertEqual(self.client.get(f"/api/groups/invite/{new_token}").status_code, 200)
+
+
 if __name__ == "__main__":
     unittest.main()

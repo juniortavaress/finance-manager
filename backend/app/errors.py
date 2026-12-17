@@ -34,6 +34,10 @@ def register_error_handlers(app):
     def handle_405(err):
         return jsonify({"error": "Método não permitido"}), 405
 
+    @app.errorhandler(413)
+    def handle_413(err):
+        return jsonify({"error": "Arquivo ou dados grandes demais"}), 413
+
     @app.errorhandler(500)
     def handle_500(err):
         current_app.logger.exception(err)

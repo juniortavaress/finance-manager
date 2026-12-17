@@ -8,7 +8,7 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models import AuthSession, User
 from app.rate_limit import client_ip, hit, reset
-from app.validation import clean_https_url
+from app.validation import clean_currency
 from app.services.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
 from app.services.auth_service import describe_device, hash_password, issue_token, start_session, verify_password
 
@@ -107,11 +107,8 @@ def update_me():
         if not name:
             raise ApiError("Informe seu nome", 400)
         user.name = name
-    if "avatar_url" in data:
-        user.avatar_url = clean_https_url(data["avatar_url"], "Foto")
     if "currency_default" in data:
-        currency = (data["currency_default"] or "").strip() or "BRL"
-        user.currency_default = currency
+        user.currency_default = clean_currency(data["currency_default"])
 
     if "pix_key" in data:
         key = (data["pix_key"] or "").strip()

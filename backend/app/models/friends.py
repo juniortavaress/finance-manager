@@ -1,7 +1,10 @@
+import datetime as dt
+import secrets
+
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.extensions import db
-from app.models.base import BaseModel
+from app.models.base import BaseModel, utcnow
 
 FRIENDSHIP_STATUSES = ("pending", "accepted", "rejected")
 SPLIT_MODES = ("equal", "value", "percentage")
@@ -68,8 +71,22 @@ class Group(BaseModel):
     # Entrada por link (WhatsApp/copiar): so' funciona com invite_enabled ligado.
     invite_token = db.Column(db.Text, nullable=True, unique=True)
     invite_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    # O link vale por alguns dias (INVITE_DAYS); depois e preciso gerar outro.
+    invite_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     members = db.relationship("GroupMember", backref="group", cascade="all, delete-orphan")
+
+    INVITE_DAYS = 7
+
+    def new_invite(self):
+        self.invite_token = secrets.token_urlsafe(12)
+        self.invite_expires_at = utcnow() + dt.timedelta(days=self.INVITE_DAYS)
+
+    @property
+    def invite_valid(self):
+        return bool(
+            self.invite_enabled and self.invite_token and self.invite_expires_at and self.invite_expires_at > utcnow()
+        )
 
     def to_dict(self):
         return {
@@ -84,7 +101,8 @@ class Group(BaseModel):
             "kind": self.kind,
             "created_at": self.created_at.isoformat(),
             "invite_enabled": self.invite_enabled,
-            "invite_token": self.invite_token if self.invite_enabled else None,
+            "invite_token": self.invite_token if self.invite_valid else None,
+            "invite_expires_at": self.invite_expires_at.isoformat() if self.invite_valid else None,
         }
 
 

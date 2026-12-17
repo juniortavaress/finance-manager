@@ -1,5 +1,4 @@
 import datetime as dt
-import secrets
 
 from flask import Blueprint, g, request
 from sqlalchemy.orm import selectinload
@@ -108,7 +107,7 @@ def create_group():
     group = Group(name=name, created_by=g.current_user.id, icon=icon, color_hex=color_hex, **settings)
     # O link de convite sempre existe e vale; so' muda se a pessoa gerar outro.
     group.invite_enabled = True
-    group.invite_token = secrets.token_urlsafe(9)
+    group.new_invite()
     if "simplify_debts" in data:
         group.simplify_debts = bool(data["simplify_debts"])
     db.session.add(group)
@@ -178,8 +177,8 @@ def update_group(group_id):
         group.archived = bool(data["archived"])
     if "invite_enabled" in data:
         group.invite_enabled = bool(data["invite_enabled"])
-    if (group.invite_enabled and not group.invite_token) or data.get("regenerate_invite"):
-        group.invite_token = secrets.token_urlsafe(9)
+    if (group.invite_enabled and not group.invite_valid) or data.get("regenerate_invite"):
+        group.new_invite()
 
     db.session.commit()
     return {"group": group.to_dict()}
@@ -249,8 +248,8 @@ def _leave(group_id):
 
 def _invite_group(token):
     group = Group.query.filter_by(invite_token=token, invite_enabled=True).first()
-    if group is None or group.archived:
-        raise ApiError("Este convite não é mais válido", 404)
+    if group is None or group.archived or not group.invite_valid:
+        raise ApiError("Este convite expirou ou não é mais válido", 404)
     return group
 
 
