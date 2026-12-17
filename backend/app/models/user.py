@@ -39,11 +39,10 @@ class User(BaseModel):
             "is_placeholder": self.is_placeholder,
             "avatar_url": self.avatar_url,
             "currency_default": self.currency_default,
-            "is_admin": self.is_admin,
         }
 
     def private_dict(self):
-        return {**self.to_dict(), "pix_key_type": self.pix_key_type, "pix_key": self.pix_key}
+        return {**self.to_dict(), "is_admin": self.is_admin, "pix_key_type": self.pix_key_type, "pix_key": self.pix_key}
 
 
 class AuthSession(BaseModel):

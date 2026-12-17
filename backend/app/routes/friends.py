@@ -25,44 +25,80 @@ from app.validation import like_pattern
 friends_bp = Blueprint("friends", __name__)
 
 
+def _accepted_pairs(user_ids):
+    """Amizades aceitas de um conjunto de pessoas: {pessoa: {amigos}} numa consulta so'."""
+    if not user_ids:
+        return {}
+    rows = (
+        db.session.query(Friendship.requester_id, Friendship.addressee_id)
+        .filter(
+            Friendship.status == "accepted",
+            or_(Friendship.requester_id.in_(user_ids), Friendship.addressee_id.in_(user_ids)),
+        )
+        .all()
+    )
+    friends_of = {uid: set() for uid in user_ids}
+    for a, b in rows:
+        if a in friends_of:
+            friends_of[a].add(b)
+        if b in friends_of:
+            friends_of[b].add(a)
+    return friends_of
+
+
 @friends_bp.get("/search")
 @login_required
 def search_users():
+    """Busca de quem adicionar sem expor a base: pelo e-mail exato (qualquer pessoa)
+    ou pelo nome, so' entre amigos de amigos e quem esta' nos mesmos grupos."""
     q = (request.args.get("q") or "").strip()
     if len(q) < 2:
         return {"users": []}
 
-    existing = Friendship.query.filter(
-        or_(Friendship.requester_id == g.current_user.id, Friendship.addressee_id == g.current_user.id)
-    ).all()
-    excluded_ids = {g.current_user.id}
+    me = g.current_user.id
+    existing = Friendship.query.filter(or_(Friendship.requester_id == me, Friendship.addressee_id == me)).all()
+    excluded_ids = {me}
     for f in existing:
         if f.status in ("pending", "accepted"):
             excluded_ids.add(f.requester_id)
             excluded_ids.add(f.addressee_id)
+    my_friend_ids = {(f.addressee_id if f.requester_id == me else f.requester_id) for f in existing if f.status == "accepted"}
 
-    users = (
-        User.query.filter(
-            User.deleted_at.is_(None),
-            User.is_placeholder.is_(False),
-            User.id.notin_(excluded_ids),
-            or_(User.name.ilike(like_pattern(q), escape="\\"), User.email.ilike(like_pattern(q), escape="\\")),
-        )
-        .limit(20)
-        .all()
+    base = User.query.filter(
+        User.deleted_at.is_(None),
+        User.is_placeholder.is_(False),
+        User.id.notin_(excluded_ids),
     )
-    my_friend_ids = {
-        (f.addressee_id if f.requester_id == g.current_user.id else f.requester_id)
-        for f in existing
-        if f.status == "accepted"
-    }
+    by_email = "@" in q
+    if by_email:
+        users = base.filter(User.email == q.lower()).limit(1).all()
+    else:
+        my_group_ids = db.session.query(GroupMember.group_id).filter(GroupMember.user_id == me)
+        group_mates = {uid for (uid,) in db.session.query(GroupMember.user_id).filter(GroupMember.group_id.in_(my_group_ids))}
+        friends_of_friends = set().union(*_accepted_pairs(my_friend_ids).values()) if my_friend_ids else set()
+        reachable = (group_mates | friends_of_friends) - excluded_ids
+        if not reachable:
+            return {"users": []}
+        users = (
+            base.filter(User.id.in_(reachable), User.name.ilike(like_pattern(q), escape="\\"))
+            .order_by(User.name)
+            .limit(20)
+            .all()
+        )
+
+    friends_of = _accepted_pairs({u.id for u in users})
     result = []
     for u in users:
-        their = Friendship.query.filter(
-            Friendship.status == "accepted", or_(Friendship.requester_id == u.id, Friendship.addressee_id == u.id)
-        ).all()
-        their_ids = {(f.addressee_id if f.requester_id == u.id else f.requester_id) for f in their}
-        result.append({**u.to_dict(), "mutual_friends": len(my_friend_ids & their_ids)})
+        result.append(
+            {
+                "id": str(u.id),
+                "name": u.name,
+                "avatar_url": u.avatar_url,
+                # o e-mail so' volta para quem ja' o digitou inteiro
+                "email": u.email if by_email else None,
+                "mutual_friends": len(my_friend_ids & friends_of.get(u.id, set())),
+            }
+        )
     return {"users": result}
 
 

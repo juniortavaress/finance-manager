@@ -176,9 +176,9 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
         <>
           <div className="field">
             <label>
-              Nome ou e-mail <InfoTooltip text="Só aparece quem já tem conta no Atmos." />
+              Nome ou e-mail <InfoTooltip text="Pelo e-mail completo, ou pelo nome de quem tem amigos ou grupos em comum com você." />
             </label>
-            <input type="text" placeholder="Digite ao menos 2 letras..." value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+            <input type="text" placeholder="Nome ou e-mail completo" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
           </div>
           {searching && <div className="am-hint">Buscando...</div>}
           {!searching && query.trim().length >= 2 && results.length === 0 && <div className="am-hint">Nenhum usuário encontrado.</div>}
@@ -188,7 +188,7 @@ export default function AddFriendModal({ open, onClose, onSent, requests, onAcce
                 <Person
                   key={u.id}
                   person={u}
-                  sub={`${u.email}${u.mutual_friends ? ` · ${u.mutual_friends} ${u.mutual_friends === 1 ? 'amigo' : 'amigos'} em comum` : ''}`}
+                  sub={[u.email, u.mutual_friends ? `${u.mutual_friends} ${u.mutual_friends === 1 ? 'amigo' : 'amigos'} em comum` : null].filter(Boolean).join(' · ')}
                 >
                   <button type="button" className={sentIds.has(u.id) ? 'am-btn' : 'am-btn p'} disabled={sentIds.has(u.id)} onClick={() => handleSend(u.id)}>
                     {sentIds.has(u.id) ? 'Pedido enviado' : 'Adicionar'}
