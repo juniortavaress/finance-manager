@@ -110,7 +110,7 @@ def _load_invoices(user_id, start, end, fx_rates):
 
 def _invested_by_month(user_id, start, end, fx_rates):
     """{(ano, mes): aportes liquidos} nas contas de investimento, a mesma regra do
-    "aportado" da Carteira (routes/investments.py): toda transferencia que entra
+    "aportado" da Carteira (routes/investments/summary.py): toda transferencia que entra
     (aporte) ou sai (resgate) de uma conta de investimento, fora as de compra,
     venda e provento. Nao depende do par da transferencia estar ligado."""
     rows = (

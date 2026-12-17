@@ -294,7 +294,7 @@ def _deductions(user_id, year):
 
 def build_tax_report(user, year, resolve_events, effective_transactions, projected_value):
     """`resolve_events`, `effective_transactions` e `projected_value` vem de
-    routes/investments (injetados para nao criar import circular)."""
+    portfolio_service e fixed_income_service, passados pela rota de relatorios."""
     inv_accounts = (
         InvestmentAccount.query.join(Account, Account.id == InvestmentAccount.account_id)
         .filter(Account.user_id == user.id)

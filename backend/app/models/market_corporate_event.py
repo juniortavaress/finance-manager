@@ -12,7 +12,7 @@ class MarketCorporateEvent(BaseModel):
     usuario especifico - um unico registro aqui vale para todo usuario que
     tiver esse codigo na carteira, aplicado em tempo de calculo (nunca muta
     AssetTransaction). Ver _resolve_market_events_for_assets /
-    _effective_transactions em routes/investments.py."""
+    effective_transactions em services/portfolio_service.py."""
 
     __tablename__ = "market_corporate_events"
 
