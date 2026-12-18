@@ -5,6 +5,7 @@ Roda no banco apontado por DATABASE_URL (as rotas fazem commit): cria usuarios
 proprios com e-mails unicos e apaga tudo o que criou no fim. Sem DATABASE_URL, e' pulado.
 """
 
+import datetime as dt
 import os
 import unittest
 import uuid
@@ -32,6 +33,9 @@ class AdminRoutesTests(unittest.TestCase):
         self.password = "senha-de-teste-123"
         self.admin = User(name="Admin T", email=f"admin-{tag}@example.invalid", password_hash=hash_password(self.password), role="admin")
         self.user = User(name="User T", email=f"user-{tag}@example.invalid", password_hash=hash_password(self.password))
+        # Contas ja confirmadas pelo e-mail: sem isso o login e recusado.
+        for u in (self.admin, self.user):
+            u.email_verified_at = dt.datetime.now(dt.timezone.utc)
         db.session.add_all([self.admin, self.user])
         db.session.commit()
         self.ids = [self.admin.id, self.user.id]
