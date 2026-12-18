@@ -2,7 +2,6 @@
 // Usado por: vários arquivos (27 no total)
 
 import { createContext, Fragment, useContext, useEffect, useState, useCallback } from 'react';
-import { getToken, setToken } from '../../api/client';
 import { authApi } from '../../api/resources';
 import { setDefaultCurrency } from '../utils/currency';
 import { clearFetchCache } from '../hooks/useFetch';
@@ -18,26 +17,18 @@ export function AuthProvider({ children }) {
     setDefaultCurrency(u?.currency_default);
   }
 
+  // A sessao esta num cookie que o JavaScript nao le: quem diz se ha alguem logado e' o servidor.
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
     authApi
       .me()
-      .then((data) => {
-        if (data.token) setToken(data.token);
-        applyUser(data.user);
-      })
-      .catch(() => setToken(null))
+      .then((data) => applyUser(data.user))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (email, password) => {
     const data = await authApi.login(email, password);
     clearFetchCache();
-    setToken(data.token);
     applyUser(data.user);
     return data.user;
   }, []);
@@ -45,10 +36,9 @@ export function AuthProvider({ children }) {
   // O cadastro nao entra direto: o servidor manda um link de confirmacao por e-mail.
   const register = useCallback(({ name, email, password, next }) => authApi.register({ name, email, password, next }), []);
 
-  // Entrar com a resposta de confirmar e-mail ou redefinir senha ({ token, user }).
+  // Entrar com a resposta de confirmar e-mail ou redefinir senha (o servidor ja gravou o cookie).
   const startSession = useCallback((data) => {
     clearFetchCache();
-    setToken(data.token);
     applyUser(data.user);
     return data.user;
   }, []);
@@ -67,10 +57,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    // Avisa o servidor para encerrar esta sessao; se falhar, o logout local segue igual.
+    // O servidor encerra a sessao e apaga o cookie; se falhar, o logout local segue igual.
     authApi.logout().catch(() => {});
     clearFetchCache();
-    setToken(null);
     setUser(null);
     setDefaultCurrency('BRL');
   }, []);

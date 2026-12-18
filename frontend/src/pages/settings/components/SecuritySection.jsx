@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { setToken } from '../../../api/client';
 import { authApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';
 import { IconMonitor, IconPhone } from '../../../shared/components/icons/index';
@@ -29,8 +28,8 @@ function PasswordCard() {
 
     setSaving(true);
     try {
-      const data = await authApi.changePassword({ current_password: current, new_password: next });
-      if (data?.token) setToken(data.token);
+      // O servidor ja trocou o cookie desta sessao pelo token novo.
+      await authApi.changePassword({ current_password: current, new_password: next });
       showSuccess('Senha alterada com sucesso. Os outros dispositivos foram desconectados.');
       setCurrent('');
       setNext('');
@@ -115,8 +114,7 @@ function SessionsCard() {
   async function handleLogoutAll() {
     setWorking('all');
     try {
-      const result = await authApi.logoutAll();
-      if (result?.token) setToken(result.token);
+      await authApi.logoutAll();
       showSuccess('Todos os outros dispositivos foram desconectados.');
       reload();
     } catch (err) {

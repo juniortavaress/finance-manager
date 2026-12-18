@@ -4,7 +4,7 @@
  *   (abre mesmo offline; as telas mostram o erro de conexao da API).
  * - /assets/* (arquivos com hash no nome): cache-first, nunca mudam.
  * - Fontes do Google: stale-while-revalidate.
- * - API: nunca passa pelo cache - dados financeiros sempre vem do servidor.
+ * - API (/api, no mesmo dominio): nunca passa pelo cache - dados financeiros sempre vem do servidor.
  */
 const VERSION = 'atmos-v1';
 const SHELL_CACHE = `${VERSION}-shell`;
@@ -71,6 +71,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin) {
+    if (url.pathname.startsWith('/api/')) return;
     if (request.mode === 'navigate') {
       event.respondWith(networkFirstShell(request));
     } else if (url.pathname.startsWith('/assets/')) {
@@ -84,5 +85,5 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(staleWhileRevalidate(request, FONT_CACHE));
   }
-  // Qualquer outra origem (a API) segue direto para a rede.
+  // Qualquer outra origem segue direto para a rede.
 });
