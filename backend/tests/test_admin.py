@@ -40,6 +40,10 @@ class AdminRoutesTests(unittest.TestCase):
         db.session.commit()
         self.ids = [self.admin.id, self.user.id]
         self.client = self.app.test_client()
+        # O limite de logins por IP fica no banco: rodar a suite varias vezes seguidas estouraria.
+        from app.core.rate_limit import reset
+
+        reset("login-ip:127.0.0.1")
 
     def tearDown(self):
         from app.models import AdminAuditLog, AuthSession, User, UserAccessDay
