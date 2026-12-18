@@ -1,5 +1,7 @@
 // Diz se a pessoa pediu menos movimento no sistema (gráficos e números não animam).
-// Usado por: shared/hooks/useCountUp.js
+// Usado por:
+//   - shared/components/charts/animation.js
+//   - shared/hooks/useCountUp.js
 
 import { useSyncExternalStore } from 'react';
 

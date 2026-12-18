@@ -5,6 +5,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { fmt, monthLabel } from '../../../utils/format';
 import ChartScrollContainer from '../../../components/charts/ChartScrollContainer';
 import ChartTooltip from '../../../components/charts/ChartTooltip';
+import { seriesAnimation } from '../../../components/charts/animation';
 import { CHART_COLORS } from '../../../components/charts/theme';
 
 const COL_WIDTH = 56;
@@ -52,6 +53,7 @@ export default function InvestmentEvolutionChart({ periods }) {
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={showDots ? { r: 3, fill: CHART_COLORS.inkFaint, strokeWidth: 0 } : false}
+            {...seriesAnimation(0)}
           />
           {hasNetFlow && (
             <Line
@@ -61,6 +63,7 @@ export default function InvestmentEvolutionChart({ periods }) {
               stroke={CHART_COLORS.gold}
               strokeWidth={1.5}
               dot={showDots ? { r: 3, fill: CHART_COLORS.gold, strokeWidth: 0 } : false}
+              {...seriesAnimation(150)}
             />
           )}
           <Line
@@ -70,6 +73,7 @@ export default function InvestmentEvolutionChart({ periods }) {
             stroke={CHART_COLORS.teal}
             strokeWidth={2.5}
             dot={showDots ? { r: 3, fill: CHART_COLORS.teal, strokeWidth: 0 } : false}
+            {...seriesAnimation(300)}
           />
         </LineChart>
       </ResponsiveContainer>

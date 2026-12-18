@@ -9,6 +9,7 @@ import { formatPercent } from '../../../../shared/utils/dividends';
 import ColumnChart from '../../../../shared/components/charts/ColumnChart';
 import ChartScrollContainer from '../../../../shared/components/charts/ChartScrollContainer';
 import ChartTooltip from '../../../../shared/components/charts/ChartTooltip';
+import { seriesAnimation } from '../../../../shared/components/charts/animation';
 import { CHART_COLORS } from '../../../../shared/components/charts/theme';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
 import EmptyState from '../../../../shared/components/feedback/EmptyState';
@@ -69,8 +70,8 @@ function ReturnsChart({ series }) {
             content={<ChartTooltip formatter={signedPct} labelFormatter={(key) => fullLabelByKey[key] ?? key} />}
             cursor={{ stroke: CHART_COLORS.inkFaint, strokeWidth: 1 }}
           />
-          <Line type="monotone" dataKey="cdi" name="CDI" stroke={CHART_COLORS.inkFaint} strokeWidth={1.8} strokeDasharray="5 4" dot={false} connectNulls />
-          <Line type="monotone" dataKey="portfolio" name="Sua carteira" stroke={CHART_COLORS.gold} strokeWidth={2.6} dot={false} />
+          <Line type="monotone" dataKey="cdi" name="CDI" stroke={CHART_COLORS.inkFaint} strokeWidth={1.8} strokeDasharray="5 4" dot={false} connectNulls {...seriesAnimation(0)} />
+          <Line type="monotone" dataKey="portfolio" name="Sua carteira" stroke={CHART_COLORS.gold} strokeWidth={2.6} dot={false} {...seriesAnimation(150)} />
         </LineChart>
       </ResponsiveContainer>
     </ChartScrollContainer>

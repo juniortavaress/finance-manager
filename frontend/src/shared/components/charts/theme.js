@@ -3,6 +3,7 @@
 //   - pages/admin/overview/components/AccessChart.jsx
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
+//   - shared/components/charts/ColumnChart.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx
 
 export const CHART_COLORS = {
