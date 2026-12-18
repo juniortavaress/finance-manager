@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from decimal import Decimal
 
-from app.services.fixed_income_service import (
+from app.services.investments.fixed_income_service import (
     FixedIncomeEvent,
     make_value_fn,
     pos_fixado_current_value,

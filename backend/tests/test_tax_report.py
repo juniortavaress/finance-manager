@@ -3,7 +3,7 @@ import unittest
 from collections import namedtuple
 from decimal import Decimal
 
-from app.services.tax_report_service import _apurar, _walk, classify_asset
+from app.services.reports.tax_report_service import _apurar, _walk, classify_asset
 
 Tx = namedtuple("Tx", "type date quantity unit_price fee_amount")
 Asset = namedtuple("Asset", "type code name")

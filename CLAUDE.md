@@ -1,5 +1,16 @@
 # finance-manager
 
+## Estrutura do backend (`backend/app`)
+
+```
+core/      infraestrutura: extensions (db), errors, auth_decorator, rate_limit, validation
+models/    tabelas SQLAlchemy (todas exportadas em models/__init__.py; importe de `app.models`)
+routes/    blueprints, em subpasta por dominio
+services/  regra de negocio, em subpasta por dominio (+ core/: e-mail, cache de calculos)
+```
+
+Dominios (iguais em `routes/` e `services/`): `auth` (login, cadastro, e-mail, senha, admin), `accounts` (contas, bancos, cartoes, categorias, transacoes, parcelas, recorrentes, exportacao), `friends` (amigos, grupos, despesas divididas, acertos), `investments` (ativos, operacoes, carteira, dividendos, renda fixa), `market` (cotacoes, indices, cambio), `reports` (relatorios, IR, dashboard). Nada de `.py` solto na raiz de `app/`, `routes/` ou `services/`; dominio novo entra em `DOMAINS` de `tests/test_structure.py`. Rota fina: a regra de negocio vai para o service do dominio.
+
 ## Estrutura do frontend (`frontend/src`)
 
 ```

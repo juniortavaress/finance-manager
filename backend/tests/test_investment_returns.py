@@ -4,8 +4,8 @@ from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
 
-from app.services.portfolio_service import units_realized
-from app.services import economic_index_service
+from app.services.investments.portfolio_service import units_realized
+from app.services.market import economic_index_service
 
 D = Decimal
 

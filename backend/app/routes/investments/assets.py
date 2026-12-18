@@ -5,23 +5,23 @@ from decimal import Decimal
 from flask import g, request
 from sqlalchemy.orm import selectinload
 
-from app.auth_decorator import login_required
-from app.errors import ApiError
-from app.extensions import commit_if_dirty, db
+from app.core.auth_decorator import login_required
+from app.core.errors import ApiError
+from app.core.extensions import commit_if_dirty, db
 from app.models import Account, Asset, AssetTransaction, InvestmentAccount
 from app.models.investment import ASSET_TYPES
-from app.services.crypto_service import COINGECKO_VS_CURRENCIES, SUPPORTED_CRYPTOCURRENCIES, resolve_symbol
-from app.services.market_data_service import trigger_refresh_for_current_user
-from app.services.corporate_events_service import resolve_market_events_for_assets
-from app.services.portfolio_service import (
+from app.services.market.crypto_service import COINGECKO_VS_CURRENCIES, SUPPORTED_CRYPTOCURRENCIES, resolve_symbol
+from app.services.market.market_data_service import trigger_refresh_for_current_user
+from app.services.investments.corporate_events_service import resolve_market_events_for_assets
+from app.services.investments.portfolio_service import (
     apply_cached_crypto_prices,
     apply_cached_stock_prices,
     owned_asset,
     owned_investment_accounts,
     settle_all_matured_fixed_income,
 )
-from app.services.asset_view_service import asset_to_dict
-from app.services.asset_operations_service import parse_fixed_income_fields
+from app.services.investments.asset_view_service import asset_to_dict
+from app.services.investments.asset_operations_service import parse_fixed_income_fields
 from app.routes.investments import investments_bp
 
 

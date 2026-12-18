@@ -23,7 +23,7 @@ class RouteTestCase(unittest.TestCase):
         cls.app.config["TESTING"] = True
 
     def setUp(self):
-        from app.extensions import db
+        from app.core.extensions import db
 
         self.ctx = self.app.app_context()
         self.ctx.push()
@@ -50,7 +50,7 @@ class RouteTestCase(unittest.TestCase):
         return u
 
     def auth(self, user):
-        from app.services.auth_service import issue_token
+        from app.services.auth.auth_service import issue_token
 
         return {"Authorization": f"Bearer {issue_token(user)}"}
 
@@ -165,7 +165,7 @@ class RateLimitTests(RouteTestCase):
         )
 
     def test_wrong_password_from_one_ip_does_not_lock_others(self):
-        from app.routes.auth import LOGIN_MAX_ATTEMPTS
+        from app.routes.auth.auth import LOGIN_MAX_ATTEMPTS
 
         for _ in range(LOGIN_MAX_ATTEMPTS):
             self.assertEqual(self.login(self.ips[0]).status_code, 401)
@@ -174,7 +174,7 @@ class RateLimitTests(RouteTestCase):
 
     def test_forged_forwarded_for_is_ignored(self):
         """So o ultimo salto (posto pelo proxy) conta: o cliente nao escolhe o proprio IP."""
-        from app.routes.auth import LOGIN_MAX_ATTEMPTS
+        from app.routes.auth.auth import LOGIN_MAX_ATTEMPTS
 
         for i in range(LOGIN_MAX_ATTEMPTS):
             self.assertEqual(self.login(f"1.2.3.{i}, {self.ips[0]}").status_code, 401)
@@ -232,7 +232,7 @@ class EmailFlowTests(RouteTestCase):
         super().setUp()
         self.sent = []
         patcher = mock.patch(
-            "app.services.account_email_service.send_email",
+            "app.services.auth.account_email_service.send_email",
             side_effect=lambda to, subject, title, lines, label, link: self.sent.append((to, subject, link)),
         )
         patcher.start()
@@ -281,7 +281,7 @@ class EmailFlowTests(RouteTestCase):
 
     def test_placeholder_is_only_taken_over_after_confirmation(self):
         from app.models import User
-        from app.services.auth_service import hash_password
+        from app.services.auth.auth_service import hash_password
 
         ph = User(name="Adicionado", email=self.email, is_placeholder=True, password_hash=hash_password("x" * 20))
         self.db.session.add(ph)

@@ -22,9 +22,9 @@ class AdminRoutesTests(unittest.TestCase):
         cls.app = create_app()
 
     def setUp(self):
-        from app.extensions import db
+        from app.core.extensions import db
         from app.models import User
-        from app.services.auth_service import hash_password
+        from app.services.auth.auth_service import hash_password
 
         self.db = db
         self.ctx = self.app.app_context()

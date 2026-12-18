@@ -6,21 +6,21 @@ from decimal import Decimal
 from flask import g, request
 from sqlalchemy.orm import selectinload
 
-from app.auth_decorator import login_required
-from app.errors import ApiError
-from app.extensions import commit_if_dirty, db
+from app.core.auth_decorator import login_required
+from app.core.errors import ApiError
+from app.core.extensions import commit_if_dirty, db
 from app.models import Account, Asset, Bank, Transaction
-from app.services.finance_service import add_months
-from app.services.computed_cache_service import get_or_compute
-from app.services.quotes_service import convert_to_brl, get_brl_rates
-from app.services.corporate_events_service import effective_transactions, resolve_market_events_for_assets
-from app.services.portfolio_evolution_service import (
+from app.services.accounts.finance_service import add_months
+from app.services.core.computed_cache_service import get_or_compute
+from app.services.market.quotes_service import convert_to_brl, get_brl_rates
+from app.services.investments.corporate_events_service import effective_transactions, resolve_market_events_for_assets
+from app.services.investments.portfolio_evolution_service import (
     build_profit_evolution,
     compute_asset_evolution,
     first_of_month,
     profit_evolution_fingerprint,
 )
-from app.services.portfolio_service import (
+from app.services.investments.portfolio_service import (
     apply_cached_crypto_prices,
     apply_cached_stock_prices,
     asset_position,

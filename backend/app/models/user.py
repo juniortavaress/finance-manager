@@ -1,6 +1,6 @@
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
-from app.extensions import db
+from app.core.extensions import db
 from app.models.base import BaseModel
 
 

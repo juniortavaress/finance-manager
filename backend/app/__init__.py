@@ -5,8 +5,8 @@ from flask import Flask, g, request
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.extensions import db, migrate
-from app.errors import register_error_handlers
+from app.core.extensions import db, migrate
+from app.core.errors import register_error_handlers
 
 
 def _is_debug():
@@ -97,27 +97,27 @@ def create_app():
 
     register_error_handlers(app)
 
-    from app.routes.auth import auth_bp
-    from app.routes.banks import banks_bp
-    from app.routes.accounts import accounts_bp
-    from app.routes.categories import categories_bp
-    from app.routes.transactions import transactions_bp
-    from app.routes.recurring import recurring_bp
-    from app.routes.installments import installments_bp
-    from app.routes.credit_cards import credit_cards_bp
+    from app.routes.auth.auth import auth_bp
+    from app.routes.accounts.banks import banks_bp
+    from app.routes.accounts.accounts import accounts_bp
+    from app.routes.accounts.categories import categories_bp
+    from app.routes.accounts.transactions import transactions_bp
+    from app.routes.accounts.recurring import recurring_bp
+    from app.routes.accounts.installments import installments_bp
+    from app.routes.accounts.credit_cards import credit_cards_bp
     from app.routes.investments import investments_bp
-    from app.routes.dividends import dividends_bp
-    from app.routes.market_data import market_data_bp
-    from app.routes.dashboard import dashboard_bp
-    from app.routes.dashboard_insights import dashboard_insights_bp
-    from app.routes.reports import reports_bp
-    from app.routes.quotes import quotes_bp
-    from app.routes.friends import friends_bp
-    from app.routes.groups import groups_bp
-    from app.routes.shared_expenses import shared_expenses_bp
-    from app.routes.settlements import settlements_bp
-    from app.routes.export import export_bp
-    from app.routes.admin import admin_bp
+    from app.routes.investments.dividends import dividends_bp
+    from app.routes.market.market_data import market_data_bp
+    from app.routes.reports.dashboard import dashboard_bp
+    from app.routes.reports.dashboard_insights import dashboard_insights_bp
+    from app.routes.reports.reports import reports_bp
+    from app.routes.market.quotes import quotes_bp
+    from app.routes.friends.friends import friends_bp
+    from app.routes.friends.groups import groups_bp
+    from app.routes.friends.shared_expenses import shared_expenses_bp
+    from app.routes.friends.settlements import settlements_bp
+    from app.routes.accounts.export import export_bp
+    from app.routes.auth.admin import admin_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(banks_bp, url_prefix="/api/banks")
@@ -145,7 +145,7 @@ def create_app():
     def health():
         return {"status": "ok"}
 
-    from app.services.fixed_income_service import warm_up_holidays_cache
+    from app.services.investments.fixed_income_service import warm_up_holidays_cache
 
     warm_up_holidays_cache()
 

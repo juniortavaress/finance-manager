@@ -2,8 +2,8 @@ import datetime as dt
 import unittest
 from decimal import Decimal
 
-from app.services import dashboard_insights_service as svc
-from app.services.recurring_service import occurrences_between
+from app.services.reports import dashboard_insights_service as svc
+from app.services.accounts.recurring_service import occurrences_between
 
 D = Decimal
 

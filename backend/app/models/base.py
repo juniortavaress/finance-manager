@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.dialects.postgresql import UUID
 
-from app.extensions import db
+from app.core.extensions import db
 
 
 def gen_uuid():

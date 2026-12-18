@@ -13,8 +13,8 @@ import unittest
 import uuid
 from decimal import Decimal
 
-from app.errors import ApiError
-from app.services.split_service import (
+from app.core.errors import ApiError
+from app.services.friends.split_service import (
     CENT,
     split_by_percentage,
     split_equal,
@@ -104,7 +104,7 @@ class ResolveSharesTests(unittest.TestCase):
     """Validacao da rota: o que e' aceito/recusado antes de gravar uma despesa."""
 
     def resolve(self, total, mode, participants):
-        from app.routes.shared_expenses import _resolve_shares
+        from app.routes.friends.shared_expenses import _resolve_shares
 
         return _resolve_shares(D(str(total)), mode, participants)
 
@@ -166,7 +166,7 @@ class GroupBalanceTests(unittest.TestCase):
         cls.app = create_app()
 
     def setUp(self):
-        from app.extensions import db
+        from app.core.extensions import db
 
         self.ctx = self.app.app_context()
         self.ctx.push()
@@ -266,7 +266,7 @@ class GroupBalanceTests(unittest.TestCase):
 
     # ---- invariantes ----
     def test_net_balances_always_sum_to_zero(self):
-        from app.services.split_service import compute_group_net_balances
+        from app.services.friends.split_service import compute_group_net_balances
 
         for _ in range(60):
             users, group = self.random_group()
@@ -274,7 +274,7 @@ class GroupBalanceTests(unittest.TestCase):
             self.assertEqual(sum(net.values()), D("0"))
 
     def test_simplified_transfers_settle_everyone(self):
-        from app.services.split_service import compute_group_net_balances, simplify_group_debts
+        from app.services.friends.split_service import compute_group_net_balances, simplify_group_debts
 
         for _ in range(60):
             users, group = self.random_group()
@@ -295,7 +295,7 @@ class GroupBalanceTests(unittest.TestCase):
 
     def test_paying_simplified_transfers_zeroes_the_group(self):
         from app.models import User
-        from app.services.split_service import compute_group_net_balances, simplify_group_debts
+        from app.services.friends.split_service import compute_group_net_balances, simplify_group_debts
 
         for _ in range(40):
             users, group = self.random_group()
@@ -307,7 +307,7 @@ class GroupBalanceTests(unittest.TestCase):
             self.assertEqual(simplify_group_debts(group.id), [])
 
     def test_original_debts_match_net_balance_per_person(self):
-        from app.services.split_service import compute_group_net_balances, compute_group_original_debts
+        from app.services.friends.split_service import compute_group_net_balances, compute_group_original_debts
 
         for _ in range(60):
             users, group = self.random_group()
@@ -324,7 +324,7 @@ class GroupBalanceTests(unittest.TestCase):
                 self.assertLess(abs(from_pairs[str(u.id)] - net.get(u.id, D("0"))), CENT, u.name)
 
     def test_pair_balance_is_antisymmetric_in_both_modes(self):
-        from app.services.split_service import compute_group_pair_balance
+        from app.services.friends.split_service import compute_group_pair_balance
 
         for simplify in (False, True):
             for _ in range(25):
@@ -340,7 +340,7 @@ class GroupBalanceTests(unittest.TestCase):
     def test_pair_balance_per_person_adds_up_in_simplified_mode(self):
         """Com simplificacao ligada, somar o saldo par-a-par de uma pessoa contra todas as outras
         tem que dar o saldo liquido dela no grupo."""
-        from app.services.split_service import compute_group_net_balances, compute_group_pair_balance
+        from app.services.friends.split_service import compute_group_net_balances, compute_group_pair_balance
 
         for _ in range(40):
             users, group = self.random_group(simplify=True)
@@ -350,7 +350,7 @@ class GroupBalanceTests(unittest.TestCase):
                 self.assertLess(abs(total - net.get(a.id, D("0"))), CENT, a.name)
 
     def test_settlement_reduces_the_right_pair(self):
-        from app.services.split_service import compute_group_pair_balance
+        from app.services.friends.split_service import compute_group_pair_balance
 
         a, b, c = self.make_users(3)
         group = self.make_group([a, b, c])
@@ -361,7 +361,7 @@ class GroupBalanceTests(unittest.TestCase):
         self.assertEqual(compute_group_pair_balance(group.id, a.id, c.id), D("30.00"))  # c nao mudou
 
     def test_overpaying_flips_the_direction(self):
-        from app.services.split_service import compute_group_pair_balance
+        from app.services.friends.split_service import compute_group_pair_balance
 
         a, b = self.make_users(2)
         group = self.make_group([a, b])
@@ -370,7 +370,7 @@ class GroupBalanceTests(unittest.TestCase):
         self.assertEqual(compute_group_pair_balance(group.id, a.id, b.id), D("-5.00"))
 
     def test_payer_not_in_participants_is_owed_the_whole_amount(self):
-        from app.services.split_service import compute_group_net_balances
+        from app.services.friends.split_service import compute_group_net_balances
 
         a, b, c = self.make_users(3)
         group = self.make_group([a, b, c])
@@ -381,7 +381,7 @@ class GroupBalanceTests(unittest.TestCase):
 
     # ---- amigos avulsos ----
     def test_friend_pair_balance_is_antisymmetric_and_settles(self):
-        from app.services.split_service import compute_friend_pair_balance
+        from app.services.friends.split_service import compute_friend_pair_balance
 
         a, b = self.make_users(2)
         low, high = sorted([a.id, b.id], key=str)
@@ -398,7 +398,7 @@ class GroupBalanceTests(unittest.TestCase):
         self.assertEqual(compute_friend_pair_balance(a.id, b.id), D("0"))
 
     def test_friend_total_balance_adds_standalone_and_group(self):
-        from app.services.split_service import compute_friend_total_balance
+        from app.services.friends.split_service import compute_friend_total_balance
 
         a, b = self.make_users(2)
         group = self.make_group([a, b])

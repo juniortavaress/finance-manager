@@ -1,0 +1,173 @@
+import datetime as dt
+from decimal import Decimal
+
+from flask import Blueprint, g, request
+
+from app.core.extensions import db
+from app.core.auth_decorator import login_required
+from app.models import Account, Bank, Category, CreditCard, CreditCardInvoice, Transaction
+from app.services.market.quotes_service import convert_to_brl, get_brl_rates
+from app.services.accounts.recurring_service import active_recurrings, manual_due, upcoming_on_credit
+from app.services.accounts.finance_service import month_bounds
+
+dashboard_bp = Blueprint("dashboard", __name__)
+
+
+@dashboard_bp.get("/spending-by-category")
+@login_required
+def spending_by_category():
+    today = dt.date.today()
+    year = int(request.args.get("year", today.year))
+    month = int(request.args.get("month", today.month))
+    start, end = month_bounds(year, month)
+
+    rows = (
+        db.session.query(Category, db.func.coalesce(db.func.sum(Transaction.amount), 0))
+        .join(Transaction, Transaction.category_id == Category.id)
+        .filter(
+            Transaction.user_id == g.current_user.id,
+            Transaction.type == "expense",
+            Transaction.status == "confirmed",
+            Transaction.date >= start,
+            Transaction.date <= end,
+            Transaction.is_invoice_payment.is_(False),
+            Transaction.is_transfer.is_(False),
+        )
+        .group_by(Category.id)
+        .order_by(db.func.sum(Transaction.amount).desc())
+        .all()
+    )
+    return {
+        "categories": [
+            {**cat.to_dict(), "total": float(total)} for cat, total in rows
+        ]
+    }
+
+
+@dashboard_bp.get("/expense-breakdown")
+@login_required
+def expense_breakdown():
+    """Composicao de 'Despesas do mes': debito/pix item a item, faturas de cartao agregadas
+    (fecham no periodo) e gastos programados (recorrentes manuais ainda nao pagos no periodo
+    e recorrentes no cartao que ainda vao cair numa fatura que fecha no periodo)."""
+    today = dt.date.today()
+    year = int(request.args.get("year", today.year))
+    month = int(request.args.get("month", today.month))
+    start, end = month_bounds(year, month)
+    fx_rates, _ = get_brl_rates()
+
+    debit_txs = (
+        Transaction.query.join(Account, Account.id == Transaction.account_id)
+        .filter(
+            Transaction.user_id == g.current_user.id,
+            Transaction.type == "expense",
+            Transaction.date >= start,
+            Transaction.date <= end,
+            Transaction.status == "confirmed",
+            Transaction.is_invoice_payment.is_(False),
+            Transaction.is_transfer.is_(False),
+            Account.type == "checking",
+            Transaction.payment_method != "credit",
+        )
+        .order_by(Transaction.date.desc())
+        .all()
+    )
+
+    invoices = (
+        CreditCardInvoice.query.join(CreditCard, CreditCard.id == CreditCardInvoice.credit_card_id)
+        .join(Account, Account.id == CreditCard.account_id)
+        .join(Bank, Bank.id == Account.bank_id)
+        .filter(
+            Account.user_id == g.current_user.id,
+            CreditCardInvoice.closing_date >= start,
+            CreditCardInvoice.closing_date <= end,
+            CreditCardInvoice.total_amount > 0,
+        )
+        .order_by(CreditCardInvoice.closing_date.desc())
+        .all()
+    )
+    invoice_items = []
+    for invoice in invoices:
+        card = invoice.credit_card
+        invoice_items.append(
+            {
+                "id": str(invoice.id),
+                "bank_name": card.account.bank.name,
+                "bank_color": card.account.bank.color_hex,
+                "closing_date": invoice.closing_date.isoformat(),
+                "due_date": invoice.due_date.isoformat(),
+                "total_amount": float(invoice.total_amount),
+                "currency": card.account.currency,
+                "amount_brl": float(convert_to_brl(invoice.total_amount, card.account.currency, fx_rates)),
+                "status": invoice.status,
+            }
+        )
+
+    recurrings = active_recurrings(g.current_user.id)
+    scheduled = manual_due(recurrings, "expense", start, end)
+    scheduled_items = [
+        {
+            "id": str(r.id),
+            "description": r.description,
+            "amount": float(r.amount),
+            "currency": r.account.currency,
+            "amount_brl": float(convert_to_brl(r.amount, r.account.currency, fx_rates)),
+            "due_date": r.current_due_date.isoformat(),
+            "category": r.category.to_dict() if r.category else None,
+        }
+        for r in scheduled
+    ] + [
+        {
+            "id": f"{r.id}-{date.isoformat()}",
+            "description": r.description,
+            "amount": float(r.amount),
+            "currency": r.account.currency,
+            "amount_brl": float(convert_to_brl(r.amount, r.account.currency, fx_rates)),
+            "due_date": date.isoformat(),
+            "category": r.category.to_dict() if r.category else None,
+        }
+        for r, date in upcoming_on_credit(recurrings, start, end, today)
+    ]
+
+    transaction_items = []
+    for t in debit_txs:
+        data = t.to_dict()
+        data["currency"] = t.account.currency
+        data["amount_brl"] = float(convert_to_brl(t.amount, t.account.currency, fx_rates))
+        transaction_items.append(data)
+
+    return {
+        "transactions": transaction_items,
+        "invoices": invoice_items,
+        "scheduled": scheduled_items,
+    }
+
+
+@dashboard_bp.get("/balance-by-bank")
+@login_required
+def balance_by_bank():
+    banks = Bank.query.filter_by(user_id=g.current_user.id, archived=False).all()
+    fx_rates, _ = get_brl_rates()
+    result = []
+    for bank in banks:
+        checking_accounts = [a for a in bank.accounts if a.type == "checking" and not a.archived]
+        if not checking_accounts:
+            continue
+        by_currency = {}
+        for a in checking_accounts:
+            by_currency[a.currency] = by_currency.get(a.currency, Decimal("0")) + a.balance
+        balance_brl = sum(
+            (convert_to_brl(total, currency, fx_rates) for currency, total in by_currency.items()),
+            Decimal("0"),
+        )
+        result.append(
+            {
+                "bank": bank.to_dict(),
+                "balance_brl": float(balance_brl),
+                "balances": [
+                    {"currency": currency, "balance": float(total)} for currency, total in by_currency.items()
+                ],
+            }
+        )
+    return {"banks": result}
+

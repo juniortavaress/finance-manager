@@ -3,9 +3,9 @@ import unittest
 from decimal import Decimal
 from types import SimpleNamespace
 
-from app.services.finance_service import add_months, refresh_invoice_status
-from app.services.fixed_income_service import business_days_between
-from app.services.split_service import split_by_percentage, split_equal, validate_value_split
+from app.services.accounts.finance_service import add_months, refresh_invoice_status
+from app.services.investments.fixed_income_service import business_days_between
+from app.services.friends.split_service import split_by_percentage, split_equal, validate_value_split
 
 D = Decimal
 
