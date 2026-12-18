@@ -105,8 +105,15 @@
   }
 }
 
-/* ---- Barras simples (categorias, alocação, progresso) crescem ao aparecer ---- */
-.grow-x {
+/* ---- Barras simples (categorias, alocação, progresso, parcelas) crescem ao aparecer ---- */
+.grow-x,
+.dash-cat-track,
+.dash-sum-bar,
+.iv-allocation-bar,
+.rv-bar-t > i,
+.am-bar .fl,
+.parc-fill,
+.dv-track > * {
   transform-origin: left center;
   animation: grow-x 0.7s var(--ease-out) backwards;
 }
@@ -114,6 +121,21 @@
   from {
     transform: scaleX(0);
   }
+}
+
+/* Quando o valor muda (trocou o mês, o filtro), a barra desliza até o novo tamanho. */
+.dash-cat-fill,
+.dash-cat-avg,
+.dash-sum-bar-done,
+.dash-sum-bar-planned,
+.iv-allocation-bar > span,
+.rv-bar-t > i,
+.am-bar .fl,
+.parc-fill,
+.dv-track > * {
+  transition:
+    width 0.55s var(--ease-out),
+    left 0.55s var(--ease-out);
 }
 
 /* Número que muda (AnimatedNumber): uma piscada suave na troca. */

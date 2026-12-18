@@ -1,6 +1,8 @@
 // Cores dos gráficos (paleta do app).
 // Usado por:
 //   - pages/admin/overview/components/AccessChart.jsx
+//   - pages/dashboard/components/LeftoverHistoryCard.jsx
+//   - pages/dashboard/components/PaceCard.jsx
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/components/charts/ColumnChart.jsx

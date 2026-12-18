@@ -1,5 +1,7 @@
 // Animação padrão das séries dos gráficos Recharts (linhas que se desenham, barras que crescem).
 // Usado por:
+//   - pages/dashboard/components/LeftoverHistoryCard.jsx
+//   - pages/dashboard/components/PaceCard.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/components/charts/ColumnChart.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx
