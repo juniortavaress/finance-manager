@@ -3,10 +3,11 @@ import uuid
 from functools import wraps
 
 import jwt
-from flask import current_app, g, request
+from flask import current_app, g
 
 from app.core.errors import ApiError
 from app.core.extensions import commit_if_dirty, db
+from app.core.session_cookie import csrf_ok, read_token, remember_token
 from app.models import AuthSession, User
 from app.services.auth.admin_service import record_access
 from app.services.auth.auth_service import decode_token, issue_token
@@ -40,11 +41,14 @@ def _sync_user_daily(user_id):
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        auth_header = request.headers.get("Authorization", "")
-        if not auth_header.startswith("Bearer "):
+        token, from_cookie = read_token()
+        if not token:
             raise ApiError("Token de autenticação ausente", 401)
+        if from_cookie and not csrf_ok():
+            raise ApiError("Requisição recusada", 403)
+        g.auth_from_header = not from_cookie
+        g.current_token = token
 
-        token = auth_header.split(" ", 1)[1].strip()
         try:
             payload = decode_token(token)
         except jwt.ExpiredSignatureError:
@@ -78,7 +82,7 @@ def login_required(fn):
             if now - issued > _REFRESH_AFTER:
                 minutes = current_app.config["JWT_EXPIRES_MINUTES"]
                 session.expires_at = now + dt.timedelta(minutes=minutes)
-                g.refreshed_token = issue_token(user, session.id)
+                g.refreshed_token = remember_token(issue_token(user, session.id))
 
         g.current_user = user
         record_access(user)

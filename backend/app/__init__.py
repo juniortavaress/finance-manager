@@ -7,6 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.core.extensions import db, migrate
 from app.core.errors import register_error_handlers
+from app.core.session_cookie import apply_session_cookie
 
 
 def _is_debug():
@@ -62,6 +63,8 @@ def create_app():
         if token:
             response.headers["X-Refreshed-Token"] = token
         return response
+
+    app.after_request(apply_session_cookie)
 
     @app.after_request
     def add_security_headers(response):

@@ -7,6 +7,7 @@ from flask import current_app
 from app.core.extensions import db
 from app.models import AuthSession, User
 from app.core.rate_limit import client_ip
+from app.core.session_cookie import remember_token
 
 
 def hash_password(plain_password: str) -> str:
@@ -69,7 +70,8 @@ def describe_device(user_agent: str) -> str:
 
 
 def start_session(user: User, request) -> str:
-    """Registra um novo dispositivo logado e devolve o token ligado a ele."""
+    """Registra um novo dispositivo logado e devolve o token ligado a ele (a resposta
+    tambem grava o cookie de sessao)."""
     now = dt.datetime.now(dt.timezone.utc)
     expires = now + dt.timedelta(minutes=current_app.config["JWT_EXPIRES_MINUTES"])
     # Limpa sessoes ja vencidas deste usuario para a lista nao crescer sem fim.
@@ -83,5 +85,5 @@ def start_session(user: User, request) -> str:
     )
     db.session.add(session)
     db.session.commit()
-    return issue_token(user, session.id)
+    return remember_token(issue_token(user, session.id))
 

@@ -16,6 +16,7 @@ from app.services.auth.account_email_service import (
     send_verification,
 )
 from app.core.rate_limit import client_ip, hit, reset
+from app.core.session_cookie import forget_session, remember_token
 from app.core.validation import clean_currency
 from app.services.auth.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
 from app.services.auth.auth_service import describe_device, hash_password, issue_token, start_session, verify_password
@@ -175,6 +176,10 @@ def me():
         # Login feito antes da lista de dispositivos existir: registra este
         # aparelho agora e entrega um token ligado a ele.
         data["token"] = start_session(g.current_user, request)
+    elif g.auth_from_header:
+        # App que ainda guarda o token no navegador (versao antiga): passa a sessao
+        # para o cookie, sem pedir login de novo.
+        remember_token(g.current_token)
     return data
 
 
@@ -266,7 +271,7 @@ def _revoke_other_sessions(user):
     others.delete(synchronize_session=False)
     db.session.commit()
     if current_id:
-        return issue_token(user, current_id)
+        return remember_token(issue_token(user, current_id))
     return start_session(user, request)
 
 
@@ -282,6 +287,7 @@ def logout():
     if g.current_session_id:
         AuthSession.query.filter_by(id=g.current_session_id, user_id=g.current_user.id).delete()
         db.session.commit()
+    forget_session()
     return {"ok": True}
 
 
@@ -340,5 +346,6 @@ def delete_me():
     AuthSession.query.filter_by(user_id=user.id).delete()
     user.email = f"excluido-{user.id}@atmos.invalid"
     db.session.commit()
+    forget_session()
     return {"ok": True}
 
