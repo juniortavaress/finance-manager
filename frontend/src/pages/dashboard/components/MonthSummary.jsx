@@ -4,6 +4,7 @@
 import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 import { IconChevronDown } from '../../../shared/components/icons/index';
+import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
 
 function pctText(value) {
   return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value))}%`;
@@ -71,12 +72,12 @@ export default function MonthSummary({ insights, loading, onOpen }) {
   return (
     <div className="grid grid-4 dash-sum">
       <StatCard label="Saldo atual" stripe="var(--ink-soft)" loading={!ready} onOpen={() => onOpen('balance')}>
-        <div className={`value num ${balance < 0 ? 'neg' : ''}`}>{fmt(balance)}</div>
+        <div className={`value num ${balance < 0 ? 'neg' : ''}`}><AnimatedNumber value={balance} format={fmt} /></div>
         <div className="delta">nas contas correntes</div>
       </StatCard>
 
       <StatCard label="Entrou" stripe="var(--teal)" loading={!ready} onOpen={() => onOpen('income')}>
-        <div className="value num pos">{fmt(income)}</div>
+        <div className="value num pos"><AnimatedNumber value={income} format={fmt} /></div>
         {closed ? (
           <div className="delta">{incomeChange == null ? 'receitas do mês' : `${pctText(incomeChange)} que o mês passado`}</div>
         ) : (
@@ -88,7 +89,7 @@ export default function MonthSummary({ insights, loading, onOpen }) {
       </StatCard>
 
       <StatCard label={closed ? 'Saiu' : 'Saiu até hoje'} stripe="var(--brick)" loading={!ready} onOpen={() => onOpen('expense')}>
-        <div className="value num neg">{fmt(spent)}</div>
+        <div className="value num neg"><AnimatedNumber value={spent} format={fmt} /></div>
         {closed ? (
           <div className="delta">{income > 0 ? `${Math.round((spent / income) * 100)}% da renda` : 'despesas do mês'}</div>
         ) : (
@@ -100,7 +101,7 @@ export default function MonthSummary({ insights, loading, onOpen }) {
       </StatCard>
 
       <StatCard label={closed ? 'Sobrou' : 'Sobra prevista'} stripe="var(--gold)" loading={!ready} onOpen={() => onOpen('leftover')}>
-        <div className={`value num ${sobra < 0 ? 'neg' : ''}`}>{fmt(sobra)}</div>
+        <div className={`value num ${sobra < 0 ? 'neg' : ''}`}><AnimatedNumber value={sobra} format={fmt} /></div>
         <div className="delta">
           {closed
             ? income > 0

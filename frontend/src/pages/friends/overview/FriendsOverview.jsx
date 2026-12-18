@@ -27,6 +27,7 @@ import { GroupCard, GroupRow } from './components/GroupCards';
 import ChargeModal from '../../../shared/ui/modals/friends/shared/ChargeModal';
 import ModalBase from '../../../shared/ui/modals/ModalBase';
 import { avatarColors, initials, personState } from '../../../shared/utils/friends/friendsUi';
+import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
 
 const TABS = ['visao', 'pessoas', 'grupos', 'atividade'];
 const PEOPLE_FILTERS = [
@@ -220,12 +221,12 @@ export default function FriendsOverview() {
   const recebeDe = friends.filter((f) => f.balance > 0).length;
 
   const stats = [
-    { label: 'A receber', color: 'var(--teal)', value: fmt(totalReceber), sub: `de ${recebeDe} ${recebeDe === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('recebe'), on: tab === 'pessoas' && peopleFilter === 'recebe' },
-    { label: 'A pagar', color: 'var(--brick)', value: fmt(totalDeve), sub: `para ${devoA} ${devoA === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('deve'), on: tab === 'pessoas' && peopleFilter === 'deve' },
+    { label: 'A receber', color: 'var(--teal)', value: <AnimatedNumber value={totalReceber} format={fmt} />, sub: `de ${recebeDe} ${recebeDe === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('recebe'), on: tab === 'pessoas' && peopleFilter === 'recebe' },
+    { label: 'A pagar', color: 'var(--brick)', value: <AnimatedNumber value={totalDeve} format={fmt} />, sub: `para ${devoA} ${devoA === 1 ? 'pessoa' : 'pessoas'}`, open: () => openPeople('deve'), on: tab === 'pessoas' && peopleFilter === 'deve' },
     {
       label: 'Saldo líquido',
       color: saldoLiquido >= 0 ? 'var(--teal)' : 'var(--brick)',
-      value: (saldoLiquido < 0 ? '− ' : '') + fmt(Math.abs(saldoLiquido)),
+      value: <AnimatedNumber value={saldoLiquido} format={(v) => (v < 0 ? '− ' : '') + fmt(Math.abs(v))} />,
       valueColor: saldoLiquido < 0 ? 'var(--brick)' : undefined,
       sub: 'tudo somado',
       open: () => goTab('visao'),

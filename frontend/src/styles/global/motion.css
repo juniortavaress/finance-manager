@@ -1,0 +1,135 @@
+/*
+ * Movimento do app: entrada das telas em cascata, abertura de modal, toque nos botões e barras que crescem.
+ * Usado por: app/main.jsx
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ---- Tela: cada bloco sobe e aparece, um logo depois do outro ----
+   "backwards" so vale durante a animacao: no fim nao sobra transform, que
+   quebraria o position: fixed dos modais montados dentro da tela. */
+.screen > * {
+  animation: screen-rise 0.45s var(--ease-out) backwards;
+}
+.screen > *:nth-child(2) { animation-delay: 0.04s; }
+.screen > *:nth-child(3) { animation-delay: 0.08s; }
+.screen > *:nth-child(4) { animation-delay: 0.12s; }
+.screen > *:nth-child(5) { animation-delay: 0.16s; }
+.screen > *:nth-child(6) { animation-delay: 0.2s; }
+.screen > *:nth-child(n + 7) { animation-delay: 0.24s; }
+
+/* Cartões em grade (dashboard, carteira, relatórios) também entram em cascata. */
+.dash-row > *,
+.am-two > *,
+.am-col > * {
+  animation: screen-rise 0.5s var(--ease-out) backwards;
+}
+.dash-row > *:nth-child(2), .am-two > *:nth-child(2), .am-col > *:nth-child(2) { animation-delay: 0.06s; }
+.dash-row > *:nth-child(3), .am-col > *:nth-child(3) { animation-delay: 0.12s; }
+.dash-row > *:nth-child(4) { animation-delay: 0.18s; }
+.dash-row > *:nth-child(n + 5) { animation-delay: 0.24s; }
+
+@keyframes screen-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---- Modal (desktop): fundo escurece e o cartão cresce de leve ---- */
+@media (min-width: 721px) {
+  .modal-overlay.active {
+    animation: overlay-in 0.2s ease-out;
+  }
+  .modal-overlay.active .modal {
+    animation: modal-pop 0.28s var(--ease-out);
+  }
+}
+@keyframes overlay-in {
+  from {
+    background: rgba(28, 43, 41, 0);
+  }
+}
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+/* ---- Toque e passar o mouse ---- */
+.btn,
+.login-submit,
+.quick-add-fab,
+.am-chip,
+.am-btn,
+.bank-tab,
+.rp-tab,
+.cc-bar,
+.row-menu-btn,
+.modal-delete-trigger {
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+.btn:active:not(:disabled),
+.login-submit:active:not(:disabled),
+.am-chip:active,
+.am-btn:active:not(:disabled),
+.row-menu-btn:active {
+  transform: scale(0.96);
+}
+.quick-add-fab:active {
+  transform: scale(0.92);
+}
+
+/* Cartões clicáveis e linhas de lista: leve destaque ao passar o mouse. */
+@media (hover: hover) {
+  .dash-card,
+  .card,
+  .am-card {
+    transition:
+      box-shadow 0.25s ease,
+      transform 0.25s var(--ease-out),
+      border-color 0.25s ease;
+  }
+  .dash-card:hover,
+  .card:hover {
+    box-shadow: 0 6px 22px -14px rgba(28, 43, 41, 0.35);
+  }
+}
+
+/* ---- Barras simples (categorias, alocação, progresso) crescem ao aparecer ---- */
+.grow-x {
+  transform-origin: left center;
+  animation: grow-x 0.7s var(--ease-out) backwards;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Número que muda (AnimatedNumber): uma piscada suave na troca. */
+.num-anim {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Quem pede menos movimento: sem animação nenhuma ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

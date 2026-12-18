@@ -26,6 +26,7 @@ import AllocationCard from './components/AllocationCard';
 import AssetsTable from './components/AssetsTable';
 import { deriveBankSummary } from './utils/investmentSummary';
 import { EVOLUTION_PERIODS, equityOf, returnsSeries } from './utils/portfolioReturns';
+import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
 
 const EMPTY = [];
 
@@ -142,7 +143,7 @@ export default function Portfolio() {
   const cards = [
     {
       label: 'Patrimônio',
-      value: money(equity),
+      value: <AnimatedNumber value={equity} format={money} />,
       stripe: '#0F5C5C',
       ...(inBrl && {
         detail: `${equityOf(lastPoint) >= equityOf(prevPoint) ? '▲' : '▼'} ${fmt(Math.abs(equityOf(lastPoint) - equityOf(prevPoint)))} em ${monthName}`,
@@ -151,7 +152,7 @@ export default function Portfolio() {
     },
     {
       label: 'Lucro',
-      value: `${profit >= 0 ? '+' : '−'}${money(Math.abs(profit))}`,
+      value: <AnimatedNumber value={profit} format={(v) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v))}`} />,
       stripe: '#C0912F',
       detail: yearReturn
         ? `${signedPct(yearReturn.portfolio)} em ${now.getFullYear()}${yearReturn.cdi != null ? ` · CDI ${signedPct(yearReturn.cdi)}` : ''}`
@@ -160,13 +161,13 @@ export default function Portfolio() {
     },
     {
       label: 'Total aportado',
-      value: money(contributed),
+      value: <AnimatedNumber value={contributed} format={money} />,
       stripe: '#3D7A8C',
       detail: inBrl ? `${lastPoint.contributed >= prevPoint.contributed ? '+' : '−'}${fmt(Math.abs(lastPoint.contributed - prevPoint.contributed))} em ${monthName}` : 'o que saiu do banco para investir',
     },
     {
       label: 'Caixa para investir',
-      value: money(cash),
+      value: <AnimatedNumber value={cash} format={money} />,
       stripe: '#8B9A97',
       detail: brokersWithCash ? `parado em ${brokersWithCash} ${brokersWithCash === 1 ? 'corretora' : 'corretoras'}` : 'nada parado',
     },
