@@ -445,8 +445,14 @@ main {
 }
 
 /* ---------- APP INSTALADO (PWA) ---------- */
+/* O "elástico" ao rolar além do fim é da página inteira (viewport), e o navegador
+   só lê o overscroll-behavior do <html>: no body sozinho ele é ignorado e, ao
+   puxar além do fim, a sidebar se descolava do rodapé e aparecia o fundo cinza. */
+html,
 body {
   overscroll-behavior-y: none;
+}
+body {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
