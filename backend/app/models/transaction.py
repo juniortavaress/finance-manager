@@ -51,7 +51,14 @@ class Transaction(BaseModel):
     invoice_payment_for = db.relationship(
         "CreditCardInvoice", backref="payment_transactions", foreign_keys=[invoice_payment_for_id]
     )
-    transfer_pair = db.relationship("Transaction", remote_side="Transaction.id", foreign_keys=[transfer_pair_id])
+    transfer_pair = db.relationship(
+        "Transaction",
+        remote_side="Transaction.id",
+        foreign_keys=[transfer_pair_id],
+        # As duas pontas apontam uma para a outra: sem post_update, editar as duas
+        # no mesmo flush e um ciclo que o SQLAlchemy nao sabe ordenar (erro 500).
+        post_update=True,
+    )
 
     def to_dict(self):
         return {
