@@ -5,6 +5,7 @@ App pessoal: contas, cartões, parcelas, recorrentes, amigos (despesas divididas
 - **Frontend**: React + Vite → Vercel (root `frontend/`)
 - **Backend**: Flask + SQLAlchemy + Alembic → Render
 - **Banco**: Postgres local (`cofre`) / Supabase em produção
+- **Sessão**: cookie `httpOnly` (`atmos_session`). O site chama a API pelo próprio domínio: a Vercel repassa `/api` para o Render (`frontend/vercel.json`) e, local, o Vite faz o mesmo (`vite.config.js`). Sem CORS e sem token no navegador.
 - Regras de organização do código: [CLAUDE.md](CLAUDE.md)
 
 ## Rodar local
@@ -46,7 +47,7 @@ O CI (`.github/workflows/ci.yml`) roda tudo isso a cada push.
 | `QUOTES_DATABASE_URL` | banco de produção (Supabase), usado para rodar migrations lá |
 | `JWT_SECRET` | string aleatória grande |
 | `FLASK_DEBUG` | `1` |
-| `CORS_ORIGINS` | `http://localhost:5173` |
+| `CORS_ORIGINS` | só para clientes antigos que chamam a API direto; o app usa o proxy do Vite |
 
 **Render** (`finance-manager-api` → Environment)
 
@@ -54,15 +55,16 @@ O CI (`.github/workflows/ci.yml`) roda tudo isso a cada push.
 |---|---|
 | `DATABASE_URL` | Supabase com prefixo `postgresql+psycopg://` |
 | `JWT_SECRET` | o de produção |
-| `CORS_ORIGINS` | `https://atmos-finance-manager.vercel.app` |
+| `CORS_ORIGINS` | `https://atmos-finance-manager.vercel.app` (só para apps abertos na versão antiga; pode sair depois da troca) |
 | `APP_URL` | `https://atmos-finance-manager.vercel.app` (links dos e-mails) |
 | `SMTP_HOST` / `SMTP_PORT` | `smtp-relay.brevo.com` / `2525` (o Render grátis bloqueia 25/465/587) |
 | `SMTP_USER` / `SMTP_PASSWORD` | login e chave SMTP do Brevo |
 | `EMAIL_FROM` | `Atmos <email verificado no Brevo>` |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_KEY` | storage das fotos de perfil |
-| opcionais | `JWT_EXPIRES_MINUTES` (43200), `TRUSTED_PROXIES` (1) |
+| `TRUSTED_PROXIES` | `2` (Vercel + Render na frente; com `1` todo mundo aparece com o IP da Vercel e o limite de login trava todos juntos) |
+| opcionais | `JWT_EXPIRES_MINUTES` (43200) |
 
-**Vercel**: `VITE_API_URL` = URL do backend + `/api`.
+**Vercel**: nenhuma variável. A URL do backend fica no rewrite de `/api` em `frontend/vercel.json`; trocou o serviço no Render, troque lá.
 
 ## Antes de subir para produção
 
