@@ -3,9 +3,7 @@
 
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from '../shared/auth/AuthContext';
-import { ToastProvider } from '../shared/ui/toast/ToastContext';
-import TooltipProvider from '../shared/ui/tooltip/TooltipProvider';
+import Providers from './Providers';
 import ProtectedRoute from '../shared/components/layout/ProtectedRoute';
 import AdminRoute from '../shared/components/layout/AdminRoute';
 import AppLayout from '../shared/components/layout/AppLayout';
@@ -38,9 +36,7 @@ const AuditLog = lazy(() => import('../pages/admin/audit-log/AuditLog'));
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
-        <TooltipProvider />
-        <AuthProvider>
+      <Providers>
           <Suspense fallback={<LoadingScreen />}>
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -87,8 +83,7 @@ export default function App() {
             </Route>
           </Routes>
           </Suspense>
-        </AuthProvider>
-      </ToastProvider>
+      </Providers>
     </BrowserRouter>
   );
 }

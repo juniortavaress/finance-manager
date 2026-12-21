@@ -3,8 +3,6 @@
 //   - app/main.jsx
 //   - shared/hooks/useInstallApp.js
 
-// Registro do service worker e captura do convite de instalacao do app.
-
 let deferredInstallPrompt = null;
 const listeners = new Set();
 

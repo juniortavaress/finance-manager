@@ -1,5 +1,6 @@
 // Rentabilidade da carteira pelo método de cotas (aportes não contam como ganho), comparada ao CDI.
 // Usado por:
+//   - app/pages.test.jsx
 //   - pages/investments/portfolio/Portfolio.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 

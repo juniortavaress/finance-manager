@@ -188,6 +188,26 @@ class ProfileAndInviteTests(RouteTestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIsNone(r.get_json()["user"]["avatar_url"])
 
+    def test_avatar_stays_on_local_disk_without_supabase(self):
+        import tempfile
+
+        user = self.make_user()
+        png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(self.app.config, {"DATA_DIR": tmp}), \
+                mock.patch.dict(os.environ, {"FLASK_DEBUG": "1"}), \
+                mock.patch.dict(os.environ, {}, clear=False) as env:
+            env.pop("SUPABASE_SERVICE_KEY", None)
+            r = self.client.put("/api/auth/me/avatar", data=png, headers=self.auth(user))
+            self.assertEqual(r.status_code, 200)
+            url = r.get_json()["user"]["avatar_url"]
+            self.assertTrue(url.startswith(f"/api/auth/avatars/{user.id}/"))
+            self.assertEqual(self.client.get(url).data, png)
+            self.assertEqual(self.client.get(f"/api/auth/avatars/{user.id}/..%2F..%2Fx.png").status_code, 404)
+
+            self.client.delete("/api/auth/me/avatar", headers=self.auth(user))
+            self.assertEqual(os.listdir(os.path.join(tmp, "avatars", str(user.id))), [])
+
     def test_currency_must_be_supported(self):
         user = self.make_user()
         r = self.client.patch("/api/auth/me", json={"currency_default": "<b>X</b>"}, headers=self.auth(user))
@@ -319,6 +339,14 @@ class EmailFlowTests(RouteTestCase):
         r = self.client.post("/api/auth/forgot-password", json={"email": f"ninguem-{self.tag}@example.invalid"}, headers=self.ip)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(self.sent, [])
+
+
+class HealthTests(RouteTestCase):
+    def test_health_is_public_and_not_cached(self):
+        r = self.client.get("/api/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json(), {"status": "ok"})
+        self.assertEqual(r.headers["Cache-Control"], "no-store")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,429 @@
+// Testes de tudo que fica em pages/: telas e funcoes de cada tela.
+
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { describe, expect, it, test } from 'vitest';
+import { mockApi, renderApp, USER } from '../../test/helpers';
+import ProtectedRoute from '../shared/components/layout/ProtectedRoute';
+import Login from '../pages/auth/login/Login';
+import Register from '../pages/auth/register/Register';
+import Dashboard from '../pages/dashboard/Dashboard';
+import Accounts from '../pages/accounts-and-banks/Accounts';
+import RecurringTransactions from '../pages/recurring-transactions/RecurringTransactions';
+import Installments from '../pages/installment-purchases/Installments';
+import Portfolio from '../pages/investments/portfolio/Portfolio';
+import Movements from '../pages/investments/movements/Movements';
+import Dividends from '../pages/investments/dividends/Dividends';
+import Reports from '../pages/reports/Reports';
+import Settings from '../pages/settings/Settings';
+import FriendsOverview from '../pages/friends/overview/FriendsOverview';
+import FriendDetail from '../pages/friends/friend-detail/FriendDetail';
+import GroupDetail from '../pages/friends/group-detail/GroupDetail';
+import BankRedirect from '../pages/accounts-and-banks/BankRedirect';
+import assert from 'node:assert/strict';
+import { savingsRate } from '../pages/dashboard/utils/insights.js';
+import { buildPeriods, chartMonths } from '../pages/investments/movements/utils/periods.js';
+import { accumulate, EVOLUTION_PERIODS, monthlyReturns, returnsSeries } from '../pages/investments/portfolio/utils/portfolioReturns.js';
+
+const fail = (status, error, code) => new Response(JSON.stringify({ error, code }), { status });
+
+const BANK = { id: 'b1', name: 'Nubank', color_hex: '#820ad1', logo_url: null, archived: false };
+const ACCOUNT = {
+  id: 'a1', bank_id: 'b1', type: 'checking', name: 'Conta corrente', currency: 'BRL',
+  balance: 1500, opening_balance: 1000, opening_balance_date: '2026-01-01', archived: false,
+};
+const CATEGORY = { id: 'c1', user_id: 'u1', name: 'Moradia', icon: 'home', color_hex: '#336699', kind: 'expense', archived: false };
+
+describe('Login', () => {
+  it('signs in with the trimmed e-mail and goes to the home page', async () => {
+    const calls = mockApi({ 'POST auth/login': { user: USER } }, { user: null });
+    renderApp(<Login />, { path: '/login', route: '/login' });
+    await userEvent.type(await screen.findByLabelText('Email'), '  ana@example.com ');
+    await userEvent.type(screen.getByLabelText('Senha'), 'segredo123');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('página inicial')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === 'auth/login').body).toEqual({ email: 'ana@example.com', password: 'segredo123' });
+  });
+
+  it('shows the server message for a wrong password and stays on the page', async () => {
+    mockApi({ 'POST auth/login': fail(401, 'Email ou senha incorretos') }, { user: null });
+    renderApp(<Login />, { path: '/login', route: '/login' });
+    await userEvent.type(await screen.findByLabelText('Email'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'errada');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Email ou senha incorretos')).toBeInTheDocument();
+    expect(screen.queryByText('página inicial')).toBeNull();
+  });
+
+  it('asks to confirm the e-mail when the account is not verified yet', async () => {
+    mockApi({ 'POST auth/login': fail(403, 'Confirme seu e-mail', 'email_not_verified') }, { user: null });
+    renderApp(<Login />, { path: '/login', route: '/login' });
+    await userEvent.type(await screen.findByLabelText('Email'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'segredo123');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Confira seu e-mail')).toBeInTheDocument();
+  });
+
+  it('remembers the e-mail when asked to', async () => {
+    mockApi({ 'POST auth/login': { user: USER } }, { user: null });
+    renderApp(<Login />, { path: '/login', route: '/login' });
+    await userEvent.type(await screen.findByLabelText('Email'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'segredo123');
+    await userEvent.click(screen.getByLabelText('Lembrar meu email'));
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await screen.findByText('página inicial');
+    expect(localStorage.getItem('cofre_remembered_email')).toBe('ana@example.com');
+  });
+});
+
+describe('Register', () => {
+  const fill = async ({ confirm = 'segredo123' } = {}) => {
+    await userEvent.type(await screen.findByLabelText('Nome'), ' Ana ');
+    await userEvent.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'segredo123');
+    await userEvent.type(screen.getByLabelText('Confirmar senha'), confirm);
+    await userEvent.click(screen.getByRole('button', { name: /Criar conta/ }));
+  };
+
+  it('creates the account and asks to confirm the e-mail', async () => {
+    const calls = mockApi({ 'POST auth/register': { ok: true } }, { user: null });
+    renderApp(<Register />, { path: '/register', route: '/register' });
+    await fill();
+    expect(await screen.findByText('Confira seu e-mail')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === 'auth/register').body).toMatchObject({ name: 'Ana', email: 'ana@example.com', password: 'segredo123' });
+  });
+
+  it('does not send anything when the passwords differ', async () => {
+    const calls = mockApi({ 'POST auth/register': { ok: true } }, { user: null });
+    renderApp(<Register />, { path: '/register', route: '/register' });
+    await fill({ confirm: 'outra-senha' });
+    expect(screen.queryByText('Confira seu e-mail')).toBeNull();
+    expect(calls.some((c) => c.path === 'auth/register')).toBe(false);
+  });
+});
+
+describe('Protected pages', () => {
+  it('send visitors to the login page', async () => {
+    mockApi({}, { user: null });
+    renderApp(<ProtectedRoute><p>área logada</p></ProtectedRoute>);
+    expect(await screen.findByText('página de login')).toBeInTheDocument();
+    expect(screen.queryByText('área logada')).toBeNull();
+  });
+
+  it('show the page to a logged-in user', async () => {
+    mockApi();
+    renderApp(<ProtectedRoute><p>área logada</p></ProtectedRoute>);
+    expect(await screen.findByText('área logada')).toBeInTheDocument();
+  });
+});
+
+describe('Dashboard', () => {
+  it('greets the user by the first name and shows the month summary', async () => {
+    mockApi();
+    renderApp(<Dashboard />);
+    expect(await screen.findByRole('heading', { name: /Ana/ })).toBeInTheDocument();
+    expect(screen.getByText('Saldo atual')).toBeInTheDocument();
+    expect(screen.getByText('Sobra prevista')).toBeInTheDocument();
+  });
+});
+
+describe('Accounts', () => {
+  it('shows an empty state when there is no bank yet', async () => {
+    mockApi({ 'GET banks': { banks: [] }, 'GET accounts': { accounts: [] } });
+    renderApp(<Accounts />);
+    expect(await screen.findByText('Nenhum banco cadastrado ainda.')).toBeInTheDocument();
+  });
+
+  it('lists the banks and accounts with their balance', async () => {
+    mockApi({ 'GET banks': { banks: [BANK] }, 'GET accounts': { accounts: [ACCOUNT] }, 'GET categories': { categories: [CATEGORY] } });
+    renderApp(<Accounts />);
+    expect((await screen.findAllByLabelText('Nubank')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Conta corrente').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('R$ 1.500,00').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Nenhum banco cadastrado ainda.')).toBeNull();
+  });
+});
+
+describe('Recurring transactions', () => {
+  it('shows an empty state when nothing is registered', async () => {
+    mockApi({ 'GET recurring': { recurring_transactions: [] } });
+    renderApp(<RecurringTransactions />);
+    expect(await screen.findByText('Nenhuma cobrança a pagar cadastrada.')).toBeInTheDocument();
+  });
+
+  it('lists a bill to pay with its value', async () => {
+    const rent = {
+      id: 'r1', account_id: 'a1', category_id: 'c1', description: 'Aluguel', amount: 1200, type: 'expense',
+      payment_method: 'pix', frequency: 'monthly', day_of_month: 10, start_date: '2026-01-10', end_date: null,
+      auto_confirm: false, next_run_date: '2027-01-10', active: true, auto_debit: false,
+      current_due_date: '2026-12-10', paid_at: null, last_transaction_id: null, category: CATEGORY, account: ACCOUNT,
+    };
+    mockApi({
+      'GET recurring': { recurring_transactions: [rent] }, 'GET accounts': { accounts: [ACCOUNT] },
+      'GET banks': { banks: [BANK] }, 'GET categories': { categories: [CATEGORY] },
+    });
+    renderApp(<RecurringTransactions />);
+    expect((await screen.findAllByText('Aluguel')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1\.200,00/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Installments', () => {
+  it('shows an empty state when there is no active installment plan', async () => {
+    mockApi({ 'GET installments': { installment_plans: [] } });
+    renderApp(<Installments />);
+    expect(await screen.findByText('Nenhum parcelamento ativo')).toBeInTheDocument();
+  });
+});
+
+describe('Investments', () => {
+  it('portfolio opens with zeroed totals', async () => {
+    mockApi();
+    renderApp(<Portfolio />);
+    expect(await screen.findByRole('heading', { name: 'Carteira' })).toBeInTheDocument();
+    expect(screen.getAllByText('Patrimônio').length).toBeGreaterThan(0);
+  });
+
+  it('movements show the summary of the year', async () => {
+    mockApi();
+    renderApp(<Movements />);
+    expect(await screen.findByRole('heading', { name: 'Movimentações' })).toBeInTheDocument();
+    expect(screen.getByText(`Investido em ${new Date().getFullYear()}`)).toBeInTheDocument();
+  });
+
+  it('dividends show what was received', async () => {
+    mockApi();
+    renderApp(<Dividends />);
+    expect(await screen.findByRole('heading', { name: 'Dividendos & Proventos' })).toBeInTheDocument();
+    expect(screen.getByText(`Recebido em ${new Date().getFullYear()}`)).toBeInTheDocument();
+  });
+});
+
+describe('Friends', () => {
+  it('says everything is settled when nobody owes anything', async () => {
+    mockApi();
+    renderApp(<FriendsOverview />);
+    expect(await screen.findByText(/Ninguém deve nada/)).toBeInTheDocument();
+  });
+});
+
+// Mostra para onde a tela navegou (endereco + busca).
+function Where() {
+  const { pathname, search } = useLocation();
+  return <p>em {pathname + search}</p>;
+}
+
+const FRIEND = { id: 'f1', name: 'Bruno Lima', email: 'bruno@example.com', auto_remind: false, is_placeholder: false };
+const GROUP = {
+  id: 'g1', name: 'Viagem', icon: '🏖️', color_hex: '#0F5C5C', currency: 'BRL', created_at: '2026-03-01T10:00:00',
+  created_by: 'u1', archived: false, simplify_debts: false, invite_token: null,
+  members: [{ user_id: 'u1', balance: 0, user: { id: 'u1', name: 'Ana Teste' } }],
+  shared_expenses: [], settlements: [], original_debts: [],
+};
+const friendApi = (extra = {}) => ({
+  'GET friends': { friends: [FRIEND] },
+  'GET friends/f1/history': { history: [] },
+  'GET friends/f1/balance': { total: 0, breakdown: [], balances: {} },
+  'GET groups': { groups: [] },
+  'GET accounts': { accounts: [] },
+  'GET categories': { categories: [] },
+  ...extra,
+});
+
+describe('Friend detail', () => {
+  it('shows the friend, settled up, with no shared balance', async () => {
+    mockApi(friendApi());
+    renderApp(<FriendDetail />, { path: '/amigos/f1', route: '/amigos/:friendUserId' });
+    expect(await screen.findByRole('heading', { name: 'Bruno Lima' })).toBeInTheDocument();
+    expect(screen.getByText('bruno@example.com')).toBeInTheDocument();
+    expect(screen.getByText('nada pendente entre vocês')).toBeInTheDocument();
+    expect(screen.getByText('Nada por aqui ainda')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Saldos' }));
+    expect(screen.getByText('Nenhum saldo em comum')).toBeInTheDocument();
+  });
+
+  it('says the friend was not found when they are not in the list', async () => {
+    mockApi(friendApi({ 'GET friends': { friends: [] } }));
+    renderApp(<FriendDetail />, { path: '/amigos/f1', route: '/amigos/:friendUserId' });
+    expect(await screen.findByText('Amigo não encontrado.')).toBeInTheDocument();
+  });
+});
+
+describe('Group detail', () => {
+  const groupRoutes = (
+    <Routes>
+      <Route path="grupos/:groupId" element={<GroupDetail />} />
+      <Route index element={<Where />} />
+    </Routes>
+  );
+  const groupApi = (extra = {}) => ({
+    'GET groups/g1': { group: GROUP },
+    'GET friends': { friends: [] },
+    'GET accounts': { accounts: [] },
+    'GET categories': { categories: [] },
+    ...extra,
+  });
+
+  it('shows the group name and that everything is settled', async () => {
+    mockApi(groupApi());
+    renderApp(groupRoutes, { path: '/amigos/grupos/g1', route: '/amigos/*' });
+    expect(await screen.findByRole('heading', { name: 'Viagem' })).toBeInTheDocument();
+    expect(screen.getByText('tudo acertado')).toBeInTheDocument();
+    expect(screen.getByText(/0 despesas/)).toBeInTheDocument();
+  });
+
+  it('lets the admin delete a settled group and goes back to the groups tab', async () => {
+    const calls = mockApi(groupApi({ 'DELETE groups/g1': null }));
+    renderApp(groupRoutes, { path: '/amigos/grupos/g1', route: '/amigos/*' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Configurações' }));
+    await userEvent.click(screen.getByText('Excluir grupo'));
+
+    const confirm = screen.getByRole('heading', { name: 'Excluir grupo' }).closest('.modal-overlay');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Excluir' }));
+
+    expect(await screen.findByText('em /amigos?aba=grupos')).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'DELETE' && c.path === 'groups/g1')).toBeDefined();
+  });
+});
+
+describe('Bank redirect', () => {
+  const bankRoutes = (
+    <Routes>
+      <Route path=":bankId" element={<BankRedirect />} />
+      <Route index element={<Where />} />
+    </Routes>
+  );
+
+  it('sends the old bank address to the accounts page filtered by the bank', async () => {
+    renderApp(bankRoutes, { path: '/contas/b1', route: '/contas/*' });
+    expect(await screen.findByText('em /contas?banco=b1')).toBeInTheDocument();
+  });
+
+  it('keeps the tab from the old address', async () => {
+    renderApp(bankRoutes, { path: '/contas/b1?tab=cartoes', route: '/contas/*' });
+    expect(await screen.findByText('em /contas?banco=b1&tab=cartoes')).toBeInTheDocument();
+  });
+});
+
+describe('Reports', () => {
+  it('lists the reports that can be opened', async () => {
+    mockApi();
+    renderApp(<Reports />);
+    expect(await screen.findByRole('heading', { name: 'Relatórios' })).toBeInTheDocument();
+    expect(screen.getByText('Visão geral financeira')).toBeInTheDocument();
+  });
+});
+
+describe('Settings', () => {
+  it('shows the profile of the logged-in user', async () => {
+    mockApi();
+    renderApp(<Settings />);
+    expect(await screen.findByRole('heading', { name: 'Configurações' })).toBeInTheDocument();
+    const profile = document.querySelector('main') || document.body;
+    await waitFor(() => expect(within(profile).getAllByText('ana@example.com').length).toBeGreaterThan(0));
+  });
+});
+
+describe('dashboard: insights', () => {
+  test('sobra sobre a renda', () => {
+    assert.equal(savingsRate(1000, 790), 21);
+    assert.equal(savingsRate(0, 10), null);
+  });
+});
+
+describe('movements: periods', () => {
+  const today = new Date(2026, 0, 15); // 15/01/2026
+  const byKey = Object.fromEntries(buildPeriods(today).map((p) => [p.key, p]));
+
+  test('mes passado em janeiro e dezembro do ano anterior', () => {
+    assert.equal(byKey.lastMonth.monthly, '2025-12');
+    assert.ok(byKey.lastMonth.contains('2025-12-31'));
+    assert.ok(!byKey.lastMonth.contains('2026-01-02'));
+    assert.equal(byKey.lastMonth.suffix, 'em dezembro');
+  });
+
+  test('anos e desde o inicio', () => {
+    assert.ok(byKey.year.contains('2026-01-02'));
+    assert.ok(byKey.lastYear.contains('2025-06-01'));
+    assert.ok(!byKey.lastYear.contains('2026-06-01'));
+    assert.ok(byKey.all.contains('2019-03-01'));
+  });
+
+  test('grafico de um ano tem 12 meses', () => {
+    assert.equal(chartMonths(byKey.lastYear, [], today).length, 12);
+  });
+
+  test('desde o inicio vai do primeiro mes com operacao ate hoje', () => {
+    const months = chartMonths(byKey.all, ['2025-11-20', '2025-12-01'], today);
+    assert.deepEqual(
+      months.map((m) => m.key),
+      ['2025-11', '2025-12', '2026-01']
+    );
+  });
+});
+
+describe('portfolio: portfolioReturns', () => {
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+
+  test('aporte nao conta como ganho', () => {
+    const evo = [
+      { year: 2026, month: 1, current: 100, cash: 0, contributed: 100 },
+      // aportou 100 e a carteira foi a 200: rendeu zero
+      { year: 2026, month: 2, current: 200, cash: 0, contributed: 200 },
+    ];
+    assert.equal(monthlyReturns(evo)[0], null);
+    close(monthlyReturns(evo)[1], 0);
+  });
+
+  test('rendimento sem aporte e com aporte no meio do mes', () => {
+    const evo = [
+      { year: 2026, month: 1, current: 1000, cash: 0, contributed: 1000 },
+      { year: 2026, month: 2, current: 1010, cash: 0, contributed: 1000 },
+      { year: 2026, month: 3, current: 1515, cash: 0, contributed: 1500 },
+    ];
+    const r = monthlyReturns(evo);
+    close(r[1], 0.01);
+    // (1515 - 1010 - 500) / (1010 + 250)
+    close(r[2], 5 / 1260);
+  });
+
+  test('caixa entra no patrimonio', () => {
+    const evo = [
+      { year: 2026, month: 1, current: 900, cash: 100, contributed: 1000 },
+      { year: 2026, month: 2, current: 920, cash: 100, contributed: 1000 },
+    ];
+    close(monthlyReturns(evo)[1], 0.02);
+  });
+
+  test('acumulado encadeia os meses', () => {
+    const acc = accumulate([0.1, null, 0.1]);
+    close(acc[0], 0.1);
+    close(acc[1], 0.1);
+    close(acc[2], 0.21);
+  });
+
+  test('serie do periodo comeca do zero e traz o CDI acumulado', () => {
+    const evo = [
+      { year: 2025, month: 12, current: 1000, cash: 0, contributed: 1000, cdi: 1 },
+      { year: 2026, month: 1, current: 1010, cash: 0, contributed: 1000, cdi: 1 },
+      { year: 2026, month: 2, current: 1030.2, cash: 0, contributed: 1000, cdi: 1 },
+    ];
+    const year = EVOLUTION_PERIODS.find((p) => p.key === 'year');
+    const indices = year.months(evo, new Date(2026, 1, 10));
+    assert.deepEqual(indices, [1, 2]);
+    const series = returnsSeries(evo, indices);
+    close(series[0].portfolio, 1);
+    close(series[1].portfolio, 3.02);
+    close(series[1].cdi, 2.01);
+  });
+
+  test('sem CDI no cache, a linha do CDI fica vazia', () => {
+    const evo = [
+      { year: 2026, month: 1, current: 100, cash: 0, contributed: 100, cdi: null },
+      { year: 2026, month: 2, current: 101, cash: 0, contributed: 100, cdi: null },
+    ];
+    assert.equal(returnsSeries(evo, [0, 1])[1].cdi, null);
+  });
+});

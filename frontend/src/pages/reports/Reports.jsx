@@ -1,5 +1,7 @@
 // Página Relatórios (/relatorios): catálogo dos relatórios, cada um para abrir no app ou exportar em PDF.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';

@@ -1,5 +1,7 @@
 // Página Carteira (/investimentos): patrimônio, lucro, evolução x CDI, onde está o dinheiro e a tabela de ativos.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { investmentsApi, quotesApi } from '../../../api/resources';

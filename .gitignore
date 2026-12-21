@@ -1,34 +1,18 @@
-# Frontend
-frontend/dist/
-frontend/node_modules/
-
-# Backend
-backend/__pycache__/
-backend/**/__pycache__/
-backend/*.egg-info/
-backend/.pytest_cache/
-
-# Env
+# Segredos
 .env
-.env.local
-*.venv/
-venv/
+.env.*
+!.env.example
 
-# Claude Code local settings (may contain local permissions/history)
-.claude/
+# Python
+.venv/
+.pytest_cache/
 
-# Editor
+# Arquivos locais do backend (fotos e dados de dev)
+backend/data/
+
+# Node
+node_modules/
+
+# Editor e ferramentas
 .vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Arquivos locais soltos na raiz (planilhas exportadas, paginas salvas, scripts soltos, etc.)
-/*.xlsx
-/*.html
-backend/scripts/
-
-# Copias locais de dados (nunca commitar)
-backups/
+.claude/

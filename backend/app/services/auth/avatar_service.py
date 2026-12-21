@@ -1,10 +1,12 @@
-"""Foto de perfil guardada no bucket publico `avatars` do Supabase Storage.
+"""Foto de perfil: no bucket publico `avatars` do Supabase Storage (producao) ou no disco (local).
 
 O navegador ja manda a foto cortada e pequena; aqui so' conferimos o formato,
-enviamos com a chave secreta (SUPABASE_SERVICE_KEY) e devolvemos o link publico.
-Cada envio usa um nome novo, entao o navegador nunca mostra a foto antiga do cache.
-Em desenvolvimento os arquivos ficam em `dev/`, para um banco local (copia da
-producao) nunca apagar a foto de alguem de verdade.
+guardamos e devolvemos o link dela. Cada envio usa um nome novo, entao o
+navegador nunca mostra a foto antiga do cache.
+
+Com SUPABASE_SERVICE_KEY (so' nas env vars do Render) a foto vai para o bucket SUPABASE_BUCKET.
+Sem ela, com FLASK_DEBUG=1, vai para `DATA_DIR/avatars/<usuario>/` e e' servida
+pela propria API: o ambiente local nunca toca no Storage de producao.
 """
 
 import os
@@ -13,12 +15,16 @@ import secrets
 import urllib.error
 import urllib.request
 
+from flask import current_app
+
 from app.core.errors import ApiError
 
-BUCKET = "avatars"
+BUCKET = os.environ.get("SUPABASE_BUCKET") or "avatars"
 MAX_BYTES = 1024 * 1024
+LOCAL_URL = "/api/auth/avatars"
 
 _EXTENSIONS = {"image/webp": "webp", "image/jpeg": "jpg", "image/png": "png"}
+_SAFE_NAME = re.compile(r"^[A-Za-z0-9-]+$|^[0-9a-f]{16}\.(webp|jpg|png)$")
 
 
 def _detect_type(data):
@@ -36,22 +42,22 @@ def _project_url():
     if explicit:
         return explicit.rstrip("/")
     # O usuario do pooler do Supabase e' "postgres.<id do projeto>".
-    for name in ("DATABASE_URL", "QUOTES_DATABASE_URL"):
-        match = re.search(r"://postgres\.([a-z0-9]+):", os.environ.get(name, ""))
-        if match:
-            return f"https://{match.group(1)}.supabase.co"
-    return None
+    match = re.search(r"://postgres\.([a-z0-9]+):", os.environ.get("DATABASE_URL", ""))
+    return f"https://{match.group(1)}.supabase.co" if match else None
 
 
-def _config():
+def _supabase():
+    """(url, chave) do Supabase, ou None quando a foto fica no disco local."""
     url, key = _project_url(), os.environ.get("SUPABASE_SERVICE_KEY")
-    if not url or not key:
-        raise ApiError("Envio de foto não configurado no servidor", 503)
-    return url, key
+    if url and key:
+        return url, key
+    if os.environ.get("FLASK_DEBUG") == "1":
+        return None
+    raise ApiError("Envio de foto não configurado no servidor", 503)
 
 
-def _prefix():
-    return "dev/" if os.environ.get("FLASK_DEBUG") == "1" else ""
+def local_dir():
+    return os.path.join(current_app.config["DATA_DIR"], "avatars")
 
 
 def _call(method, url, key, data=None, content_type=None):
@@ -67,7 +73,7 @@ def _call(method, url, key, data=None, content_type=None):
 
 
 def upload_avatar(user_id, data):
-    """Envia a foto e devolve o link publico dela."""
+    """Guarda a foto e devolve o link dela."""
     if not data:
         raise ApiError("Escolha uma imagem", 400)
     if len(data) > MAX_BYTES:
@@ -76,24 +82,45 @@ def upload_avatar(user_id, data):
     if not content_type:
         raise ApiError("Use uma imagem JPG, PNG ou WebP", 400)
 
-    url, key = _config()
-    path = f"{_prefix()}{user_id}/{secrets.token_hex(8)}.{_EXTENSIONS[content_type]}"
+    name = f"{secrets.token_hex(8)}.{_EXTENSIONS[content_type]}"
+    supabase = _supabase()
+    if supabase is None:
+        folder = os.path.join(local_dir(), str(user_id))
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, name), "wb") as fh:
+            fh.write(data)
+        return f"{LOCAL_URL}/{user_id}/{name}"
+    url, key = supabase
+    path = f"{user_id}/{name}"
     _call("POST", f"{url}/storage/v1/object/{BUCKET}/{path}", key, data, content_type)
     return f"{url}/storage/v1/object/public/{BUCKET}/{path}"
 
 
+def local_file(user_id, name):
+    """Caminho no disco de uma foto local, ou None se o nome nao e' valido ou o arquivo nao existe."""
+    if not (_SAFE_NAME.match(str(user_id)) and _SAFE_NAME.match(name)):
+        return None
+    path = os.path.join(local_dir(), str(user_id), name)
+    return path if os.path.isfile(path) else None
+
+
 def delete_avatar(user_id, avatar_url):
-    """Apaga do bucket uma foto enviada por este usuario. Falha aqui nao bloqueia a troca."""
-    url = _project_url()
-    key = os.environ.get("SUPABASE_SERVICE_KEY")
-    if not url or not key or not avatar_url:
+    """Apaga uma foto enviada por este usuario. Falha aqui nao bloqueia a troca."""
+    if not avatar_url:
+        return
+    own_local = f"{LOCAL_URL}/{user_id}/"
+    if avatar_url.startswith(own_local):
+        path = local_file(user_id, avatar_url[len(own_local):])
+        if path:
+            os.remove(path)
+        return
+    url, key = _project_url(), os.environ.get("SUPABASE_SERVICE_KEY")
+    if not url or not key:
         return
     base = f"{url}/storage/v1/object/public/{BUCKET}/"
-    own = f"{base}{_prefix()}{user_id}/"
-    if not avatar_url.startswith(own):
+    if not avatar_url.startswith(f"{base}{user_id}/"):
         return
-    path = avatar_url[len(base):]
     try:
-        _call("DELETE", f"{url}/storage/v1/object/{BUCKET}/{path}", key)
+        _call("DELETE", f"{url}/storage/v1/object/{BUCKET}/{avatar_url[len(base):]}", key)
     except ApiError:
         pass

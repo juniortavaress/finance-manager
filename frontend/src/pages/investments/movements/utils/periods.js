@@ -1,5 +1,7 @@
 // Períodos do filtro de Movimentações (este mês, mês passado, este ano, ano passado, desde o início).
-// Usado por: pages/investments/movements/Movements.jsx
+// Usado por:
+//   - app/pages.test.jsx
+//   - pages/investments/movements/Movements.jsx
 
 // Sem importar format.js: este arquivo roda tambem nos testes do Node (imports sem extensao).
 const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

@@ -1,5 +1,7 @@
 // Página Movimentações (/investimentos/movimentacoes): compras e vendas de ativos por período, com gráfico e histórico.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useCallback, useMemo, useState } from 'react';
 import { investmentsApi, quotesApi } from '../../../api/resources';

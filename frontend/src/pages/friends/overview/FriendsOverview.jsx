@@ -1,5 +1,7 @@
 // Página Amigos (/amigos): visão geral com abas de pessoas, grupos, pendências e atividade.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';

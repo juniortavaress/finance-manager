@@ -1,5 +1,7 @@
 // Página de cadastro de novo usuário (/register).
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useState } from 'react';
 import { useLocation, Navigate, Link } from 'react-router-dom';

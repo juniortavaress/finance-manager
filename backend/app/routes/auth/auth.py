@@ -1,7 +1,7 @@
 import datetime as dt
 import uuid
 
-from flask import Blueprint, g, request
+from flask import Blueprint, abort, g, request, send_file
 
 from app.core.auth_decorator import login_required
 from app.core.errors import ApiError
@@ -18,7 +18,7 @@ from app.services.auth.account_email_service import (
 from app.core.rate_limit import client_ip, hit, reset
 from app.core.session_cookie import forget_session, remember_token
 from app.core.validation import clean_currency
-from app.services.auth.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, upload_avatar
+from app.services.auth.avatar_service import MAX_BYTES as AVATAR_MAX_BYTES, delete_avatar, local_file, upload_avatar
 from app.services.auth.auth_service import describe_device, hash_password, issue_token, start_session, verify_password
 
 auth_bp = Blueprint("auth", __name__)
@@ -221,6 +221,15 @@ def upload_my_avatar():
     db.session.commit()
     delete_avatar(user.id, old_url)
     return {"user": user.private_dict()}
+
+
+@auth_bp.get("/avatars/<user_id>/<name>")
+def local_avatar(user_id, name):
+    """Foto de perfil guardada no disco (so' existe no ambiente local, sem Supabase)."""
+    path = local_file(user_id, name)
+    if not path:
+        abort(404)
+    return send_file(path, max_age=31536000)
 
 
 @auth_bp.delete("/me/avatar")

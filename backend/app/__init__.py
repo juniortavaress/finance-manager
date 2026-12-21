@@ -2,7 +2,6 @@ import gzip
 import os
 
 from flask import Flask, g, request
-from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.core.extensions import db, migrate
@@ -15,19 +14,12 @@ def _is_debug():
 
 
 def _jwt_secret():
-    secret = os.environ.get("JWT_SECRET")
+    secret = os.environ.get("SECRET_KEY")
     if secret:
         return secret
     if _is_debug():
         return "dev-secret"
-    raise RuntimeError("JWT_SECRET não definido")
-
-
-def _cors_origins():
-    origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-    if origins or not _is_debug():
-        return origins
-    return ["http://localhost:5173"]
+    raise RuntimeError("SECRET_KEY não definido")
 
 
 def create_app():
@@ -49,13 +41,12 @@ def create_app():
     # Nenhum corpo de requisicao passa disso (a maior e a foto de perfil, ate 1 MB).
     app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
     app.config["JWT_EXPIRES_MINUTES"] = int(os.environ.get("JWT_EXPIRES_MINUTES", "43200"))
+    # Arquivos locais (fotos de perfil sem Supabase): backend/data por padrao.
+    backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    app.config["DATA_DIR"] = os.path.normpath(os.path.join(backend_dir, os.environ.get("DATA_DIR", "data")))
 
     db.init_app(app)
     migrate.init_app(app, db)
-
-    # max_age: o navegador guarda o preflight (OPTIONS) por 2h em vez de fazer
-    # uma ida extra ao servidor antes de CADA chamada da API.
-    CORS(app, origins=_cors_origins(), max_age=7200, expose_headers=["X-Refreshed-Token"])
 
     @app.after_request
     def _send_refreshed_token(response):
@@ -121,6 +112,7 @@ def create_app():
     from app.routes.friends.settlements import settlements_bp
     from app.routes.accounts.export import export_bp
     from app.routes.auth.admin import admin_bp
+    from app.routes.core.health import health_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(banks_bp, url_prefix="/api/banks")
@@ -143,10 +135,7 @@ def create_app():
     app.register_blueprint(settlements_bp, url_prefix="/api/settlements")
     app.register_blueprint(export_bp, url_prefix="/api/export")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
-
-    @app.get("/api/health")
-    def health():
-        return {"status": "ok"}
+    app.register_blueprint(health_bp, url_prefix="/api")
 
     from app.services.investments.fixed_income_service import warm_up_holidays_cache
 

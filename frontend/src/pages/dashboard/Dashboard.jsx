@@ -1,5 +1,7 @@
 // Página Dashboard (/): saldo, entrou x saiu x sobra prevista, categorias, ritmo, gastos por dia, sobra por mês e investimentos.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useCallback, useState } from 'react';
 import { dashboardApi } from '../../api/resources';

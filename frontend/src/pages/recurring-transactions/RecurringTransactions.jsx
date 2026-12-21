@@ -1,5 +1,7 @@
 // Página Recorrentes (/recorrentes): receitas e despesas que se repetem, por situação.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { useCallback, useMemo, useState } from 'react';
 import { recurringApi } from '../../api/resources';
