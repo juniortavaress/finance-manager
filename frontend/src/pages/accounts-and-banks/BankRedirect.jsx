@@ -1,5 +1,7 @@
 // Rota /contas/:bankId: redireciona para a página de Contas já com o banco selecionado.
-// Usado por: app/App.jsx
+// Usado por:
+//   - app/App.jsx
+//   - app/pages.test.jsx
 
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 

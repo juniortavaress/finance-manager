@@ -1,5 +1,6 @@
 // Modal para criar ou editar uma transação (receita, despesa, parcelada, transferência).
 // Usado por:
+//   - app/shared.test.jsx
 //   - pages/accounts-and-banks/Accounts.jsx
 //   - pages/installment-purchases/Installments.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx
