@@ -146,7 +146,11 @@ export default function ColumnChart({
         margin={{ top: 22, right: 0, bottom: 0, left: 0 }}
         barCategoryGap={6}
         barGap={3}
-        onClick={(state) => state?.activeLabel != null && onBarClick?.(state.activeLabel)}
+        // Pelo indice: com xAxisId proprio o Recharts devolve o numero da coluna em activeLabel, nao a chave.
+        onClick={(state) => {
+          const key = data[Number(state?.activeTooltipIndex)]?.key;
+          if (key != null) onBarClick?.(key);
+        }}
         style={{ cursor: onBarClick ? 'pointer' : 'default' }}
       >
         <XAxis dataKey="key" xAxisId="main" tick={tick} tickLine={false} axisLine={{ stroke: CHART_COLORS.line }} interval={0} />
