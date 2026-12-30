@@ -1,19 +1,30 @@
 // Card "Gastos por categoria" do Dashboard: o mês contra a média dos 3 anteriores; clicar abre as compras da categoria.
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por:
+//   - pages/dashboard/components/MonthView.jsx
+//   - pages/dashboard/components/YearView.jsx
 
 import { fmt } from '../../../shared/utils/format';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 import EmptyState from '../../../shared/components/feedback/EmptyState';
 import { IconGrid } from '../../../shared/components/icons/index';
 
-export default function CategoriesCard({ categories, loading, onOpen }) {
+// Com `year`, a comparacao e' com o total do ano anterior (em `average`); sem ele, mostra a parte de cada uma no gasto.
+function labels(year, hasPrevious) {
+  if (!year) return { note: '% da média mensal', spent: 'gasto no mês', over: 'acima da média', average: 'média mensal (3 meses)' };
+  if (!hasPrevious) return { note: '% do gasto do ano', spent: `gasto em ${year}` };
+  return { note: `% do gasto em ${year - 1}`, spent: `gasto em ${year}`, over: `acima de ${year - 1}`, average: `gasto em ${year - 1}` };
+}
+
+export default function CategoriesCard({ categories, loading, onOpen, year, hasPrevious = true }) {
+  const text = labels(year, hasPrevious);
+  const spentTotal = categories.reduce((sum, c) => sum + c.total, 0);
   const max = Math.max(1, ...categories.map((c) => Math.max(c.total, c.average)));
 
   return (
     <section className="card dv-card dash-card">
       <div className="dv-head">
         <h2 className="dv-title">Gastos por categoria</h2>
-        <span className="dash-head-note">% da média mensal</span>
+        <span className="dash-head-note">{text.note}</span>
       </div>
       {loading ? (
         <div className="dash-body">
@@ -23,14 +34,15 @@ export default function CategoriesCard({ categories, loading, onOpen }) {
         </div>
       ) : categories.length === 0 ? (
         <div className="empty-card">
-          <EmptyState icon={IconGrid} title="Nenhum gasto neste mês" subtitle="Troque o mês ou registre uma despesa pelo botão +." />
+          <EmptyState icon={IconGrid} title={`Nenhum gasto neste ${year ? 'ano' : 'mês'}`} subtitle={`Troque o ${year ? 'ano' : 'mês'} ou registre uma despesa pelo botão +.`} />
         </div>
       ) : (
         <>
           <div className="dash-cats">
             {categories.map((c) => {
-              const pct = c.average > 0 ? Math.round((c.total / c.average) * 100) : null;
-              const tone = pct == null ? '' : pct > 100 ? 'neg' : pct <= 70 ? 'pos' : '';
+              const base = hasPrevious ? c.average : spentTotal;
+              const pct = base > 0 ? Math.round((c.total / base) * 100) : null;
+              const tone = pct == null || !hasPrevious ? '' : pct > 100 ? 'neg' : pct <= 70 ? 'pos' : '';
               return (
                 <button
                   type="button"
@@ -60,16 +72,20 @@ export default function CategoriesCard({ categories, loading, onOpen }) {
             <div className="dash-legend">
               <span>
                 <i className="dash-key dash-key-fill" />
-                gasto no mês
+                {text.spent}
               </span>
-              <span>
-                <i className="dash-key dash-key-over" />
-                acima da média
-              </span>
-              <span>
-                <i className="dash-key dash-key-avg" />
-                média mensal (3 meses)
-              </span>
+              {text.over && (
+                <span>
+                  <i className="dash-key dash-key-over" />
+                  {text.over}
+                </span>
+              )}
+              {text.average && (
+                <span>
+                  <i className="dash-key dash-key-avg" />
+                  {text.average}
+                </span>
+              )}
             </div>
           </div>
         </>

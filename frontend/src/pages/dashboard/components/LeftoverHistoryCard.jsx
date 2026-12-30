@@ -1,5 +1,7 @@
 // Card "Quanto sobra por mês" do Dashboard: entrou x saiu x investiu nos últimos 12 meses e a % da renda guardada; o mês atual (ainda aberto) aparece mas fica fora da % e do melhor mês.
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por:
+//   - pages/dashboard/components/MonthView.jsx
+//   - pages/dashboard/components/YearView.jsx
 
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fmt, monthLabel } from '../../../shared/utils/format';
@@ -57,8 +59,8 @@ function MonthTick({ x, y, payload, months }) {
   );
 }
 
-export default function LeftoverHistoryCard({ history, loading }) {
-  // Celular: so os 6 ultimos meses, para caber na largura com o mes atual a vista.
+export default function LeftoverHistoryCard({ history, loading, onOpenMonth }) {
+  // Celular: so os 6 ultimos meses (no ano, com `onOpenMonth`, todos), para caber na largura com o mes atual a vista.
   const mobile = useMediaQuery('(max-width: 720px)');
   const now = new Date();
   // Tudo real: no mes atual, o que entrou e saiu ate hoje (sem previsao).
@@ -72,7 +74,7 @@ export default function LeftoverHistoryCard({ history, loading }) {
     open: m.year === now.getFullYear() && m.month === now.getMonth() + 1,
     key: `${m.year}-${m.month}`,
   }));
-  const shown = mobile ? months.slice(-6) : months;
+  const shown = mobile && !onOpenMonth ? months.slice(-6) : months;
   const withIncome = months.filter((m) => m.income > 0);
   // O mes atual ainda nao fechou (o % dele muda ate o fim): so' meses fechados entram na conta.
   const closedWithIncome = withIncome.filter((m) => !m.open);
@@ -88,12 +90,12 @@ export default function LeftoverHistoryCard({ history, loading }) {
         <h2 className="dv-title">Quanto sobra por mês</h2>
         <span className="dash-head-note">% da renda guardada</span>
       </div>
-      <div className="dash-body dash-hist-body">
+      <div className="dash-body">
         {loading ? (
           <Skeleton height={250} />
         ) : withIncome.length === 0 ? (
           <div className="empty-card">
-            <EmptyState icon={IconChart} title="Nenhuma receita nos últimos 12 meses" subtitle="Registre suas receitas para ver quanto sobra." />
+            <EmptyState icon={IconChart} title={onOpenMonth ? 'Nenhuma receita neste ano' : 'Nenhuma receita nos últimos 12 meses'} subtitle="Registre suas receitas para ver quanto sobra." />
           </div>
         ) : (
           <>
@@ -106,7 +108,13 @@ export default function LeftoverHistoryCard({ history, loading }) {
             )}
             <div className="dash-hist">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={shown} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barGap={2} barCategoryGap="22%">
+                <BarChart data={shown} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barGap={2} barCategoryGap="22%"
+                  style={onOpenMonth ? { cursor: 'pointer' } : undefined}
+                  onClick={onOpenMonth ? (state) => {
+                    const month = shown[Number(state?.activeTooltipIndex)]?.month;
+                    if (month) onOpenMonth(month);
+                  } : undefined}
+                >
                   <XAxis dataKey="key" interval={0} tickLine={false} axisLine={{ stroke: CHART_COLORS.line }} height={34} tick={<MonthTick months={shown} />} />
                   <YAxis hide />
                   <Tooltip content={<MonthTooltip />} cursor={{ fill: CHART_COLORS.bg, radius: 4 }} isAnimationActive={false} />

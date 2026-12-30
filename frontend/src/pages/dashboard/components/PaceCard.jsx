@@ -1,5 +1,5 @@
 // Card "Ritmo do mês" do Dashboard: gasto acumulado do mês contra o mês passado; passar o mouse mostra os valores do dia.
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por: pages/dashboard/components/MonthView.jsx
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fmt } from '../../../shared/utils/format';
@@ -64,7 +64,7 @@ export default function PaceCard({ insights, loading }) {
         <h2 className="dv-title">Ritmo do mês</h2>
         <span className="dash-head-note">gasto acumulado</span>
       </div>
-      <div className="dash-body dash-pace-body">
+      <div className="dash-body">
         {change != null && (
           <div className="dash-stat">
             <b className={`num ${change > 0 ? 'neg' : 'pos'}`}>{`${change >= 0 ? '+' : '−'}${Math.round(Math.abs(change))}%`}</b>

@@ -7,12 +7,10 @@
 //   - pages/installment-purchases/Installments.jsx
 //   - pages/recurring-transactions/RecurringTransactions.jsx
 
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconSearch, IconSliders } from '../../../../shared/components/icons/index';
 import { closeOnEscape } from '../../../../shared/ui/dropdown/closeOnEscape';
-import MonthSelector from '../../../../shared/components/period/MonthSelector';
-import { MonthFilterContext } from './monthFilterContext';
 import { useExclusivePopup } from '../../../../shared/ui/popups/useExclusivePopup';
 
 /**
@@ -23,9 +21,7 @@ import { useExclusivePopup } from '../../../../shared/ui/popups/useExclusivePopu
  */
 export default function FilterBar({ slot, search, onSearch, placeholder, active, children }) {
   const [open, setOpen] = useState(false);
-  // No celular o mes escolhe-se aqui dentro (no desktop fica ao lado do titulo).
-  const monthCtx = useContext(MonthFilterContext);
-  const hasPopup = !!children || !!monthCtx;
+  const hasPopup = !!children;
   useExclusivePopup(open, () => setOpen(false));
 
   const tools = (
@@ -44,7 +40,7 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
         {hasPopup && (
         <button
           type="button"
-          className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}${children ? '' : ' mobile-only-toggle'}`}
+          className={`filter-toggle${open ? ' open' : ''}${active ? ' active' : ''}`}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={active ? 'Filtros (ativos)' : 'Filtros'}
@@ -64,12 +60,6 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
             onClick={() => setOpen(false)}
           />
           <div className="bank-filter-pop">
-            {monthCtx && (
-              <div className="bank-filter-month">
-                <span>Mês</span>
-                <MonthSelector month={monthCtx.month} onChange={monthCtx.onChange} disabled={monthCtx.disabled} title={monthCtx.title} />
-              </div>
-            )}
             {children}
           </div>
         </>

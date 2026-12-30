@@ -1,5 +1,5 @@
 // Modal "Como a sobra foi calculada" do Dashboard: entrou, já saiu e o previsto (sem estimar o dia a dia).
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por: pages/dashboard/components/MonthView.jsx
 
 import { fmt, fmtDateShort } from '../../../utils/format';
 import ModalBase from '../ModalBase';

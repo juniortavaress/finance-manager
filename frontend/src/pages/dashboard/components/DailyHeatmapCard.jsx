@@ -1,9 +1,10 @@
 // Card "Gastos por dia" do Dashboard: calendário do mês (semanas de segunda a domingo) com tudo o que saiu em cada dia; clicar abre as compras do dia.
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por: pages/dashboard/components/MonthView.jsx
 
 import { valuesHidden } from '../../../shared/utils/privacy';
 import { localIsoDate } from '../../../shared/utils/date';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
+import HeatScale from './HeatScale';
 
 const WEEKDAYS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -63,16 +64,7 @@ export default function DailyHeatmapCard({ heatmap, loading, onOpenDay }) {
                 );
               })}
             </div>
-            <div className="dash-cal-scale">
-              menos
-              <span aria-hidden="true">
-                {[15, 35, 55, 75, 95].map((v) => (
-                  <i key={v} style={{ '--heat': `${v}%` }} />
-                ))}
-              </span>
-              mais
-              <span className="dash-cal-scale-note">valores em R$</span>
-            </div>
+            <HeatScale />
           </>
         )}
       </div>

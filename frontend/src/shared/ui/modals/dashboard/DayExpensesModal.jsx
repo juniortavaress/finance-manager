@@ -1,5 +1,5 @@
 // Modal com as despesas de um dia (aberto pelo calendário de gastos do Dashboard).
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por: pages/dashboard/components/MonthView.jsx
 
 import { transactionsApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';

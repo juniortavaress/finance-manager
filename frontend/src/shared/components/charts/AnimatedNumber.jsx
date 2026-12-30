@@ -1,6 +1,7 @@
 // Valor que corre até o número certo ao aparecer ou mudar (ex.: totais do mês, da carteira).
 // Usado por:
 //   - pages/dashboard/components/MonthSummary.jsx
+//   - pages/dashboard/components/YearSummary.jsx
 //   - pages/friends/overview/FriendsOverview.jsx
 //   - pages/investments/portfolio/Portfolio.jsx
 

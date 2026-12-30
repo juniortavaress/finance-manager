@@ -1,8 +1,5 @@
 // Seletor de mês único do app (setas + calendário de meses), usado no Dashboard e em Contas & Bancos.
-// Usado por:
-//   - pages/accounts-and-banks/Accounts.jsx
-//   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
-//   - pages/dashboard/Dashboard.jsx
+// Usado por: shared/components/period/PeriodSelector.jsx
 
 import { useState } from 'react';
 import { monthLabel, monthLabelFull } from '../../utils/format';

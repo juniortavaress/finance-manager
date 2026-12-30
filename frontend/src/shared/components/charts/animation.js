@@ -2,6 +2,7 @@
 // Usado por:
 //   - pages/dashboard/components/LeftoverHistoryCard.jsx
 //   - pages/dashboard/components/PaceCard.jsx
+//   - pages/dashboard/components/YearPaceCard.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/components/charts/ColumnChart.jsx
 //   - shared/ui/modals/investments/InvestmentEvolutionChart.jsx

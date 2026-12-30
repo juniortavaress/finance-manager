@@ -3,6 +3,7 @@
 //   - pages/admin/overview/components/AccessChart.jsx
 //   - pages/dashboard/components/LeftoverHistoryCard.jsx
 //   - pages/dashboard/components/PaceCard.jsx
+//   - pages/dashboard/components/YearPaceCard.jsx
 //   - pages/investments/movements/Movements.jsx
 //   - pages/investments/portfolio/components/EvolutionCard.jsx
 //   - shared/components/charts/ColumnChart.jsx

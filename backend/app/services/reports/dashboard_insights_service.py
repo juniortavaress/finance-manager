@@ -54,6 +54,15 @@ def elapsed_days(year: int, month: int, today: dt.date) -> int:
     return today.day
 
 
+def same_period_last_year(year: int, today: dt.date) -> dt.date:
+    """Ate que dia do ano anterior a `year` comparar: o mesmo dia de hoje no ano
+    atual (29/02 vira 28/02), ou o ano inteiro se `year` ja' fechou."""
+    if year != today.year:
+        return dt.date(year - 1, 12, 31)
+    _, month_end = month_bounds(year - 1, today.month)
+    return month_end.replace(day=min(today.day, month_end.day))
+
+
 def spent_by_day(movements, invoices, start: dt.date, end: dt.date):
     """{data: quanto saiu no dia} entre start e end (inclusive), na regra do "saiu"."""
     by_day = {}

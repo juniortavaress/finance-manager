@@ -71,46 +71,6 @@
 
 /* fundo clicavel que fecha os pop-ups de filtros e de meses */
 
-/* mes dentro do popup de filtros: so no celular */
-.bank-filter-month {
-  display: none;
-}
-.filter-toggle.mobile-only-toggle {
-  display: none;
-}
-@media (max-width: 720px) {
-  .filter-toggle.mobile-only-toggle {
-    display: flex;
-  }
-  .bank-filter-month {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    font-size: 11px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .bank-filter-month .month-selector {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 34px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--ink-soft);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12.5px;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-  .bank-filter-month .month-selector-label {
-    flex: 1;
-  }
-}
-
 .bank-pop-backdrop {
   position: fixed;
   inset: 0;
@@ -314,9 +274,6 @@
 }
 
 .acct-side .month-selector {
-  position: absolute;
-  right: 0;
-  bottom: 0;
   box-sizing: border-box;
   height: 30px;
   display: flex;
@@ -369,9 +326,6 @@
     width: 100%;
     align-items: stretch;
   }
-  .acct-side .month-selector {
-    position: static;
-  }
   /* sem o cabecalho de totais das listas (os totais ja estao nos cartoes de cima) */
   .bank-list-head {
     display: none;
@@ -399,10 +353,6 @@
   .acct-topbar .bank-title > div:last-child {
     min-width: 0;
     padding-right: 74px;
-  }
-  /* o mes sai de cima e vai para dentro do botao de filtros */
-  .acct-side .month-selector {
-    display: none;
   }
   .acct-side {
     width: 100%;
@@ -432,4 +382,11 @@
   border-radius: 4px;
 }
 
+/* visao anual: totais do ano em cima da lista de meses; o botao de filtros nao se aplica a ela */
+.year-totals {
+  margin-bottom: 20px;
+}
 
+.bank-tools-year .filter-toggle {
+  display: none;
+}

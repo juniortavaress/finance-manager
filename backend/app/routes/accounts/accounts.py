@@ -7,6 +7,7 @@ from app.core.errors import ApiError
 from app.core.extensions import db
 from app.models import Account, Asset, Bank, CreditCard, InvestmentAccount, RecurringTransaction, Transaction
 from app.services.accounts.finance_service import delete_account_cascade
+from app.services.accounts.yearly_service import checking_year
 from app.core.validation import clean_currency
 
 accounts_bp = Blueprint("accounts", __name__)
@@ -34,6 +35,13 @@ def _validate_card_days(card):
         raise ApiError("Os dias de fechamento e vencimento devem ficar entre 1 e 31", 400)
     if closing_day == due_day:
         raise ApiError("Dia de fechamento e vencimento devem ser diferentes", 400)
+
+
+@accounts_bp.get("/yearly")
+@login_required
+def yearly():
+    year = int(request.args.get("year", dt.date.today().year))
+    return checking_year(g.current_user.id, year, request.args.get("bank_id"))
 
 
 @accounts_bp.get("/")

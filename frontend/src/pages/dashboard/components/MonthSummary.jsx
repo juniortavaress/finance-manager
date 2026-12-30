@@ -1,33 +1,10 @@
 // Resumo do topo do Dashboard: saldo atual, entrou, saiu até hoje (com o previsto no mês) e sobra prevista, nos cards de número do app; cada um abre o detalhe.
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por: pages/dashboard/components/MonthView.jsx
 
 import { fmt } from '../../../shared/utils/format';
-import Skeleton from '../../../shared/components/feedback/Skeleton';
-import { IconChevronDown } from '../../../shared/components/icons/index';
 import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
-
-function pctText(value) {
-  return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value))}%`;
-}
-
-function StatCard({ label, stripe, onOpen, loading, children }) {
-  return (
-    <div className="card stat-card dash-stat-card" style={{ '--stripe': stripe }}>
-      <div className="label">{label}</div>
-      {loading ? (
-        <>
-          <Skeleton width={110} height={24} style={{ marginBottom: 6 }} />
-          <Skeleton width={80} height={12} />
-        </>
-      ) : (
-        children
-      )}
-      <button type="button" className="stat-card-expand" aria-label={`Ver ${label.toLowerCase()}`} onClick={onOpen}>
-        <IconChevronDown style={{ transform: 'rotate(-90deg)' }} />
-      </button>
-    </div>
-  );
-}
+import { pctText } from '../utils/insights';
+import StatCard from './StatCard';
 
 /** Barra fina: cheio = o que já aconteceu; mais fraco = o que ainda está previsto. */
 function Bar({ done, planned, scale, tone }) {

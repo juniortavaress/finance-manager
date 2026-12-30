@@ -1,5 +1,7 @@
 // Modal com as transações que compõem um total do dashboard (receitas, despesas...).
-// Usado por: pages/dashboard/Dashboard.jsx
+// Usado por:
+//   - pages/dashboard/components/MonthView.jsx
+//   - pages/dashboard/components/YearView.jsx
 
 import { transactionsApi, dashboardApi, quotesApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
@@ -12,22 +14,23 @@ function lastDayIso(year, month) {
   return toLocalIso(new Date(year, month, 0));
 }
 
+/** Sem `month`, a categoria mostra o ano inteiro. */
 export default function TransactionsDrilldownModal({ open, onClose, title, year, month, type, categoryId, categoryById = () => undefined }) {
   const isMonthlyExpenseCard = type === 'expense' && !categoryId;
   const { data, initialLoading } = useFetch(
     () =>
       isMonthlyExpenseCard
         ? dashboardApi.expenseBreakdown(year, month)
-        : transactionsApi.list({
-            date_from: `${year}-${String(month).padStart(2, '0')}-01`,
-            date_to: lastDayIso(year, month),
+        : transactionsApi.listAll({
+            date_from: `${year}-${String(month || 1).padStart(2, '0')}-01`,
+            // O total do ano vai so' ate hoje, sem as parcelas que ainda vao cair.
+            date_to: month || lastDayIso(year, 12) < localIsoDate() ? lastDayIso(year, month || 12) : localIsoDate(),
             type,
             category_id: categoryId || undefined,
             account_type: categoryId ? undefined : 'checking',
             is_invoice_payment: false,
             is_transfer: false,
             status: 'confirmed',
-            page_size: 200,
           }),
     [year, month, type, categoryId]
   );

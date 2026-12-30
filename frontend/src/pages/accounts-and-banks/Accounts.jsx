@@ -28,14 +28,14 @@ import BankCardTab from './components/bank-detail/BankCardTab';
 import BankInvestmentsTab from './components/bank-detail/BankInvestmentsTab';
 import BankTransactionsTab from './components/bank-detail/BankTransactionsTab';
 import { usePageActions } from '../../shared/components/quick-actions/PageActions';
-import MonthSelector from '../../shared/components/period/MonthSelector';
-import { MonthFilterContext } from './components/bank-detail/monthFilterContext';
+import PeriodSelector from '../../shared/components/period/PeriodSelector';
 import PayInvoiceModal from '../../shared/ui/modals/invoices/PayInvoiceModal';
 import TransactionModal from '../../shared/ui/modals/transactions/TransactionModal';
 import Skeleton from '../../shared/components/feedback/Skeleton';
 import BankConfigModal from '../../shared/ui/modals/accounts/BankConfigModal';
 import BankStrip from '../../shared/components/banks/BankStrip';
 import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
+import { CardsYear, CheckingYear, InvestmentsYear } from './components/YearTabs';
 
 const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };
 
@@ -112,6 +112,8 @@ export default function Accounts() {
   // Um mes so' para a pagina toda. Sem escolha do usuario, conta e
   // investimentos abrem no mes atual e o cartao na fatura que pede atencao.
   const [month, setMonth] = useState(null);
+  const [mode, setMode] = useState('month');
+  const [year, setYear] = useState(() => Number(localIsoDate().slice(0, 4)));
   const swipeStart = useRef(null);
   // A busca fica aqui para o seletor de mes dar lugar ao aviso de que
   // ela vale para tudo. Trocar de banco ou de aba comeca uma busca vazia.
@@ -164,6 +166,19 @@ export default function Accounts() {
   const currentMonth = localIsoDate().slice(0, 7);
   const accountMonth = month ?? currentMonth;
   const shownMonth = month ?? ((bank && tab === 'cartao' && invoice?.reference_month.slice(0, 7)) || currentMonth);
+
+  // A busca vale para todo o historico: enquanto ela dura, a lista volta no lugar da visao anual.
+  const yearly = mode === 'year' && !searching;
+  function changeMode(next) {
+    // O ano aberto e' o do mes que estava na tela (o futuro nao tem visao anual).
+    if (next === 'year') setYear(Math.min(Number(shownMonth.slice(0, 4)), Number(currentMonth.slice(0, 4))));
+    else if (mode === 'year' && Number(shownMonth.slice(0, 4)) !== year) setMonth(`${year}-${shownMonth.slice(5, 7)}`);
+    setMode(next);
+  }
+  function openMonth(m) {
+    setMonth(`${year}-${String(m).padStart(2, '0')}`);
+    setMode('month');
+  }
 
   // Total aplicado por conta de investimento.
   const investedByAccount = useMemo(() => {
@@ -325,9 +340,6 @@ export default function Accounts() {
   const statClass = { extrato: '', cartao: ' card-stat', inv: ' inv-stat' };
 
   return (
-    <MonthFilterContext.Provider
-      value={{ month: shownMonth, onChange: setMonth, disabled: searching, title: searching ? 'A busca vale para todo o histórico' : undefined }}
-    >
     <div className="screen active acct-swipe" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="acct-topbar">
         <div className="bank-title">
@@ -352,9 +364,13 @@ export default function Accounts() {
         <div className="acct-side">
           <BankStrip banks={sortedBanks} selectedId={bank?.id} onSelect={selectBank} />
           {/* A busca vale para tudo, entao o mes fica apagado enquanto ela dura. */}
-          <MonthSelector
+          <PeriodSelector
+            mode={mode}
+            onModeChange={changeMode}
             month={shownMonth}
-            onChange={setMonth}
+            onMonthChange={setMonth}
+            year={year}
+            onYearChange={setYear}
             disabled={searching}
             title={searching ? 'A busca vale para todo o histórico' : undefined}
           />
@@ -410,12 +426,29 @@ export default function Accounts() {
                 {TAB_LABELS[key]}
               </button>
             ))}
-            <div className="bank-tools" ref={setToolsSlot} />
+            <div className={`bank-tools${yearly ? ' bank-tools-year' : ''}`} ref={setToolsSlot} />
           </div>
 
-          {/* As abas carregam juntas e ficam montadas: trocar de aba e' imediato. */}
+          {yearly && (
+            <>
+              {tab === 'extrato' && <CheckingYear year={year} bankId={bank?.id} refreshKey={refreshKey} onOpenMonth={openMonth} />}
+              {tab === 'cartao' && (
+                <CardsYear
+                  year={year}
+                  cards={(bank ? [creditCard] : cardAccounts).map((a) => ({ currency: a.currency, invoices: invoicesByCard?.[a.credit_card.id] || [] }))}
+                  rates={rates}
+                  loading={!invoicesByCard}
+                  onOpenMonth={openMonth}
+                />
+              )}
+              {tab === 'inv' && <InvestmentsYear year={year} bankId={bank?.id} onOpenMonth={openMonth} />}
+            </>
+          )}
+
+          {/* As abas carregam juntas e ficam montadas: trocar de aba e' imediato.
+              Na visao anual ficam escondidas, so' com a busca delas a mostra. */}
           {bank ? (
-            <div key={bank.id}>
+            <div key={bank.id} hidden={yearly}>
               {checking && (
                 <div hidden={tab !== 'extrato'}>
                   <BankTransactionsTab
@@ -451,7 +484,7 @@ export default function Accounts() {
               )}
             </div>
           ) : (
-            <div key="todos">
+            <div key="todos" hidden={yearly}>
               {tabs.includes('extrato') && (
                 <div hidden={tab !== 'extrato'}>
                   <AllCheckingTab accounts={checkingList} banks={banks} month={accountMonth} {...tabProps('extrato')} />
@@ -528,6 +561,5 @@ export default function Accounts() {
         />
       )}
     </div>
-    </MonthFilterContext.Provider>
   );
 }

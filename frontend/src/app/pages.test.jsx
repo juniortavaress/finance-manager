@@ -22,7 +22,7 @@ import FriendDetail from '../pages/friends/friend-detail/FriendDetail';
 import GroupDetail from '../pages/friends/group-detail/GroupDetail';
 import BankRedirect from '../pages/accounts-and-banks/BankRedirect';
 import assert from 'node:assert/strict';
-import { savingsRate } from '../pages/dashboard/utils/insights.js';
+import { savingsRate, yearTotals } from '../pages/dashboard/utils/insights.js';
 import { buildPeriods, chartMonths } from '../pages/investments/movements/utils/periods.js';
 import { accumulate, EVOLUTION_PERIODS, monthlyReturns, returnsSeries } from '../pages/investments/portfolio/utils/portfolioReturns.js';
 
@@ -126,6 +126,23 @@ describe('Dashboard', () => {
     expect(screen.getByText('Saldo atual')).toBeInTheDocument();
     expect(screen.getByText('Sobra prevista')).toBeInTheDocument();
   });
+
+  it('switches to the year and opens a month from it', async () => {
+    const year = new Date().getFullYear();
+    const months = [{ year, month: 1, income: 1000, expense: 600, invested: 300 }];
+    const calls = mockApi({
+      'GET dashboard/insights/year': {
+        year, is_current: true, months, previous: { income: 800, expense: 600, invested: 0 }, previous_months: [], categories: [],
+      },
+    });
+    renderApp(<Dashboard />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ano' }));
+    expect(await screen.findByText(`+25% que ${year - 1}`)).toBeInTheDocument();
+    expect(screen.getByText('10% da renda')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir Janeiro' }));
+    expect(screen.getByText('Saldo atual')).toBeInTheDocument();
+    expect(calls.some((c) => c.path === 'dashboard/insights' && c.query === `year=${year}&month=1`)).toBe(true);
+  });
 });
 
 describe('Accounts', () => {
@@ -142,6 +159,26 @@ describe('Accounts', () => {
     expect(screen.getAllByText('Conta corrente').length).toBeGreaterThan(0);
     expect(screen.getAllByText('R$ 1.500,00').length).toBeGreaterThan(0);
     expect(screen.queryByText('Nenhum banco cadastrado ainda.')).toBeNull();
+  });
+
+  it('shows the year month by month and goes back to the chosen month', async () => {
+    const year = new Date().getFullYear();
+    mockApi({
+      'GET banks': { banks: [BANK] },
+      'GET accounts': { accounts: [ACCOUNT] },
+      'GET categories': { categories: [CATEGORY] },
+      'GET accounts/yearly': {
+        year, currency: 'BRL', opening: 1000,
+        months: [{ month: 1, income: 900, expense: 300, invested: 100, transfers: 0, net: 500, balance: 1500 }],
+      },
+    });
+    renderApp(<Accounts />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ano' }));
+    expect(await screen.findByText(`Entrou em ${year}`)).toBeInTheDocument();
+    expect(screen.getByText('entrou R$ 900,00 · saiu R$ 300,00 · investiu R$ 100,00')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Janeiro'));
+    expect(screen.getByText(`Janeiro ${year}`)).toBeInTheDocument();
+    expect(screen.queryByText(`Entrou em ${year}`)).toBeNull();
   });
 
   it('pays an invoice that has not closed yet and zeroes the card', async () => {
@@ -355,6 +392,14 @@ describe('dashboard: insights', () => {
   test('sobra sobre a renda', () => {
     assert.equal(savingsRate(1000, 790), 21);
     assert.equal(savingsRate(0, 10), null);
+  });
+
+  test('o que sobrou no ano desconta o investido', () => {
+    const totals = yearTotals([
+      { income: 1000, expense: 600, invested: 300 },
+      { income: 500, expense: 700, invested: -100 },
+    ]);
+    assert.deepEqual(totals, { income: 1500, expense: 1300, invested: 200, leftover: 0 });
   });
 });
 

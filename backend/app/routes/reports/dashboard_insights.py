@@ -1,6 +1,7 @@
 """Dashboard (/ no app): tudo o que a tela precisa num GET so'.
 
 GET /api/dashboard/insights?year=&month=
+GET /api/dashboard/insights/year?year=     (visao anual)
 
 As contas ficam em services/dashboard_insights_service.py; aqui so' se busca
 no banco, converte para reais e monta a resposta. Os detalhes (modais) usam os
@@ -140,6 +141,19 @@ def _invested_by_month(user_id, start, end, fx_rates):
     return totals
 
 
+def _history_row(movements, invoice_totals, invested, year, month, today):
+    """Um mes do grafico "quanto sobra por mes": o que entrou, saiu (ate hoje) e foi investido."""
+    start, end = month_bounds(year, month)
+    spent = svc.spent_by_day(movements, invoice_totals, start, min(end, today))
+    return {
+        "year": year,
+        "month": month,
+        "income": _money(svc.income_total(movements, start, end)),
+        "expense": _money(sum(spent.values(), Decimal("0"))),
+        "invested": _money(invested.get((year, month), 0)),
+    }
+
+
 def _recurring_item(r, date, fx_rates):
     return {
         "kind": "recurring",
@@ -261,21 +275,7 @@ def insights():
     history = []
     for back in range(HISTORY_MONTHS - 1, -1, -1):
         y, m = svc.shift_month(year, month, -back)
-        m_start, m_end = month_bounds(y, m)
-        upto = min(m_end, today)
-        history.append(
-            {
-                "year": y,
-                "month": m,
-                "income": _money(svc.income_total(movements, m_start, m_end)),
-                "expense": _money(
-                    sum(svc.spent_by_day(movements, invoice_totals, m_start, upto).values(), Decimal("0"))
-                    if upto >= m_start
-                    else 0
-                ),
-                "invested": _money(invested.get((y, m), 0)),
-            }
-        )
+        history.append(_history_row(movements, invoice_totals, invested, y, m, today))
 
     return {
         "period": {
@@ -306,4 +306,59 @@ def insights():
         "categories": categories,
         "heatmap": heatmap,
         "history": history,
+    }
+
+
+@dashboard_insights_bp.get("/year")
+@login_required
+def year_insights():
+    """O ano mes a mes e a comparacao com o ano anterior. No ano atual, os totais
+    do ano anterior vao so' ate o mesmo dia, para comparar periodos iguais."""
+    user_id = g.current_user.id
+    today = dt.date.today()
+    year = int(request.args.get("year", today.year))
+    start, end = dt.date(year, 1, 1), dt.date(year, 12, 31)
+    prev_start, prev_end = dt.date(year - 1, 1, 1), dt.date(year - 1, 12, 31)
+    prev_until = svc.same_period_last_year(year, today)
+
+    fx_rates, _ = get_brl_rates()
+    movements = _load_movements(user_id, prev_start, end, fx_rates)
+    invoices = _load_invoices(user_id, prev_start, end, fx_rates)
+    invoice_totals = [svc.InvoiceTotal(i["closing_date"], i["amount"]) for i in invoices]
+    invested = _invested_by_month(user_id, prev_start, end, fx_rates)
+
+    def rows(y):
+        return [
+            _history_row(movements, invoice_totals, invested, y, m, today)
+            for m in range(1, 13)
+            if dt.date(y, m, 1) <= today
+        ]
+
+    has_previous = any(m.date <= prev_end for m in movements) or any(i.closing_date <= prev_end for i in invoice_totals)
+    previous = None
+    if has_previous:
+        previous = {
+            "income": _money(svc.income_total(movements, prev_start, prev_until)),
+            "expense": _money(
+                sum(svc.spent_by_day(movements, invoice_totals, prev_start, prev_until).values(), Decimal("0"))
+            ),
+            "invested": _money(sum(_invested_by_month(user_id, prev_start, prev_until, fx_rates).values(), Decimal("0"))),
+        }
+
+    totals = svc.category_totals(movements, start, min(end, today))
+    prev_totals = svc.category_totals(movements, prev_start, prev_until)
+    cat_ids = [cid for cid, total in totals.items() if total > 0]
+    cats = Category.query.filter(Category.id.in_(cat_ids)).all() if cat_ids else []
+    categories = [
+        {**c.to_dict(), "total": _money(totals[str(c.id)]), "previous": _money(prev_totals.get(str(c.id), 0))}
+        for c in cats
+    ]
+
+    return {
+        "year": year,
+        "is_current": year == today.year,
+        "months": rows(year),
+        "previous": previous,
+        "previous_months": rows(year - 1) if has_previous else [],
+        "categories": sorted(categories, key=lambda c: c["total"], reverse=True),
     }

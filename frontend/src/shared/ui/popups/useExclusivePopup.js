@@ -6,6 +6,7 @@
 //   - shared/components/layout/Sidebar.jsx
 //   - shared/components/lists/RowMenu.jsx
 //   - shared/components/period/MonthSelector.jsx
+//   - shared/components/period/PeriodSelector.jsx
 //   - shared/components/quick-actions/QuickAddTransaction.jsx
 //   - shared/ui/dropdown/Dropdown.jsx
 

@@ -34,6 +34,12 @@ class MonthTests(unittest.TestCase):
         self.assertEqual(svc.shift_month(2026, 12, -11), (2026, 1))
 
 
+    def test_same_period_last_year(self):
+        self.assertEqual(svc.same_period_last_year(2026, dt.date(2026, 12, 9)), dt.date(2025, 12, 9))
+        self.assertEqual(svc.same_period_last_year(2025, dt.date(2026, 12, 9)), dt.date(2024, 12, 31))
+        self.assertEqual(svc.same_period_last_year(2028, dt.date(2028, 2, 29)), dt.date(2027, 2, 28))
+
+
 class SpentTests(unittest.TestCase):
     def test_spent_counts_checking_by_date_and_invoices_by_closing(self):
         movements = [
