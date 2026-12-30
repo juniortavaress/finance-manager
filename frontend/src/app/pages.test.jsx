@@ -143,6 +143,31 @@ describe('Accounts', () => {
     expect(screen.getAllByText('R$ 1.500,00').length).toBeGreaterThan(0);
     expect(screen.queryByText('Nenhum banco cadastrado ainda.')).toBeNull();
   });
+
+  it('pays an invoice that has not closed yet and zeroes the card', async () => {
+    const card = { ...ACCOUNT, id: 'a2', type: 'credit_card', name: 'Cartão', balance: 0, credit_card: { id: 'cc1', closing_day: 28, due_day: 5 } };
+    let invoice = {
+      id: 'i1', credit_card_id: 'cc1', reference_month: '2999-01-01', closing_date: '2999-01-28', due_date: '2999-02-05',
+      total_amount: 200, paid_amount: 0, outstanding_amount: 200, status: 'open', transactions: [],
+    };
+    const calls = mockApi({
+      'GET banks': { banks: [BANK] },
+      'GET accounts': { accounts: [ACCOUNT, card] },
+      'GET categories': { categories: [CATEGORY] },
+      'GET credit-cards/cc1/invoices': () => ({ invoices: [invoice] }),
+      'GET credit-cards/cc1/invoices/i1': () => ({ invoice }),
+      'POST credit-cards/cc1/invoices/i1/pay': () => {
+        invoice = { ...invoice, paid_amount: 200, outstanding_amount: 0, status: 'paid' };
+        return { invoice };
+      },
+    });
+    renderApp(<Accounts />, { path: '/contas?banco=b1&tab=cartao' });
+    await userEvent.click(await screen.findByText('Pagar fatura'));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar pagamento' }));
+    expect(await screen.findByText('R$ 200,00 já pago')).toBeInTheDocument();
+    expect(screen.queryByText('Pagar fatura')).toBeNull();
+    expect(calls.find((c) => c.path.endsWith('/pay')).body).toEqual({ account_id: 'a1' });
+  });
 });
 
 describe('Recurring transactions', () => {

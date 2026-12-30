@@ -72,6 +72,54 @@ class RouteTestCase(unittest.TestCase):
         return acc
 
 
+class PayOpenInvoiceTests(RouteTestCase):
+    def test_open_invoice_can_be_paid_and_still_receive_purchases(self):
+        from app.models import Account, Category, CreditCard
+
+        user = self.make_user()
+        checking = self.make_account(user)
+        card_account = Account(
+            user_id=user.id, bank_id=checking.bank_id, type="credit_card", name="Cartao",
+            opening_balance_date=dt.date(2026, 1, 1),
+        )
+        category = Category(user_id=user.id, name="Compras", kind="expense")
+        self.db.session.add_all([card_account, category])
+        self.db.session.flush()
+        card = CreditCard(account_id=card_account.id, credit_limit=Decimal("1000"), closing_day=28, due_day=5)
+        self.db.session.add(card)
+        self.db.session.flush()
+        headers = self.auth(user)
+
+        def buy(amount):
+            res = self.client.post("/api/transactions/", headers=headers, json={
+                "description": "Compra", "amount": amount, "type": "expense", "payment_method": "credit",
+                "account_id": str(card_account.id), "category_id": str(category.id), "date": "2999-01-10",
+            })
+            self.assertEqual(res.status_code, 201, res.get_json())
+
+        def invoice():
+            res = self.client.get(f"/api/credit-cards/{card.id}/invoices", headers=headers)
+            return res.get_json()["invoices"][0]
+
+        def pay():
+            res = self.client.post(
+                f"/api/credit-cards/{card.id}/invoices/{invoice()['id']}/pay",
+                headers=headers, json={"account_id": str(checking.id)},
+            )
+            self.assertEqual(res.status_code, 200, res.get_json())
+            return res.get_json()["transaction"]["amount"]
+
+        buy(200)
+        self.assertEqual(invoice()["status"], "open")
+        self.assertEqual(pay(), 200)
+        self.assertEqual(invoice()["outstanding_amount"], 0)
+
+        buy(50)
+        self.assertEqual(invoice()["outstanding_amount"], 50)
+        self.assertEqual(pay(), 50)
+        self.assertEqual(invoice()["paid_amount"], 250)
+
+
 class SharedExpensePermissionTests(RouteTestCase):
     def setUp(self):
         super().setUp()

@@ -273,7 +273,10 @@ export default function Accounts() {
     const currency = (checking || creditCard || investment).currency;
     const patrimony = (checking?.balance || 0) + (investment?.balance || 0) + investedOf(investment);
     const noInvoiceLabel = invoices.length > 0 ? 'sem fatura neste mês' : 'sem faturas';
-    const dueLabel = invoice ? `vence ${fmtDay(invoice.due_date)}` : noInvoiceLabel;
+    // O card mostra o que falta pagar; o que ja foi pago aparece embaixo.
+    const paidLabel = invoice?.paid_amount > 0 ? `${fmt(invoice.paid_amount, currency)} já pago` : '';
+    const dueDayLabel = invoice && (invoice.outstanding_amount > 0 || !paidLabel) ? `vence ${fmtDay(invoice.due_date)}` : '';
+    const dueLabel = [dueDayLabel, paidLabel].filter(Boolean).join(' · ') || noInvoiceLabel;
     if (checking) {
       stats.push({ key: 'extrato', label: 'Conta corrente', value: fmt(checking.balance, checking.currency), sub: 'disponível' });
     }
@@ -281,9 +284,10 @@ export default function Accounts() {
       stats.push({
         key: 'cartao',
         label: 'Cartão de crédito',
-        value: invoicesLoading && !invoice ? '—' : fmt(invoice?.total_amount || 0, creditCard.currency),
+        value: invoicesLoading && !invoice ? '—' : fmt(invoice?.outstanding_amount || 0, creditCard.currency),
         sub: dueLabel,
-        payable: !!invoice && invoice.outstanding_amount > 0 && invoice.closing_date < localIsoDate(),
+        // Vale tambem para fatura aberta: da para pagar antes do fechamento.
+        payable: !!invoice && invoice.outstanding_amount > 0,
       });
     }
     if (investment) {
@@ -304,9 +308,9 @@ export default function Accounts() {
       'disponível'
     );
     const cardTotals = splitTotals(
-      cardRows.filter((r) => r.invoice).map((r) => ({ currency: r.account.currency, value: r.invoice.total_amount })),
+      cardRows.filter((r) => r.invoice).map((r) => ({ currency: r.account.currency, value: r.invoice.outstanding_amount })),
       primaryCurrency,
-      'faturas do mês'
+      'em aberto nas faturas do mês'
     );
     const investmentEntries = investmentRows.map((r) => ({ currency: r.account.currency, value: r.total }));
     const cashEntries = investmentRows.map((r) => ({ currency: r.account.currency, value: r.account.balance }));
