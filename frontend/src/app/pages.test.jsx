@@ -3,7 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it, test } from 'vitest';
+import { describe, expect, it, onTestFinished, test, vi } from 'vitest';
 import { mockApi, renderApp, USER } from '../../test/helpers';
 import ProtectedRoute from '../shared/components/layout/ProtectedRoute';
 import Login from '../pages/auth/login/Login';
@@ -245,6 +245,52 @@ describe('Investments', () => {
     renderApp(<Portfolio />);
     expect(await screen.findByRole('heading', { name: 'Carteira' })).toBeInTheDocument();
     expect(screen.getAllByText('Patrimônio').length).toBeGreaterThan(0);
+  });
+
+  it('updates the cards when a manual value is edited, refetching only the evolution', async () => {
+    // Sem animacao: o relogio do requestAnimationFrame do jsdom nao bate com o performance.now.
+    const realMatchMedia = window.matchMedia;
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation((q) => ({ ...realMatchMedia(q), matches: q.includes('reduced-motion') }));
+    onTestFinished(() => spy.mockRestore());
+    const asset = {
+      id: 'as1', investment_account_id: 'ia1', type: 'renda_fixa', code: null, name: 'Tesouro IPCA', currency: 'USD',
+      fixed_income_type: 'ipca', price_auto_updated: false, bank_id: 'b1',
+      position: { quantity: 2, avg_unit_price: 500, invested_amount: 1000, current_amount: 1000, dividends_total: 0, total_return_pct: 0 },
+    };
+    let failNext = true;
+    const calls = mockApi({
+      'GET banks': { banks: [BANK] },
+      'GET accounts': { accounts: [{ ...ACCOUNT, type: 'investment', currency: 'USD', investment_account: { id: 'ia1' } }] },
+      'GET investments/assets': { assets: [asset], archived_assets: [] },
+      'GET investments/summary': {
+        assets: [{ ...asset, position: { ...asset.position, invested_amount: 5000, current_amount: 5000, invested_amount_original: 1000, current_amount_original: 1000 } }],
+        unallocated_by_bank: [], invested_by_bank: [], total_invested: 5000, total_unallocated: 0, fx_rates: { USD: 5 },
+      },
+      'GET investments/profit-evolution': { evolution: [] },
+      'PATCH investments/assets/as1': () => {
+        if (!failNext) return { asset };
+        failNext = false;
+        return fail(500, 'falhou');
+      },
+    });
+    renderApp(<Portfolio />);
+    const card = (label) => screen.getAllByText(label).map((el) => el.closest('.stat-card')).find(Boolean);
+    await waitFor(() => expect(card('Patrimônio')).toHaveTextContent('5.000,00'));
+
+    await userEvent.click(await screen.findByTitle(/Valor informado por você/));
+    const input = document.querySelector('.iv-desktop input');
+    await userEvent.clear(input);
+    await userEvent.type(input, '120000');
+    const before = calls.length;
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByText('falhou')).toBeInTheDocument();
+    await waitFor(() => expect(input).toBeEnabled());
+    await userEvent.type(input, '{Enter}');
+
+    await waitFor(() => expect(card('Patrimônio')).toHaveTextContent('6.000,00'));
+    await waitFor(() => expect(card('Lucro')).toHaveTextContent('1.000,00'));
+    const gets = calls.slice(before).filter((c) => c.method === 'GET').map((c) => c.path);
+    expect(gets).toEqual(['investments/profit-evolution']);
   });
 
   it('movements show the summary of the year', async () => {

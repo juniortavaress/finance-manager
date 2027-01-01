@@ -26,7 +26,7 @@ import TradeAssetModal from '../../../shared/ui/modals/investments/TradeAssetMod
 import EvolutionCard from './components/EvolutionCard';
 import AllocationCard from './components/AllocationCard';
 import AssetsTable from './components/AssetsTable';
-import { deriveBankSummary } from './utils/investmentSummary';
+import { deriveBankSummary, withManualPrice } from './utils/investmentSummary';
 import { EVOLUTION_PERIODS, equityOf, returnsSeries } from './utils/portfolioReturns';
 import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
 
@@ -73,7 +73,7 @@ export default function Portfolio() {
   const investmentAccounts = useMemo(() => filterInvestment(accounts), [accounts]);
   const [bankId, setBankId] = useState(null);
 
-  const { data: summaryAll, loading: summaryLoading } = useFetch(
+  const { data: summaryAll, setData: setSummaryAll, loading: summaryLoading } = useFetch(
     (signal) => investmentsApi.summary(undefined, signal),
     [],
     { cacheKey: 'investments.summary' }
@@ -83,7 +83,7 @@ export default function Portfolio() {
     [],
     { cacheKey: 'investments.assets' }
   );
-  const { data: evolutionData, initialLoading: evolutionLoading } = useFetch(
+  const { data: evolutionData, initialLoading: evolutionLoading, reload: reloadEvolution } = useFetch(
     (signal) => investmentsApi.profitEvolution(bankId, signal),
     [bankId],
     { cacheKey: 'investments.profit' }
@@ -278,8 +278,8 @@ export default function Portfolio() {
   const [savingPrice, setSavingPrice] = useState(false);
   const settledRef = useRef(false);
 
-  // Aplica o novo valor na lista em memoria (mesma conta do backend para
-  // ativos de preco manual), sem refazer o GET - evita a tabela piscar.
+  // Aplica o novo valor na tabela e nos cartoes em memoria (mesma conta do
+  // backend para ativos de preco manual), sem refazer o GET - evita a tela piscar.
   function applyPriceLocally(assetId, unitPrice) {
     const patch = (a) => {
       if (a.id !== assetId) return a;
@@ -297,6 +297,7 @@ export default function Portfolio() {
       };
     };
     setAssetsData((prev) => (prev ? { ...prev, assets: prev.assets?.map(patch), archived_assets: prev.archived_assets?.map(patch) } : prev));
+    setSummaryAll((prev) => withManualPrice(prev, assetId, unitPrice));
   }
 
   const priceEdit = {
@@ -323,9 +324,12 @@ export default function Portfolio() {
       try {
         await investmentsApi.updateAsset(row.id, { current_unit_price: unitPrice });
         applyPriceLocally(row.id, unitPrice);
+        // O preco manual vale tambem para os meses passados da serie, que so' o backend calcula.
+        reloadEvolution();
         showSuccess('Valor atualizado com sucesso.');
         setEditingId(null);
       } catch (err) {
+        settledRef.current = false; // o campo continua aberto: permite tentar de novo
         showError(err.message || 'Não foi possível atualizar o valor.');
       } finally {
         setSavingPrice(false);

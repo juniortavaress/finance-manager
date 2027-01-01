@@ -63,6 +63,7 @@ export default function AssetsTable({ rows, loading, sort, onSort, onOpen, price
             value={priceEdit.value}
             onChange={priceEdit.onChange}
             onKeyDown={(e) => {
+              e.stopPropagation(); // senao o Enter tambem abre o detalhe do ativo
               if (e.key === 'Enter') priceEdit.onSave(row);
               if (e.key === 'Escape') priceEdit.onCancel();
             }}

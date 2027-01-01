@@ -1,4 +1,4 @@
-// Recorta o resumo "todas as corretoras" para uma corretora específica, sem nova chamada.
+// Ajustes no resumo da carteira sem nova chamada: recorte por corretora e novo valor manual de um ativo.
 // Usado por: pages/investments/portfolio/Portfolio.jsx
 
 /**
@@ -62,5 +62,31 @@ export function deriveBankSummary(summary, bankId) {
       allocatedCost > 0 ? ((totalCurrent + totalDividends - allocatedCost) / allocatedCost) * 100 : null,
     fx_rates: null,
     fx_updated_at: null,
+  };
+}
+
+/**
+ * Resumo "todas as corretoras" com o novo preço manual de um ativo. Como no
+ * backend, moeda estrangeira vai convertida para BRL e guarda o original.
+ */
+export function withManualPrice(summary, assetId, unitPrice) {
+  if (!summary) return summary;
+  return {
+    ...summary,
+    assets: (summary.assets || []).map((a) => {
+      if (a.id !== assetId) return a;
+      const amount = unitPrice != null ? a.position.quantity * unitPrice : null;
+      const foreign = a.currency !== 'BRL';
+      const rate = (foreign && summary.fx_rates?.[a.currency]) || 1;
+      return {
+        ...a,
+        current_unit_price: unitPrice,
+        position: {
+          ...a.position,
+          current_amount: amount != null ? amount * rate : null,
+          ...(foreign && { current_amount_original: amount }),
+        },
+      };
+    }),
   };
 }
