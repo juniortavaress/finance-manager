@@ -6,8 +6,9 @@ import { useBanks } from '../../../shared/hooks/resources/useBanks';
 import { useAccounts } from '../../../shared/hooks/resources/useAccounts';
 import { sortBanks } from '../../../shared/utils/accounts';
 import BankLogo from '../../../shared/components/banks/BankLogo';
-import { IconPencil } from '../../../shared/components/icons/index';
+import { IconPencil, IconBank } from '../../../shared/components/icons/index';
 import BankConfigModal from '../../../shared/ui/modals/accounts/BankConfigModal';
+import EmptyState from '../../../shared/components/feedback/EmptyState';
 
 function accountsSummary(bankAccounts) {
   const parts = [];
@@ -35,7 +36,7 @@ export default function BanksSection() {
       </div>
 
       <div className="set-card set-list">
-        {sortedBanks.length === 0 && <div className="set-empty">Nenhum banco cadastrado ainda.</div>}
+        {sortedBanks.length === 0 && <div className="empty-card"><EmptyState icon={IconBank} title="Nenhum banco cadastrado ainda" /></div>}
         {sortedBanks.map((bank) => (
           <div className="set-row" key={bank.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>

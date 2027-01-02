@@ -65,12 +65,26 @@
   font-weight: 600;
 }
 
-.empty-card .empty-block {
-  padding-bottom: 0;
+/* Cartao vazio esticado pelo vizinho: o bloco ocupa a altura que sobra e fica no meio dela. */
+.card:has(> .empty-card),
+.am-card:has(> .empty-block, > .am-scroll > .empty-block, > .am-pad > .empty-block),
+.am-scroll:has(> .empty-block),
+.am-pad:has(> .empty-block),
+.dash-body:has(> .empty-card) {
+  display: flex;
+  flex-direction: column;
 }
 
-.empty-card .empty-block-action {
-  display: none;
+.dash-body:has(> .empty-card),
+.am-card > :has(> .empty-block),
+.am-card > .empty-block {
+  flex: 1 0 auto;
+}
+
+.empty-card {
+  flex: 1 0 auto;
+  display: grid;
+  min-height: 220px;
 }
 
 .empty-block-sub {
@@ -85,7 +99,7 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  padding: 0 16px 24px;
+  padding: 16px;
   text-align: center;
 }
 
@@ -112,13 +126,8 @@
   color: var(--ink);
 }
 
-.empty-block-action {
-  min-height: 42px;
-  display: flex;
-  align-items: flex-end;
-}
-
 .empty-block button {
+  margin-top: 8px;
   padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 20px;

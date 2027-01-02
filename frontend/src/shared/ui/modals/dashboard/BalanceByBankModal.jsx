@@ -5,6 +5,8 @@ import { dashboardApi } from '../../../../api/resources';
 import { useFetch } from '../../../hooks/useFetch';
 import { fmt } from '../../../utils/format';
 import ModalBase from '../ModalBase';
+import EmptyState from '../../../components/feedback/EmptyState';
+import { IconBank } from '../../../components/icons/index';
 
 export default function BalanceByBankModal({ open, onClose }) {
   const { data, loading } = useFetch(() => dashboardApi.balanceByBank(), []);
@@ -18,7 +20,7 @@ export default function BalanceByBankModal({ open, onClose }) {
       size="lg"
       scroll
     >
-          {!loading && banks.length === 0 && <div className="empty-state">Nenhum banco cadastrado.</div>}
+          {!loading && banks.length === 0 && <div className="empty-card"><EmptyState icon={IconBank} title="Nenhum banco cadastrado" /></div>}
           {banks.flatMap(({ bank, balances }) =>
             (balances || []).map((b) => (
               <div className="bank-row" key={`${bank.id}-${b.currency}`}>

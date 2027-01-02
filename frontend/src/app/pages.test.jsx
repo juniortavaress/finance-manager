@@ -149,7 +149,7 @@ describe('Accounts', () => {
   it('shows an empty state when there is no bank yet', async () => {
     mockApi({ 'GET banks': { banks: [] }, 'GET accounts': { accounts: [] } });
     renderApp(<Accounts />);
-    expect(await screen.findByText('Nenhum banco cadastrado ainda.')).toBeInTheDocument();
+    expect(await screen.findByText('Nenhum banco cadastrado ainda')).toBeInTheDocument();
   });
 
   it('lists the banks and accounts with their balance', async () => {
@@ -158,7 +158,7 @@ describe('Accounts', () => {
     expect((await screen.findAllByLabelText('Nubank')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Conta corrente').length).toBeGreaterThan(0);
     expect(screen.getAllByText('R$ 1.500,00').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Nenhum banco cadastrado ainda.')).toBeNull();
+    expect(screen.queryByText('Nenhum banco cadastrado ainda')).toBeNull();
   });
 
   it('shows the year month by month and goes back to the chosen month', async () => {

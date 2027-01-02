@@ -264,10 +264,6 @@
 
 /* card inteiro vazio: altura propria para o conteudo ficar no meio */
 
-.empty-card {
-  height: 220px;
-}
-
 /* transações list */
 
 .tx-row {
@@ -448,13 +444,6 @@
   width: 100%;
   font-family: 'IBM Plex Sans', sans-serif;
   color: var(--ink);
-}
-
-.empty-state {
-  padding: 24px 0;
-  text-align: center;
-  color: var(--ink-faint);
-  font-size: 13px;
 }
 
 @media (max-width: 480px) {

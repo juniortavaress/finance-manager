@@ -18,6 +18,8 @@ import {
   sumValues,
 } from '../../../utils/dividends';
 import ModalBase from '../ModalBase';
+import EmptyState from '../../../components/feedback/EmptyState';
+import { IconCoin } from '../../../components/icons/index';
 
 /**
  * Detalhamento de um periodo (mes 'AAAA-MM' ou ano 'AAAA'): total, comparacao,
@@ -233,7 +235,7 @@ export default function DividendPeriodDetailModal({
                 </div>
               ))}
             </div>
-            {rows.length === 0 && <div className="empty-state">Nenhum recebimento neste período.</div>}
+            {rows.length === 0 && <div className="empty-card"><EmptyState icon={IconCoin} title="Nenhum recebimento neste período" /></div>}
           </div>
         </div>
     </ModalBase>

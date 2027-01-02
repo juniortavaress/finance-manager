@@ -9,6 +9,8 @@ import { fmt, fmtDateShort } from '../../../utils/format';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';
 import { localIsoDate, toLocalIso } from '../../../utils/date';
+import EmptyState from '../../../components/feedback/EmptyState';
+import { IconSwap } from '../../../components/icons/index';
 
 function lastDayIso(year, month) {
   return toLocalIso(new Date(year, month, 0));
@@ -133,7 +135,7 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
               </div>
             ))}
           {!initialLoading && items.length === 0 && (
-            <div className="empty-state">Nenhuma transação neste período.</div>
+            <div className="empty-card"><EmptyState icon={IconSwap} title="Nenhuma transação neste período" /></div>
           )}
           {!initialLoading &&
             items.map((item) => (

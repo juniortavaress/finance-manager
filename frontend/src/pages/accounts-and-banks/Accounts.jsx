@@ -36,6 +36,7 @@ import BankConfigModal from '../../shared/ui/modals/accounts/BankConfigModal';
 import BankStrip from '../../shared/components/banks/BankStrip';
 import { AllCardsTab, AllCheckingTab } from './components/AllBanksTabs';
 import { CardsYear, CheckingYear, InvestmentsYear } from './components/YearTabs';
+import EmptyState from '../../shared/components/feedback/EmptyState';
 
 const TAB_LABELS = { extrato: 'Conta corrente', cartao: 'Cartão · fatura', inv: 'Investimentos' };
 
@@ -377,7 +378,7 @@ export default function Accounts() {
         </div>
       </div>
 
-      {banks.length === 0 && <div className="empty-state">Nenhum banco cadastrado ainda.</div>}
+      {banks.length === 0 && <div className="empty-card"><EmptyState icon={IconBank} title="Nenhum banco cadastrado ainda" subtitle="Use o + para cadastrar o primeiro." /></div>}
 
       {tab && (
         <>
