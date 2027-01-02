@@ -145,9 +145,32 @@
   .period-line {
     position: static;
   }
-  .period-line .month-selector {
+  /* alvos maiores para o dedo */
+  .acct-side .period-line .month-selector {
     flex: 1;
     justify-content: space-between;
+    height: 38px;
+    padding: 0 3px;
+    border-radius: 19px;
+    font-size: 14px;
+  }
+  .acct-side .period-line .period-nav-btn {
+    width: 44px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .acct-side .period-line .month-selector-label {
+    flex: 1;
+    height: 100%;
+  }
+  .acct-side .period-line .dv-toggle.pill {
+    height: 38px;
+    border-radius: 19px;
+  }
+  .acct-side .period-line .dv-toggle.pill button {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
   }
   .month-row .tx-meta {
     white-space: normal;

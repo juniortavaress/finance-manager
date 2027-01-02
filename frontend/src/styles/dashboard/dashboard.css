@@ -577,4 +577,22 @@ button.dash-cal-day:hover {
   }
 }
 
+/* Dashboard: sem a faixa de bancos no topo, o seletor sobe para a linha de cima */
+@media (min-width: 721px) {
+  .dash-page .period-line {
+    top: 0;
+    bottom: auto;
+  }
+}
 
+/* No celular: "Mes | Ano" ao lado da saudacao e o mes sozinho na linha de baixo */
+@media (max-width: 720px) {
+  .dash-page .dash-title {
+    padding-right: 116px;
+  }
+  .dash-page .period-line .dv-toggle.pill {
+    position: absolute;
+    top: 3px;
+    right: 0;
+  }
+}
