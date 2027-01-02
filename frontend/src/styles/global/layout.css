@@ -48,7 +48,6 @@
   cursor: pointer;
 }
 .sidebar-toggle:hover {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
 }
 /* recolhido: so' os icones, com o nome na dica */
