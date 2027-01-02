@@ -6,7 +6,7 @@ import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';
 import TransactionsDrilldownModal from '../../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
 import YearBreakdownModal from '../../../shared/ui/modals/dashboard/YearBreakdownModal';
-import { leftoverOf } from '../utils/insights';
+import { leftoverOf, yearFacts } from '../utils/insights';
 import YearSummary from './YearSummary';
 import CategoriesCard from './CategoriesCard';
 import YearPaceCard from './YearPaceCard';
@@ -57,7 +57,7 @@ export default function YearView({ year, categoryById, onOpenMonth }) {
 
       <InvestmentsStrip year={year} />
 
-      {breakdown && <YearBreakdownModal open onClose={close} months={months} onOpenMonth={onOpenMonth} {...breakdown} />}
+      {breakdown && <YearBreakdownModal open onClose={close} months={months} facts={yearFacts(insights, detail.kind)} onOpenMonth={onOpenMonth} {...breakdown} />}
       {detail?.kind === 'category' && (
         <TransactionsDrilldownModal
           open

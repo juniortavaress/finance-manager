@@ -1,9 +1,10 @@
-// Testes do que fica em shared/: por enquanto, o modal de transacao (criar, editar, excluir).
+// Testes do que fica em shared/: o menu lateral e o modal de transacao (criar, editar, excluir).
 
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../../test/helpers';
+import Sidebar from '../shared/components/layout/Sidebar';
 import TransactionModal from '../shared/ui/modals/transactions/TransactionModal';
 
 const ACCOUNT = {
@@ -115,5 +116,19 @@ describe('TransactionModal', () => {
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(sentTo(calls, 'DELETE', 'transactions/t1')).toBeDefined();
     expect(await screen.findByText('Transação excluída com sucesso.')).toBeInTheDocument();
+  });
+});
+
+describe('Sidebar', () => {
+  it('collapses to icons and stays collapsed on the next visit', async () => {
+    mockApi();
+    const { unmount } = renderApp(<Sidebar />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Recolher menu' }));
+    // Recolhido, o nome do item fica na dica do icone.
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
+    unmount();
+    renderApp(<Sidebar />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Abrir menu' }));
+    expect(screen.getByRole('button', { name: 'Recolher menu' })).toBeInTheDocument();
   });
 });

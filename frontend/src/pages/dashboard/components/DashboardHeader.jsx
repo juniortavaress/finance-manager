@@ -21,9 +21,13 @@ export default function DashboardHeader({ children }) {
   return (
     <>
       <header className="dash-header">
-        <div className="dash-hello">
-          <p>{dateLine()}</p>
-          <h1>{greeting(user?.name)}</h1>
+        {/* no celular so esta faixa fica fixa; o saldo rola com a pagina */}
+        <div className="dash-header-bar">
+          <div className="dash-hello">
+            <p>{dateLine()}</p>
+            <h1>{greeting(user?.name)}</h1>
+          </div>
+          {children}
         </div>
         <button type="button" className="dash-balance" title="Ver saldo por banco" onClick={() => setShowBanks(true)}>
           <span>Saldo atual</span>
@@ -33,7 +37,6 @@ export default function DashboardHeader({ children }) {
             <strong className="num">{balance == null ? '—' : <AnimatedNumber value={balance} format={fmt} />}</strong>
           )}
         </button>
-        {children}
       </header>
       {/* fora do topo, para nao herdar o texto branco dele */}
       {showBanks && <BalanceByBankModal open onClose={() => setShowBanks(false)} />}

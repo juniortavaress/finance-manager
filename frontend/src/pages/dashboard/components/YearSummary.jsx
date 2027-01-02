@@ -10,23 +10,23 @@ export default function YearSummary({ year, insights, loading, onOpen }) {
   const totals = yearTotals(months);
   const previous = insights?.previous;
 
-  // Na dica da linha: a comparacao com o ano anterior ou, sem ele, a media por mes.
+  // No cartao do desktop: a comparacao com o ano anterior ou, sem ele, a media por mes.
   function detailOf(key) {
-    if (previous?.[key] > 0) return `${pctText(((totals[key] - previous[key]) / previous[key]) * 100)} que ${year - 1}${insights.is_current ? ', no mesmo período' : ''}`;
-    return `média de ${fmt(totals[key] / (months.length || 1))} por mês`;
+    if (previous?.[key] > 0) return `${pctText(((totals[key] - previous[key]) / previous[key]) * 100)} que ${year - 1}`;
+    return `média ${fmt(totals[key] / (months.length || 1))}/mês`;
   }
 
   const rows = [
     { key: 'income', label: 'Entrou', value: totals.income, tone: 'in', detail: detailOf('income') },
     { key: 'expense', label: 'Saiu', value: totals.expense, tone: 'out', detail: detailOf('expense') },
     { key: 'invested', label: 'Investiu', value: totals.invested, tone: 'inv', detail: detailOf('invested') },
-    { key: 'leftover', label: 'Sobrou', value: totals.leftover, tone: 'rest', detail: 'Entrou menos o que saiu e o que investiu' },
+    { key: 'leftover', label: 'Sobrou', value: totals.leftover, tone: 'rest', detail: 'depois de investir' },
   ];
 
   return (
     <SummaryCard
       title={`Resumo de ${year}`}
-      note={incomeShareText(totals.leftover, totals.income, true)}
+      note={incomeShareText(totals.leftover, totals.income, true, totals.invested)}
       rows={rows}
       scale={Math.max(totals.income, totals.expense, totals.invested, 1)}
       loading={loading}

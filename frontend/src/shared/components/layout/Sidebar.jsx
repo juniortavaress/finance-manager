@@ -1,6 +1,8 @@
 // Menu lateral com os grupos de navegação, privacidade dos valores e o menu do perfil (Configurações, Baixar app, Sair).
 // Para admin, clique duplo no perfil (ou o item do menu) alterna entre o app e a área de administração.
-// Usado por: shared/components/layout/AppLayout.jsx
+// Usado por:
+//   - app/shared.test.jsx
+//   - shared/components/layout/AppLayout.jsx
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -14,7 +16,11 @@ import UserAvatar from './UserAvatar';
 import { useExclusivePopup } from '../../ui/popups/useExclusivePopup';
 import { IconLogout, IconChevronDown, IconDownload, IconEye, IconEyeOff, IconGear, IconHome, IconShield } from '../icons/index';
 
+const COLLAPSED_KEY = 'atmos_sidebar_collapsed';
+
 export default function Sidebar() {
+  // Recolhido: so' os icones. A escolha fica salva neste aparelho.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1');
   const [menuOpen, setMenuOpen] = useState(false);
   const hidden = useSyncExternalStore(subscribePrivacy, valuesHidden);
   const { user, logout } = useAuth();
@@ -46,6 +52,11 @@ export default function Sidebar() {
     };
   }, [menuOpen]);
 
+  function toggleCollapsed() {
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
+    setCollapsed(!collapsed);
+  }
+
   function handleLogout() {
     setMenuOpen(false);
     logout();
@@ -53,7 +64,17 @@ export default function Sidebar() {
   }
 
   return (
-    <div className={`sidebar${inAdmin ? ' admin-mode' : ''}`}>
+    <div className={`sidebar${inAdmin ? ' admin-mode' : ''}${collapsed ? ' collapsed' : ''}`}>
+      <button
+        type="button"
+        className="sidebar-toggle"
+        aria-label={collapsed ? 'Abrir menu' : 'Recolher menu'}
+        title={collapsed ? 'Abrir menu' : 'Recolher menu'}
+        aria-expanded={!collapsed}
+        onClick={toggleCollapsed}
+      >
+        <IconChevronDown style={{ transform: `rotate(${collapsed ? -90 : 90}deg)` }} />
+      </button>
       <div className="brand">
         <svg className="logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="1" y="1" width="38" height="38" rx="10" fill="#0F5C5C" />
@@ -62,7 +83,7 @@ export default function Sidebar() {
           <line x1="20" y1="20" x2="20" y2="11.3" stroke="#EEF2F0" strokeWidth="2" strokeLinecap="round" />
           <line x1="20" y1="20" x2="26" y2="23.2" stroke="#C0912F" strokeWidth="2" strokeLinecap="round" />
         </svg>
-        <div>
+        <div className="brand-text">
           <div className="wordmark">Atmos</div>
           <span className="sub">{inAdmin ? 'administração' : 'gestão financeira'}</span>
         </div>
@@ -71,7 +92,7 @@ export default function Sidebar() {
       <nav>
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="navgroup-label">{group.label}</div>
+            <div className="navgroup-label"><span>{group.label}</span></div>
             {group.items.map(({ to, label, sidebarLabel, icon: Icon, end, disabled }) =>
               disabled ? (
                 <div
@@ -80,7 +101,7 @@ export default function Sidebar() {
                   onClick={() => showInfo(`${label} em breve.`)}
                 >
                   <Icon />
-                  {label}
+                  <span className="navitem-text">{label}</span>
                   <span className="navitem-soon">em breve</span>
                 </div>
               ) : (
@@ -88,12 +109,14 @@ export default function Sidebar() {
                   <NavLink
                     to={to}
                     end={end}
+                    title={collapsed ? label : undefined}
+                    aria-label={collapsed ? label : undefined}
                     className={({ isActive }) => `navitem${isActive ? ' active' : ''}`}
                   >
                     {({ isActive }) => (
                       <>
                         <Icon />
-                        {sidebarLabel || label}
+                        <span className="navitem-text">{sidebarLabel || label}</span>
                         {isActive && !inAdmin && (
                           <span
                             role="button"
@@ -130,6 +153,7 @@ export default function Sidebar() {
       <div className="sidebar-foot" ref={footRef}>
         <button
           className="user-card"
+          aria-label={collapsed ? 'Menu do perfil' : undefined}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}

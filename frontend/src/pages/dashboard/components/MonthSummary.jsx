@@ -21,13 +21,13 @@ export default function MonthSummary({ year, month, insights, loading, onOpen })
   const rows = [
     {
       key: 'income', label: 'Entrou', value: income, tone: 'in', planned: closed ? 0 : data?.income_scheduled_total,
-      detail: closed ? (change == null ? undefined : `${pctText(change)} que o mês anterior`) : `${fmt(projectedIncome)} previsto no mês`,
+      detail: closed ? (change == null ? 'receitas do mês' : `${pctText(change)} que o mês anterior`) : `${fmt(projectedIncome)} previsto no mês`,
     },
     {
       key: 'expense', label: 'Saiu', value: spent, tone: 'out', planned: closed ? 0 : data?.scheduled_total,
-      detail: closed ? undefined : `${fmt(projectedSpent)} previsto no mês`,
+      detail: closed ? (income > 0 ? `${Math.round((spent / income) * 100)}% da renda` : 'despesas do mês') : `${fmt(projectedSpent)} previsto no mês`,
     },
-    { key: 'leftover', label: closed ? 'Sobrou' : 'Sobra', value: leftover, tone: 'left', detail: closed ? undefined : 'Prevista para o fim do mês' },
+    { key: 'leftover', label: closed ? 'Sobrou' : 'Sobra', value: leftover, tone: 'left', detail: closed ? 'entrou menos o que saiu' : 'prevista para o fim do mês' },
   ];
 
   return (

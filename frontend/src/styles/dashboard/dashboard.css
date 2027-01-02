@@ -7,6 +7,9 @@
 
 /* vai de ponta a ponta: anula o respiro do main. As cores sao fixas, o fundo e' escuro nos dois temas */
 .dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
@@ -16,6 +19,16 @@
   padding: 0 40px;
   background: var(--dark);
   color: #fff;
+}
+
+/* no desktop a faixa nao existe para o grid: data/saudacao, saldo e botao ficam lado a lado */
+.dash-header-bar {
+  display: contents;
+}
+
+/* com o periodo aberto, o painel passa por cima do menu de baixo */
+:is(.dash-header, .dash-header-bar):has(.dash-period-panel) {
+  z-index: 50;
 }
 
 .dash-hello p,
@@ -36,6 +49,7 @@
 }
 
 .dash-balance {
+  order: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -55,6 +69,7 @@
 }
 
 .dash-period {
+  order: 2;
   position: relative;
 }
 
@@ -180,27 +195,46 @@
   color: var(--brick);
 }
 
-/* ---------- resumo: entrou, saiu e sobra, uma coluna para cada no desktop ---------- */
+/* ---------- resumo: um cartao por valor no desktop, uma linha por valor nas telas menores ---------- */
 
 .dash-sum {
   margin-bottom: 20px;
 }
 
+@media (min-width: 1101px) {
+  /* so' os cartoes tem moldura: o titulo fica solto em cima deles */
+  .dash-sum.card,
+  .dash-sum.card:hover {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .dash-sum .dv-head {
+    min-height: 0;
+    padding: 0 2px 12px;
+    border: 0;
+  }
+  .dash-sum .dash-head-note {
+    padding: 0;
+  }
+}
+
 .dash-sum-rows {
   display: grid;
   grid-template-columns: repeat(var(--rows), minmax(0, 1fr));
-  padding: 6px 10px;
+  gap: 20px;
 }
 
 .dash-sum-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--ink);
   font-size: 13px;
   text-align: left;
@@ -208,26 +242,38 @@
 }
 
 .dash-sum-row:not(:disabled):hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-color: var(--ink-faint);
 }
 
 .dash-sum-label {
-  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 .dash-sum-row strong {
-  font-size: 18px;
+  order: 1;
+  margin-top: 4px;
+  /* quatro cartoes no ano: a letra diminui antes de o valor encostar na borda */
+  font-size: clamp(16px, 1.5vw, 23px);
   font-weight: 600;
-  text-align: right;
+  white-space: nowrap;
+}
+
+.dash-sum-detail {
+  order: 3;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* cheio = ja aconteceu; a mesma cor mais fraca = previsto */
 .dash-sum-bar {
   position: relative;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  height: 8px;
+  order: 2;
+  height: 6px;
+  margin-top: 12px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   overflow: hidden;
@@ -684,6 +730,29 @@ button.dash-cal-day:hover {
 
 /* ---------- modais do Dashboard ---------- */
 
+/* resumo no topo do detalhe: previsto, mes anterior, diferenca */
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.fact-grid dt {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.fact-grid dd {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .dash-modal-group {
   margin: 14px 0 2px;
   font-size: 11px;
@@ -789,35 +858,66 @@ button.dash-cal-day:hover {
     padding: 6px 0;
   }
   .dash-sum-row {
+    display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    align-items: center;
     height: 38px;
     padding: 0 16px;
+    border: 0;
     border-radius: 0;
+    background: none;
+  }
+  .dash-sum-row:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .dash-sum-label {
+    font-weight: 500;
+    color: var(--ink);
   }
   .dash-sum-row strong {
+    order: 3;
+    margin: 0;
     font-size: 14px;
+    text-align: right;
   }
   .dash-sum-bar {
-    grid-row: auto;
-    grid-column: auto;
     height: 12px;
+    margin: 0;
+  }
+  .dash-sum-detail {
+    display: none;
   }
 }
 
 @media (max-width: 720px) {
-  /* data e saudacao ao lado do botao; o saldo embaixo, sozinho na linha */
+  /* a faixa da data e do botao fica fixa; o saldo vem embaixo e rola */
   .dash-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 20px 12px;
-    height: auto;
-    margin: -20px -20px 16px;
-    padding: 20px 20px 18px;
+    display: contents;
+  }
+  .dash-header-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -20px -20px 0;
+    padding: 14px 20px 12px;
+    background: var(--dark);
+    color: #fff;
+  }
+  .dash-hello {
+    min-width: 0;
   }
   .dash-balance {
-    grid-row: 2;
-    grid-column: 1 / -1;
     align-items: flex-start;
+    width: calc(100% + 40px);
+    margin: 0 -20px 16px;
+    padding: 4px 20px 18px;
+    background: var(--dark);
+    color: #fff;
   }
   .dash-balance strong {
     font-size: 30px;
@@ -842,6 +942,23 @@ button.dash-cal-day:hover {
   }
   .dash-period-months button {
     height: 46px;
+  }
+  /* detalhe: uma informacao por linha */
+  .fact-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .fact-grid > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .fact-grid dt {
+    font-size: 13px;
+  }
+  .fact-grid dd {
+    margin: 0;
+    font-size: 14px;
   }
 }
 

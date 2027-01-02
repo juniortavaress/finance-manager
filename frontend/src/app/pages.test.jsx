@@ -22,7 +22,7 @@ import FriendDetail from '../pages/friends/friend-detail/FriendDetail';
 import GroupDetail from '../pages/friends/group-detail/GroupDetail';
 import BankRedirect from '../pages/accounts-and-banks/BankRedirect';
 import assert from 'node:assert/strict';
-import { savingsRate, yearTotals } from '../pages/dashboard/utils/insights.js';
+import { incomeShareText, monthFacts, savingsRate, yearFacts, yearTotals } from '../pages/dashboard/utils/insights.js';
 import { buildPeriods, chartMonths } from '../pages/investments/movements/utils/periods.js';
 import { accumulate, EVOLUTION_PERIODS, monthlyReturns, returnsSeries } from '../pages/investments/portfolio/utils/portfolioReturns.js';
 
@@ -165,6 +165,11 @@ describe('Dashboard', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Trocar período/ }));
     await userEvent.click(screen.getByRole('button', { name: `Ver o ano de ${year}` }));
     expect(await screen.findByText('sobrou 10% da renda')).toBeInTheDocument();
+    expect(screen.getByText(`+25% que ${year - 1}`)).toBeInTheDocument();
+    // O detalhe repete a comparacao: no celular ela so' aparece nele.
+    await userEvent.click(screen.getByRole('button', { name: /^Entrou/ }));
+    expect(screen.getByText(`Mesmo período de ${year - 1}`).nextSibling).toHaveTextContent('R$ 800,00');
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     await userEvent.click(screen.getByRole('button', { name: 'Abrir Janeiro' }));
     expect(screen.getByText('Saldo atual')).toBeInTheDocument();
     expect(calls.some((c) => c.path === 'dashboard/insights' && c.query === `year=${year}&month=1`)).toBe(true);
@@ -461,6 +466,22 @@ describe('Settings', () => {
 });
 
 describe('dashboard: insights', () => {
+  test('planned and previous month in the detail', () => {
+    const base = { income: 1000, income_previous: 800, projected_income: 1500, spent: 300, projected_spent: 900, cumulative: { previous: [100, 600] } };
+    const text = (facts) => facts.map((f) => `${f.label}: ${f.value}`);
+    assert.deepEqual(text(monthFacts({ ...base, period: { is_current: true } }, 'expense')), ['Até hoje: R$ 300,00', 'Previsto no mês: R$ 900,00', 'Mês passado inteiro: R$ 600,00']);
+    assert.deepEqual(text(monthFacts({ ...base, period: { is_current: false } }, 'income')), ['Total do mês: R$ 1.000,00', 'Mês anterior: R$ 800,00', 'Diferença: +25%']);
+    // Gastar menos e' bom: verde.
+    assert.equal(monthFacts({ ...base, period: { is_current: false } }, 'expense').at(-1).tone, 'pos');
+    assert.deepEqual(yearFacts({ year: 2026, months: [], previous: null }, 'income'), []);
+  });
+
+  test('negative leftover names the reason', () => {
+    assert.equal(incomeShareText(-50, 1000, true, 300), 'investiu mais do que sobrou');
+    assert.equal(incomeShareText(-50, 1000, true), 'gasto maior que a renda');
+    assert.equal(incomeShareText(670, 1000, false), 'sobra 67% da renda');
+  });
+
   test('sobra sobre a renda', () => {
     assert.equal(savingsRate(1000, 790), 21);
     assert.equal(savingsRate(0, 10), null);

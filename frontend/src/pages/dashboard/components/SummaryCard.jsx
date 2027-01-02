@@ -1,4 +1,4 @@
-// Card "Resumo" do Dashboard: uma linha por valor, com barra; clicar na linha abre o detalhe.
+// Resumo do Dashboard: um cartão por valor no desktop e uma linha com barra para cada no celular; clicar abre o detalhe.
 // Usado por:
 //   - pages/dashboard/components/MonthSummary.jsx
 //   - pages/dashboard/components/YearSummary.jsx
@@ -10,7 +10,7 @@ import Skeleton from '../../../shared/components/feedback/Skeleton';
 /**
  * `rows`: { key, label, value, tone ('in' | 'out' | 'inv' | 'left' | 'rest'), planned?, detail? }.
  * Na barra, cheio = o que ja aconteceu; mais fraco = `planned`, o que ainda esta previsto.
- * As barras medem contra `scale`.
+ * As barras medem contra `scale`. `detail` so' cabe no cartao do desktop; no celular ele esta' no modal.
  */
 export default function SummaryCard({ title, note, rows, scale, loading, onOpen }) {
   return (
@@ -24,7 +24,7 @@ export default function SummaryCard({ title, note, rows, scale, loading, onOpen 
           const done = Math.min(Math.max(value, 0) / scale, 1) * 100;
           const rest = Math.min((planned / scale) * 100, 100 - done);
           return (
-            <button type="button" key={key} className="dash-sum-row" title={loading ? undefined : detail} disabled={loading} onClick={() => onOpen(key)}>
+            <button type="button" key={key} className="dash-sum-row" disabled={loading} onClick={() => onOpen(key)}>
               <span className="dash-sum-label">{label}</span>
               <span className={`dash-sum-bar dash-sum-bar-${tone}`} aria-hidden="true">
                 {!loading && <span className="dash-sum-bar-done" style={{ width: `${done}%` }} />}
@@ -37,6 +37,7 @@ export default function SummaryCard({ title, note, rows, scale, loading, onOpen 
                   <AnimatedNumber value={value} format={fmt} />
                 </strong>
               )}
+              <span className="dash-sum-detail">{loading ? ' ' : detail}</span>
             </button>
           );
         })}

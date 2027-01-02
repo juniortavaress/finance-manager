@@ -26,7 +26,58 @@
   padding: 26px 0;
   position: sticky;
   top: 0;
+  /* acima do topo fixo do Dashboard: o botao de recolher e o menu do perfil passam da borda */
+  z-index: 25;
   height: 100vh;
+  transition: width 0.2s var(--ease-out);
+}
+/* "<" discreto do lado de fora, no respiro da pagina */
+.sidebar-toggle {
+  position: absolute;
+  top: calc(var(--header-h) + 10px);
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  margin-left: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.sidebar-toggle:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+/* recolhido: so' os icones, com o nome na dica */
+.sidebar.collapsed {
+  width: 72px;
+}
+.collapsed :is(.brand-text, .navitem-text, .navitem-eye, .navitem-soon, .navgroup-label span, .user-info, .chev) {
+  display: none;
+}
+.collapsed .navitem {
+  justify-content: center;
+  height: 38px;
+}
+/* no lugar do nome do grupo, um traco */
+.collapsed .navgroup-label {
+  margin: 9px 14px;
+  padding: 0;
+  border-top: 1px solid rgba(238, 242, 240, 0.12);
+}
+.collapsed nav > :first-child .navgroup-label {
+  visibility: hidden;
+}
+.collapsed .user-card {
+  justify-content: center;
+  padding: 10px 0;
+}
+.collapsed .user-menu {
+  right: auto;
+  width: 200px;
 }
 .brand {
   display: flex;
@@ -286,6 +337,9 @@
   .brand {
     height: var(--header-h);
     padding: 0 24px;
+  }
+  .collapsed .brand {
+    padding: 0 19px;
   }
   /* o primeiro cabecalho da pagina sobe ate o topo (anula o padding do main) e
      fecha com uma linha na mesma altura da linha da marca */

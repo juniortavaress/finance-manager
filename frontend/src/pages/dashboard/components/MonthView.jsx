@@ -7,6 +7,7 @@ import { useFetch } from '../../../shared/hooks/useFetch';
 import TransactionsDrilldownModal from '../../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
 import DayExpensesModal from '../../../shared/ui/modals/dashboard/DayExpensesModal';
 import LeftoverBreakdownModal from '../../../shared/ui/modals/dashboard/LeftoverBreakdownModal';
+import { monthFacts } from '../utils/insights';
 import MonthSummary from './MonthSummary';
 import CategoriesCard from './CategoriesCard';
 import PaceCard from './PaceCard';
@@ -55,10 +56,10 @@ export default function MonthView({ year, month, categoryById }) {
       <InvestmentsStrip year={year} month={month} />
 
       {detail?.kind === 'income' && (
-        <TransactionsDrilldownModal open onClose={close} title="Receitas do mês" year={year} month={month} type="income" categoryById={categoryById} />
+        <TransactionsDrilldownModal open onClose={close} title="Receitas do mês" year={year} month={month} type="income" facts={monthFacts(insights, 'income')} categoryById={categoryById} />
       )}
       {detail?.kind === 'expense' && (
-        <TransactionsDrilldownModal open onClose={close} title="Despesas do mês" year={year} month={month} type="expense" categoryById={categoryById} />
+        <TransactionsDrilldownModal open onClose={close} title="Despesas do mês" year={year} month={month} type="expense" facts={monthFacts(insights, 'expense')} categoryById={categoryById} />
       )}
       {detail?.kind === 'category' && (
         <TransactionsDrilldownModal

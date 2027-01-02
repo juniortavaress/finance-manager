@@ -9,6 +9,7 @@ import { fmt, fmtDateShort } from '../../../utils/format';
 import ModalBase from '../ModalBase';
 import Skeleton from '../../../components/feedback/Skeleton';
 import { localIsoDate, toLocalIso } from '../../../utils/date';
+import FactGrid from '../../../components/lists/FactGrid';
 import EmptyState from '../../../components/feedback/EmptyState';
 import { IconSwap } from '../../../components/icons/index';
 
@@ -16,8 +17,8 @@ function lastDayIso(year, month) {
   return toLocalIso(new Date(year, month, 0));
 }
 
-/** Sem `month`, a categoria mostra o ano inteiro. */
-export default function TransactionsDrilldownModal({ open, onClose, title, year, month, type, categoryId, categoryById = () => undefined }) {
+/** Sem `month`, a categoria mostra o ano inteiro. `facts`: resumo mostrado acima da lista. */
+export default function TransactionsDrilldownModal({ open, onClose, title, year, month, type, categoryId, facts, categoryById = () => undefined }) {
   const isMonthlyExpenseCard = type === 'expense' && !categoryId;
   const { data, initialLoading } = useFetch(
     () =>
@@ -121,6 +122,7 @@ export default function TransactionsDrilldownModal({ open, onClose, title, year,
           </div>
         ) : null
     }>
+          <FactGrid facts={facts} />
           {initialLoading &&
             [0, 1, 2, 3, 4].map((i) => (
               <div className="tx-row" key={i}>
