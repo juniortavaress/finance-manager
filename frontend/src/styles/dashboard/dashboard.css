@@ -144,12 +144,13 @@
   font-weight: 600;
 }
 
+/* sempre em uma linha: no celular estreito a letra e o espaco diminuem */
 .dash-legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: clamp(8px, 3vw, 16px);
   margin-top: 12px;
-  font-size: 11.5px;
+  font-size: clamp(10px, 3.1vw, 11.5px);
+  white-space: nowrap;
   color: var(--ink-soft);
 }
 

@@ -59,6 +59,13 @@ function MonthTick({ x, y, payload, months }) {
   );
 }
 
+// Uma cor por serie; so' aparece (barra e legenda) a que tem valor em algum mes mostrado.
+const SERIES = [
+  { key: 'income', label: 'Entrou', color: CHART_COLORS.teal, swatch: 'dash-key-in' },
+  { key: 'expenseShown', label: 'Saiu', color: CHART_COLORS.brick, swatch: 'dash-key-out' },
+  { key: 'invested', label: 'Investiu', color: CHART_COLORS.gold, swatch: 'dash-key-inv' },
+];
+
 export default function LeftoverHistoryCard({ history, loading, onOpenMonth }) {
   // Celular: so os 6 ultimos meses (no ano, com `onOpenMonth`, todos), para caber na largura com o mes atual a vista.
   const mobile = useMediaQuery('(max-width: 720px)');
@@ -75,6 +82,7 @@ export default function LeftoverHistoryCard({ history, loading, onOpenMonth }) {
     key: `${m.year}-${m.month}`,
   }));
   const shown = mobile && !onOpenMonth ? months.slice(-6) : months;
+  const series = SERIES.filter((s) => shown.some((m) => m[s.key] > 0));
   const withIncome = months.filter((m) => m.income > 0);
   // O mes atual ainda nao fechou (o % dele muda ate o fim): so' meses fechados entram na conta.
   const closedWithIncome = withIncome.filter((m) => !m.open);
@@ -102,8 +110,8 @@ export default function LeftoverHistoryCard({ history, loading, onOpenMonth }) {
             {overall != null && (
               <div className="dash-stat">
                 <b className={`num ${overall >= 0 ? 'pos' : 'neg'}`}>{Math.round(overall)}%</b>
-                da renda guardada em {closedCount} {closedCount === 1 ? 'mês fechado' : 'meses fechados'}
-                {best ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
+                {mobile ? 'em' : 'da renda guardada em'} {closedCount} {closedCount === 1 ? 'mês fechado' : 'meses fechados'}
+                {best && !mobile ? ` · melhor mês: ${monthLabel(best.month).toLowerCase()} (${Math.round(best.rate)}%)` : ''}
               </div>
             )}
             <div className="dash-hist">
@@ -115,28 +123,22 @@ export default function LeftoverHistoryCard({ history, loading, onOpenMonth }) {
                     if (month) onOpenMonth(month);
                   } : undefined}
                 >
-                  <XAxis dataKey="key" interval={0} tickLine={false} axisLine={{ stroke: CHART_COLORS.line }} height={34} tick={<MonthTick months={shown} />} />
+                  <XAxis dataKey="key" interval={0} tickLine={false} axisLine={{ stroke: CHART_COLORS.line }} height={42} tick={<MonthTick months={shown} />} />
                   <YAxis hide />
                   <Tooltip content={<MonthTooltip />} cursor={{ fill: CHART_COLORS.bg, radius: 4 }} isAnimationActive={false} />
-                  <Bar dataKey="income" fill={CHART_COLORS.teal} maxBarSize={12} radius={[2, 2, 0, 0]} {...seriesAnimation(0)} />
-                  <Bar dataKey="expenseShown" fill={CHART_COLORS.brick} maxBarSize={12} radius={[2, 2, 0, 0]} {...seriesAnimation(120)} />
-                  <Bar dataKey="invested" fill={CHART_COLORS.gold} maxBarSize={12} radius={[2, 2, 0, 0]} {...seriesAnimation(240)} />
+                  {series.map((s, i) => (
+                    <Bar key={s.key} dataKey={s.key} fill={s.color} maxBarSize={12} radius={[2, 2, 0, 0]} {...seriesAnimation(i * 120)} />
+                  ))}
                 </BarChart>
               </ResponsiveContainer>
             </div>
             <div className="dash-legend">
-              <span>
-                <i className="dash-key dash-key-in" />
-                Entrou
-              </span>
-              <span>
-                <i className="dash-key dash-key-out" />
-                Saiu
-              </span>
-              <span>
-                <i className="dash-key dash-key-inv" />
-                Investiu
-              </span>
+              {series.map((s) => (
+                <span key={s.key}>
+                  <i className={`dash-key ${s.swatch}`} />
+                  {s.label}
+                </span>
+              ))}
             </div>
           </>
         )}

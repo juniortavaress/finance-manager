@@ -10,14 +10,17 @@ import { IconGrid } from '../../../shared/components/icons/index';
 
 // Com `year`, a comparacao e' com o total do ano anterior (em `average`); sem ele, mostra a parte de cada uma no gasto.
 function labels(year, hasPrevious) {
-  if (!year) return { note: '% da média mensal', spent: 'gasto no mês', over: 'acima da média', average: 'média mensal (3 meses)' };
+  if (!year) return { note: '% da média mensal', spent: 'gasto', over: 'acima da média', average: 'média de 3 meses' };
   if (!hasPrevious) return { note: '% do gasto do ano', spent: `gasto em ${year}` };
-  return { note: `% do gasto em ${year - 1}`, spent: `gasto em ${year}`, over: `acima de ${year - 1}`, average: `gasto em ${year - 1}` };
+  return { note: `% do gasto em ${year - 1}`, spent: `em ${year}`, over: `acima de ${year - 1}`, average: `em ${year - 1}` };
 }
 
 export default function CategoriesCard({ categories, loading, onOpen, year, hasPrevious = true }) {
   const text = labels(year, hasPrevious);
   const spentTotal = categories.reduce((sum, c) => sum + c.total, 0);
+  // A legenda so' explica o que esta desenhado nas barras.
+  const hasAverage = categories.some((c) => c.average > 0);
+  const hasOver = categories.some((c) => c.average > 0 && c.total > c.average);
   const max = Math.max(1, ...categories.map((c) => Math.max(c.total, c.average)));
 
   return (
@@ -74,13 +77,13 @@ export default function CategoriesCard({ categories, loading, onOpen, year, hasP
                 <i className="dash-key dash-key-fill" />
                 {text.spent}
               </span>
-              {text.over && (
+              {text.over && hasOver && (
                 <span>
                   <i className="dash-key dash-key-over" />
                   {text.over}
                 </span>
               )}
-              {text.average && (
+              {text.average && hasAverage && (
                 <span>
                   <i className="dash-key dash-key-avg" />
                   {text.average}

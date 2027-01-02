@@ -45,29 +45,30 @@ export default function InvestmentsStrip({ year, month }) {
 
   const yearly = month ? null : yearInvestments(evolution, dividendsData?.by_month || [], year);
 
+  // Detalhes curtos: cabem em uma linha tambem no celular.
   const items = month ? [
-    { label: 'Patrimônio', value: fmt(equityOf(shown)), detail: shown ? `lucro total ${signed(totalProfit)}` : '' },
-    { label: 'Aportado no mês', value: fmt(contributed), detail: 'o que saiu do banco para investir' },
+    { label: 'Patrimônio', value: fmt(equityOf(shown)), detail: shown ? `lucro ${signed(totalProfit)}` : '' },
+    { label: 'Aportado no mês', value: fmt(contributed), detail: 'saiu do banco' },
     { label: 'Dividendos no mês', value: fmt(dividends), detail: 'proventos recebidos', tone: 'gold' },
     {
       label: 'Valorização no mês',
       value: signed(growth),
-      detail: point && before ? 'quanto a carteira rendeu no mês' : 'sem o mês anterior para comparar',
+      detail: point && before ? 'ganho da carteira' : 'sem mês anterior',
       tone: growth >= 0 ? 'pos' : 'neg',
     },
   ] : [
-    { label: 'Patrimônio', value: fmt(yearly?.end || 0), detail: `começou o ano em ${fmt(yearly?.start || 0)}` },
-    { label: 'Aportado no ano', value: fmt(yearly?.contributed || 0), detail: 'o que saiu do banco para investir' },
+    { label: 'Patrimônio', value: fmt(yearly?.end || 0), detail: `no início: ${fmt(yearly?.start || 0)}` },
+    { label: 'Aportado no ano', value: fmt(yearly?.contributed || 0), detail: 'saiu do banco' },
     {
       label: 'Dividendos no ano',
       value: fmt(yearly?.dividends || 0),
-      detail: `média de ${fmt((yearly?.dividends || 0) / (yearly?.months.length || 1))} por mês`,
+      detail: `média ${fmt((yearly?.dividends || 0) / (yearly?.months.length || 1))}/mês`,
       tone: 'gold',
     },
     {
       label: 'Valorização no ano',
       value: signed(yearly?.growth || 0),
-      detail: 'quanto a carteira rendeu no ano',
+      detail: 'ganho da carteira',
       tone: (yearly?.growth || 0) >= 0 ? 'pos' : 'neg',
     },
   ];

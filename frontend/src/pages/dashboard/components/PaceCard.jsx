@@ -45,6 +45,7 @@ export default function PaceCard({ insights, loading }) {
   }
 
   const { period, spent_change_pct: change, cumulative } = insights;
+  const changePct = Math.round(change || 0);
   const days = period.days_in_month;
   const actual = cumulative.current;
   const previous = cumulative.previous;
@@ -67,7 +68,7 @@ export default function PaceCard({ insights, loading }) {
       <div className="dash-body">
         {change != null && (
           <div className="dash-stat">
-            <b className={`num ${change > 0 ? 'neg' : 'pos'}`}>{`${change >= 0 ? '+' : '−'}${Math.round(Math.abs(change))}%`}</b>
+            <b className={`num ${changePct > 0 ? 'neg' : 'pos'}`}>{`${changePct > 0 ? '+' : changePct < 0 ? '−' : ''}${Math.abs(changePct)}%`}</b>
             que o mês passado no mesmo dia
           </div>
         )}
@@ -93,10 +94,12 @@ export default function PaceCard({ insights, loading }) {
             <i className="dash-key dash-key-line dash-key-actual" />
             este mês
           </span>
-          <span>
-            <i className="dash-key dash-key-line dash-key-prev" />
-            mês passado
-          </span>
+          {previous.some((v) => v > 0) && (
+            <span>
+              <i className="dash-key dash-key-line dash-key-prev" />
+              mês passado
+            </span>
+          )}
         </div>
       </div>
     </section>
