@@ -122,7 +122,7 @@ export default function CorporateEvents() {
                 <small>Data</small>
                 {fmtDateFull(ev.date)}
               </span>
-              <button type="button" className="iv-ghost danger" title="Remover" onClick={() => setRemoving(ev)}>
+              <button type="button" className="iv-ghost danger" aria-label="Remover" onClick={() => setRemoving(ev)}>
                 <IconTrash />
               </button>
             </div>

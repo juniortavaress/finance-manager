@@ -278,7 +278,7 @@ export default function FriendsOverview() {
           </div>
         </div>
         {pendingCount > 0 && (
-          <button type="button" className="am-bell" onClick={() => setPendingOpen(true)} aria-label="Pendências" title="Pendências">
+          <button type="button" className="am-bell" onClick={() => setPendingOpen(true)} aria-label="Pendências">
             <IconBell />
             <b>{pendingCount}</b>
           </button>

@@ -70,7 +70,7 @@ export default function Reports() {
               <div className="rp-foot">
                 <span className="rp-period-text">{PERIOD_TEXT[r.period]}</span>
                 <div className="rp-foot-actions">
-                  <Link to={`/relatorios/${r.id}?pdf=1`} className="rp-btn ghost" title="Abrir e exportar em PDF">
+                  <Link to={`/relatorios/${r.id}?pdf=1`} className="rp-btn ghost">
                     <IconDownload /> PDF
                   </Link>
                   <Link to={`/relatorios/${r.id}`} className="rp-btn">

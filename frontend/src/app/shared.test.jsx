@@ -108,7 +108,7 @@ describe('TransactionModal', () => {
   it('deletes a transaction after confirming', async () => {
     const calls = mockApi({ 'DELETE transactions/t1': null });
     const { onDeleted } = openModal({ transaction: TRANSACTION });
-    await userEvent.click(await screen.findByTitle('Excluir'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
 
     const confirm = screen.getByRole('heading', { name: 'Excluir transação' }).closest('.modal-overlay');
     await userEvent.click(within(confirm).getByRole('button', { name: 'Excluir' }));

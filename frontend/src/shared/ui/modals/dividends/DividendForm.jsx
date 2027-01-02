@@ -21,7 +21,7 @@ export default function DividendForm({ open, title, subtitle, onClose, onDelete,
       onSubmit={onSubmit}
       headActions={
         onDelete ? (
-          <button type="button" className="modal-delete-trigger" title="Excluir" onClick={onDelete}>
+          <button type="button" className="modal-delete-trigger" aria-label="Excluir" onClick={onDelete}>
             <IconTrash />
           </button>
         ) : null

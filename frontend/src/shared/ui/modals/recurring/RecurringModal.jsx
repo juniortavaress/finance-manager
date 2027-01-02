@@ -185,7 +185,7 @@ export default function RecurringModal({
       title={isEditing ? 'Editar recorrente' : 'Novo recorrente'}
       onSubmit={handleSubmit}
       headActions={<>{isEditing && (
-              <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteModalOpen(true)}>
+              <button type="button" className="modal-delete-trigger" aria-label="Excluir" onClick={() => setDeleteModalOpen(true)}>
                 <IconTrash />
               </button>
             )}</>}

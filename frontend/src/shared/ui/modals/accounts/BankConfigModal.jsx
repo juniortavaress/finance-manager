@@ -279,7 +279,7 @@ export default function BankConfigModal({
       title={isEditing ? 'Configurar banco' : 'Novo banco'}
       onSubmit={handleSubmit}
       headActions={<>{isEditing && (
-              <button type="button" className="modal-delete-trigger" title="Excluir" onClick={openDeleteModal}>
+              <button type="button" className="modal-delete-trigger" aria-label="Excluir" onClick={openDeleteModal}>
                 <IconTrash />
               </button>
             )}</>}

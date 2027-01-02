@@ -301,7 +301,7 @@ export default function RecurringTransactions() {
       whenText(r, next),
     ];
     return (
-      <div className={`rec-row${r.active ? '' : ' paused'}`} key={r.id} onClick={() => setEditingRecurring(r)} title="Editar recorrente">
+      <div className={`rec-row${r.active ? '' : ' paused'}`} key={r.id} onClick={() => setEditingRecurring(r)}>
         <span className="parc-icon" style={{ background: isOverdue ? 'var(--brick-soft)' : `${category?.color_hex || '#8B9A97'}22` }}>
           {isOverdue ? <IconBell style={{ width: 16, height: 16, color: 'var(--brick)' }} /> : category?.icon || '📁'}
         </span>

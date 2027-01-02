@@ -102,7 +102,7 @@ export default function Login() {
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword((v) => !v)}
-              title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
             >
               {showPassword ? <IconEyeOff /> : <IconEye />}
             </button>

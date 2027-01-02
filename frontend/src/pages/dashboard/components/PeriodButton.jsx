@@ -29,7 +29,6 @@ export default function PeriodButton({ mode, period, today, onSelectMonth, onSel
         type="button"
         className="dash-period-btn"
         aria-label={`Trocar período: ${label}`}
-        title={label}
         aria-expanded={open}
         onClick={() => setShownYear(open ? null : period.year)}
       >

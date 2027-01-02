@@ -94,10 +94,10 @@ export default function MovementsHistory({ items, loading, onEdit, onDelete }) {
                   </span>
                 </span>
                 <span className="iv-op-actions">
-                  <button type="button" className="iv-ghost" title="Editar" onClick={() => onEdit(tx)}>
+                  <button type="button" className="iv-ghost" aria-label="Editar" onClick={() => onEdit(tx)}>
                     <IconPencil />
                   </button>
-                  <button type="button" className="iv-ghost danger" title="Excluir" onClick={() => onDelete(tx)}>
+                  <button type="button" className="iv-ghost danger" aria-label="Excluir" onClick={() => onDelete(tx)}>
                     <IconTrash />
                   </button>
                 </span>

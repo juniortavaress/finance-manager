@@ -143,7 +143,6 @@ export default function AvatarCropModal({ file, onClose, onConfirm }) {
                 className="avatar-crop-handle"
                 style={{ left: sel.x + handleOffset, top: sel.y + handleOffset }}
                 onPointerDown={(e) => startDrag('resize', e)}
-                title="Arraste para mudar o tamanho"
               />
             </>
           )}

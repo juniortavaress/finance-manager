@@ -46,7 +46,7 @@ export default function BanksSection() {
                 <div className="set-row-sub">{accountsSummary(accountsOf(bank))}</div>
               </div>
             </div>
-            <button type="button" title="Editar banco" aria-label={`Editar ${bank.name}`} className="set-icon-btn" onClick={() => setEditing(bank)}>
+            <button type="button" aria-label={`Editar ${bank.name}`} className="set-icon-btn" onClick={() => setEditing(bank)}>
               <IconPencil style={{ width: 14, height: 14 }} />
             </button>
           </div>

@@ -101,7 +101,7 @@ function ProfileSection({ user }) {
         <button
           type="button"
           className={`set-avatar-btn${photoBusy ? ' busy' : ''}`}
-          title={user?.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
+          aria-label={user?.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
           disabled={photoBusy}
           onClick={() => fileRef.current?.click()}
         >

@@ -192,7 +192,7 @@ export default function FixedIncomeTradeModal({
       title={`${isEdit ? 'Editar' : isSell ? 'Resgatar' : 'Aportar em'} ${effectiveAsset.code || effectiveAsset.name}`}
       onSubmit={handleSubmit}
       headActions={<>{isEdit && onDelete && (
-              <button type="button" className="modal-delete-trigger" title="Excluir" onClick={onDelete}>
+              <button type="button" className="modal-delete-trigger" aria-label="Excluir" onClick={onDelete}>
                 <IconTrash />
               </button>
             )}</>}

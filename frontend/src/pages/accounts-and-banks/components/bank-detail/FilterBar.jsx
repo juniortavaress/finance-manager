@@ -44,7 +44,6 @@ export default function FilterBar({ slot, search, onSearch, placeholder, active,
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={active ? 'Filtros (ativos)' : 'Filtros'}
-          title="Filtros"
         >
           <IconSliders />
         </button>

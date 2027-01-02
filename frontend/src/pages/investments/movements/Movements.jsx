@@ -284,7 +284,7 @@ export default function Movements() {
           </button>
         ))}
         {month && (
-          <button type="button" className="iv-chip" onClick={() => setMonth('')} title="Tirar o filtro do mês">
+          <button type="button" className="iv-chip" onClick={() => setMonth('')}>
             {monthLabelFull(Number(month.slice(5)))} {month.slice(0, 4)} ✕
           </button>
         )}

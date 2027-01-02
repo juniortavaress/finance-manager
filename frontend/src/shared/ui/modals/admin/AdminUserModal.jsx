@@ -105,7 +105,7 @@ export default function AdminUserModal({ userId, onClose, onChanged }) {
       scroll
       headActions={
         user && !isMe ? (
-          <button type="button" className="modal-delete-trigger" title="Excluir conta" onClick={() => setConfirm('delete')}>
+          <button type="button" className="modal-delete-trigger" aria-label="Excluir conta" onClick={() => setConfirm('delete')}>
             <IconTrash />
           </button>
         ) : null

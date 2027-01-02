@@ -69,7 +69,6 @@ export default function Sidebar() {
         type="button"
         className="sidebar-toggle"
         aria-label={collapsed ? 'Abrir menu' : 'Recolher menu'}
-        title={collapsed ? 'Abrir menu' : 'Recolher menu'}
         aria-expanded={!collapsed}
         onClick={toggleCollapsed}
       >
@@ -122,7 +121,6 @@ export default function Sidebar() {
                             role="button"
                             tabIndex={0}
                             className={`navitem-eye${hidden ? ' on' : ''}`}
-                            title={hidden ? 'Mostrar valores' : 'Ocultar valores'}
                             aria-label={hidden ? 'Mostrar valores' : 'Ocultar valores'}
                             onClick={(e) => {
                               e.preventDefault();

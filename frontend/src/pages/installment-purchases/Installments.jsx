@@ -273,7 +273,6 @@ export default function Installments() {
                   type="button"
                   key={tx.id}
                   className={`parc-cell${isPaid ? ' paid' : tx.id === nextTx?.id ? ' next' : ''}`}
-                  title="Editar parcela"
                   onClick={() => setEditingTx(tx)}
                 >
                   <span className="parc-cell-top">
@@ -420,7 +419,7 @@ export default function Installments() {
                     <span className="num">{[totals.main, totals.sub].filter(Boolean).join(' + ')}</span>
                   </div>
                   {items.map(({ plan: p, bank, currency, category, tx }) => (
-                    <button type="button" className="parc-month-row" key={tx.id} onClick={() => setEditingTx(tx)} title="Editar parcela">
+                    <button type="button" className="parc-month-row" key={tx.id} onClick={() => setEditingTx(tx)}>
                       <span className="parc-icon" style={{ background: `${category?.color_hex || '#8B9A97'}22` }}>
                         {category?.icon || '📁'}
                       </span>

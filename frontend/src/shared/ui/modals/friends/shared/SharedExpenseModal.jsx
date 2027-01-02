@@ -304,7 +304,7 @@ export default function SharedExpenseModal({
       onSubmit={handleSubmit}
       headActions={
         isEditing && canChange && (
-          <button type="button" className="modal-delete-trigger" title="Excluir" onClick={() => setDeleteOpen(true)}>
+          <button type="button" className="modal-delete-trigger" aria-label="Excluir" onClick={() => setDeleteOpen(true)}>
             <IconTrash />
           </button>
         )

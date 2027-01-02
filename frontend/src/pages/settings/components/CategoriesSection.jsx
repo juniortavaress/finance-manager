@@ -37,7 +37,7 @@ function CategoryGrid({ title, items, totalsById, totalsLoading, onEdit }) {
             </div>
             <button
               className="cat-edit-btn"
-              title="Editar categoria"
+              aria-label="Editar categoria"
               onClick={() => onEdit(c)}
               style={{
                 position: 'absolute',
