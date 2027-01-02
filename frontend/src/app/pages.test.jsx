@@ -466,10 +466,10 @@ describe('Settings', () => {
 });
 
 describe('dashboard: insights', () => {
-  test('planned and previous month in the detail', () => {
+  test('planned or previous month in the detail', () => {
     const base = { income: 1000, income_previous: 800, projected_income: 1500, spent: 300, projected_spent: 900, cumulative: { previous: [100, 600] } };
     const text = (facts) => facts.map((f) => `${f.label}: ${f.value}`);
-    assert.deepEqual(text(monthFacts({ ...base, period: { is_current: true } }, 'expense')), ['Até hoje: R$ 300,00', 'Previsto no mês: R$ 900,00', 'Mês passado inteiro: R$ 600,00']);
+    assert.deepEqual(text(monthFacts({ ...base, period: { is_current: true } }, 'expense')), ['Até hoje: R$ 300,00', 'Previsto no mês: R$ 900,00']);
     assert.deepEqual(text(monthFacts({ ...base, period: { is_current: false } }, 'income')), ['Total do mês: R$ 1.000,00', 'Mês anterior: R$ 800,00', 'Diferença: +25%']);
     // Gastar menos e' bom: verde.
     assert.equal(monthFacts({ ...base, period: { is_current: false } }, 'expense').at(-1).tone, 'pos');

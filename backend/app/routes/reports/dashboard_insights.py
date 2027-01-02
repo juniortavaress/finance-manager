@@ -29,7 +29,6 @@ from app.services.accounts.finance_service import month_bounds
 dashboard_insights_bp = Blueprint("dashboard_insights", __name__)
 
 HISTORY_MONTHS = 12  # grafico "quanto sobra por mes"
-CATEGORY_AVG_MONTHS = 3  # media das categorias
 
 
 def _money(value):
@@ -210,12 +209,10 @@ def insights():
     last_day = start + dt.timedelta(days=max(elapsed, 1) - 1)
 
     history_start = month_bounds(*svc.shift_month(year, month, -(HISTORY_MONTHS - 1)))[0]
-    window_start = min(history_start, month_bounds(*svc.shift_month(year, month, -CATEGORY_AVG_MONTHS))[0])
-    window_end = end
 
     fx_rates, _ = get_brl_rates()
-    movements = _load_movements(user_id, window_start, window_end, fx_rates)
-    invoices = _load_invoices(user_id, window_start, window_end, fx_rates)
+    movements = _load_movements(user_id, history_start, end, fx_rates)
+    invoices = _load_invoices(user_id, history_start, end, fx_rates)
     invoice_totals = [svc.InvoiceTotal(i["closing_date"], i["amount"]) for i in invoices]
 
     # ---------- saldo atual das contas correntes (o de hoje, qualquer que seja o mes)
@@ -241,9 +238,9 @@ def insights():
     income_scheduled_total = sum((Decimal(str(s["amount"])) for s in income_scheduled), Decimal("0"))
     projected_income = income + income_scheduled_total
 
-    # ---------- categorias: o mes contra a media dos 3 anteriores
+    # ---------- categorias: o mes contra o anterior
     cat_totals = svc.category_totals(movements, start, end)
-    cat_avgs = svc.category_averages(movements, year, month, CATEGORY_AVG_MONTHS)
+    cat_previous = svc.category_totals(movements, prev_start, prev_end)
     cat_ids = [cid for cid, total in cat_totals.items() if total > 0]
     cats_by_id = {str(c.id): c for c in Category.query.filter(Category.id.in_(cat_ids)).all()} if cat_ids else {}
     categories = sorted(
@@ -251,7 +248,7 @@ def insights():
             {
                 **cats_by_id[cid].to_dict(),
                 "total": _money(cat_totals[cid]),
-                "average": _money(cat_avgs.get(cid, 0)),
+                "previous": _money(cat_previous.get(cid, 0)),
             }
             for cid in cat_ids
             if cid in cats_by_id

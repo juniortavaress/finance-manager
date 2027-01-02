@@ -409,7 +409,7 @@ html:has(.dash-header) {
   background: #3d7a8c;
 }
 
-.dash-key-avg {
+.dash-key-before {
   background: color-mix(in srgb, #3d7a8c 24%, transparent);
 }
 
@@ -483,7 +483,7 @@ html:has(.dash-header) {
 }
 
 .dash-cat-fill,
-.dash-cat-avg,
+.dash-cat-before,
 .dash-cat-over {
   position: absolute;
   top: 0;
@@ -497,7 +497,7 @@ html:has(.dash-header) {
 }
 
 /* a media fica como uma barra clara atras do gasto */
-.dash-cat-avg {
+.dash-cat-before {
   left: 0;
   background: color-mix(in srgb, var(--cat) 24%, transparent);
 }

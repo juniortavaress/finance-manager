@@ -72,17 +72,14 @@ class PaceTests(unittest.TestCase):
 
 
 class CategoryTests(unittest.TestCase):
-    def test_average_of_previous_three_months(self):
+    def test_totals_only_count_the_given_month(self):
         movements = [
-            expense(10, "300", month=9),
-            expense(10, "600", month=10),
             expense(10, "300", month=11),
-            expense(10, "999", month=12),  # o proprio mes nao entra na media
             expense(10, "90", category="lazer", month=11),
+            expense(10, "999", month=12),
         ]
-        avgs = svc.category_averages(movements, 2026, 12)
-        self.assertEqual(avgs["mercado"], D("400"))
-        self.assertEqual(avgs["lazer"], D("30"))
+        previous = svc.category_totals(movements, dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+        self.assertEqual(previous, {"mercado": D("300"), "lazer": D("90")})
         totals = svc.category_totals(movements, dt.date(2026, 12, 1), dt.date(2026, 12, 31))
         self.assertEqual(totals, {"mercado": D("999")})
 

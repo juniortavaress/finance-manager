@@ -122,13 +122,3 @@ def category_totals(movements, start: dt.date, end: dt.date):
         if m.type == "expense" and m.category_id and start <= m.date <= end:
             totals[m.category_id] = totals.get(m.category_id, ZERO) + m.amount
     return totals
-
-
-def category_averages(movements, year: int, month: int, months: int = 3):
-    """{categoria: media mensal} dos `months` meses anteriores ao mes dado."""
-    sums = {}
-    for back in range(1, months + 1):
-        start, end = month_bounds(*shift_month(year, month, -back))
-        for cat, total in category_totals(movements, start, end).items():
-            sums[cat] = sums.get(cat, ZERO) + total
-    return {cat: total / months for cat, total in sums.items()}

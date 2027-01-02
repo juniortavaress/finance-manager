@@ -1,7 +1,7 @@
 // Dashboard de um ano: os mesmos cards do mês, com o ano inteiro e a comparação com o anterior.
 // Usado por: pages/dashboard/Dashboard.jsx
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { dashboardApi } from '../../../api/resources';
 import { useFetch } from '../../../shared/hooks/useFetch';
 import TransactionsDrilldownModal from '../../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
@@ -32,7 +32,6 @@ export default function YearView({ year, categoryById, onOpenMonth }) {
   });
   const loading = initialLoading || !insights;
   const months = insights?.months || EMPTY;
-  const categories = useMemo(() => (insights?.categories || EMPTY).map((c) => ({ ...c, average: c.previous })), [insights]);
   const breakdown = BREAKDOWNS[detail?.kind];
 
   return (
@@ -41,7 +40,7 @@ export default function YearView({ year, categoryById, onOpenMonth }) {
 
       <div className="dash-row">
         <CategoriesCard
-          categories={categories}
+          categories={insights?.categories || EMPTY}
           loading={loading}
           year={year}
           hasPrevious={!!insights?.previous}

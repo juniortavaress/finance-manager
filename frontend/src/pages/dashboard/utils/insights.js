@@ -55,19 +55,19 @@ function comparison(label, value, before, goodUp) {
   ];
 }
 
-/** Topo do detalhe de "Entrou" e "Saiu" do mes: o previsto (so' no mes atual) e o mes anterior. */
+/** Topo do detalhe de "Entrou" e "Saiu" do mes: o previsto no mes atual; num mes fechado, a comparacao com o anterior. */
 export function monthFacts(insights, kind) {
   if (!insights) return [];
   const isIncome = kind === 'income';
   const open = insights.period.is_current;
   const value = isIncome ? insights.income : insights.spent;
-  const before = isIncome ? insights.income_previous : insights.cumulative?.previous?.at(-1);
-  if (!open) return [{ label: 'Total do mês', value: fmt(value) }, ...comparison('Mês anterior', value, before, isIncome)];
-  // Mes pela metade nao se compara em % com um mes inteiro: mostra so' o valor do anterior.
+  if (!open) {
+    const before = isIncome ? insights.income_previous : insights.cumulative?.previous?.at(-1);
+    return [{ label: 'Total do mês', value: fmt(value) }, ...comparison('Mês anterior', value, before, isIncome)];
+  }
   return [
     { label: 'Até hoje', value: fmt(value) },
     { label: 'Previsto no mês', value: fmt(isIncome ? insights.projected_income : insights.projected_spent) },
-    ...(before > 0 ? [{ label: 'Mês passado inteiro', value: fmt(before) }] : []),
   ];
 }
 
