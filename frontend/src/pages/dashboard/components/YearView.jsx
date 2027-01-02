@@ -37,7 +37,7 @@ export default function YearView({ year, categoryById, onOpenMonth }) {
 
   return (
     <>
-      <YearSummary insights={insights} loading={loading} onOpen={(kind) => setDetail({ kind })} />
+      <YearSummary year={year} insights={insights} loading={loading} onOpen={(kind) => setDetail({ kind })} />
 
       <div className="dash-row">
         <CategoriesCard

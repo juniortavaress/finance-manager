@@ -1,5 +1,5 @@
 // Funções de cada recurso do backend (auth, bancos, contas, transações, investimentos...).
-// Usado por: vários arquivos (66 no total)
+// Usado por: vários arquivos (67 no total)
 
 import { api, downloadFile } from './client';
 

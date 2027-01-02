@@ -1,7 +1,5 @@
 // Seletor de período do topo das telas: "Mês | Ano" ao lado das setas de mês ou de ano.
-// Usado por:
-//   - pages/accounts-and-banks/Accounts.jsx
-//   - pages/dashboard/Dashboard.jsx
+// Usado por: pages/accounts-and-banks/Accounts.jsx
 
 import { useState } from 'react';
 import MonthSelector from './MonthSelector';
@@ -57,8 +55,8 @@ function YearSelector({ year, onChange, disabled, title }) {
   );
 }
 
-/** `mode`: 'month' | 'year'. `month` ('AAAA-MM') e `maxMonth` vao para o MonthSelector. */
-export default function PeriodSelector({ mode, onModeChange, month, maxMonth, onMonthChange, year, onYearChange, disabled, title }) {
+/** `mode`: 'month' | 'year'. `month` no formato 'AAAA-MM'. */
+export default function PeriodSelector({ mode, onModeChange, month, onMonthChange, year, onYearChange, disabled, title }) {
   return (
     <div className="period-line">
       <div className="dv-toggle pill" role="group" aria-label="Ver por">
@@ -74,7 +72,7 @@ export default function PeriodSelector({ mode, onModeChange, month, maxMonth, on
       {mode === 'year' ? (
         <YearSelector year={year} onChange={onYearChange} disabled={disabled} title={title} />
       ) : (
-        <MonthSelector month={month} max={maxMonth} onChange={onMonthChange} disabled={disabled} title={title} />
+        <MonthSelector month={month} onChange={onMonthChange} disabled={disabled} title={title} />
       )}
     </div>
   );

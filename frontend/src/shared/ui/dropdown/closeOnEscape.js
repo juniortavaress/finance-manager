@@ -1,6 +1,7 @@
 // Faz o ESC fechar só a lista aberta, sem fechar o modal por trás.
 // Usado por:
 //   - pages/accounts-and-banks/components/bank-detail/FilterBar.jsx
+//   - pages/dashboard/components/PeriodButton.jsx
 //   - shared/components/banks/BankStrip.jsx
 //   - shared/components/period/MonthSelector.jsx
 //   - shared/components/period/PeriodSelector.jsx

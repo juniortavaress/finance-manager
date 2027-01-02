@@ -7,7 +7,6 @@ import { useFetch } from '../../../shared/hooks/useFetch';
 import TransactionsDrilldownModal from '../../../shared/ui/modals/dashboard/TransactionsDrilldownModal';
 import DayExpensesModal from '../../../shared/ui/modals/dashboard/DayExpensesModal';
 import LeftoverBreakdownModal from '../../../shared/ui/modals/dashboard/LeftoverBreakdownModal';
-import BalanceByBankModal from '../../../shared/ui/modals/dashboard/BalanceByBankModal';
 import MonthSummary from './MonthSummary';
 import CategoriesCard from './CategoriesCard';
 import PaceCard from './PaceCard';
@@ -32,6 +31,8 @@ export default function MonthView({ year, month, categoryById }) {
   return (
     <>
       <MonthSummary
+        year={year}
+        month={month}
         insights={insights}
         loading={!ready}
         onOpen={(kind) => setDetail({ kind })}
@@ -72,7 +73,6 @@ export default function MonthView({ year, month, categoryById }) {
         />
       )}
       {detail?.kind === 'day' && <DayExpensesModal open onClose={close} date={detail.date} categoryById={categoryById} />}
-      {detail?.kind === 'balance' && <BalanceByBankModal open onClose={close} />}
       {detail?.kind === 'leftover' && <LeftoverBreakdownModal open onClose={close} insights={insights} />}
     </>
   );

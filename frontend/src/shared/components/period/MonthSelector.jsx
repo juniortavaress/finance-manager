@@ -1,4 +1,4 @@
-// Seletor de mês único do app (setas + calendário de meses), usado no Dashboard e em Contas & Bancos.
+// Seletor de mês (setas + calendário de meses) de Contas & Bancos.
 // Usado por: shared/components/period/PeriodSelector.jsx
 
 import { useState } from 'react';
@@ -18,17 +18,15 @@ function shiftMonth(ym, delta) {
 
 /**
  * Seletor de mes ('AAAA-MM') do topo das paginas: as setas andam de um em um e o
- * duplo clique no mes (ou Enter) abre a escolha direta de mes e ano. `max`
- * ('AAAA-MM') impede ir para depois de um mes (ex.: o Dashboard nao mostra o futuro).
+ * duplo clique no mes (ou Enter) abre a escolha direta de mes e ano.
  */
-export default function MonthSelector({ month, onChange, disabled, title, max }) {
+export default function MonthSelector({ month, onChange, disabled, title }) {
   // Ano que o pop-up mostra; null quando ele esta fechado.
   const [pickerYear, setPickerYear] = useState(null);
   const open = pickerYear !== null && !disabled;
   const close = () => setPickerYear(null);
   useExclusivePopup(open, close, 'nested');
   const currentMonth = localIsoDate().slice(0, 7);
-  const atMax = !!max && month >= max;
 
   function handleLabelClick(e) {
     // detail 0 e' o teclado; 2 e' o segundo clique do duplo clique.
@@ -56,7 +54,7 @@ export default function MonthSelector({ month, onChange, disabled, title, max })
       >
         {monthLabelFull(Number(month.slice(5, 7)))} {month.slice(0, 4)}
       </button>
-      <button type="button" className="period-nav-btn" aria-label="Próximo mês" disabled={disabled || atMax} onClick={() => onChange(shiftMonth(month, 1))}>
+      <button type="button" className="period-nav-btn" aria-label="Próximo mês" disabled={disabled} onClick={() => onChange(shiftMonth(month, 1))}>
         ▶
       </button>
 
@@ -83,7 +81,6 @@ export default function MonthSelector({ month, onChange, disabled, title, max })
                     key={value}
                     className={classes.join(' ')}
                     aria-pressed={value === month}
-                    disabled={!!max && value > max}
                     onClick={() => {
                       onChange(value);
                       close();

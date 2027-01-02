@@ -1,45 +1,36 @@
-// Resumo do ano no topo do Dashboard: entrou, saiu, investiu e sobrou na conta, contra o mesmo período do ano passado.
+// Resumo do ano no Dashboard: entrou, saiu, investiu e sobrou na conta; cada linha abre o ano mês a mês.
 // Usado por: pages/dashboard/components/YearView.jsx
 
 import { fmt } from '../../../shared/utils/format';
-import AnimatedNumber from '../../../shared/components/charts/AnimatedNumber';
-import { pctText, yearTotals } from '../utils/insights';
-import StatCard from './StatCard';
+import { incomeShareText, pctText, yearTotals } from '../utils/insights';
+import SummaryCard from './SummaryCard';
 
-export default function YearSummary({ insights, loading, onOpen }) {
+export default function YearSummary({ year, insights, loading, onOpen }) {
   const months = insights?.months || [];
   const totals = yearTotals(months);
   const previous = insights?.previous;
 
-  // Uma linha so': a comparacao; a media por mes fica na dica (e no lugar dela sem ano anterior).
-  function flowCard(key, label, stripe, tone) {
-    const average = `média ${fmt(totals[key] / (months.length || 1))}/mês`;
-    const change = previous?.[key] > 0 ? ((totals[key] - previous[key]) / previous[key]) * 100 : null;
-    return (
-      <StatCard label={label} stripe={stripe} loading={loading} onOpen={() => onOpen(key)}>
-        <div className={`value num ${tone}`}>
-          <AnimatedNumber value={totals[key]} format={fmt} />
-        </div>
-        <div className="delta" title={change == null ? undefined : `${average}${insights.is_current ? ' · comparado com o mesmo período' : ''}`}>
-          {change == null ? average : `${pctText(change)} que ${insights.year - 1}`}
-        </div>
-      </StatCard>
-    );
+  // Na dica da linha: a comparacao com o ano anterior ou, sem ele, a media por mes.
+  function detailOf(key) {
+    if (previous?.[key] > 0) return `${pctText(((totals[key] - previous[key]) / previous[key]) * 100)} que ${year - 1}${insights.is_current ? ', no mesmo período' : ''}`;
+    return `média de ${fmt(totals[key] / (months.length || 1))} por mês`;
   }
 
+  const rows = [
+    { key: 'income', label: 'Entrou', value: totals.income, tone: 'in', detail: detailOf('income') },
+    { key: 'expense', label: 'Saiu', value: totals.expense, tone: 'out', detail: detailOf('expense') },
+    { key: 'invested', label: 'Investiu', value: totals.invested, tone: 'inv', detail: detailOf('invested') },
+    { key: 'leftover', label: 'Sobrou', value: totals.leftover, tone: 'rest', detail: 'Entrou menos o que saiu e o que investiu' },
+  ];
+
   return (
-    <div className="grid grid-4 dash-sum dash-sum-year">
-      {flowCard('income', 'Entrou no ano', 'var(--teal)', 'pos')}
-      {flowCard('expense', 'Saiu no ano', 'var(--brick)', 'neg')}
-      {flowCard('invested', 'Investiu no ano', 'var(--gold)', 'dash-gold')}
-      <StatCard label="Sobrou na conta" stripe="var(--ink-soft)" loading={loading} onOpen={() => onOpen('leftover')}>
-        <div className={`value num ${totals.leftover < 0 ? 'neg' : ''}`}>
-          <AnimatedNumber value={totals.leftover} format={fmt} />
-        </div>
-        <div className="delta" title="Entrou menos o que saiu e o que investiu">
-          {totals.income > 0 ? `${Math.round((totals.leftover / totals.income) * 100)}% da renda` : 'no ano'}
-        </div>
-      </StatCard>
-    </div>
+    <SummaryCard
+      title={`Resumo de ${year}`}
+      note={incomeShareText(totals.leftover, totals.income, true)}
+      rows={rows}
+      scale={Math.max(totals.income, totals.expense, totals.invested, 1)}
+      loading={loading}
+      onOpen={onOpen}
+    />
   );
 }

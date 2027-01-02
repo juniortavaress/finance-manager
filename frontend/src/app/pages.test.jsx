@@ -124,7 +124,29 @@ describe('Dashboard', () => {
     renderApp(<Dashboard />);
     expect(await screen.findByRole('heading', { name: /Ana/ })).toBeInTheDocument();
     expect(screen.getByText('Saldo atual')).toBeInTheDocument();
-    expect(screen.getByText('Sobra prevista')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Sobra/ })).toBeInTheDocument();
+  });
+
+  it('adds up the balance of the banks and opens it by bank', async () => {
+    const bank = (id, name, balance) => ({ bank: { ...BANK, id, name }, balance_brl: balance, balances: [{ currency: 'BRL', balance }] });
+    mockApi({ 'GET dashboard/balance-by-bank': { banks: [bank('b1', 'Nubank', 1000), bank('b2', 'Inter', 250.5)] } });
+    renderApp(<Dashboard />);
+    // O valor corre ate o total: espera ele chegar.
+    await userEvent.click(await screen.findByText('R$ 1.250,50', {}, { timeout: 3000 }));
+    expect(await screen.findByText('Inter')).toBeInTheDocument();
+  });
+
+  it('picks another month in the period panel and does not offer the future', async () => {
+    const year = new Date().getFullYear();
+    const calls = mockApi();
+    renderApp(<Dashboard />);
+    await userEvent.click(await screen.findByRole('button', { name: /^Trocar período/ }));
+    expect(screen.getByRole('button', { name: 'Próximo ano' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Ano anterior' }));
+    await userEvent.click(screen.getByRole('button', { name: `Março de ${year - 1}` }));
+    expect(screen.queryByRole('group', { name: 'Escolher período' })).toBeNull();
+    expect(screen.getByRole('heading', { name: `Resumo de mar ${year - 1}` })).toBeInTheDocument();
+    expect(calls.some((c) => c.path === 'dashboard/insights' && c.query === `year=${year - 1}&month=3`)).toBe(true);
   });
 
   it('switches to the year and opens a month from it', async () => {
@@ -136,9 +158,9 @@ describe('Dashboard', () => {
       },
     });
     renderApp(<Dashboard />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Ano' }));
-    expect(await screen.findByText(`+25% que ${year - 1}`)).toBeInTheDocument();
-    expect(screen.getByText('10% da renda')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /^Trocar período/ }));
+    await userEvent.click(screen.getByRole('button', { name: `Ver o ano de ${year}` }));
+    expect(await screen.findByText('sobrou 10% da renda')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Abrir Janeiro' }));
     expect(screen.getByText('Saldo atual')).toBeInTheDocument();
     expect(calls.some((c) => c.path === 'dashboard/insights' && c.query === `year=${year}&month=1`)).toBe(true);

@@ -18,6 +18,13 @@ export function pctText(value) {
   return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value))}%`;
 }
 
+/** Nota do resumo: "sobra 67% da renda", "sobrou 67% da renda" ou "gasto maior que a renda". Vazia sem renda. */
+export function incomeShareText(leftover, income, closed) {
+  if (!(income > 0)) return '';
+  if (leftover < 0) return 'gasto maior que a renda';
+  return `${closed ? 'sobrou' : 'sobra'} ${Math.round((leftover / income) * 100)}% da renda`;
+}
+
 /** Soma dos meses do ano. "Sobrou" desconta o investido, que tem o card dele. */
 export function yearTotals(months) {
   const sum = (key) => months.reduce((total, m) => total + m[key], 0);
