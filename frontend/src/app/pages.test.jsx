@@ -128,11 +128,15 @@ describe('Dashboard', () => {
   });
 
   it('adds up the balance of the banks and opens it by bank', async () => {
+    // Sem animacao: o saldo ja' aparece no valor final.
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query.includes('reduced-motion'), media: query, addEventListener() {}, removeEventListener() {},
+    }));
+    onTestFinished(() => matchMedia.mockRestore());
     const bank = (id, name, balance) => ({ bank: { ...BANK, id, name }, balance_brl: balance, balances: [{ currency: 'BRL', balance }] });
     mockApi({ 'GET dashboard/balance-by-bank': { banks: [bank('b1', 'Nubank', 1000), bank('b2', 'Inter', 250.5)] } });
     renderApp(<Dashboard />);
-    // O valor corre ate o total: espera ele chegar.
-    await userEvent.click(await screen.findByText('R$ 1.250,50', {}, { timeout: 3000 }));
+    await userEvent.click(await screen.findByText('R$ 1.250,50'));
     expect(await screen.findByText('Inter')).toBeInTheDocument();
   });
 
