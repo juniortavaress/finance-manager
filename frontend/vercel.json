@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://atmos-z10l.onrender.com/api/$1"
+      "destination": "https://finance-manager-api-yrz6.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
